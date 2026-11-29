@@ -56,6 +56,7 @@ export default function BusinessWorkspaceGate() {
                 Complete application <ArrowRight size={16} aria-hidden="true" />
               </Link>
             )}
+            {!loading && !error && data?.state === 'pending' && <Link href="/dashboard/business-onboarding?complete=1" className="ws-button ws-button-dark">Edit pending application <ArrowRight size={16} aria-hidden="true" /></Link>}
             <button type="button" disabled={loading} onClick={refresh} className="ws-button ws-button-outline">
               <RefreshCw size={16} aria-hidden="true" /> Refresh status
             </button>
