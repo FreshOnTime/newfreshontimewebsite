@@ -5,14 +5,12 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, Search, MoreHorizontal, Edit, Trash2, Eye, Mail, RefreshCw } from 'lucide-react';
+import { Plus, Search, MoreHorizontal, Edit, Eye, Mail, RefreshCw } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { SupplierDialog } from '@/components/admin/suppliers/SupplierDialog';
 import { AdminMessageSender } from '@/components/admin/AdminMessageSender';
-import { toast } from 'sonner';
-import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 import { useAdminQueue } from '@/components/admin/useAdminQueue';
 import { QueueFeedback } from '@/components/admin/QueueFeedback';
 import { WorkspaceHero } from '@/components/workspace/WorkspaceContent';
@@ -43,18 +41,6 @@ export function SuppliersPage() {
 
   const handleEdit = (s: Supplier) => { setEditing(s); setIsDialogOpen(true); };
   const handleView = (s: Supplier) => { setEditing(s); setIsViewOpen(true); };
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this supplier?')) return;
-    try {
-      const res = await authenticatedApiFetch(`/api/admin/suppliers/${id}`, { method: 'DELETE' });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(data?.error || 'Failed to delete supplier');
-      toast.success('Supplier deleted');
-      setPage(1);fetchItems();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to delete supplier');
-    }
-  };
 
   const [messageOpen, setMessageOpen] = useState(false);
 
@@ -64,7 +50,7 @@ export function SuppliersPage() {
 
   return (
     <div className="ws-stack">
-      <WorkspaceHero title="Business directory" description="Manage owner records, linked listings and publishing status." action={
+      <WorkspaceHero title="Business directory" description="Manage registered and manually created business records, their applications and publishing status. Independently researched listings are managed separately." action={
         <>
           <Link href="/admin/supplier-applications" className="ws-button ws-button-primary">Review applications</Link>
           <button type="button" className="ws-button ws-button-outline" onClick={() => { setEditing(null); setIsDialogOpen(true); }}>
@@ -76,7 +62,7 @@ export function SuppliersPage() {
       <Card className="ws-card">
         <CardHeader>
           <CardTitle>Business records</CardTitle>
-          <CardDescription>Approved, pending and historical business records</CardDescription>
+          <CardDescription>Approved, pending and inactive business records. To disable a business, edit its account status rather than deleting its history.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap items-center gap-3 mb-6">
@@ -126,9 +112,6 @@ export function SuppliersPage() {
                             <DropdownMenuItem onClick={() => handleMessage(s)}>
                               <Mail className="h-4 w-4 mr-2" /> Message
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleDelete(s._id)} className="text-red-600">
-                              <Trash2 className="h-4 w-4 mr-2" /> Delete
-                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -143,12 +126,12 @@ export function SuppliersPage() {
                 </TableBody>
               </Table>
 
-              {items.length === 0 && <div className="text-center py-8 text-muted-foreground">No suppliers found</div>}
+              {items.length === 0 && <div className="text-center py-8 text-muted-foreground">No business records match your search.</div>}
 
               {pagination.pages > 1 && (
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                   <div className="text-sm text-foreground">
-                    Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} suppliers
+                    Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} businesses
                   </div>
                   <div className="flex space-x-2">
                     <Button variant="outline" onClick={() => setPage(page - 1)} disabled={page <= 1}>Previous</Button>
