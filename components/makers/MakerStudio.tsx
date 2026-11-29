@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { ArrowUpRight, BookOpen, Box, CheckCircle2, Circle, ClipboardList, Globe2, LayoutGrid, Plus, Radio, Store } from 'lucide-react';
+import { WorkspaceHero, WorkspaceMetric } from '@/components/workspace/WorkspaceContent';
 import LiveStudio from './LiveStudio';
 import SpecialtyPicker from './SpecialtyPicker';
 import ArticleEditor from './ArticleEditor';
@@ -37,8 +39,8 @@ const fields = 'block min-h-11 w-full rounded-md border border-border bg-backgro
 const label = 'grid gap-1.5 text-sm font-semibold';
 const primary = 'inline-flex min-h-11 items-center rounded-lg bg-brand-green px-4 text-sm font-semibold text-white disabled:opacity-50';
 const plain = 'text-sm font-semibold text-brand-green underline disabled:opacity-50';
-const panel = 'space-y-4 rounded-xl border border-border bg-background p-5 md:p-6';
-const heading = 'font-serif text-2xl text-brand-green';
+const panel = 'ws-panel ws-studio-form space-y-4';
+const heading = 'ws-panel-title';
 
 async function uploadedMedia(form:FormData,name:string,previous?:string|null){
  const file=form.get(name);
@@ -50,7 +52,7 @@ async function readStudio(signal?: AbortSignal): Promise<Studio> {
   return readWorkspace<Studio>('/api/suppliers/maker',signal);
 }
 
-export default function MakerStudio() {
+export default function MakerStudio({ businessName }: { businessName: string | null }) {
   const [studio, setStudio] = useState<Studio>();
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
   const [busy, setBusy] = useState(false);
@@ -58,7 +60,7 @@ export default function MakerStudio() {
   const [needsReload, setNeedsReload] = useState(false);
   const [itemEdit, setItemEdit] = useState<string | null>(null);
   const itemEditorHeading = useRef<HTMLHeadingElement>(null);
-  const [tab,setTab] = useState('Profile');
+  const [tab, setTab] = useState('Overview');
   const [storyEdit, setStoryEdit] = useState('');
   const [editorVersion,setEditorVersion]=useState(0);
 
@@ -107,7 +109,16 @@ export default function MakerStudio() {
     }
   }
 
-  if (!studio) return <section className="fp-workspace-surface"><h2 className="fp-workspace-heading">Your publishing workspace</h2><p role={notice?.error ? 'alert' : 'status'} className="text-sm text-muted-foreground">{notice?.text || 'Loading business studio…'}</p>{notice?.error&&<div className="flex flex-wrap gap-3 mt-4"><button type="button" className="maker-button" onClick={()=>{setNotice(undefined);setLoadVersion(v=>v+1)}}>Try again</button><Link href="/contact" className="editorial-link">Contact FreshPick</Link><Link href="/for-businesses" className="editorial-link">How business approval works</Link></div>}</section>;
+  if (!studio) return <div className="ws-stack">
+    <WorkspaceHero title="Business studio" description={businessName ?? undefined} />
+    <section className="ws-panel">
+      <p role={notice?.error ? 'alert' : 'status'} className="ws-note">{notice?.text || 'Loading business studio…'}</p>
+      {notice?.error && <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" className="ws-button ws-button-dark" onClick={() => { setNotice(undefined); setLoadVersion(v => v + 1); }}>Try again</button>
+        <Link href="/contact" className="ws-button ws-button-outline">Contact FreshPick</Link>
+      </div>}
+    </section>
+  </div>;
 
   const { supplier, items, stories } = studio;
   const venue = isVenueOnly(supplier.businessType);
@@ -185,8 +196,28 @@ export default function MakerStudio() {
     }; }, 'Story saved.', () => { element.reset(); setStoryEdit(''); setEditorVersion(v=>v+1); });
   }
 
-  return <div className="fp-studio space-y-5" aria-busy={busy}>
-    {notice && <div className={`sticky top-20 z-10 rounded-lg border bg-background p-3 text-sm ${notice.error ? 'border-red-300 text-red-700' : 'border-border text-brand-green'}`}>
+  const tabs = [
+    { id: 'Overview', title: 'Overview', icon: LayoutGrid },
+    { id: 'Profile', title: 'Profile', icon: Store },
+    ...(supplier.makerHandle ? [
+      { id: 'Items', title: venue ? 'Menu items & gifts' : 'Products & gifts', icon: Box },
+      ...(!venue ? [{ id: 'Batches', title: 'Batches', icon: ClipboardList }] : []),
+      { id: 'Stories', title: 'Articles', icon: BookOpen },
+      { id: 'Live', title: 'Live', icon: Radio },
+    ] : []),
+  ];
+
+  return <div className="ws-stack" aria-busy={busy}>
+    <WorkspaceHero title="Business studio" description={businessName ?? 'Manage your business page, products and articles.'} action={
+      <>
+        {publicPage && <Link href={profilePath} className="ws-button ws-button-primary">View public page <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+        {tab === 'Overview' && supplier.makerHandle && <button type="button" disabled={busy} className="ws-button ws-button-outline" onClick={() => {
+          setTab('Items');
+          setItemEdit('new');
+        }}><Plus size={16} aria-hidden="true" /> {venue ? 'Add menu item or gift' : 'Add product or gift'}</button>}
+      </>
+    } />
+    {notice && <div className={`ws-studio-notice rounded-lg border bg-background p-3 text-sm ${notice.error ? 'border-red-300 text-red-700' : 'border-border text-brand-green'}`}>
       <p role={notice.error ? 'alert' : 'status'}>{notice.text}</p>
       {needsReload && <button
         type="button"
@@ -197,11 +228,47 @@ export default function MakerStudio() {
         }}
       >Reload listings</button>}
     </div>}
-    {supplier.makerHandle && <nav aria-label="Publishing tools" className="fp-studio-navigation flex flex-wrap gap-2">{(venue?['Profile','Items','Stories','Live']:['Profile','Items','Batches','Stories','Live']).map(name => <button type="button" key={name} onClick={() => setTab(name)} aria-pressed={tab === name} className={tab === name ? 'maker-button' : 'min-h-11 border-b border-border px-5 text-sm'}>{name === "Items" ? venue ? "Menu items & gifts" : "Products & gifts" : name === "Stories" ? "Articles" : name}</button>)}</nav>}
-    <section className="fp-studio-overview rounded-xl bg-[#e4f2d7] text-[#21452f] p-5 sm:p-7" aria-labelledby="studio-overview-title"><div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-widest text-[#315f38]">Your business on FreshPick</p><h2 id="studio-overview-title" className="mt-2 font-serif text-3xl">Build a page worth discovering.</h2><p className="mt-2 text-sm text-[#46624b]">{supplier.makerPublished?"Your profile is published. Keep your information and offerings current.":"Your profile is private until you publish it."}</p></div>{publicPage&&<Link href={profilePath} className="inline-flex min-h-11 items-center rounded-md bg-[#b9e98c] px-4 text-sm font-semibold text-[#173e2b]">View public page</Link>}</div><div className="mt-5"><p className="text-sm font-semibold">{completed} of {setup.length} setup steps complete</p><progress aria-label="Business page setup progress" value={completed} max={setup.length} className="mt-2 h-2 w-full accent-[#578349]"/><ul className="mt-4 grid gap-2 sm:grid-cols-2">{setup.map(step=><li key={step.key} className="flex items-center gap-2 text-sm"><span aria-hidden="true" className={step.complete?"text-[#315f38]":"text-[#62775b]"}>{step.complete?"✓":"○"}</span>{step.label}<span className="sr-only"> — {step.complete?"Complete":"Not completed"}</span></li>)}</ul><p className="mt-3 text-xs text-[#46624b]">These are recommendations, not mandatory publishing requirements.</p><Link href="/contact?type=suggest&topic=food-event" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold underline">Submit a food event for editorial review</Link></div></section>
-    <div className="fp-studio-counts" aria-label="Studio totals">{[[openItems.length, venue?"Published menu items":"Published products"], ...(!venue?[[items.reduce((sum, item) => sum + item.batches.length, 0), "Batches"]]:[]), [publicStories, "Published articles"]].map(([count, label]) => <div key={label}><strong>{count}</strong><span>{label}</span></div>)}</div>
-    {tab==='Live'&&<LiveStudio/>}
-    {!supplier.makerHandle && <p className="fp-workspace-surface text-sm text-muted-foreground">Save your public profile to unlock {venue ? 'menu items' : 'products'}, articles and serving updates. You can keep the profile private while you prepare them.</p>}
+    <nav aria-label="Publishing tools" className="ws-studio-tabbar">
+      {tabs.map(({ id, title, icon: Icon }) => (
+        <button type="button" key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className="ws-button">
+          <Icon size={16} aria-hidden="true" /> {title}
+        </button>
+      ))}
+    </nav>
+
+    {tab === 'Overview' && <>
+      <section aria-label="Studio totals" className={`ws-metrics ${venue ? 'ws-metrics-three' : ''}`}>
+        <WorkspaceMetric label={venue ? 'Public menu items' : 'Public products'} value={publicPage ? openItems.length : 0} icon={Globe2} />
+        <WorkspaceMetric label="Total listings" value={items.length} icon={Box} />
+        {!venue && <WorkspaceMetric label="Open batches" value={openItems.reduce((sum, entry) => sum + entry.batches.filter(batch => !batch.soldOut).length, 0)} icon={ClipboardList} />}
+        <WorkspaceMetric label="Public articles" value={publicPage ? publicStories : 0} icon={BookOpen} />
+      </section>
+      <div className="ws-columns">
+        <section className="ws-panel ws-panel-tint" aria-labelledby="public-page-status">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <h2 id="public-page-status" className="ws-panel-title !mb-0">Business page</h2>
+            <span className={`ws-pill ${publicPage ? '' : 'ws-pill-quiet'}`}>{publicPage ? 'Public' : 'Private'}</span>
+          </div>
+          <p className="ws-note">{publicPage ? 'Customers can find your page and published listings.' : 'Save and publish your business profile to make it visible to customers.'}</p>
+          <button type="button" onClick={() => setTab('Profile')} className="ws-button ws-button-dark mt-4">Edit public profile</button>
+        </section>
+        <section className="ws-panel" aria-labelledby="setup-title">
+          <h2 id="setup-title" className="ws-panel-title">Page setup</h2>
+          <p className="ws-note">{completed} of {setup.length} steps complete</p>
+          <progress aria-label="Business page setup progress" className="ws-studio-progress my-3" value={completed} max={setup.length} />
+          <ul className="grid gap-2 text-sm">
+            {setup.map(step => {
+              const Icon = step.complete ? CheckCircle2 : Circle;
+              return <li key={step.key} className="flex items-center gap-2"><Icon size={16} className="shrink-0 text-brand-green" aria-hidden="true" />{step.label}<span className="sr-only">{step.complete ? ' complete' : ' remaining'}</span></li>;
+            })}
+          </ul>
+        </section>
+      </div>
+      <Link href="/contact?type=suggest&topic=food-event" className="ws-button ws-button-outline justify-self-start">
+        Submit a food event for review <ArrowUpRight size={15} aria-hidden="true" />
+      </Link>
+    </>}
+    {tab === 'Live' && <LiveStudio />}
     <section hidden={tab !== 'Profile'} className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className={heading}>Public profile</h2>
@@ -257,10 +324,10 @@ export default function MakerStudio() {
           </button>
         </div>
         {items.length === 0 && <p className="text-sm text-muted-foreground">You haven’t added any listings yet.</p>}
-        {items.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-sm">
-          <div>
-            <p className="font-semibold">{entry.name}</p>
-            <p className="text-muted-foreground">{!entry.published ? 'Unpublished' : publicPage ? 'Public' : 'Business page is private'}</p>
+        {items.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
+          <div className="min-w-0">
+            <p className="break-words font-semibold">{entry.name}</p>
+            <span className={`ws-pill mt-1 ${entry.published && publicPage ? '' : 'ws-pill-quiet'}`}>{!entry.published ? 'Unpublished' : publicPage ? 'Public' : 'Business page is private'}</span>
           </div>
           <div className="flex items-center gap-4">
             {entry.published && publicPage && <Link href={makerItemPath(supplier.makerHandle, entry.slug)} className={plain}>View public listing</Link>}

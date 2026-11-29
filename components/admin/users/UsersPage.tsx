@@ -25,6 +25,7 @@ import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 import { useAdminQueue } from '@/components/admin/useAdminQueue';
 import { QueueFeedback, QueuePager } from '@/components/admin/QueueFeedback';
 import { UserDialog } from '@/components/admin/users/UserDialog';
+import { WorkspaceHero } from '@/components/workspace/WorkspaceContent';
 
 type IUser = {
   _id: string;
@@ -89,26 +90,14 @@ export function UsersPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-normal text-foreground">Users</h1>
-          <p className="mt-2 text-muted-foreground">
-            Manage every account on the platform, including customers, suppliers, staff and administrators.
-          </p>
-        </div>
-        <Button
-          onClick={() => {
-            setEditing(null);
-            setIsDialogOpen(true);
-          }}
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add user
-        </Button>
-      </div>
+    <div className="ws-stack">
+      <WorkspaceHero title="Users" description="Find and manage customers, business owners, staff and administrators." action={
+        <button type="button" className="ws-button ws-button-primary" onClick={() => { setEditing(null); setIsDialogOpen(true); }}>
+          <Plus size={17} aria-hidden="true" /> Add user
+        </button>
+      } />
 
-      <Card>
+      <Card className="ws-card">
         <CardHeader>
           <CardTitle>All users</CardTitle>
           <CardDescription>
@@ -121,7 +110,7 @@ export function UsersPage() {
             setAppliedSearch(search.trim());
             setPage(1);
           }}>
-            <div className="relative max-w-sm flex-1">
+            <div className="relative w-full sm:w-auto sm:max-w-sm sm:flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search name, email, phone or account ID..."
@@ -130,7 +119,7 @@ export function UsersPage() {
                 type="search"
                 maxLength={120}
                 onChange={event => setSearch(event.target.value)}
-                className="pl-10"
+                className="min-h-11 pl-10"
               />
             </div>
             <Button type="submit" variant="outline">Search</Button>
@@ -141,7 +130,7 @@ export function UsersPage() {
                 setRole(e.target.value);
                 setPage(1);
               }}
-              className="rounded-md border bg-background px-3 py-2 text-sm"
+              className="min-h-11 rounded-md border bg-background px-3 py-2 text-sm"
             >
               <option value="">All roles</option>
               {roles.map((item) => (
@@ -158,10 +147,10 @@ export function UsersPage() {
             </div>
           ) : (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Account</TableHead>
+              <Table className="ws-responsive-table" role="table">
+                <TableHeader role="rowgroup">
+                  <TableRow role="row">
+                    <TableHead scope="col">Account</TableHead>
                     <TableHead>Actions</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Phone</TableHead>
@@ -170,17 +159,17 @@ export function UsersPage() {
                     <TableHead>Created</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody role="rowgroup">
                   {users.map((user) => (
-                    <TableRow key={user._id}>
-                      <TableCell className="min-w-40 font-medium">
+                    <TableRow key={user._id} role="row">
+                      <TableCell className="ws-table-primary font-medium">
                         {user.firstName} {user.lastName || ''}
                         <div title={user.userId} className="max-w-36 truncate font-mono text-xs text-muted-foreground">{user.userId}</div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="ws-table-actions">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0" aria-label={`Open actions for ${user.firstName} ${user.lastName ?? ""}`.trim()}>
+                            <Button variant="ghost" className="h-11 w-11 p-0" aria-label={`Open actions for ${user.firstName} ${user.lastName ?? ""}`.trim()}>
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -210,23 +199,23 @@ export function UsersPage() {
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
-                      <TableCell>{user.email || '-'}</TableCell>
-                      <TableCell>{user.phoneNumber || '-'}</TableCell>
-                      <TableCell>
+                      <TableCell data-label="Email">{user.email || '–'}</TableCell>
+                      <TableCell data-label="Phone">{user.phoneNumber || '–'}</TableCell>
+                      <TableCell data-label="Role">
                         <div className="flex flex-wrap gap-1">
                           {[...new Set([user.role, ...(user.secondaryRoles ?? [])])].map(role =>
                             <Badge className="whitespace-nowrap" variant="secondary" key={role}>{role.replaceAll('_', ' ')}</Badge>
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label="Status">
                         {user.isBanned ? (
                           <Badge variant="destructive">Banned</Badge>
                         ) : (
                           <Badge>Active</Badge>
                         )}
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label="Created">
                         {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
                       </TableCell>
                     </TableRow>
