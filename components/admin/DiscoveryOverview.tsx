@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight, BookOpen, Building2, CheckCircle, ClipboardList, Globe2, Layers, Mail,
+  ArrowRight, BookOpen, Building2, ClipboardList, Globe2, Layers, Mail,
   MapPin, MessageSquare, Package, Radio, RefreshCw, Store, Users,
 } from 'lucide-react';
 import { readWorkspace } from '@/lib/api/workspace-read';
@@ -12,30 +12,30 @@ import { WorkspaceHero, WorkspaceLinkRow, WorkspaceMetric } from '@/components/w
 type Data = { metrics: Record<string, number | null>; auth: { managedEnabled: boolean; legacyMailConfigured: boolean } };
 
 const totals = [
-  { key: 'users', label: 'Users', href: '/admin/users', icon: Users },
-  { key: 'businesses', label: 'Businesses', href: '/admin/suppliers', icon: Store },
-  { key: 'productListings', label: 'Product listings', href: '/admin/product-listings', icon: Package },
-  { key: 'publicOfferings', label: 'Public listings', href: '/admin/product-listings?visibility=public', icon: Globe2 },
+  { key: 'publicBusinesses', label: 'Published business pages', href: '/admin/suppliers', icon: Store },
+  { key: 'publicOfferings', label: 'Public product listings', href: '/admin/product-listings?visibility=public', icon: Package },
+  { key: 'reviewedListings', label: 'Published independent listings', href: '/admin/discovery-prospects', icon: MapPin },
+  { key: 'members', label: 'Active member accounts', href: '/admin/users', icon: Users },
 ];
 
 const reviews = [
   { key: 'pendingApplications', label: 'Business applications', href: '/admin/supplier-applications', icon: Building2 },
-  { key: 'pendingListings', label: 'External listings to review', href: '/admin/discovery-prospects', icon: MapPin },
-  { key: 'openEnquiries', label: 'Open enquiries', href: '/admin/enquiries', icon: MessageSquare },
+  { key: 'pendingListings', label: 'Independent listings to review', href: '/admin/discovery-prospects', icon: MapPin },
+  { key: 'openEnquiries', label: 'Open support requests', href: '/admin/enquiries', icon: MessageSquare },
   { key: 'pendingLive', label: 'Live vendor applications', href: '/admin/live-vendors', icon: Radio },
 ];
 
 const publishing = [
   { key: 'publishedArticles', label: 'Journal articles', href: '/admin/blogs', icon: BookOpen },
-  { key: 'publishedContent', label: 'Food and culture entries', href: '/admin/discovery-content', icon: Layers },
-  { key: 'draftContent', label: 'Food and culture drafts', href: '/admin/discovery-content', icon: ClipboardList },
+  { key: 'publishedContent', label: 'Published atlas & guides', href: '/admin/discovery-content', icon: Layers },
+  { key: 'draftContent', label: 'Atlas & guide drafts', href: '/admin/discovery-content', icon: ClipboardList },
 ];
 
 const storefront = [
-  { key: 'publicBusinesses', label: 'Published business pages', href: '/admin/suppliers', icon: Store },
-  { key: 'reviewedListings', label: 'Approved external listings', href: '/admin/discovery-prospects', icon: CheckCircle },
+  { key: 'businesses', label: 'Total business records', href: '/admin/suppliers', icon: Store },
+  { key: 'productListings', label: 'Total product listings', href: '/admin/product-listings', icon: Package },
   { key: 'activeLive', label: 'Active serving stops', href: '/admin/live-vendors', icon: Radio },
-  { key: 'members', label: 'Active member accounts', href: '/admin/users', icon: Users },
+  { key: 'users', label: 'Total user accounts', href: '/admin/users', icon: Users },
 ];
 
 export default function DiscoveryOverview() {
@@ -68,7 +68,7 @@ export default function DiscoveryOverview() {
 
   return (
     <div className="ws-stack">
-      <WorkspaceHero title="FreshPick admin" description="Review business applications, manage accounts and see what’s live on FreshPick." action={
+      <WorkspaceHero title="Discovery control centre" description="Manage the food discovery ecosystem: businesses, listings, editorial content and support." action={
         <>
           <Link href="/admin/supplier-applications" className="ws-button ws-button-primary">Review applications <ArrowRight size={16} aria-hidden="true" /></Link>
           <button type="button" className="ws-button ws-button-outline" disabled={loading} onClick={refresh}>
@@ -85,22 +85,22 @@ export default function DiscoveryOverview() {
 
       <div className="ws-columns">
         <section className="ws-panel ws-panel-tint" aria-labelledby="review-title">
-          <h2 id="review-title" className="ws-panel-title">Needs review</h2>
+          <h2 id="review-title" className="ws-panel-title">Action required</h2>
           <div className="ws-rows">{reviews.map(({ key, ...item }) => <WorkspaceLinkRow key={key} {...item} value={count(key)} />)}</div>
         </section>
         <section className="ws-panel" aria-labelledby="publishing-title">
-          <h2 id="publishing-title" className="ws-panel-title">Publishing</h2>
+          <h2 id="publishing-title" className="ws-panel-title">Content management</h2>
           <div className="ws-rows">
             <WorkspaceLinkRow href="/admin/site-pages" label="Website pages" icon={Globe2} />
             {publishing.map(({ key, ...item }) => <WorkspaceLinkRow key={key} {...item} value={count(key)} />)}
           </div>
         </section>
         <section className="ws-panel" aria-labelledby="activity-title">
-          <h2 id="activity-title" className="ws-panel-title">Live activity</h2>
+          <h2 id="activity-title" className="ws-panel-title">Platform records</h2>
           <div className="ws-rows">{storefront.map(({ key, ...item }) => <WorkspaceLinkRow key={key} {...item} value={count(key)} />)}</div>
         </section>
         <details className="ws-panel">
-          <summary className="ws-panel-title cursor-pointer">Account &amp; delivery health</summary>
+          <summary className="ws-panel-title cursor-pointer">Authentication health</summary>
           <dl className="divide-y divide-border">
             {[
               { key: 'managedAccounts', label: 'Supabase linked accounts' },
@@ -110,7 +110,7 @@ export default function DiscoveryOverview() {
               <dt className="flex items-center gap-2"><Mail size={15} aria-hidden="true" />{label}</dt><dd className="font-semibold">{count(key)}</dd>
             </div>)}
           </dl>
-          {data && !error && <p className="ws-note mt-3">Supabase Auth {data.auth.managedEnabled ? 'enabled' : 'in compatibility mode'}. Legacy email credentials {data.auth.legacyMailConfigured ? 'configured' : 'missing'}.</p>}
+          {data && !error && <p className="ws-note mt-3">Supabase Auth {data.auth.managedEnabled ? 'enabled' : 'in compatibility mode'}. Legacy mail configuration {data.auth.legacyMailConfigured ? 'configured' : 'missing'}.</p>}
         </details>
       </div>
     </div>
