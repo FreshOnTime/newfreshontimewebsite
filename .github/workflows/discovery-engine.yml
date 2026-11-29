@@ -1,0 +1,41 @@
+name: Discovery Engine
+on:
+  pull_request:
+    paths:
+      - 'tools/discovery-engine/**'
+      - '.github/workflows/discovery-engine.yml'
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: discovery-engine
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline unit tests
+        run: python3 -m unittest discover -s tools/discovery-engine -p 'test_*.py'
+  ingest:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DISCOVERY_ENGINE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: discovery-ingestion
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run reviewed sources and submit candidates
+        env:
+          DISCOVERY_SOURCES_JSON: ${{ secrets.DISCOVERY_SOURCES_JSON }}
+          FRESHPICK_INGEST_URL: ${{ vars.FRESHPICK_INGEST_URL }}
+          FRESHPICK_INGEST_STAGING_HOST: ${{ vars.FRESHPICK_INGEST_STAGING_HOST }}
+          FRESHPICK_DISCOVERY_INGEST_SECRET: ${{ secrets.FRESHPICK_DISCOVERY_INGEST_SECRET }}
+        run: |
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/discovery-sources.json" "$RUNNER_TEMP/discovery-result.json"' EXIT
+          printf '%s' "$DISCOVERY_SOURCES_JSON" > "$RUNNER_TEMP/discovery-sources.json"
+          python3 tools/discovery-engine/runner.py --sources "$RUNNER_TEMP/discovery-sources.json" --output "$RUNNER_TEMP/discovery-result.json" --publish
