@@ -9,7 +9,11 @@ export const publicMakerWhere = {
   applicationStatus: 'approved',
   makerPublished: true,
   makerHandle: { not: null },
-  makerWhatsApp: { not: null },
+  OR: [
+    { makerWhatsApp: { not: null } }, { businessPublicPhone: { not: null } },
+    { businessPublicEmail: { not: null } }, { businessWebsite: { not: null } },
+    { businessInstagram: { not: null } }, { businessFacebook: { not: null } }, { businessTikTok: { not: null } },
+  ],
 } satisfies Prisma.SupplierWhereInput;
 
 export const makerSummarySelect = {
