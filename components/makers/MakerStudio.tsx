@@ -61,6 +61,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
   const [needsReload, setNeedsReload] = useState(false);
   const [itemEdit, setItemEdit] = useState<string | null>(null);
   const itemEditorHeading = useRef<HTMLHeadingElement>(null);
+  const [itemPage,setItemPage]=useState(1),[storyPage,setStoryPage]=useState(1);
   const [tab, setTab] = useState('Overview');
   const [storyEdit, setStoryEdit] = useState('');
   const [editorVersion,setEditorVersion]=useState(0);
@@ -133,6 +134,8 @@ export default function MakerStudio({ businessName }: { businessName: string | n
   const sourceImage = makerImageSrc(source?.image ?? null);
   const openItems = items.filter(entry => entry.published);
   const profilePath = `/makers/${supplier.makerHandle}`;
+  const visibleItems=items.slice((Math.min(itemPage,Math.max(1,Math.ceil(items.length/20)))-1)*20,Math.min(itemPage,Math.max(1,Math.ceil(items.length/20)))*20);
+  const visibleStories=stories.slice((Math.min(storyPage,Math.max(1,Math.ceil(stories.length/20)))-1)*20,Math.min(storyPage,Math.max(1,Math.ceil(stories.length/20)))*20);
   const publicStories=stories.filter(entry=>entry.published).length;
   const setup=businessSetup(supplier,openItems.length,publicStories);
   const completed=setup.filter(step=>step.complete).length;
@@ -315,6 +318,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         <label className="flex items-center gap-2 text-sm md:col-span-2">
           <input name="published" type="checkbox" defaultChecked={supplier.makerPublished} /> Make my profile, published offerings and articles public
         </label>
+        <details className="md:col-span-2 rounded-lg border p-4"><summary className="cursor-pointer font-semibold">Preview saved profile</summary><p className="text-xs text-muted-foreground">This private preview reflects your last saved details.</p><h3 className="mt-3 text-xl font-semibold">{businessName}</h3><p>{supplier.makerTown||'Town not set'}</p><p className="whitespace-pre-wrap">{supplier.makerBio||'No description yet'}</p><p className="text-sm">{Object.values(resolveMakerContacts(supplier)).some(Boolean)?'Public contact added':'No public contact yet'}</p></details>
         <div><button disabled={busy} className={primary}>Save profile</button></div>
       </form>
     </section>
@@ -328,7 +332,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           </button>
         </div>
         {items.length === 0 && <p className="text-sm text-muted-foreground">You haven’t added any listings yet.</p>}
-        {items.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
+        {visibleItems.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
           <div className="min-w-0">
             <p className="break-words font-semibold">{entry.name}</p>
             <span className={`ws-pill mt-1 ${entry.published && publicPage ? '' : 'ws-pill-quiet'}`}>{entry.moderationBlocked?'Restricted by FreshPick':!entry.published ? 'Unpublished' : publicPage ? 'Public' : 'Business page is private'}</span>
@@ -338,6 +342,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
             <button type="button" disabled={busy} onClick={() => setItemEdit(entry.id)} className={`min-h-11 ${plain}`}>Edit<span className="sr-only"> {entry.name}</span></button>
           </div>
         </div>)}
+        {items.length>20&&<nav aria-label="Listing pages" className="flex gap-3 items-center"><button type="button" disabled={itemPage<=1} onClick={()=>setItemPage(p=>p-1)}>Previous</button><span>Page {Math.min(itemPage,Math.ceil(items.length/20))} of {Math.ceil(items.length/20)}</span><button type="button" disabled={itemPage>=Math.ceil(items.length/20)} onClick={()=>setItemPage(p=>p+1)}>Next</button></nav>}
         {(itemEdit === 'new' || item) && <div className="space-y-4 border-t border-border pt-5">
           <h3 ref={itemEditorHeading} tabIndex={-1} className={heading}>{item ? `Edit ${item.name}` : venue ? 'New menu item or gift' : 'New product or gift'}</h3>
           <form key={itemEdit} onSubmit={submitItem} className="grid gap-4 md:grid-cols-2">
@@ -410,7 +415,8 @@ export default function MakerStudio({ businessName }: { businessName: string | n
             {story && <button type="button" disabled={busy} onClick={() => {storyRequest.current=null;setStoryEdit('')}} className={plain}>Cancel edit</button>}
           </div>
         </form>
-        {stories.map(entry => <div key={entry.id} className="flex flex-wrap justify-between gap-3 border-t border-border pt-3 text-sm">
+        {stories.length>20&&<nav aria-label="Article pages" className="flex gap-3 items-center"><button type="button" disabled={storyPage<=1} onClick={()=>setStoryPage(p=>p-1)}>Previous</button><span>Page {Math.min(storyPage,Math.ceil(stories.length/20))} of {Math.ceil(stories.length/20)}</span><button type="button" disabled={storyPage>=Math.ceil(stories.length/20)} onClick={()=>setStoryPage(p=>p+1)}>Next</button></nav>}
+        {visibleStories.map(entry => <div key={entry.id} className="flex flex-wrap justify-between gap-3 border-t border-border pt-3 text-sm">
           <span>{entry.title}{entry.category?' · '+entry.category:''} · {entry.published ? 'Published' : 'Draft'}</span>
           <div className="flex gap-4">
             {entry.published && supplier.makerPublished && <Link href={`${profilePath}/stories/${entry.slug}`} className={plain}>View</Link>}
