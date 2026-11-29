@@ -19,7 +19,7 @@ export const businessNameSchema=z.string().trim().min(1).max(150);
 export const offeringSchema=z.object({label:z.string().trim().min(2).max(60).regex(/^[\p{L}\p{N}][\p{L}\p{N}\p{M} &+.,'’()/-]*$/u,'Use a short food-related label'),category:z.enum(businessSpecialties).nullable()});
 export type Offering=z.infer<typeof offeringSchema>;
 export const offeringsSchema=z.array(offeringSchema).max(8).transform(items=>items.filter((x,i)=>items.findIndex(y=>y.label.toLowerCase()===x.label.toLowerCase())===i));
-export const onboardingDraftSchema=z.object({name:z.string().trim().max(150).optional(),type:z.enum(businessTypes).optional(),offerings:offeringsSchema.optional(),town:z.string().trim().max(100).optional(),phone:z.string().trim().max(30).optional(),step:z.union([z.literal(2),z.literal(3)]).optional(),reviewVersion:z.number().int().nonnegative().optional()}).strict();
+export const onboardingDraftSchema=z.object({name:z.string().trim().max(150).optional(),type:z.enum(businessTypes).optional(),offerings:offeringsSchema.optional(),town:z.string().trim().max(100).optional(),phone:z.string().trim().max(32).optional(),step:z.union([z.literal(2),z.literal(3)]).optional(),reviewVersion:z.number().int().nonnegative().optional()}).strict();
 export function offeringsFromSpecialties(categories: readonly BusinessSpecialty[]): Offering[] { return categories.slice(0,8).map(category=>({label:specialtyLabels[category],category})); }
 export function canonicalSpecialties(offerings:Offering[]){return [...new Set(offerings.flatMap(x=>x.category?[x.category]:[]))];}
 export function isBusinessApplicant(role:string,secondaryRoles:readonly string[]=[]){return ['customer','supplier'].includes(role)&&!secondaryRoles.some(r=>r!=='customer'&&r!=='supplier');}
