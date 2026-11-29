@@ -12,6 +12,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import {specialtyLabel} from '@/lib/businessSpecialties';
 import {businessTypeLabel} from '@/lib/businessTypes';
 import { Badge } from '@/components/ui/badge';
+import { WorkspaceHero } from '@/components/workspace/WorkspaceContent';
 
 interface Application {
   id: string;
@@ -67,7 +68,7 @@ function ReviewCard({ application, saved }: { application: Application; saved: (
   }
 
   return (
-    <Card>
+    <Card className="ws-card">
       <CardContent className="space-y-5 pt-6">
         <div>
           <h2 className="text-xl font-semibold">{application.name}</h2><p className="text-xs font-semibold text-brand-green">{businessTypeLabel(application.businessType)}</p>
@@ -144,11 +145,11 @@ function ApplicationQueue() {
   const queue = useAdminQueue<Application>(`/api/admin/supplier-applications?${params}`, 'applications');
 
   return (
-    <div className="space-y-6">
-      <Link href="/admin/suppliers" className="text-sm text-brand-green underline">Business directory</Link>
-      <h1 className="text-3xl font-semibold">Business applications</h1>
-      <p className="text-sm text-muted-foreground">Review real stored records, check ownership and contact details, then enable publishing. Approval is not the same as publishing a public page.</p>
-      <div className="flex flex-wrap justify-between gap-3">
+    <div className="ws-stack">
+      <WorkspaceHero title="Business applications" description="Check ownership and contact details before giving a business access to publishing tools." action={
+        <Link href="/admin/suppliers" className="ws-button ws-button-primary">Business directory</Link>
+      } />
+      <div className="ws-panel flex flex-wrap items-center justify-between gap-3">
         {business ? <Link className="text-sm text-brand-green underline" href="/admin/supplier-applications">Back to all applications</Link> : <label className="flex items-center gap-3 text-sm">
           Review status
           <select

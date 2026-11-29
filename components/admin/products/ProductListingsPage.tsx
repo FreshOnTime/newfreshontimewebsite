@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 import { formatMakerDate, formatMakerPrice } from '@/lib/makers';
+import { WorkspaceHero } from '@/components/workspace/WorkspaceContent';
 
 const visibilityLabels = { public: 'Public', private: 'Business page is private', unpublished: 'Unpublished' } as const;
 
@@ -67,19 +68,17 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
     }
   }
 
-  return <div className="space-y-6">
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-3xl font-normal text-foreground">Product listings</h1>
-        <p className="mt-2 text-muted-foreground">Review products, menu items and gifts added through Business Studio.</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" asChild><Link href="/admin/suppliers">Business directory</Link></Button>
-        <Button variant="outline" onClick={queue.reload} disabled={queue.loading}><RefreshCw size={16} aria-hidden="true" /> Refresh</Button>
-      </div>
-    </header>
+  return <div className="ws-stack">
+    <WorkspaceHero title="Product listings" description="Review products, menu items and gifts listed by FreshPick businesses." action={
+      <>
+        <Link href="/admin/suppliers" className="ws-button ws-button-primary">Business directory</Link>
+        <button type="button" className="ws-button ws-button-outline" onClick={queue.reload} disabled={queue.loading}>
+          <RefreshCw size={16} aria-hidden="true" /> Refresh
+        </button>
+      </>
+    } />
 
-    <section className="fp-workspace-surface space-y-4" aria-label="Listing filters">
+    <section className="ws-panel space-y-4" aria-label="Listing filters">
       {business && <p className="text-sm">
         Showing one business{queue.items[0] ? <strong> · {queue.items[0].business.name}</strong> : ''}.{' '}
         <Link href="/admin/product-listings" className="font-semibold text-brand-green underline">Show all businesses</Link>
@@ -96,7 +95,7 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
         <Button type="submit"><Search size={16} aria-hidden="true" /> Search</Button>
         <label className="grid gap-1.5 text-sm font-medium">
           Visibility
-          <select className="h-10 rounded-md border bg-background px-3" value={visibility} onChange={event => {
+          <select className="min-h-11 rounded-md border bg-background px-3" value={visibility} onChange={event => {
             setVisibility(event.target.value);
             setPage(1);
           }}>
@@ -110,11 +109,12 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
     <QueueFeedback loading={queue.loading} error={queue.error} retry={queue.reload} />
     {!queue.loading && !queue.error && <section aria-label="Business product listings" className="space-y-3">
       <p role="status" className="text-sm text-muted-foreground">{queue.total} {queue.total === 1 ? 'listing' : 'listings'}</p>
-      {queue.items.length === 0 && <p className="fp-workspace-surface">No listings match these filters.</p>}
-      {queue.items.map(item => <article key={item.id} className="fp-workspace-surface space-y-3">
+      {queue.items.length === 0 && <p className="ws-panel">No listings match these filters.</p>}
+      <div className="ws-listing-grid">
+      {queue.items.map(item => <article key={item.id} className="ws-panel space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-foreground">{item.name}</h2>
+            <h2 className="break-words text-lg font-semibold text-foreground">{item.name}</h2>
             <Link href={`/admin/supplier-applications?business=${encodeURIComponent(item.business.id)}`} className="text-sm font-semibold text-brand-green underline">{item.business.name}</Link>
           </div>
           <Badge variant={item.visibility === 'public' ? 'secondary' : 'outline'}>{visibilityLabels[item.visibility]}</Badge>
@@ -123,9 +123,10 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
         {item.description && <details className="text-sm"><summary className="cursor-pointer font-medium">Description</summary><p className="mt-2 whitespace-pre-wrap text-muted-foreground">{item.description}</p></details>}
         {item.published && <div className="flex flex-wrap gap-2">
           {item.publicUrl && <Button variant="outline" asChild><Link href={item.publicUrl}>View public listing <ArrowUpRight size={16} aria-hidden="true" /></Link></Button>}
-          {item.published && <Button variant="outline" onClick={() => { setWriteError(''); setSelected(item); }} aria-label={`Unpublish ${item.name}`}>Unpublish</Button>}
+          <Button variant="outline" onClick={() => { setWriteError(''); setSelected(item); }} aria-label={`Unpublish ${item.name}`}>Unpublish</Button>
         </div>}
       </article>)}
+      </div>
       {(page > 1 || queue.pages > 1) && <QueuePager page={page} pages={queue.pages} change={setPage} />}
     </section>}
 

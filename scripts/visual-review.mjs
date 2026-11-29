@@ -314,13 +314,17 @@ async function main(){
             assert(login.ok(),'Test account login failed');
             await ready(page,new URL('/dashboard',base).href);
             await page.getByRole('heading',{name:'Business studio',exact:true}).waitFor({timeout:20000});
+            await page.getByRole('progressbar',{name:'Business page setup progress'}).waitFor({timeout:20000});
+            await capture(page,'maker-studio-'+width);
+            await page.getByRole('button',{name:'Add product or gift',exact:true}).click();
+            await page.getByRole('heading',{name:'New product or gift',exact:true}).waitFor();
+            await page.getByRole('button',{name:'Cancel',exact:true}).click();
+            const listingTools = page.getByRole('navigation', { name: 'Publishing tools' });
+            await listingTools.getByRole('button',{name:'Profile',exact:true}).click();
             await page.getByRole('heading',{name:'Public profile'}).waitFor({timeout:20000});
             assert(await page.getByRole('checkbox',{name:'Food hampers',exact:true}).isVisible());
-            assert(await page.getByRole('progressbar',{name:'Business page setup progress'}).isVisible());
             assert(await page.getByLabel('Upload business logo',{exact:true}).isVisible());
             assert(await page.getByLabel('Upload business cover photo',{exact:true}).isVisible());
-            await capture(page,'maker-studio-'+width);
-            const listingTools = page.getByRole('navigation', { name: 'Publishing tools' });
             await listingTools.getByRole('button', { name: 'Products & gifts', exact: true }).click();
             await page.getByRole('heading', { name: 'Products and gifts', exact: true }).waitFor();
             await page.getByRole('button', { name: 'Add product or gift', exact: true }).click();
@@ -379,6 +383,7 @@ async function main(){
         const page=await context.newPage();
         await ready(page,new URL('/admin',base).href);
         await page.getByRole('heading',{name:'FreshPick admin',exact:true}).waitFor({timeout:20000});
+        await page.getByRole('heading',{name:'Needs review',exact:true}).waitFor();
         await page.getByText('Account & delivery health',{exact:true}).waitFor();
         await capture(page,'admin-discovery-overview-390');
         await page.getByRole('button', { name: 'Admin menu', exact: true }).click();
@@ -405,10 +410,17 @@ async function main(){
           const customerLogin = await customer.request.post(new URL('/api/auth/login',base).href,{data:{identifier:'visual-customer@example.invalid',password:process.env.VISUAL_PASSWORD}});
           assert(customerLogin.ok(), 'Customer fixture login failed');
           const member = await customer.newPage();
+          await member.addInitScript(() => {
+            localStorage.setItem('freshpick:saved-maker-picks', JSON.stringify([{href:'/food-atlas/kottu',title:'Saved Kottu',kind:'Dish'}]));
+          });
           await ready(member, new URL('/dashboard',base).href);
           await member.getByRole('heading', { name: 'Your FreshPick account', exact: true }).waitFor();
+          await member.getByRole('link', { name: /Saved Kottu/ }).waitFor();
+          await member.getByRole('link', { name: /Your saved places are ready/ }).waitFor();
+          await member.getByRole('link', { name: /^1 Unread messages$/ }).waitFor();
+          await capture(member,'customer-dashboard-320');
           assert.equal(await member.evaluate(async endpoint => (await fetch(endpoint)).status, listingsEndpoint), 403);
-          await member.getByRole('link', { name: /^Messages/ }).click();
+          await member.getByRole('navigation', { name: 'Account navigation' }).getByRole('link', { name: 'Messages', exact: true }).click();
           await member.getByRole('heading', { name: 'Messages', exact: true }).waitFor();
           await member.getByRole('navigation', { name: 'Account navigation' }).getByRole('link', { name: 'Notifications', exact: true }).click();
           await member.getByRole('heading', { name: 'Notifications', exact: true }).waitFor();

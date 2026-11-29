@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
-import { AccountPage, accountSecondaryButton } from '@/components/account/AccountPage';
+import { AccountPage } from '@/components/account/AccountPage';
 
 const inputClass = 'h-11 rounded-lg border-border bg-background px-4 shadow-none focus-visible:ring-primary/20';
 
@@ -36,7 +36,6 @@ export default function ProfilePage() {
   if (!user) return null;
 
   const role = typeof user.role === 'string' && user.role ? user.role.toLowerCase() : 'customer';
-  const dashboardHref = role === 'admin'||user.secondaryRoles?.includes('admin') ? '/admin' : '/dashboard';
   const status = user as typeof user & { isEmailVerified?: boolean; isPhoneVerified?: boolean };
 
   const resetForm = () => {
@@ -82,13 +81,12 @@ export default function ProfilePage() {
   };
 
   return (
-    <AccountPage title="Account details" description="Manage your login and contact details." action={<Link href={dashboardHref} className={accountSecondaryButton}>Account home <ArrowRight className="h-4 w-4" /></Link>}>
+    <AccountPage title="Account details" description="Manage your login and contact details.">
         <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
-          <form onSubmit={(event) => { event.preventDefault(); void handleSave(); }} className="rounded-lg border border-border bg-background p-6 md:p-8">
+          <form onSubmit={(event) => { event.preventDefault(); void handleSave(); }} className="ws-panel">
             <div className="flex flex-wrap items-start justify-between gap-5 border-b border-border pb-6">
               <div>
-                <p className="text-xs font-bold normal-case text-brand-green">Personal details</p>
-                <h2 className="mt-2 text-xl font-normal text-brand-green">Personal information</h2>
+                <h2 className="ws-panel-title">Personal information</h2>
               </div>
               {!isEditing ? (
                 <button type="button" onClick={() => { resetForm(); setIsEditing(true); }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-border hover:text-brand-green"><Edit3 className="h-3.5 w-3.5" /> Edit details</button>
@@ -115,8 +113,8 @@ export default function ProfilePage() {
           </form>
 
           <aside className="space-y-6">
-            <section className="rounded-lg bg-background p-6 text-foreground">
-              <p className="text-xs font-bold normal-case text-brand-green">Account status</p>
+            <section className="ws-panel ws-panel-tint">
+              <h2 className="ws-panel-title">Account status</h2>
               <div className="mt-5 space-y-4">
                 <StatusRow label="Email" value={user.email ? (status.isEmailVerified ? 'Verified' : 'Verification pending') : 'Not added'} verified={Boolean(status.isEmailVerified)} />
                 <StatusRow label="Phone" value={user.phoneNumber ? (status.isPhoneVerified ? 'Verified' : 'Verification pending') : 'Not added'} verified={Boolean(status.isPhoneVerified)} />
@@ -124,12 +122,8 @@ export default function ProfilePage() {
               </div>
             </section>
 
-            <section className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
-              <AccountLink href="/makers" title="Explore makers" copy="Browse items by town or craft" />
-              
-              <AccountLink href="/profile/messages" title="Messages" copy="Read updates from the FreshPick team" />
-              <AccountLink href="/profile/notifications" title="Notifications" copy="Read FreshPick announcements and account updates" />
-              <AccountLink href="/saved" title="Saved picks" copy="Revisit bookmarked makers and stories" />
+            <section className="ws-panel">
+              <h2 className="ws-panel-title">Security and recovery</h2>
               <AccountLink href="/auth/forgot" title="Password recovery" copy="Request a password reset link" />
             </section>
           </aside>

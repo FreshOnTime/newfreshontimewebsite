@@ -20,8 +20,12 @@ function picks(raw: string): Pick[] {
   } catch { return []; }
 }
 const serverSnapshot = () => '[]';
+
+export function useSavedPicks() {
+  return picks(useSyncExternalStore(subscribe, snapshot, serverSnapshot));
+}
 export function SavePick({ href, title, kind }: Pick) {
-  const saved = picks(useSyncExternalStore(subscribe, snapshot, serverSnapshot)).some(p => p.href === href);
+  const saved = useSavedPicks().some(p => p.href === href);
   const [error, setError] = useState(false);
   function toggle() {
     const current = picks(snapshot());
@@ -34,7 +38,7 @@ export function SavePick({ href, title, kind }: Pick) {
   return <span><button type="button" onClick={toggle} aria-pressed={saved} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"><Bookmark size={16} fill={saved ? 'currentColor' : 'none'}/>{saved ? 'Saved' : 'Save'}</button>{error && <span role="alert"> Browser storage unavailable.</span>}</span>;
 }
 export function SavedPicks() {
-  const entries = picks(useSyncExternalStore(subscribe, snapshot, serverSnapshot));
+  const entries = useSavedPicks();
   return <>
     <PageBand title="Your saved picks." intro="Your own collection of places, dishes, food businesses, products, traditions, events and stories, kept in this browser."/>
     <div className="editorial-wrap py-8">

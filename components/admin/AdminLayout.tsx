@@ -4,8 +4,9 @@ import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { accountLink } from '@/lib/authNavigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { AdminSidebar } from '@/components/admin/AdminSidebar';
+import { AdminSidebar, adminSection } from '@/components/admin/AdminSidebar';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { WorkspaceFrame } from '@/components/workspace/WorkspaceFrame';
 
 export default function AdminLayout({
   children,
@@ -28,9 +29,7 @@ export default function AdminLayout({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
+      <div className="ws-loading" role="status">Opening administration…</div>
     );
   }
 
@@ -39,14 +38,16 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-brand-cream">
-      <AdminSidebar />
-      <div className="lg:pl-64">
-        <AdminHeader />
-        <div className="min-w-0 p-4 sm:p-6 xl:p-9">
-          {children}
-        </div>
-      </div>
-    </div>
+    <WorkspaceFrame
+      home="/admin"
+      label="FreshPick admin"
+      section={adminSection(pathname)}
+      menuLabel="Admin menu"
+      menuTitle="Admin navigation"
+      navigation={dismiss => <AdminSidebar pathname={pathname} onNavigate={dismiss} />}
+      actions={<AdminHeader />}
+    >
+      {children}
+    </WorkspaceFrame>
   );
 }
