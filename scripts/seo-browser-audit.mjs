@@ -5,7 +5,7 @@ import {chromium} from 'playwright';
 const base=process.env.VISUAL_BASE_URL||process.env.BASE_URL||'http://localhost:3000';
 const configuredBase=(process.env.NEXT_PUBLIC_SITE_URL||'https://www.freshpick.lk').replace(/\/+$/,'');
 const canonicalBase=/^https?:\/\/(?:www\.)?freshpick\.lk$/i.test(configuredBase)?'https://www.freshpick.lk':configuredBase;
-const routes=['/','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy'];
+const routes=['/','/discover','/eat-drink','/makers','/food-products','/gifting','/how-it-works','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy'];
 const browser=await chromium.launch({headless:true});
 const report=[];
 try{
@@ -43,6 +43,9 @@ try{
     await identity.waitFor({ state: 'visible' });
     check('homepage identity section', await identity.count() === 1);check('explicit discovery model', /independent food discovery platform/i.test(await page.locator('[aria-labelledby="freshpick-discovery-title"]').innerText()));
    }
+   if(['/discover','/eat-drink','/makers','/food-products','/gifting'].includes(path)){check('answer-ready discovery',await page.locator('#discovery-next-steps').count()===1);check('related discovery links',await page.getByRole('navigation',{name:'Related food discoveries'}).getByRole('link').count()>=3);}
+   if(path==='/how-it-works')check('clear delivery distinction',await page.getByRole('heading',{name:'Is FreshPick a grocery delivery service?',exact:true}).count()===1);
+   const primary=await page.locator('main .fp26-action:visible,main .fp26-search button:visible,main .fp-contact-submit:visible').evaluateAll(els=>els.map(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})));check('primary action palette',primary.every(v=>v.bg==='rgb(169, 219, 118)'&&v.fg==='rgb(32, 46, 40)'));
    check('description',data.description?.trim());
    // The origin with or without a final slash denotes the same homepage URL.
    const expectedCanonical=canonicalBase+path;
