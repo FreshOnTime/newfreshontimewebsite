@@ -6,7 +6,7 @@ References: the supplied Noma editorial spread; https://noma.dk/ (food narrative
 
 Tokens: existing Instrument Serif font at 400 for editorial titles; system sans for UI; neutral paper, deep green, existing amber accent; 1320px content grid; 44px+ primary controls; restrained rules and 3–4px radii. No false popularity indicators or fictional businesses. Imagery is existing editorial imagery, not photographs of named imported businesses.
 
-Templates: asymmetrical homepage lead story, compact searchable discovery with pagination of all search groups and real product cards, filterable journal, readable article, independent business detail, two-path business onboarding, food calculators, shared supporting-page masthead. Existing maker publishing, save, contact, authentication and admin flows retained. Public pages using legacy shared components inherit publication tokens; this is not an individual rewrite of every historical or redirected route.
+Templates: asymmetrical homepage lead story, compact searchable discovery with pagination of all search groups and real product cards, filterable journal, readable article, independent business detail, two-path business onboarding, shared supporting-page masthead. Existing maker publishing, save, contact, authentication and admin flows retained. Public pages using legacy shared components inherit publication tokens; this is not an individual rewrite of every historical or redirected route.
 
 Data: P2021 in the earlier preview was a missing discovery_prospects table. No database credentials or production schema changes are made here. Apply the existing migration and seed to the appropriate database, then review prospects. Do not approve solely to fill a design.
 

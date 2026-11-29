@@ -58,7 +58,7 @@
  .freshpick-market>main[data-publication=true] .fp26-sectionhead h2{min-width:0;font-size:var(--fp-h2);overflow-wrap:anywhere}
  .fp26-sectionhead .fp26-textlink{flex-shrink:0;font-size:.8rem;min-height:44px;align-items:center;margin:0}
  .fp26-guide-section{margin-bottom:var(--fp-section)}
- .freshpick-market>main[data-publication=true] :is(.fp-curated-feature,.fp26-editorial-grid,.fp26-guidecompact,.fp26-resultgrid,.fp26-profilegrid,.fp26-business-grid,.fp26-steps,.fp-business-hero,.fp-business-preview,.fp26-tools){grid-template-columns:minmax(0,1fr);gap:1rem}
+ .freshpick-market>main[data-publication=true] :is(.fp-curated-feature,.fp26-editorial-grid,.fp26-guidecompact,.fp26-resultgrid,.fp26-profilegrid,.fp26-business-grid,.fp26-steps,.fp-business-hero,.fp-business-preview){grid-template-columns:minmax(0,1fr);gap:1rem}
  .freshpick-market>main[data-publication=true] .fp-curated-lead h3{font-size:var(--fp-h2)}
  .fp-curated-lead-photo{aspect-ratio:16/10}
  .fp-curated-list{grid-template-columns:minmax(0,1fr)}

@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
       { source: '/categories/:path*', destination: '/makers', permanent: false },
       { source: '/collections/:path*', destination: '/makers', permanent: false },
       { source: '/search', destination: '/makers', permanent: false },
+      { source: '/food-tools', destination: '/guides', permanent: true },
       { source: '/diaspora', destination: '/makers', permanent: false },
       { source: '/deals', destination: '/makers', permanent: false },
       { source: '/subscriptions', destination: '/makers', permanent: false },

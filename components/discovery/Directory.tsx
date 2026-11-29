@@ -5,7 +5,7 @@ import {DepartmentNav} from './DepartmentMenu';
 import type { Prisma } from '@prisma/client';
 import {businessSpecialties,specialtyLabels,specialtyLabel,giftSpecialties,matchSpecialties} from '@/lib/businessSpecialties';
 import {ArrowUpRight,Search,MapPin,ArrowLeft,ArrowRight} from 'lucide-react';
-import {EditorialHeader,GuideShelf,SectionHeading,DirectoryTools} from './Editorial';
+import {EditorialHeader,GuideShelf,SectionHeading} from './Editorial';
 import {listProspects,searchText,pageNumber,publicLink,type DiscoveryMode,type PublicProspect} from '@/lib/discovery';
 import {businessTypes,businessTypeLabels,businessTypeLabel,diningBusinessTypes,venueOnlyTypes,isVenueOnly,type BusinessType} from '@/lib/businessTypes';
 import {publicItemSelect} from '@/lib/makerQueries';
@@ -91,6 +91,6 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  {!department&&(mode==='all'||mode==='dining')&&!filtered&&<OccasionShelf/>}
  {(page>1||more)&&<nav className="fp26-pagination" aria-label="Result pages">{page>1&&<Link href={href({page:String(page-1)})}><ArrowLeft size={16}/> Previous</Link>}<span>Page {page}</span>{more&&<Link href={href({page:String(page+1)})}>Next <ArrowRight size={16}/></Link>}</nav>}
  
- {page===1&&<><GuideShelf slugs={mode==='dining'?['a-table-for-two','the-bread-window']:settings.guide} heading="Useful reads" compact/><section className="fp26-guide-section"><SectionHeading title="Helpful food tools"/><DirectoryTools mode={mode}/></section></>}
+ {page===1&&<GuideShelf slugs={mode==='dining'?['a-table-for-two','the-bread-window']:settings.guide} heading="Useful reads" compact/>}
  </div>;
 }
