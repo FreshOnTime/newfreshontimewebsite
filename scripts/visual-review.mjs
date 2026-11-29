@@ -382,10 +382,10 @@ async function main(){
           assert.equal((await customer.request.get(listingsEndpoint)).status(), 401);
           const customerLogin = await customer.request.post(new URL('/api/auth/login',base).href,{data:{identifier:'visual-customer@example.invalid',password:process.env.VISUAL_PASSWORD}});
           assert(customerLogin.ok(), 'Customer fixture login failed');
-          assert.equal((await customer.request.get(listingsEndpoint)).status(), 403);
           const member = await customer.newPage();
           await ready(member, new URL('/dashboard',base).href);
           await member.getByRole('heading', { name: 'Your FreshPick account', exact: true }).waitFor();
+          assert.equal(await member.evaluate(async endpoint => (await fetch(endpoint)).status, listingsEndpoint), 403);
           await member.getByRole('link', { name: /^Messages/ }).click();
           await member.getByRole('heading', { name: 'Messages', exact: true }).waitFor();
           await member.getByRole('navigation', { name: 'Account navigation' }).getByRole('link', { name: 'Notifications', exact: true }).click();
