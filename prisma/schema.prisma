@@ -819,6 +819,7 @@ model Subscriber {
   isActive       Boolean          @default(true)
   unsubscribedAt DateTime?
   unsubscribeVersion Int @default(0)
+  newsletterConfirmedAt DateTime?
 
   @@index([isActive])
   @@map("subscribers")
@@ -1134,4 +1135,46 @@ model LiveVendor {
   updatedAt DateTime @updatedAt
   @@index([approval, servingUntil])
   @@map("live_vendors")
+}
+
+model NewsletterConfirmation {
+  email String @id
+  tokenHash String @unique
+  source SubscriberSource
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@map("newsletter_confirmations")
+}
+
+model NewsletterEdition {
+  id String @id @default(uuid())
+  subject String
+  title String
+  preheader String
+  intro String
+  blocks Json
+  status String @default("draft")
+  createdBy String
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  queuedAt DateTime?
+  deliveries NewsletterDelivery[]
+  @@index([status, createdAt])
+  @@map("newsletter_editions")
+}
+
+model NewsletterDelivery {
+  id String @id @default(uuid())
+  editionId String
+  edition NewsletterEdition @relation(fields:[editionId], references:[id], onDelete: Restrict)
+  subscriberId String
+  subscriptionVersion Int
+  status String @default("pending")
+  providerId String?
+  attemptedAt DateTime?
+  sentAt DateTime?
+  createdAt DateTime @default(now())
+  @@unique([editionId, subscriberId])
+  @@index([editionId, status])
+  @@map("newsletter_deliveries")
 }

@@ -1,11 +1,12 @@
 import Link from "next/link";
+import NewsletterSignup from "@/components/newsletter/NewsletterSignup";
 import Wordmark from "@/components/brand/Wordmark";
 import { SOCIAL_LINKS } from "@/lib/config/site";
 import { SOCIAL_LABELS,type SocialPlatform } from "@/lib/socialProfiles";
 
 const groups = [
   { title: 'Explore', links: [['Explore','/discover'],['Explore by country','/countries'],['Food departments','/explore'],['Food in Colombo','/locations/colombo'],['Food & brands','/makers'],['Dining','/eat-drink'],['FreshPick Live','/live'],['Food Atlas','/food-atlas'],['Food traditions','/traditions'],['Food guides','/guides'],['Food events & experiences','/experiences'],['Products','/food-products'],['Food gifts','/gifting'],['Journal','/stories']] },
-  { title: 'FreshPick', links: [['About FreshPick','/about'],['Editorial policy','/editorial-policy'],['How it works','/how-it-works'],['Editorial archive','/blog']] },
+  { title: 'FreshPick', links: [['About FreshPick','/about'],['Editorial policy','/editorial-policy'],['How it works','/how-it-works'],['Editorial archive','/blog'],['Newsletter','/newsletter']] },
   { title: 'For businesses', links: [['For businesses','/for-businesses'],['List your business','/join'],['Business studio','/dashboard'],['Listing corrections','/contact']] },
   { title: 'Here to help', links: [['Help','/help'],['Account','/profile'],['Contact','/contact']] },
 ];
@@ -14,6 +15,7 @@ export function Footer() {
   return (
     <footer className="heritage-footer mt-8 bg-brand-green-deep text-white">
       <div className="editorial-wrap">
+        <section className="grid gap-6 border-b border-white/20 py-10 md:grid-cols-2 md:items-center"><div><p className="text-xs uppercase tracking-widest text-[#A9DB76]">The Good Food Edit</p><h2 className="mt-2 text-3xl text-white">A little more to discover.</h2><p className="mt-3 max-w-md text-sm leading-6 text-white/90">A weekly selection of Sri Lankan food stories, local businesses and practical insights.</p><Link className="mt-3 inline-block text-sm text-white underline underline-offset-4" href="/newsletter">Explore our newsletter</Link></div><NewsletterSignup source="footer"/></section>
         <div className="grid gap-8 py-10 lg:grid-cols-[1fr_3fr] md:py-12">
           <div><p className="max-w-xs text-sm leading-7 text-white/85">An independent food discovery platform, starting in Sri Lanka.</p><p className="mt-1 max-w-xs text-xs leading-6 text-white/85">Discover food and connect directly with the business.</p></div>
           <div className="fp-footer-links grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-5">{groups.map(group => <nav key={group.title} aria-label={`Footer ${group.title}`} className={group.title==='Explore'?'col-span-2':undefined}><h3 className="mb-4 text-[11px] font-medium uppercase tracking-[0.12em] text-white/85">{group.title}</h3><ul className={group.title==='Explore'?'fp-footer-explore-list':undefined}>{group.links.map(([name,href]) => <li key={href}><Link href={href} className="inline-flex min-h-10 items-center text-[13px] font-normal leading-6 text-white/90 hover:underline underline-offset-4">{name}</Link></li>)}</ul></nav>)}</div>
