@@ -1,0 +1,22 @@
+import {NextResponse} from 'next/server';
+import {createHash} from 'node:crypto';
+import {z} from 'zod';
+import prisma from '@/lib/prisma';
+const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'no-store'}});
+export async function POST(request:Request){
+ const parsed=z.object({token:z.string().regex(/^[A-Za-z0-9_-]{43}$/)}).strict().safeParse(await request.json().catch(()=>null));if(!parsed.success)return reply({error:'Invalid confirmation link.'},400);
+ const tokenHash=createHash('sha256').update(parsed.data.token).digest('hex');
+ try{
+  const confirmed=await prisma.$transaction(async tx=>{
+   const row=await tx.newsletterConfirmation.findUnique({where:{tokenHash}});
+   if(!row||row.expiresAt<=new Date())return false;
+   const consumed=await tx.newsletterConfirmation.deleteMany({where:{tokenHash,expiresAt:{gt:new Date()}}});if(!consumed.count)return false;
+   const existing=await tx.subscriber.findUnique({where:{email:row.email}});
+   const now=new Date();
+   if(existing)await tx.subscriber.update({where:{id:existing.id},data:{isActive:true,newsletterConfirmedAt:now,subscribedAt:now,unsubscribedAt:null,source:row.source,...(!existing.isActive?{unsubscribeVersion:{increment:1}}:{})}});
+   else await tx.subscriber.create({data:{email:row.email,source:row.source,newsletterConfirmedAt:now}});
+   return true;
+  },{isolationLevel:'Serializable'});
+  return confirmed?reply({ok:true,message:'You are subscribed to The Good Food Edit.'}):reply({error:'This confirmation link expired or was already used.'},410);
+ }catch{return reply({error:'Unable to confirm subscription. Please retry.'},503);}
+}
