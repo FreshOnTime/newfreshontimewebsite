@@ -44,7 +44,7 @@ export default async function BlogPage() {
         "@id": absoluteUrl("/blog#blog"),
         name: "The FreshPick Journal",
         url: absoluteUrl("/blog"),
-        description: "Practical grocery guides, Sri Lankan pantry ideas, everyday food planning and market stories from FreshPick.",
+        description: "Sri Lankan food discovery guides, ingredient stories, food culture and independent editorial articles from FreshPick.",
         publisher: { "@id": absoluteUrl("/#organization") },
         inLanguage: "en-LK",
       }} />
@@ -111,7 +111,7 @@ export default async function BlogPage() {
         <JsonLd data={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "FreshPick grocery guides",
+          name: "FreshPick food discovery guides",
           itemListElement: fallbackGuides.map((guide, index) => ({
             "@type": "ListItem",
             position: index + 1,
