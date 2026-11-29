@@ -26,6 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: discovery-ingestion
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - name: Run reviewed sources and submit candidates
@@ -36,6 +39,20 @@ jobs:
           FRESHPICK_DISCOVERY_INGEST_SECRET: ${{ secrets.FRESHPICK_DISCOVERY_INGEST_SECRET }}
         run: |
           umask 077
-          trap 'rm -f "$RUNNER_TEMP/discovery-sources.json" "$RUNNER_TEMP/discovery-result.json"' EXIT
           printf '%s' "$DISCOVERY_SOURCES_JSON" > "$RUNNER_TEMP/discovery-sources.json"
           python3 tools/discovery-engine/runner.py --sources "$RUNNER_TEMP/discovery-sources.json" --output "$RUNNER_TEMP/discovery-result.json" --publish
+      - name: Configure private archive role
+        if: vars.DISCOVERY_ARCHIVE_BUCKET != '' && vars.DISCOVERY_ARCHIVE_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DISCOVERY_ARCHIVE_ROLE_ARN }}
+          aws-region: ${{ vars.DISCOVERY_ARCHIVE_REGION }}
+      - name: Archive structured records privately
+        if: vars.DISCOVERY_ARCHIVE_BUCKET != '' && vars.DISCOVERY_ARCHIVE_ROLE_ARN != ''
+        env:
+          ARCHIVE_BUCKET: ${{ vars.DISCOVERY_ARCHIVE_BUCKET }}
+        run: |
+          aws s3 cp "$RUNNER_TEMP/discovery-result.json" "s3://$ARCHIVE_BUCKET/discovery/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" --sse AES256 --only-show-errors
+      - name: Remove local source and result files
+        if: always()
+        run: rm -f "$RUNNER_TEMP/discovery-sources.json" "$RUNNER_TEMP/discovery-result.json"
