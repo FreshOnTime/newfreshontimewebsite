@@ -3,6 +3,8 @@ import {EditorialHeader,SectionHeading} from '@/components/discovery/Editorial';
 import {pageMetadata} from '@/lib/seo';
 export const metadata=pageMetadata({title:'How FreshPick works',description:'Learn how to discover Sri Lankan food, save your favourite places and contact businesses directly, or create a public business profile.',path:'/how-it-works'});
 const answers = [
+ ['Is FreshPick a grocery delivery service?', 'No. FreshPick is an independent food discovery and publishing platform for Sri Lanka. Browse food businesses, dishes, products and guides, then contact the business directly. FreshPick does not sell groceries, take orders or deliver food.', '/about', 'About FreshPick'],
+ ['Where is FreshPick available?', 'Sri Lanka is the first active market. Coverage varies by town and category as new businesses and editorial references are added. Other countries are not yet active directories.', '/countries', 'Current country coverage'],
  ['What can I discover on FreshPick?', 'Restaurants, cafés, food makers, products, local dishes, food traditions, guides and experiences across Sri Lanka.', '/discover', 'Explore food and businesses'],
  ['Can I order food or book a table through FreshPick?', 'FreshPick is a discovery platform. Confirm prices, availability, reservations, payments and fulfilment directly with the business.', '/eat-drink', 'Explore dining profiles'],
  ['How do I find a mobile food vendor?', 'FreshPick Live displays time-limited, business-reported serving stops. Check the published information and confirm availability with the vendor before travelling.', '/live', 'Explore FreshPick Live'],
