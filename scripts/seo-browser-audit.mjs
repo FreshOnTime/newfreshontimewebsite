@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {chromium} from 'playwright';
 const base=process.env.VISUAL_BASE_URL||process.env.BASE_URL||'http://localhost:3000';
-const canonicalBase=(process.env.NEXT_PUBLIC_SITE_URL||'https://freshpick.lk').replace(/\/+$/,'');
+const configuredBase=(process.env.NEXT_PUBLIC_SITE_URL||'https://www.freshpick.lk').replace(/\/+$/,'');
+const canonicalBase=/^https?:\/\/(?:www\.)?freshpick\.lk$/i.test(configuredBase)?'https://www.freshpick.lk':configuredBase;
 const routes=['/','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy'];
 const browser=await chromium.launch({headless:true});
 const report=[];
@@ -12,7 +13,7 @@ try{
  const sitemap=await page.request.get(new URL('/sitemap.xml',base).href);assert.equal(sitemap.status(),200);
  const xml=await sitemap.text();
  const urls=await page.evaluate(text=>[...new DOMParser().parseFromString(text,'application/xml').getElementsByTagName('loc')].map(n=>n.textContent),xml);
- assert(urls.length>0,'Empty sitemap');assert.equal(new Set(urls).size,urls.length,'Duplicate sitemap URLs');
+ assert(urls.length>0,'Empty sitemap');assert(urls.every(u=>new URL(u).origin===canonicalBase),'Mixed canonical hosts in sitemap');assert.equal(new Set(urls).size,urls.length,'Duplicate sitemap URLs');
  assert(!urls.some(u=>/\/(admin|dashboard|api|auth|profile|refund)(\/|$)/.test(new URL(u).pathname)),'Private or legacy URLs in sitemap');
  assert(!urls.some(url => new URL(url).pathname === '/food-tools'), 'Retired food tools page is in the sitemap');
  const retiredTools = await page.request.get(new URL('/food-tools', base).href, { maxRedirects: 0 });
@@ -33,7 +34,7 @@ try{
     check('discovery identity', /food discovery/i.test(data.title) && /food events/i.test(data.description || ''));
     const identity = page.getByRole('heading', { name: 'What is FreshPick?', exact: true });
     await identity.waitFor({ state: 'visible' });
-    check('homepage identity section', await identity.count() === 1);
+    check('homepage identity section', await identity.count() === 1);check('explicit discovery model', /independent food discovery platform/i.test(await page.locator('[aria-labelledby="freshpick-discovery-title"]').innerText()));
    }
    check('description',data.description?.trim());
    // The origin with or without a final slash denotes the same homepage URL.
