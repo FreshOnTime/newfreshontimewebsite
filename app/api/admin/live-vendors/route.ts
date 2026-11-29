@@ -1,3 +1,4 @@
+import {eligibleLiveSupplier} from '@/lib/liveVendorService';
 import {z} from 'zod';
 import prisma from '@/lib/prisma';
 import {requireAdminSimple,validateOrigin} from '@/lib/middleware/adminAuth';
@@ -14,6 +15,6 @@ export const PATCH=requireAdminSimple(async request=>{
  if(!validateOrigin(request))return reply({error:'Invalid request origin'},403);
  const p=schema.safeParse(await request.json().catch(()=>null));if(!p.success)return reply({error:p.error.issues[0].message},400);const v=p.data;
  if(v.decision==='approved'&&!v.confirmed)return reply({error:'Confirm the mobile vendor and public serving-location consent.'},400);
- const result=await prisma.liveVendor.updateMany({where:{supplierId:v.supplierId,updatedAt:new Date(v.version),...(v.decision==='approved'?{supplier:{status:'active',applicationStatus:'approved',makerPublished:true,makerHandle:{not:null},makerWhatsApp:{not:null},products:{some:{role:'supplier',isBanned:false}}}}:{})},data:{...clearedStop,approval:v.decision,reviewNotes:v.notes,reviewedBy:request.user!.userId,reviewedAt:new Date()}});
+ const result=await prisma.liveVendor.updateMany({where:{supplierId:v.supplierId,updatedAt:new Date(v.version),...(v.decision==='approved'?{supplier:eligibleLiveSupplier}:{})},data:{...clearedStop,approval:v.decision,reviewNotes:v.notes,reviewedBy:request.user!.userId,reviewedAt:new Date()}});
  return result.count?reply({ok:true}):reply({error:'Entry changed or profile is ineligible. Refresh and review.'},409);
 });

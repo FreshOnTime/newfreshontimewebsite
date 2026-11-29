@@ -9,6 +9,7 @@ import SpecialtyPicker from './SpecialtyPicker';
 import ArticleEditor from './ArticleEditor';
 import MediaField from './MediaField';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
+import {resolveMakerContacts} from '@/lib/makerContacts';
 import {businessSetup} from '@/lib/businessPresentation';
 import {businessArticleTopics} from '@/lib/businessSpecialties';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
@@ -26,13 +27,13 @@ type Profile = {
 };
 type OfferingFields = { id: string; name: string; description: string | null; price: string | null; image: string | null };
 type Item = OfferingFields & {
-  slug: string; kind: string; madeToOrder: boolean; published: boolean; updatedAt: string;
+  slug: string; kind: string; madeToOrder: boolean; published: boolean; updatedAt: string; moderationBlocked?:boolean;
   contactWhatsApp?:string|null;contactEmail?:string|null;contactPhone?:string|null;contactWebsite?:string|null;purchaseUrl?:string|null;
   batches: { id: string; readyAt: string; cutoff: string; soldOut: boolean }[];
 };
 type Story = {
   id: string; slug: string; title: string; excerpt: string; content: string; category?:string|null; featuredImage?:unknown;
-  published: boolean; makerItems: { itemId: string }[];
+  published: boolean; updatedAt:string; makerItems: { itemId: string }[];
 };
 type Studio = { supplier: Profile; items: Item[]; stories: Story[] };
 const fields = 'block min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-normal';
@@ -60,9 +61,12 @@ export default function MakerStudio({ businessName }: { businessName: string | n
   const [needsReload, setNeedsReload] = useState(false);
   const [itemEdit, setItemEdit] = useState<string | null>(null);
   const itemEditorHeading = useRef<HTMLHeadingElement>(null);
+  const [itemPage,setItemPage]=useState(1),[storyPage,setStoryPage]=useState(1);
   const [tab, setTab] = useState('Overview');
   const [storyEdit, setStoryEdit] = useState('');
   const [editorVersion,setEditorVersion]=useState(0);
+  const itemRequest=useRef<string|null>(null),storyRequest=useRef<string|null>(null);
+  const saving=useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -82,6 +86,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
   }, [itemEdit, tab]);
 
   async function save(build: () => object | Promise<object>, message: string, onSaved?: () => void) {
+    if(saving.current)return;saving.current=true;
     setBusy(true);
     setNotice(undefined);
     try {
@@ -91,7 +96,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
       });
       const result = await response.json();
       if (!response.ok) {
-        if (response.status === 409 && 'action' in body && body.action === 'item') setNeedsReload(true);
+        if (response.status === 409 && 'action' in body && (body.action === 'item'||body.action==='story')) setNeedsReload(true);
         throw new Error(result.error || 'Unable to save your changes.');
       }
       onSaved?.();
@@ -105,7 +110,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : 'Unable to save your changes.', error: true });
     } finally {
-      setBusy(false);
+      saving.current=false;setBusy(false);
     }
   }
 
@@ -122,13 +127,15 @@ export default function MakerStudio({ businessName }: { businessName: string | n
 
   const { supplier, items, stories } = studio;
   const venue = isVenueOnly(supplier.businessType);
-  const publicPage = supplier.makerPublished && !!supplier.makerHandle && !!supplier.makerWhatsApp;
+  const publicPage = supplier.makerPublished && !!supplier.makerHandle && Object.values(resolveMakerContacts(supplier)).some(Boolean);
   const item = items.find(entry => entry.id === itemEdit);
   const story = stories.find(entry => entry.id === storyEdit);
   const source = item;
   const sourceImage = makerImageSrc(source?.image ?? null);
   const openItems = items.filter(entry => entry.published);
   const profilePath = `/makers/${supplier.makerHandle}`;
+  const visibleItems=items.slice((Math.min(itemPage,Math.max(1,Math.ceil(items.length/20)))-1)*20,Math.min(itemPage,Math.max(1,Math.ceil(items.length/20)))*20);
+  const visibleStories=stories.slice((Math.min(storyPage,Math.max(1,Math.ceil(stories.length/20)))-1)*20,Math.min(storyPage,Math.max(1,Math.ceil(stories.length/20)))*20);
   const publicStories=stories.filter(entry=>entry.published).length;
   const setup=businessSetup(supplier,openItems.length,publicStories);
   const completed=setup.filter(step=>step.complete).length;
@@ -161,12 +168,12 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         image = result.data.url;
       }
       return {
-        action: 'item', id: item?.id, updatedAt: item?.updatedAt, name: form.get('name'), description: form.get('description'),
+        action: 'item', requestId:item?undefined:(itemRequest.current??=crypto.randomUUID()), id: item?.id, updatedAt: item?.updatedAt, name: form.get('name'), description: form.get('description'),
         kind: form.get('kind'), price: form.get('price') ? Number(form.get('price')) : null, image,
         contactWhatsApp:form.get('contactWhatsApp'),contactEmail:form.get('contactEmail'),contactPhone:form.get('contactPhone'),contactWebsite:form.get('contactWebsite'),purchaseUrl:form.get('purchaseUrl'),
         madeToOrder: form.has('madeToOrder'), published: form.has('published'),
       };
-    }, 'Item saved.', () => { element.reset(); setItemEdit(null); });
+    }, 'Item saved.', () => { itemRequest.current=null;element.reset(); setItemEdit(null); });
   }
 
   function submitBatch(event: FormEvent<HTMLFormElement>) {
@@ -191,9 +198,9 @@ export default function MakerStudio({ businessName }: { businessName: string | n
       const cover=await uploadedMedia(form,'articleCover',previous?.url);
       return {
       featuredImage:cover?{url:cover,alt}:null,
-      action: 'story', id: story?.id, category:form.get('category')||null, title: form.get('title'), excerpt: form.get('excerpt'),
+      action: 'story', requestId:story?undefined:(storyRequest.current??=crypto.randomUUID()),updatedAt:story?.updatedAt,id: story?.id, category:form.get('category')||null, title: form.get('title'), excerpt: form.get('excerpt'),
       content: form.get('content'), itemIds: form.getAll('itemIds'), published: form.has('published'),
-    }; }, 'Story saved.', () => { element.reset(); setStoryEdit(''); setEditorVersion(v=>v+1); });
+    }; }, 'Story saved.', () => { storyRequest.current=null;element.reset(); setStoryEdit(''); setEditorVersion(v=>v+1); });
   }
 
   const tabs = [
@@ -286,9 +293,9 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         <label className={label}>Town
           <input name="town" className={fields} defaultValue={supplier.makerTown || ''} required minLength={2} maxLength={100} />
         </label>
-        <label className={label}>Public WhatsApp number
-          <input type="tel" name="phone" className={fields} defaultValue={supplier.makerWhatsApp || ''} required maxLength={32} />
-          <span className="text-xs font-normal text-muted-foreground">Customers will see this number when they open WhatsApp.</span>
+        <label className={label}>Public WhatsApp number (optional)
+          <input type="tel" name="phone" className={fields} defaultValue={supplier.makerWhatsApp || ''} maxLength={32} />
+          <span className="text-xs font-normal text-muted-foreground">Add at least one public contact method before publishing. WhatsApp is optional.</span>
         </label>
         <label className={label}>How customers visit or enquire
           <select name="fulfilment" className={fields} defaultValue={supplier.makerFulfilment || 'Pickup'}>
@@ -311,6 +318,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         <label className="flex items-center gap-2 text-sm md:col-span-2">
           <input name="published" type="checkbox" defaultChecked={supplier.makerPublished} /> Make my profile, published offerings and articles public
         </label>
+        <details className="md:col-span-2 rounded-lg border p-4"><summary className="cursor-pointer font-semibold">Preview saved profile</summary><p className="text-xs text-muted-foreground">This private preview reflects your last saved details.</p><h3 className="mt-3 text-xl font-semibold">{businessName}</h3><p>{supplier.makerTown||'Town not set'}</p><p className="whitespace-pre-wrap">{supplier.makerBio||'No description yet'}</p><p className="text-sm">{Object.values(resolveMakerContacts(supplier)).some(Boolean)?'Public contact added':'No public contact yet'}</p></details>
         <div><button disabled={busy} className={primary}>Save profile</button></div>
       </form>
     </section>
@@ -324,16 +332,17 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           </button>
         </div>
         {items.length === 0 && <p className="text-sm text-muted-foreground">You haven’t added any listings yet.</p>}
-        {items.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
+        {visibleItems.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
           <div className="min-w-0">
             <p className="break-words font-semibold">{entry.name}</p>
-            <span className={`ws-pill mt-1 ${entry.published && publicPage ? '' : 'ws-pill-quiet'}`}>{!entry.published ? 'Unpublished' : publicPage ? 'Public' : 'Business page is private'}</span>
+            <span className={`ws-pill mt-1 ${entry.published && publicPage ? '' : 'ws-pill-quiet'}`}>{entry.moderationBlocked?'Restricted by FreshPick':!entry.published ? 'Unpublished' : publicPage ? 'Public' : 'Business page is private'}</span>
           </div>
           <div className="flex items-center gap-4">
             {entry.published && publicPage && <Link href={makerItemPath(supplier.makerHandle, entry.slug)} className={plain}>View public listing</Link>}
             <button type="button" disabled={busy} onClick={() => setItemEdit(entry.id)} className={`min-h-11 ${plain}`}>Edit<span className="sr-only"> {entry.name}</span></button>
           </div>
         </div>)}
+        {items.length>20&&<nav aria-label="Listing pages" className="flex gap-3 items-center"><button type="button" disabled={itemPage<=1} onClick={()=>setItemPage(p=>p-1)}>Previous</button><span>Page {Math.min(itemPage,Math.ceil(items.length/20))} of {Math.ceil(items.length/20)}</span><button type="button" disabled={itemPage>=Math.ceil(items.length/20)} onClick={()=>setItemPage(p=>p+1)}>Next</button></nav>}
         {(itemEdit === 'new' || item) && <div className="space-y-4 border-t border-border pt-5">
           <h3 ref={itemEditorHeading} tabIndex={-1} className={heading}>{item ? `Edit ${item.name}` : venue ? 'New menu item or gift' : 'New product or gift'}</h3>
           <form key={itemEdit} onSubmit={submitItem} className="grid gap-4 md:grid-cols-2">
@@ -348,7 +357,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           <label className={label}>Photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className={fields} /></label>
           {sourceImage && <label className="flex items-center gap-2 text-sm md:col-span-2"><input name="removeImage" type="checkbox" /> Remove current photo</label>}
           <label className="flex items-center gap-2 text-sm"><input name="madeToOrder" type="checkbox" defaultChecked={item?.madeToOrder ?? false} /> Accept enquiries any time (made to order)</label>
-          <label className="flex items-center gap-2 text-sm"><input name="published" type="checkbox" defaultChecked={item?.published ?? true} /> Publish item</label>
+          <label className="flex items-center gap-2 text-sm"><input name="published" type="checkbox" disabled={item?.moderationBlocked} defaultChecked={item?.published ?? false} /> Publish item</label>
           <fieldset className="md:col-span-2 grid gap-4 md:grid-cols-2 rounded-xl border border-border p-4">
             <legend className="px-2 font-semibold">Customer enquiries and purchase links</legend>
             <p className="md:col-span-2 text-xs text-muted-foreground">Leave a contact field blank to use your public business profile details. Enter a different value only if this offering needs its own contact. These details are public when the offering is published.</p>
@@ -360,7 +369,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           </fieldset>
           <div className="flex items-center gap-4 md:col-span-2">
             <button disabled={busy || needsReload} className={primary}>Save item</button>
-            <button type="button" disabled={busy} onClick={() => setItemEdit(null)} className={plain}>Cancel</button>
+            <button type="button" disabled={busy} onClick={() => {itemRequest.current=null;setItemEdit(null)}} className={plain}>Cancel</button>
           </div>
           </form>
         </div>}
@@ -403,10 +412,11 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           <label className="flex items-center gap-2 text-sm"><input name="published" type="checkbox" defaultChecked={story?.published ?? false} /> Publish article in the journal</label>
           <div className="flex items-center gap-4">
             <button disabled={busy} className={primary}>Save article</button>
-            {story && <button type="button" disabled={busy} onClick={() => setStoryEdit('')} className={plain}>Cancel edit</button>}
+            {story && <button type="button" disabled={busy} onClick={() => {storyRequest.current=null;setStoryEdit('')}} className={plain}>Cancel edit</button>}
           </div>
         </form>
-        {stories.map(entry => <div key={entry.id} className="flex flex-wrap justify-between gap-3 border-t border-border pt-3 text-sm">
+        {stories.length>20&&<nav aria-label="Article pages" className="flex gap-3 items-center"><button type="button" disabled={storyPage<=1} onClick={()=>setStoryPage(p=>p-1)}>Previous</button><span>Page {Math.min(storyPage,Math.ceil(stories.length/20))} of {Math.ceil(stories.length/20)}</span><button type="button" disabled={storyPage>=Math.ceil(stories.length/20)} onClick={()=>setStoryPage(p=>p+1)}>Next</button></nav>}
+        {visibleStories.map(entry => <div key={entry.id} className="flex flex-wrap justify-between gap-3 border-t border-border pt-3 text-sm">
           <span>{entry.title}{entry.category?' · '+entry.category:''} · {entry.published ? 'Published' : 'Draft'}</span>
           <div className="flex gap-4">
             {entry.published && supplier.makerPublished && <Link href={`${profilePath}/stories/${entry.slug}`} className={plain}>View</Link>}

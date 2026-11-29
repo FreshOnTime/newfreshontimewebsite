@@ -3,6 +3,7 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { adminDataError } from '@/lib/adminApiErrors';
 import { requireAdminSimple, validateOrigin } from '@/lib/middleware/adminAuth';
+import { resolveMakerContacts } from '@/lib/makerContacts';
 import { makerItemPath, publicMakerWhere } from '@/lib/makers';
 
 const filters = z.object({
@@ -15,6 +16,7 @@ const filters = z.object({
 const unpublish = z.object({
   id: z.string().min(1).max(128),
   updatedAt: z.string().datetime(),
+  action:z.enum(['restrict','restore']).default('restrict'),
 });
 
 const headers = { 'Cache-Control': 'private, no-store' };
@@ -45,10 +47,10 @@ export const GET = requireAdminSimple(async request => {
         take: pageSize,
         select: {
           id: true, name: true, slug: true, kind: true, description: true, price: true,
-          published: true, updatedAt: true,
+          published: true, moderationBlocked:true, updatedAt: true,
           supplier: { select: {
             id: true, name: true, makerHandle: true, makerPublished: true,
-            makerWhatsApp: true, status: true, applicationStatus: true,
+            makerWhatsApp: true, businessPublicPhone:true,businessPublicEmail:true,businessWebsite:true,businessInstagram:true,businessFacebook:true,businessTikTok:true,status: true, applicationStatus: true,
           } },
         },
       }),
@@ -59,7 +61,7 @@ export const GET = requireAdminSimple(async request => {
       items: items.map(({ supplier, slug, ...item }) => {
         const publicPage = supplier.status === publicMakerWhere.status &&
           supplier.applicationStatus === publicMakerWhere.applicationStatus &&
-          supplier.makerPublished && supplier.makerHandle !== null && supplier.makerWhatsApp !== null;
+          supplier.makerPublished && supplier.makerHandle !== null && Object.values(resolveMakerContacts(supplier)).some(Boolean);
         return {
           ...item,
           price: item.price?.toString() ?? null,
@@ -79,25 +81,26 @@ export const PATCH = requireAdminSimple(async request => {
   if (!validateOrigin(request)) return Response.json({ error: 'Invalid request origin.' }, { status: 403, headers });
   const parsed = unpublish.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: 'A listing and its last updated time are required.' }, { status: 400, headers });
-  const { id, updatedAt } = parsed.data;
+  const { id, updatedAt,action } = parsed.data;
 
   try {
     const status = await prisma.$transaction(async tx => {
-      const current = await tx.makerItem.findUnique({ where: { id }, select: { published: true, updatedAt: true } });
+      const current = await tx.makerItem.findUnique({ where: { id }, select: { published: true, moderationBlocked:true, updatedAt: true } });
       if (!current) return 404;
-      if (!current.published) return 200;
+      const blocked=action==='restrict';
+      if(current.moderationBlocked===blocked&&!current.published)return 200;
       if (current.updatedAt.getTime() !== new Date(updatedAt).getTime()) return 409;
 
       const changed = await tx.makerItem.updateMany({
-        where: { id, published: true, updatedAt: current.updatedAt },
-        data: { published: false },
+        where: { id, updatedAt: current.updatedAt },
+        data: { published: false,moderationBlocked:blocked },
       });
       if (!changed.count) return 409;
 
       await tx.auditLog.create({
         data: {
-          userId: request.user!.userId, action: 'unpublish', resourceType: 'maker_item', resourceId: id,
-          before: { published: true }, after: { published: false },
+          userId: request.user!.userId, action: blocked?'restrict':'restore', resourceType: 'maker_item', resourceId: id,
+          before: { published: current.published, moderationBlocked:current.moderationBlocked }, after: { published: false, moderationBlocked:blocked },
         },
       });
       return 200;

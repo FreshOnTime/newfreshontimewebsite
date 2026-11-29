@@ -1,14 +1,15 @@
+import {resolveMakerContacts} from '@/lib/makerContacts';
 import {requireAuth} from '@/lib/auth';
 import {validateOrigin} from '@/lib/middleware/adminAuth';
 import prisma from '@/lib/prisma';
 import {clearedStop,liveAction,pairedCoordinates} from '@/lib/liveVendor';
 import {eligibleLiveSupplier} from '@/lib/liveVendorService';
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
-async function supplierFor(userId:string,role:string){if(role!=='supplier')return null;return (await prisma.user.findUnique({where:{id:userId},select:{supplier:{select:{id:true,status:true,applicationStatus:true,makerPublished:true,makerHandle:true,makerWhatsApp:true}}}}))?.supplier||null;}
+async function supplierFor(userId:string,role:string){if(role!=='supplier')return null;return (await prisma.user.findUnique({where:{id:userId},select:{supplier:{select:{id:true,status:true,applicationStatus:true,makerPublished:true,makerHandle:true,makerWhatsApp:true,businessPublicEmail:true,businessPublicPhone:true,businessWebsite:true,businessInstagram:true,businessFacebook:true,businessTikTok:true}}}}))?.supplier||null;}
 export const GET=requireAuth(async request=>{
  const supplier=await supplierFor(request.user!.userId,request.user!.role);if(!supplier)return reply({error:'Business account required'},403);
  const record=await prisma.liveVendor.findUnique({where:{supplierId:supplier.id}});
- return reply({record,eligible:supplier.status==='active'&&supplier.applicationStatus==='approved'&&supplier.makerPublished&&!!supplier.makerHandle&&!!supplier.makerWhatsApp});
+ return reply({record,eligible:supplier.status==='active'&&supplier.applicationStatus==='approved'&&supplier.makerPublished&&!!supplier.makerHandle&&Object.values(resolveMakerContacts(supplier)).some(Boolean)});
 });
 export const POST=requireAuth(async request=>{
  if(!validateOrigin(request))return reply({error:'Invalid request origin'},403);
@@ -16,7 +17,7 @@ export const POST=requireAuth(async request=>{
  const parsed=liveAction.safeParse(await request.json().catch(()=>null));if(!parsed.success)return reply({error:parsed.error.issues[0].message},400);const v=parsed.data;
  const owner={products:{some:{id:user.userId,role:'supplier' as const,isBanned:false}}};
  if(v.action==='stop'){await prisma.liveVendor.updateMany({where:{supplierId:supplier.id,supplier:owner},data:clearedStop});return reply({ok:true});}
- if(supplier.status!=='active'||supplier.applicationStatus!=='approved'||!supplier.makerPublished||!supplier.makerHandle||!supplier.makerWhatsApp)return reply({error:'Publish an approved business profile before using FreshPick Live.'},403);
+ if(supplier.status!=='active'||supplier.applicationStatus!=='approved'||!supplier.makerPublished||!supplier.makerHandle||!Object.values(resolveMakerContacts(supplier)).some(Boolean))return reply({error:'Publish an approved business profile before using FreshPick Live.'},403);
  if(v.action==='apply'){
   const record=await prisma.liveVendor.findUnique({where:{supplierId:supplier.id}});
   if(record)return reply({error:'An application already exists. Contact FreshPick for changes.'},409);

@@ -1,4 +1,17 @@
 import { z } from 'zod';
+import { parsePhoneNumberFromString } from 'libphonenumber-js';
+
+/** Normalize Sri Lankan numbers without implying proof of ownership. */
+export function normalizeSriLankanPhone(value: string): string | null {
+  const raw = value.trim();
+  if (raw.length > 32 || !/^\+?[\d\s().-]+$/.test(raw)) return null;
+  const compact = raw.replace(/[\s().-]/g, '');
+  const input = /^94\d{9}$/.test(compact) ? '+' + compact : compact;
+  const parsed = parsePhoneNumberFromString(input, 'LK');
+  return parsed?.country === 'LK' && parsed.isValid() ? parsed.number : null;
+}
+export const businessPhoneSchema = z.string().trim().max(32).refine(value => !!normalizeSriLankanPhone(value), 'Enter a valid Sri Lankan phone number').transform(value => normalizeSriLankanPhone(value)!);
+
 
 // Signup validation schema
 export const signupSchema = z.object({

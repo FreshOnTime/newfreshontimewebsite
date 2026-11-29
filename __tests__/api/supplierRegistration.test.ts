@@ -10,7 +10,7 @@ jest.mock('@/lib/prisma', () => ({
   default: {
     $transaction: jest.fn(),
     user: { findUnique: jest.fn(), updateMany: jest.fn(), findMany: jest.fn() },
-    supplier: { findUnique: jest.fn(), findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+    supplier: { findMany:jest.fn(),findUnique: jest.fn(), findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
     notification: { createMany: jest.fn() },
   },
 }));
@@ -33,6 +33,7 @@ beforeEach(() => {
   (prisma.user.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
   (prisma.user.findMany as jest.Mock).mockResolvedValue([{ id: 'admin-1' }]);
   (prisma.supplier.findFirst as jest.Mock).mockResolvedValue(null);
+  (prisma.supplier.findMany as jest.Mock).mockResolvedValue([]);
   (prisma.supplier.create as jest.Mock).mockResolvedValue({ id: 'new-supplier', name: body.companyName, notes: body.productListCsv });
   (prisma.supplier.update as jest.Mock).mockResolvedValue({ id: 'own-supplier', name: body.companyName, notes: body.productListCsv, applicationStatus: 'pending' });
   (prisma.notification.createMany as jest.Mock).mockResolvedValue({ count: 1 });
@@ -49,7 +50,7 @@ it('atomically saves the supplier, catalogue note and account link', async () =>
   expect(prisma.supplier.create).toHaveBeenCalledWith(expect.objectContaining({
     data: expect.objectContaining({
       notes: body.productListCsv,
-      phone: body.phone,
+      phone: '+94771234567',
       applicationStatus: 'pending',
       status: 'inactive',
     }),
@@ -86,7 +87,7 @@ it('does not rewrite an already-approved supplier through the registration form'
   (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: 'customer', role: 'supplier', supplierId: 'own-supplier', isBanned: false });
   (prisma.supplier.findUnique as jest.Mock).mockResolvedValue({ id: 'own-supplier', applicationStatus: 'approved' });
   const response = await POST(request());
-  expect(response.status).toBe(200);
+  expect(response.status).toBe(409);
   expect(prisma.supplier.update).not.toHaveBeenCalled();
 });
 
@@ -169,3 +170,5 @@ it('returns a conflict rather than rewriting an application that was reviewed du
  expect((await POST(request())).status).toBe(409);
  expect(prisma.notification.createMany).not.toHaveBeenCalled();
 });
+
+it('rejects an equivalent legacy number on a different business',async()=>{(prisma.supplier.findMany as jest.Mock).mockResolvedValue([{id:'other',phone:'077 123 4567'}]);expect((await POST(request({...body,phone:'+94771234567'}))).status).toBe(409);expect(prisma.supplier.create).not.toHaveBeenCalled();});
