@@ -1,15 +1,19 @@
 import { socialProfileUrl } from '../socialProfiles';
 
-const normalizeUrl = (value: string) => value.trim().replace(/\/+$/, "");
+const normalizeUrl = (value: string) => {
+  const normalized=value.trim().replace(/\/+$/, "");
+  // The public site is served on www; do not emit apex canonicals for the same domain.
+  return /^https?:\/\/(?:www\.)?freshpick\.lk$/i.test(normalized) ? "https://www.freshpick.lk" : normalized;
+};
 
 export const SITE_URL = normalizeUrl(
-  process.env.NEXT_PUBLIC_SITE_URL || "https://freshpick.lk"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.freshpick.lk"
 );
 
 export const SITE_NAME = "FreshPick";
 export const SITE_NAME_LONG = "FreshPick Sri Lanka";
-export const DISCOVERY_TITLE = "Food discovery, dining & events";
-export const DISCOVERY_DESCRIPTION = "Discover restaurants, food producers, gifts, food events and culinary stories. Explore Sri Lanka, our first active market, and connect directly with businesses.";
+export const DISCOVERY_TITLE = "Sri Lanka food discovery, dining & events";
+export const DISCOVERY_DESCRIPTION = "Discover restaurants, cafés, local food brands, dishes, food events and culinary stories in Sri Lanka. Connect directly with food businesses.";
 
 export const SUPPORT_EMAIL =
   process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "concierge@freshpick.lk";

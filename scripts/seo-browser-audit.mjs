@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {chromium} from 'playwright';
 const base=process.env.VISUAL_BASE_URL||process.env.BASE_URL||'http://localhost:3000';
-const canonicalBase=(process.env.NEXT_PUBLIC_SITE_URL||'https://freshpick.lk').replace(/\/+$/,'');
-const routes=['/','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy'];
+const configuredBase=(process.env.NEXT_PUBLIC_SITE_URL||'https://www.freshpick.lk').replace(/\/+$/,'');
+const canonicalBase=/^https?:\/\/(?:www\.)?freshpick\.lk$/i.test(configuredBase)?'https://www.freshpick.lk':configuredBase;
+const routes=['/','/discover','/eat-drink','/makers','/food-products','/gifting','/how-it-works','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy'];
 const browser=await chromium.launch({headless:true});
 const report=[];
 try{
@@ -12,12 +13,19 @@ try{
  const sitemap=await page.request.get(new URL('/sitemap.xml',base).href);assert.equal(sitemap.status(),200);
  const xml=await sitemap.text();
  const urls=await page.evaluate(text=>[...new DOMParser().parseFromString(text,'application/xml').getElementsByTagName('loc')].map(n=>n.textContent),xml);
- assert(urls.length>0,'Empty sitemap');assert.equal(new Set(urls).size,urls.length,'Duplicate sitemap URLs');
+ assert(urls.length>0,'Empty sitemap');assert(urls.every(u=>new URL(u).origin===canonicalBase),'Mixed canonical hosts in sitemap');assert.equal(new Set(urls).size,urls.length,'Duplicate sitemap URLs');
  assert(!urls.some(u=>/\/(admin|dashboard|api|auth|profile|refund)(\/|$)/.test(new URL(u).pathname)),'Private or legacy URLs in sitemap');
  assert(!urls.some(url => new URL(url).pathname === '/food-tools'), 'Retired food tools page is in the sitemap');
  const retiredTools = await page.request.get(new URL('/food-tools', base).href, { maxRedirects: 0 });
  assert.equal(retiredTools.status(), 308);
  assert.equal(new URL(retiredTools.headers().location, base).pathname, '/guides');
+ for(const [from,to] of [['/products','/food-products'],['/categories','/explore'],['/collections','/explore'],['/about-us','/about']]){
+  const result=await page.request.get(new URL(from,base).href,{maxRedirects:0});
+  assert.equal(result.status(),308,'Permanent redirect required: '+from);
+  assert.equal(new URL(result.headers().location,base).pathname,to);
+ }
+ const robots=await page.request.get(new URL('/robots.txt',base).href);assert.equal(robots.status(),200);
+ const rules=await robots.text();assert(rules.includes('Sitemap: '+canonicalBase+'/sitemap.xml'));assert(!/^Disallow:\s*\/\s*$/m.test(rules),'Unexpected full site crawl block');
  const titles=new Set();
  for(const path of routes){
   const row={path,checks:{},errors:[]};report.push(row);
@@ -33,8 +41,11 @@ try{
     check('discovery identity', /food discovery/i.test(data.title) && /food events/i.test(data.description || ''));
     const identity = page.getByRole('heading', { name: 'What is FreshPick?', exact: true });
     await identity.waitFor({ state: 'visible' });
-    check('homepage identity section', await identity.count() === 1);
+    check('homepage identity section', await identity.count() === 1);check('explicit discovery model', /independent food discovery platform/i.test(await page.locator('[aria-labelledby="freshpick-discovery-title"]').innerText()));
    }
+   if(['/discover','/eat-drink','/makers','/food-products','/gifting'].includes(path)){check('answer-ready discovery',await page.locator('#discovery-next-steps').count()===1);check('related discovery links',await page.getByRole('navigation',{name:'Related food discoveries'}).getByRole('link').count()>=3);}
+   if(path==='/how-it-works')check('clear delivery distinction',await page.getByRole('heading',{name:'Is FreshPick a grocery delivery service?',exact:true}).count()===1);
+   const primary=await page.locator('main .fp26-action:visible,main .fp26-search button:visible,main .fp-contact-submit:visible').evaluateAll(els=>els.map(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})));check('primary action palette',primary.every(v=>v.bg==='rgb(169, 219, 118)'&&v.fg==='rgb(32, 46, 40)'));
    check('description',data.description?.trim());
    // The origin with or without a final slash denotes the same homepage URL.
    const expectedCanonical=canonicalBase+path;

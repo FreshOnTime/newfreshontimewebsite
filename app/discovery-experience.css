@@ -1,5 +1,5 @@
 /* Editorial experience: imagery, contrast and comfortable controls. Public surfaces only. */
-.freshpick-market>main[data-publication=true]{--fp-action-light:#A9DB76;--fp-action-hover:#97CE62;--fp-section-sage:#E7EEE0;--fp-section-white:#FFFDF8}
+.freshpick-market>main[data-publication=true]{--fp-section-sage:#E7EEE0;--fp-section-white:#FFFDF8}
 .fp-home-hero{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);align-items:center;gap:clamp(1rem,3vw,3rem);margin:1rem 0 clamp(1.5rem,4vw,3rem);padding:clamp(1rem,2.6vw,2.4rem);border:1px solid var(--fp-rule);border-radius:20px;background:var(--fp-section-white)}
 .freshpick-market>main[data-publication=true] .fp-home-hero .fp-explore-intro{margin:0;padding:0;text-align:left;max-width:none;min-width:0}
 .freshpick-market>main[data-publication=true] .fp-home-hero .fp-explore-intro h1{font-size:clamp(3rem,5vw,5.5rem);line-height:1.02}
@@ -154,7 +154,7 @@
 .fp-business-page .fp-business-feature-grid article{background:#fff;border-color:#d9e6d5}
 .fp-business-page .fp-business-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
 .fp-business-page .fp-business-tabs button{min-width:0;white-space:normal;overflow-wrap:anywhere}
-.fp-business-page .fp-business-tabs button[aria-pressed=true]{background:#152019;color:#d6f5bf;border-color:#152019}
+.fp-business-page .fp-business-tabs button[aria-pressed=true]{background:var(--fp-action-light);color:var(--fp-ink-action);border-color:var(--fp-action-light)}
 .fp-onboard-card{border:1px solid #dbe5d7;border-radius:20px;background:#fff;color:#18231a;padding:clamp(16px,3vw,32px);min-width:0}
 .fp-onboard-step{background:#e8f4df;color:#213c25;border-radius:12px;padding:14px}
 .fp-onboard-option{min-width:0;min-height:96px;text-align:left;display:flex;flex-direction:column;gap:6px;border:1px solid #d3e1d0;border-radius:12px;padding:12px;background:#fff;color:#17221a;overflow-wrap:anywhere}
@@ -169,8 +169,8 @@
 .freshpick-market>main[data-publication=true] :is(.fp-return-shelf,.fp-gift-collection) h2{color:#fff}
 .freshpick-market>main[data-publication=true] :is(.fp-return-shelf,.fp-gift-collection) .fp26-label{color:#b9e98c}
 .freshpick-market>main[data-publication=true] :is(.fp-return-shelf,.fp-gift-collection) p:not(.fp26-label){color:#e2e7df}
-.freshpick-market>main[data-publication=true] :is(.fp-return-shelf,.fp-gift-collection) .fp26-action{background:#191c19;color:#c7efa5;border:1px solid #b9e98c;border-radius:8px}
-.freshpick-market>main[data-publication=true] :is(.fp-return-shelf,.fp-gift-collection) .fp26-action:hover{background:#b9e98c;color:#191c19;border-color:#b9e98c}
+.freshpick-market>main[data-publication=true] :is(.fp-return-shelf,.fp-gift-collection) .fp26-action{background:var(--fp-action-light);color:var(--fp-ink-action);border:1px solid transparent;border-radius:8px}
+.freshpick-market>main[data-publication=true] :is(.fp-return-shelf,.fp-gift-collection) .fp26-action:hover{background:var(--fp-action-hover);color:var(--fp-ink-action);border-color:transparent}
 .freshpick-market>main[data-publication=true] :is(.fp-return-shelf,.fp-gift-collection) .fp26-action:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .fp-contact-page .fp-contact-hero{background:#191c19;border-color:#343b34;color:#fff}
 .freshpick-market>main[data-publication=true] .fp-contact-hero h1{color:#fff}
@@ -210,7 +210,7 @@
 .freshpick-market>main[data-publication=true] .fp-charcoal-discovery .fp-green-highlight{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;background:#e8f4df;border:1px solid #c9dbc1;border-radius:16px;padding:clamp(1.1rem,3vw,2rem);color:#191c19}
 .freshpick-market>main[data-publication=true] .fp-green-highlight :is(h2,.fp26-label){color:#191c19}
 .freshpick-market>main[data-publication=true] .fp-green-highlight p:not(.fp26-label){color:#38513d;max-width:65ch}
-.freshpick-market>main[data-publication=true] .fp-green-highlight .fp26-action{background:#191c19;color:#b9e98c;border:1px solid #191c19;border-radius:8px;flex-shrink:0}
+.freshpick-market>main[data-publication=true] .fp-green-highlight .fp26-action{background:var(--fp-action-light);color:var(--fp-ink-action);border:1px solid transparent;border-radius:8px;flex-shrink:0}
 .freshpick-market>main[data-publication=true] .fp-green-highlight .fp26-action:hover{background:#303830;color:#fff}
 .freshpick-market>main[data-publication=true] .fp-charcoal-discovery .fp26-directory-tools>a{background:#191c19;color:#fff;border:1px solid #343b34;border-radius:12px;padding:1rem}
 .freshpick-market>main[data-publication=true] .fp-charcoal-discovery .fp26-directory-tools>a :is(strong,svg){color:#b9e98c}

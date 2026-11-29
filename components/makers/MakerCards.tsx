@@ -40,7 +40,7 @@ export function BatchDetails({ batch, itemName, phone, itemPath }: {
       <p className="mt-1 text-muted-foreground">Ready {formatMakerDate(batch.readyAt)} · Preorder by {formatMakerDate(batch.cutoff)}</p>
     </div>
     {batch.note && <p className="whitespace-pre-wrap break-words">{batch.note}</p>}
-    {link && <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-green px-4 font-semibold text-white">
+    {link && <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-action px-4 font-semibold text-brand-action-ink hover:bg-brand-action-hover">
       Ask about this batch <ArrowUpRight size={15} aria-hidden="true" />
     </a>}
   </div>;

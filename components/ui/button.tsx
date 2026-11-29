@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-brand-green-deep text-white hover:bg-brand-green motion-safe:hover:-translate-y-0.5",
+        default: "bg-brand-action text-brand-action-ink hover:bg-brand-action-hover motion-safe:hover:-translate-y-0.5",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
         outline:
@@ -18,7 +18,7 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-secondary hover:text-brand-green",
         link: "text-primary underline-offset-4 hover:underline",
-        "elite": "bg-brand-leaf text-brand-ink hover:bg-brand-leaf/90",
+        "elite": "bg-brand-action text-brand-action-ink hover:bg-brand-action-hover",
         "luxury": "bg-brand-ink text-brand-cream hover:bg-brand-ink/90",
       },
       size: {

@@ -15,8 +15,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: '/products', destination: '/food-products', permanent: true },
       { source: '/products/:path*', destination: '/makers', permanent: false },
+      { source: '/categories', destination: '/explore', permanent: true },
       { source: '/categories/:path*', destination: '/makers', permanent: false },
+      { source: '/collections', destination: '/explore', permanent: true },
       { source: '/collections/:path*', destination: '/makers', permanent: false },
       { source: '/search', destination: '/makers', permanent: false },
       { source: '/food-tools', destination: '/guides', permanent: true },
@@ -36,8 +39,8 @@ const nextConfig: NextConfig = {
       { source: '/supply', destination: '/join', permanent: false },
       { source: '/auth/signup/supplier', destination: '/join', permanent: false },
       { source: '/auth/supplier-signup', destination: '/join', permanent: false },
-      { source: '/landing', destination: '/', permanent: false },
-      { source: '/about-us', destination: '/about', permanent: false },
+      { source: '/landing', destination: '/', permanent: true },
+      { source: '/about-us', destination: '/about', permanent: true },
       { source: '/how-it-works/suppliers', destination: '/how-it-works', permanent: false },
       { source: '/how-it-works/customers', destination: '/how-it-works', permanent: false },
       { source: '/wishlist', destination: '/saved', permanent: false },

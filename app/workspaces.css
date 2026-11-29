@@ -5,7 +5,7 @@
   --ws-rail: #232923;
   --ws-dark: #202620;
   --ws-green: #314f38;
-  --ws-accent: #c6eba9;
+  --ws-accent: var(--fp-action-light);
   --ws-mint: #e9f5df;
   --ws-canvas: #f5f6f1;
   --ws-paper: #fff;
@@ -51,9 +51,9 @@
 .ws-button-outline { border-color: var(--ws-border); color: var(--ws-ink); background: var(--ws-paper); }
 .ws-button-outline:hover { background: var(--ws-mint); border-color: #bfd3b8; }
 .ws-button-primary { background: var(--ws-accent); color: #1b301f; }
-.ws-button-primary:hover { background: #d8f3c6; }
-.ws-button-dark { background: var(--ws-green); color: #fff; }
-.ws-button-dark:hover { background: #253d2a; }
+.ws-button-primary:hover { background: var(--fp-action-hover); }
+.ws-button-dark { background: var(--fp-action-light); color: var(--fp-ink-action); }
+.ws-button-dark:hover { background: var(--fp-action-hover); }
 .ws-site-action { display: none; }
 .ws-button-icon { width: 2.75rem; padding: 0; }
 .ws-avatar { border: 1px solid #d6e5cc; background: var(--ws-mint); color: var(--ws-green); }
