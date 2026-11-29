@@ -5,7 +5,7 @@ One canonical public entity: FreshPick Sri Lanka, food discovery and editorial p
 - Sri Lankan dishes and variations: /food-atlas
 - Colombo cafes and restaurants: /locations/colombo
 - Sri Lankan coffee shops, bakeries, caterers, gifts and producers: their /explore department URLs
-- Comparisons and practical questions: /guides and /food-tools
+- Comparisons and practical questions: /guides
 - Owner-specific offerings and stories: canonical /makers URLs
 ## Release checks
 Verify canonical hostname redirects, HTML metadata, robots, sitemap, JSON-LD, real source links and server rendering after deployment. Submit sitemap to verified Google Search Console and Bing Webmaster Tools. Check URL indexing and Core Web Vitals, query impressions/clicks, conversions, and periodic AI citation samples. No access to verified Search Console metrics established. Do not promise rankings or 100% visibility. Do not add invented reviews, misleading availability, duplicate pages, paid backlinks or mass generated text.

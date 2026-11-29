@@ -11,7 +11,6 @@ export const PUBLIC_PAGES = [
   { path: '/eat-drink', title: 'Eat and drink', description: 'Discover reviewed restaurants, cafés and caterers in Sri Lanka.' },
   { path: '/food-products', title: 'Food products', description: 'Explore independent producers and food products.' },
   { path: '/gifting', title: 'Food gift suppliers in Sri Lanka', description: 'Discover chocolate, tea and hamper suppliers and contact them directly.' },
-  { path: '/food-tools', title: 'Food tools', description: 'Estimate dining bills and compare food unit prices.' },
   { path: '/for-businesses', title: 'For food businesses', description: 'Introduce your food business to FreshPick.' },
   { path: '/collections', title: 'Food collections', description: 'Explore FreshPick food collections for different meals, occasions and everyday routines.' },
   { path: '/blog', title: 'The FreshPick blog', description: 'Explore the FreshPick editorial archive of local food guides, pantry ideas and market stories.' },

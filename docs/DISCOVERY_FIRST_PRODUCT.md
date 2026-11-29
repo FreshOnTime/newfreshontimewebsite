@@ -1,5 +1,5 @@
 # Discovery-first product identity
-FreshPick is not a grocery checkout. Main navigation: Discover (universal results), Eat & Drink (dining businesses), Makers (independent non-venue businesses), Products (actual published non-venue products), Gifting (potential suppliers and an enquiry planner), Journal (editorial and owner-authored articles). Food Tools remain available by their existing URL and existing editorial links, but are no longer primary navigation. No fake venues, prices or reviews.
+FreshPick is not a grocery checkout. Main navigation: Discover (universal results), Eat & Drink (dining businesses), Makers (independent non-venue businesses), Products (actual published non-venue products), Gifting (potential suppliers and an enquiry planner), Journal (editorial and owner-authored articles). No fake venues, prices or reviews.
 
 The home page and business page now contain interactive search category and business-type selectors respectively, using real navigation and the existing registration flow. Existing restaurant/kitchen, bakery and drinks assets replace produce imagery in key entry points; no new third-party photos were sourced. Square layout and existing typography preserved.
 

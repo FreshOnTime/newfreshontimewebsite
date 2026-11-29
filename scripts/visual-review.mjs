@@ -6,7 +6,7 @@ const base = process.env.VISUAL_BASE_URL || 'http://localhost:3000';
 const historical = process.env.HISTORICAL_BASE_URL;
 const maker = process.env.VISUAL_MAKER_PATH || '/makers/visual-review-bakery';
 const routes = [
-  ['homepage','/'],['departments','/explore'],['department-bakery','/explore/bakeries'],['department-coffee','/explore/coffee-cafes'],['department-produce','/explore/produce'],['live','/live'],['atlas','/food-atlas'],['atlas-dish','/food-atlas/kottu'],['experiences','/experiences'],['traditions','/traditions'],['guides','/guides'],['guide-detail','/guides/hoppers-vs-string-hoppers'],['tradition-detail','/traditions/avurudu-food-traditions'],['event-detail','/experiences/events/visual-review-event'],['discovery','/discover'],['dining','/eat-drink'],['food-products','/food-products'],['gifting','/gifting'],['food-tools','/food-tools'],['businesses','/for-businesses'],['directory','/makers'],['maker-profile',maker],
+  ['homepage','/'],['departments','/explore'],['department-bakery','/explore/bakeries'],['department-coffee','/explore/coffee-cafes'],['department-produce','/explore/produce'],['live','/live'],['atlas','/food-atlas'],['atlas-dish','/food-atlas/kottu'],['experiences','/experiences'],['traditions','/traditions'],['guides','/guides'],['guide-detail','/guides/hoppers-vs-string-hoppers'],['tradition-detail','/traditions/avurudu-food-traditions'],['event-detail','/experiences/events/visual-review-event'],['discovery','/discover'],['dining','/eat-drink'],['food-products','/food-products'],['gifting','/gifting'],['businesses','/for-businesses'],['directory','/makers'],['maker-profile',maker],
   ['item',process.env.VISUAL_ITEM_PATH || maker+'/items/visual-review-loaf'],
   ['story',process.env.VISUAL_STORY_PATH || maker+'/stories/visual-review-story'],
   ['field-note','/stories/the-bread-window'],['empty-directory','/makers?q=visual-no-match-000'],
@@ -22,7 +22,7 @@ async function capture(page,name) {
   await page.screenshot({path:out+'/'+name+'.png',fullPage:true,animations:'disabled'});
   const overflow=await page.evaluate(()=>{const root=document.documentElement;return root.scrollWidth>root.clientWidth+1?{width:root.clientWidth,scrollWidth:root.scrollWidth,offenders:[...document.querySelectorAll('main *,header *,footer *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>root.clientWidth+2&&!el.closest('.lux-rail-track,.lux-result-jump,.lux-account-nav,.lux-craft-tabs')}).slice(0,8).map(el=>({tag:el.tagName,classes:el.getAttribute('class'),right:Math.round(el.getBoundingClientRect().right)}))}:null});
   assert(!overflow,'Horizontal overflow: '+name+' '+JSON.stringify(overflow));
-  if (/^(homepage|discovery|dining|food-products|gifting|food-tools|businesses|journal)(-|$)/.test(name)) assert.equal(await page.locator('main h1').count(),1,'Expected a single main headline: '+name);
+  if (/^(homepage|discovery|dining|food-products|gifting|businesses|journal)(-|$)/.test(name)) assert.equal(await page.locator('main h1').count(),1,'Expected a single main headline: '+name);
   const broken=await page.evaluate(()=>Array.from(document.querySelectorAll('main img')).filter(img=>img.complete&&img.naturalWidth===0).map(img=>img.currentSrc));
   assert.equal(broken.length,0,'Broken main images: '+name+' '+broken.join(','));
 }
@@ -116,6 +116,10 @@ async function main(){
           try{await ready(page,new URL(path,base).href,name==='not-found'?404:200);await capture(page,name+'-'+width);
             if(phone)await checkMobile(page,name+'-'+width);
             if(name==='journal')await checkJournalNavigation(page,width);
+            if (['discovery', 'directory', 'dining', 'food-products', 'gifting', 'department-bakery'].includes(name)) {
+              assert.equal(await page.getByRole('heading', { name: 'Helpful food tools', exact: true }).count(), 0);
+              assert.equal(await page.locator('a[href^="/food-tools"]').count(), 0);
+            }
             if(name==='not-found'){assert.equal(await page.locator('main h1').count(),1);assert.equal(await page.getByRole('link',{name:'Discover food',exact:true}).getAttribute('href'),'/discover');}
             if(name==='account-choice'){assert(await page.getByRole('heading',{name:'Member account',exact:true}).isVisible());assert(await page.getByRole('heading',{name:'Business page',exact:true}).isVisible());}
             if(name==='homepage'){

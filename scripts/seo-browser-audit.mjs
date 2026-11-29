@@ -14,6 +14,10 @@ try{
  const urls=await page.evaluate(text=>[...new DOMParser().parseFromString(text,'application/xml').getElementsByTagName('loc')].map(n=>n.textContent),xml);
  assert(urls.length>0,'Empty sitemap');assert.equal(new Set(urls).size,urls.length,'Duplicate sitemap URLs');
  assert(!urls.some(u=>/\/(admin|dashboard|api|auth|profile|refund)(\/|$)/.test(new URL(u).pathname)),'Private or legacy URLs in sitemap');
+ assert(!urls.some(url => new URL(url).pathname === '/food-tools'), 'Retired food tools page is in the sitemap');
+ const retiredTools = await page.request.get(new URL('/food-tools', base).href, { maxRedirects: 0 });
+ assert.equal(retiredTools.status(), 308);
+ assert.equal(new URL(retiredTools.headers().location, base).pathname, '/guides');
  const titles=new Set();
  for(const path of routes){
   const row={path,checks:{},errors:[]};report.push(row);
@@ -49,7 +53,10 @@ try{
  }
  const feed=await page.request.get(new URL('/feed.xml',base).href);assert.equal(feed.status(),200);
  const feedXml=await feed.text();assert(await page.evaluate(text=>!new DOMParser().parseFromString(text,'application/xml').querySelector('parsererror'),feedXml),'Invalid feed XML');
- const llms=await page.request.get(new URL('/llms.txt',base).href);assert.equal(llms.status(),200);assert((await llms.text()).includes(canonicalBase+'/editorial-policy'));
+ const llms=await page.request.get(new URL('/llms.txt',base).href);assert.equal(llms.status(),200);
+ const links = await llms.text();
+ assert(links.includes(canonicalBase+'/editorial-policy'));
+ assert(!links.includes('/food-tools'), 'Retired food tools page is in the public index');
 }finally{await browser.close();await fs.mkdir('visual-review',{recursive:true});await fs.writeFile('visual-review/seo-audit.json',JSON.stringify(report,null,2));}
 for(const row of report)console.log(row.errors.length?'FAIL':'PASS',row.path,row.errors.join('; '));
 assert(report.every(r=>!r.errors.length),'SEO browser checks failed; see visual-review/seo-audit.json');
