@@ -43,6 +43,9 @@ export default {
         brand: {
           green: "#2F6B45",
           leaf: "#61B547",
+          action: "var(--fp-action-light)",
+          "action-hover": "var(--fp-action-hover)",
+          "action-ink": "var(--fp-ink-action)",
           ink: "#171815",
           tangerine: "#F4971A",
           sage: "#84977A",
