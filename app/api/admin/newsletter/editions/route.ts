@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
 import prisma from '@/lib/prisma';
-import {requireAdminSimple,validateOrigin} from '@/lib/middleware/adminAuth';
+import {requireAdminSimple,validateOrigin,checkRateLimit} from '@/lib/middleware/adminAuth';
 import {newsletterEditionSchema,renderNewsletter,newsletterText} from '@/lib/newsletterEditorial';
 import {newsletterSenderConfigured,sendNewsletterEmail} from '@/lib/newsletterSender';
 import {unsubscribeToken} from '@/lib/newsletterTokens';
@@ -34,6 +34,17 @@ export const POST=requireAdminSimple(async request=>{
  if(!validateOrigin(request))return reply({error:'Invalid request origin'},403);
  const raw=await request.json().catch(()=>null),draft=save.safeParse(raw);
  if(draft.success){const {id,version,edition}=draft.data;if(id){if(!version)return reply({error:'Version required'},400);const updated=await prisma.newsletterEdition.updateMany({where:{id,status:'draft',updatedAt:new Date(version)},data:edition});if(!updated.count)return reply({error:'Edition changed or is locked. Reload.'},409);return reply({edition:await prisma.newsletterEdition.findUniqueOrThrow({where:{id}})});}return reply({edition:await prisma.newsletterEdition.create({data:{...edition,createdBy:request.user!.userId}})});}
+ const test=z.object({action:z.literal('test'),id:z.string().uuid(),version:z.string().datetime()}).strict().safeParse(raw);
+ if(test.success){
+  if(!newsletterSenderConfigured())return reply({error:'Configure newsletter sender first.'},503);
+  const admin=request.user!;
+  if(!z.string().email().safeParse(admin.email).success)return reply({error:'Your admin account needs a valid email.'},400);
+  if(!checkRateLimit('newsletter-test:'+admin.userId,3,3600000))return reply({error:'Test email limit reached.'},429);
+  const row=await prisma.newsletterEdition.findFirst({where:{id:test.data.id,status:'draft',updatedAt:new Date(test.data.version)}});
+  if(!row)return reply({error:'Save or reload the draft first.'},409);
+  const edition=newsletterEditionSchema.parse({subject:row.subject,title:row.title,preheader:row.preheader,intro:row.intro,blocks:row.blocks});
+  try{await sendNewsletterEmail({to:admin.email,subject:'[TEST] '+edition.subject,html:renderNewsletter(edition),text:edition.title+'\n'+edition.intro+'\nTest edition only.',key:'newsletter-test:'+row.id+':'+row.updatedAt.getTime()+':'+admin.userId});return reply({ok:true});}catch{return reply({error:'Test delivery not confirmed. Check provider activity.'},503);}
+ }
  const parsed=operate.safeParse(raw);if(!parsed.success)return reply({error:'Invalid edition action'},400);
  const {id,version,action}=parsed.data;
  if(!newsletterSenderConfigured())return reply({error:'Configure the separate newsletter sender first.'},503);
