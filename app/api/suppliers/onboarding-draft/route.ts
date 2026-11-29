@@ -19,7 +19,8 @@ export async function GET(request:NextRequest){
  if(supplier){
   const categories=businessSpecialties.filter(s=>supplier.businessSpecialties.includes(s));
   const fallback=offeringsFromSpecialties(categories);
-  const offerings=supplier.businessOfferingLabels.length?supplier.businessOfferingLabels.slice(0,8).map(label=>({label,category:fallback.find(o=>o.label.toLowerCase()===label.toLowerCase())?.category??null})):fallback;
+  const matched=supplier.businessOfferingLabels.map(label=>({label,category:fallback.find(o=>o.label.toLowerCase()===label.toLowerCase())?.category??null}));
+  const offerings=[...matched,...fallback.filter(o=>!matched.some(m=>m.category===o.category))].slice(0,8);
   const draft=onboardingDraftSchema.safeParse(user.businessOnboardingDraft);
   return reply({draft:draft.success&&draft.data.reviewVersion===supplier.reviewVersion?draft.data:{name:supplier.name,type:supplier.businessType,offerings,town:supplier.makerTown||supplier.city||'',phone:supplier.phone,step:3,reviewVersion:supplier.reviewVersion}});
  }
