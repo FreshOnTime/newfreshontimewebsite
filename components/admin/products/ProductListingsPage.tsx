@@ -23,6 +23,7 @@ interface Listing {
   description: string;
   price: string | null;
   published: boolean;
+  moderationBlocked:boolean;
   updatedAt: string;
   visibility: keyof typeof visibilityLabels;
   publicUrl: string | null;
@@ -57,14 +58,14 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
     try {
       const response = await authenticatedApiFetch('/api/admin/product-listings', {
         method: 'PATCH',
-        body: JSON.stringify({ id: selected.id, updatedAt: selected.updatedAt }),
+        body: JSON.stringify({ id: selected.id, updatedAt: selected.updatedAt,action:selected.moderationBlocked?'restore':'restrict' }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
         if (response.status === 404 || response.status === 409) queue.reload();
         throw new Error(data?.error || 'Unable to unpublish the listing.');
       }
-      toast.success('Listing unpublished');
+      toast.success(selected.moderationBlocked?'Restriction removed. Owner may republish.':'Listing restricted');
       setSelected(null);
       queue.reload();
     } catch (error) {
@@ -141,13 +142,13 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
             <h2 className="break-words text-lg font-semibold text-foreground">{item.name}</h2>
             <Link href={`/admin/supplier-applications?business=${encodeURIComponent(item.business.id)}`} className="text-sm font-semibold text-brand-green underline">{item.business.name}</Link>
           </div>
-          <Badge variant={item.visibility === 'public' ? 'secondary' : 'outline'}>{visibilityLabels[item.visibility]}</Badge>
+          <Badge variant={item.visibility === 'public' ? 'secondary' : 'outline'}>{item.moderationBlocked?'Restricted':visibilityLabels[item.visibility]}</Badge>
         </div>
         <p className="text-sm text-muted-foreground">{item.kind} · {item.price === null ? 'No price listed' : formatMakerPrice(item.price)} · Updated {formatMakerDate(item.updatedAt)}</p>
         {item.description && <details className="text-sm"><summary className="cursor-pointer font-medium">Description</summary><p className="mt-2 whitespace-pre-wrap text-muted-foreground">{item.description}</p></details>}
-        {item.published && <div className="flex flex-wrap gap-2">
+        {<div className="flex flex-wrap gap-2">
           {item.publicUrl && <Button variant="outline" asChild><Link href={item.publicUrl}>View public listing <ArrowUpRight size={16} aria-hidden="true" /></Link></Button>}
-          <Button variant="outline" onClick={() => { setWriteError(''); setSelected(item); }} aria-label={`Unpublish ${item.name}`}>Unpublish</Button>
+          <Button variant="outline" onClick={() => { setWriteError(''); setSelected(item); }} aria-label={`${item.moderationBlocked?'Restore':'Restrict'} ${item.name}`}>{item.moderationBlocked?'Restore publishing access':'Restrict listing'}</Button>
         </div>}
       </article>)}
       </div>
@@ -157,9 +158,9 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
     <ConfirmAction
       open={!!selected}
       onOpenChange={open => { if (!open) setSelected(null); }}
-      title={`Unpublish ${selected?.name || 'listing'}?`}
-      description="The listing will be hidden from the public. The business owner can edit and republish it in Business Studio."
-      label="Unpublish listing"
+      title={`${selected?.moderationBlocked?'Restore':'Restrict'} ${selected?.name || 'listing'}?`}
+      description={selected?.moderationBlocked?"The listing stays private until the business owner republishes it.":"The listing becomes private and cannot be republished by its owner until FreshPick removes the restriction."}
+      label={selected?.moderationBlocked?"Restore publishing access":"Restrict listing"}
       busy={saving}
       error={writeError}
       onConfirm={() => { void hideListing(); }}
