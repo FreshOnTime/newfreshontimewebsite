@@ -7,6 +7,9 @@ export const dynamic='force-dynamic';
 export const GET=requireAdminSimple(async()=>{
  const checks={
   pendingApplications:()=>prisma.supplier.count({where:{applicationStatus:'pending'}}),
+  businesses:()=>prisma.supplier.count(),
+  users:()=>prisma.user.count(),
+  productListings:()=>prisma.makerItem.count(),
   publicBusinesses:()=>prisma.supplier.count({where:publicMakerWhere}),
   publicOfferings:()=>prisma.makerItem.count({where:{published:true,supplier:publicMakerWhere}}),
   reviewedListings:()=>prisma.discoveryProspect.count({where:publicProspectWhere}),

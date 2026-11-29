@@ -49,6 +49,7 @@ const actions = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('item'),
     id: id.optional(),
+    updatedAt: z.string().datetime().transform(value => new Date(value)).optional(),
     name: z.string().trim().min(2).max(120),
     description: z.string().trim().min(2).max(2000),
     kind: z.enum(makerKinds),
@@ -159,7 +160,7 @@ export const POST = requireAuth(async request => {
 
     switch (data.action) {
       case 'item': {
-        const { id: itemId, name, description, kind, price, image, madeToOrder, published } = data;
+        const { id: itemId, updatedAt, name, description, kind, price, image, madeToOrder, published } = data;
         const fields = { name, description, kind, price, image, madeToOrder, published,
           ...(data.contactWhatsApp!==undefined?{contactWhatsApp:normalizePhone(data.contactWhatsApp)}:{}),
           ...(data.contactEmail!==undefined?{contactEmail:data.contactEmail||null}:{}),
@@ -171,8 +172,13 @@ export const POST = requireAuth(async request => {
           await prisma.makerItem.create({ data: { ...fields, supplierId, slug: slugFor(fields.name) } });
           break;
         }
-        const item = await prisma.makerItem.updateMany({ where: { id: itemId, supplierId }, data: fields });
-        if (!item.count) return missing();
+        const item = await prisma.makerItem.updateMany({
+          where: { id: itemId, supplierId, ...(updatedAt && { updatedAt }) },
+          data: fields,
+        });
+        if (!item.count) return updatedAt
+          ? fail('This listing changed. Reload your listings before editing it again.', 409)
+          : missing();
         break;
       }
       case 'batch': {

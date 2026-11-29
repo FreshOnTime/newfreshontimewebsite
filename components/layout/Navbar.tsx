@@ -27,6 +27,8 @@ export function Navbar() {
   const { user, logout } = useAuth();
   const maker = user?.role === "supplier";
   const account = (user?.role === "admin"||user?.secondaryRoles?.includes("admin")) ? "/admin" : "/dashboard";
+  const accountLabel = account === "/admin" ? "Admin dashboard" : maker ? "Business studio" : "Your account";
+  const accountLinks = [{ label: accountLabel, href: account }, { label: "Profile", href: "/profile" }, { label: "Messages", href: "/profile/messages" }, { label: "Notifications", href: "/profile/notifications" }];
   const links = [...MARKET_NAVIGATION, {label:maker ? "Business studio" : "For businesses", href:maker ? "/dashboard" : "/for-businesses"}, contactLink];
 
   useEffect(() => { setMenuOpen(false); setSearchOpen(false); setOpenDropdown(null); }, [pathname]);
@@ -86,7 +88,7 @@ export function Navbar() {
               <DropdownMenuContent align="end" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("account", event)} className={`${headerDropdownClass} w-56`}>
                 {user ? <>
                   <div className="fp-account-menu-heading mb-2"><p className="text-xs font-medium">Signed in</p><p className="font-semibold text-sm">{user.firstName||'Your account'}</p><p className="text-xs mt-1">{account==='/admin'?'Administrator':maker?'Business account':'Member account'}</p></div>
-                  {[[user.role==='admin'||user.secondaryRoles?.includes('admin')?'Admin dashboard':maker ? 'Business studio' : 'Your account',account],['Profile','/profile'],['Saved picks','/saved']].map(([label,href]) => <DropdownMenuItem key={href} asChild onSelect={() => closeForNavigation("account")}><Link href={href} className={headerItemClass}>{label}</Link></DropdownMenuItem>)}
+                  {[...accountLinks, { label: "Saved picks", href: "/saved" }].map(({label,href}) => <DropdownMenuItem key={href} asChild onSelect={() => closeForNavigation("account")}><Link href={href} className={headerItemClass}>{label}</Link></DropdownMenuItem>)}
                   <DropdownMenuSeparator /><DropdownMenuItem onSelect={() => { closeForNavigation("account"); void signOut(); }} className="min-h-11 cursor-pointer text-destructive">Sign out</DropdownMenuItem>
                 </> : <><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/login" className={headerItemClass}>Sign in</Link></DropdownMenuItem><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/signup" className={headerItemClass}>Create account</Link></DropdownMenuItem></>}
               </DropdownMenuContent>
@@ -102,7 +104,7 @@ export function Navbar() {
             { title: "Discover", items: [...links.filter(link => link.href !== "/stories" && link.href !== "/contact" && link.href !== "/for-businesses" && link.href !== "/dashboard"), {label:"Food departments",href:"/explore"},{label:"Explore by country",href:"/countries"},{label:"Food in Colombo",href:"/locations/colombo"},{label:"Products",href:"/food-products"},{label:"Food gifts",href:"/gifting"},{label:"FreshPick Live",href:"/live"}] },
             { title: "Journal & food culture", items: [{label:"Journal",href:"/stories"},...cultureLinks,{label:"Food calculators",href:"/food-tools"},{label:"Editorial archive",href:"/blog"}] },
             { title: "Business & support", items: [{label:"For businesses",href:"/for-businesses"},{label:"List your business",href:"/join"},...(maker?[{label:"Business studio",href:"/dashboard"}]:[]),{label:"About FreshPick",href:"/about"},{label:"How it works",href:"/how-it-works"},{label:"Help",href:"/help"},contactLink] },
-            { title: "Your account", items: [{label:"Saved picks",href:"/saved"},...(user?[{label:"Your account",href:account},{label:"Profile",href:"/profile"}]:[{label:"Sign in",href:"/auth/login"},{label:"Create account",href:"/auth/signup"}])] }
+            { title: "Your account", items: [{label:"Saved picks",href:"/saved"},...(user ? accountLinks :[{label:"Sign in",href:"/auth/login"},{label:"Create account",href:"/auth/signup"}])] }
           ].map(group => (
             <details key={group.title}  className="group rounded-xl border border-border bg-background">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold text-brand-green focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-green [&::-webkit-details-marker]:hidden">{group.title}<ChevronDown aria-hidden="true" size={18} className="shrink-0 transition-transform group-open:rotate-180"/></summary>

@@ -1,17 +1,58 @@
 'use client';
-import {useEffect} from 'react';
-import {useRouter} from 'next/navigation';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {ArrowUpRight,Bookmark,BookOpen,MapPin,Settings,Bell,Store} from 'lucide-react';
-import {useAuth} from '@/contexts/AuthContext';
+import { ArrowUpRight, Bell, BookOpen, Bookmark, MapPin, MessageSquare, Settings, Store } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import BusinessWorkspaceGate from '@/components/makers/BusinessWorkspaceGate';
-export default function Dashboard(){
- const {user,loading,logout}=useAuth();const router=useRouter();
- useEffect(()=>{if(!loading&&!user)router.replace('/auth/login?redirect=/dashboard');if(user?.role==='admin'||user?.secondaryRoles?.includes('admin'))router.replace('/admin')},[loading,user,router]);
- if(loading||!user||user.role==='admin'||user.secondaryRoles?.includes('admin'))return <p className="editorial-wrap py-12" role="status">Opening your account…</p>;
- const maker=user.role==='supplier';
- return <div className="fp-dash editorial-wrap py-6 md:py-10"><header className="fp-workspace-hero mb-8"><p>{maker?'FreshPick / Business workspace':'FreshPick / Member workspace'}</p><h1>{maker?'Your business studio.':'Your food journey.'}</h1><p>{maker?'Manage your public profile, offerings, articles and serving updates.':'Discover the food you love, keep your favourites and manage your account.'}</p><button onClick={async()=>{await logout();router.replace('/')}} className="fp-workspace-secondary mt-4">Sign out</button></header>
- {maker?<BusinessWorkspaceGate/>:<div className="fp-workspace-grid">{[{title:'Explore food departments',desc:'Find cafés, restaurants, bakeries and local food businesses.',href:'/explore',icon:MapPin},{title:'Saved picks',desc:'Revisit discoveries saved in this browser.',href:'/saved',icon:Bookmark},{title:'Food journal',desc:'Read guides, comparisons and stories.',href:'/stories',icon:BookOpen},{title:'Account settings',desc:'Manage your personal details and security.',href:'/profile',icon:Settings},{title:'Notifications',desc:'Read your FreshPick account updates.',href:'/profile/notifications',icon:Bell},{title:'List your business',desc:'Set up a public business page from your existing account.',href:'/dashboard/business-onboarding',icon:Store}].map(({title,desc,href,icon:Icon})=><Link href={href} key={href} className="fp-workspace-card"><Icon size={24}/><h2 className="text-lg font-semibold">{title}</h2><p className="text-sm text-muted-foreground">{desc}</p><small>Open <ArrowUpRight size={14}/></small></Link>)}</div>}
- <nav aria-label="Account settings" className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-border pt-5 text-sm underline"><Link href="/saved">Saved picks</Link><Link href="/profile">Account settings</Link><Link href="/profile/notifications">Notifications</Link></nav>
- </div>;
+
+const accountLinks = [
+  { title: 'Account settings', href: '/profile', icon: Settings, description: 'Update your personal details and contact information.' },
+  { title: 'Messages', href: '/profile/messages', icon: MessageSquare, description: 'Read messages from the FreshPick team.' },
+  { title: 'Notifications', href: '/profile/notifications', icon: Bell, description: 'Read FreshPick announcements and account updates.' },
+];
+const memberLinks = [
+  { title: 'Saved picks', href: '/saved', icon: Bookmark, description: 'Revisit discoveries saved in this browser.' },
+  { title: 'Explore food businesses', href: '/explore', icon: MapPin, description: 'Find cafés, restaurants, bakeries and local food makers.' },
+  { title: 'Food journal', href: '/stories', icon: BookOpen, description: 'Read guides, comparisons and stories.' },
+  { title: 'List your business', href: '/dashboard/business-onboarding', icon: Store, description: 'Set up a business page from your existing account.' },
+];
+
+export default function Dashboard() {
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+  const admin = user?.role === 'admin' || user?.secondaryRoles?.includes('admin');
+  const supplier = user?.role === 'supplier';
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user) router.replace('/auth/login?redirect=/dashboard');
+    if (admin) router.replace('/admin');
+  }, [admin, loading, user, router]);
+
+  if (loading || !user || admin) return <p className="editorial-wrap py-12" role="status">Opening your account…</p>;
+
+  return <div className="fp-dash editorial-wrap space-y-8 py-6 md:py-10">
+    <header className="fp-workspace-hero">
+      <h1>{supplier ? 'Business studio' : 'Your FreshPick account'}</h1>
+      <p>{supplier ? 'Manage your business page, listings, articles and serving updates.' : 'Find your saved picks, messages and account settings.'}</p>
+      <button type="button" onClick={async () => { await logout(); router.replace('/'); }} className="fp-workspace-secondary mt-4">Sign out</button>
+    </header>
+    {supplier ? <>
+      <nav aria-label="Business account links" className="flex flex-wrap gap-3">
+        {accountLinks.map(({ title, href, icon: Icon }) => <Link key={href} href={href} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-green/20 bg-background px-4 text-sm font-semibold text-brand-green">
+          <Icon aria-hidden="true" size={16} /> {title}
+        </Link>)}
+      </nav>
+      <BusinessWorkspaceGate />
+    </> : <div className="fp-workspace-grid">
+      {[memberLinks[0], ...accountLinks, ...memberLinks.slice(1)].map(({ title, description, href, icon: Icon }) => <Link href={href} key={href} className="fp-workspace-card">
+        <Icon size={24} aria-hidden="true" />
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+        <small>Open <ArrowUpRight size={14} aria-hidden="true" /></small>
+      </Link>)}
+    </div>}
+  </div>;
 }

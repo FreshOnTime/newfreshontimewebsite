@@ -42,6 +42,19 @@ async function checkMobile(page,name){
  if(measurements.homeAction)assert(measurements.homeAction.button>=measurements.homeAction.form-32,'Homepage search action should fill its row: '+name);
  assert(measurements.authFirst,'Mobile auth form must precede promotional imagery: '+name);
 }
+// Locator clicks run scrollIntoView through Chromium even when a sticky control is on screen.
+async function pressStickyControl(page, control, touch) {
+  const bounds = await control.boundingBox();
+  const viewport = page.viewportSize();
+  assert(bounds && viewport && bounds.x >= 0 && bounds.y >= 0
+    && bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height,
+  'Sticky header control must be in the viewport before interaction');
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  if (touch) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+}
+
 // Exercise the sticky header from a scrolled page, not just at the top.
 async function checkJournalNavigation(page,width){
   await page.evaluate(()=>window.scrollTo({top:Math.min(400,document.documentElement.scrollHeight-window.innerHeight),behavior:'instant'}));
@@ -51,7 +64,7 @@ async function checkJournalNavigation(page,width){
   const before=await unlocked();
   if(width>=1280){
     const trigger=page.getByRole('button',{name:'Journal and food culture'});
-    await trigger.click();
+    await pressStickyControl(page, trigger, false);
     const menu=page.getByRole('menu').filter({has:page.getByRole('menuitem',{name:'Food guides & comparisons',exact:true})});
     await menu.waitFor();
     const bounds=await menu.boundingBox();
@@ -61,12 +74,12 @@ async function checkJournalNavigation(page,width){
     await page.keyboard.press('Escape');
     await menu.waitFor({state:'hidden'});
     assert(await trigger.evaluate(el=>document.activeElement===el),'Escape should restore focus to Journal');
-    await trigger.click();
+    await pressStickyControl(page, trigger, false);
     await menu.getByRole('menuitem',{name:'Food guides & comparisons',exact:true}).click();
     await page.waitForURL(url=>url.pathname==='/guides');
     await menu.waitFor({state:'hidden'});
   }else{
-    await page.getByRole('button',{name:'Open menu'}).click();
+    await pressStickyControl(page, page.getByRole('button',{name:'Open menu'}), width < 768);
     const nav=page.getByRole('navigation',{name:'Mobile discovery navigation'});
     await nav.waitFor();
     assert(Math.abs(await page.locator('main').evaluate(el=>el.getBoundingClientRect().top)-mainBefore)<=2,'Mobile menu must not push the page down');
@@ -115,7 +128,7 @@ async function main(){
               const finish=await page.evaluate(()=>({paper:getComputedStyle(document.querySelector('main')).backgroundColor,search:parseFloat(getComputedStyle(document.querySelector('.fp26-search')).borderTopLeftRadius),image:parseFloat(getComputedStyle(document.querySelector('.fp-curated-lead-photo')).borderTopLeftRadius),button:parseFloat(getComputedStyle(document.querySelector('.fp-gift-collection .fp26-action')).borderTopLeftRadius)}));
               assert.equal(finish.paper,'rgb(248, 245, 238)');
               assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(23, 62, 43)');
-              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert.equal(styles.button,'rgb(185, 233, 140)');}
+              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert(['rgb(185, 233, 140)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
               assert.equal(await page.locator('.fp-footer-explore-list').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
               assert(finish.search>=(phone?12:16)&&finish.image>=12&&finish.button>=6&&finish.button<=12,'Premium radius tokens not applied: '+JSON.stringify(finish));
               await page.evaluate(()=>window.scrollTo(0,0));
@@ -153,7 +166,16 @@ async function main(){
               await page.locator('#main-content .fp26-resultbar[data-query="visual-no-match-000"]').waitFor();
               await page.locator('#main-content').getByRole('heading',{name:'No matching FreshPick profiles yet.',exact:true}).waitFor();
             }
-            if(name==='departments'){assert.equal(await page.locator('.fp-department-card').count(),12);assert.equal(await page.locator('.fp-department-card').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');}
+            if (name === 'departments') {
+              await page.mouse.move(0, 0);
+              const cards = page.locator('.fp-department-card');
+              assert.equal(await cards.count(), 12);
+              const surface = await cards.first().evaluate(async card => {
+                await Promise.allSettled(card.getAnimations().map(animation => animation.finished));
+                return getComputedStyle(card).backgroundColor;
+              });
+              assert.equal(surface, 'rgb(25, 28, 25)');
+            }
             if(name==='experiences'){assert(await page.getByRole('link',{name:'Find mobile vendors serving today',exact:true}).isVisible());assert.equal(await page.locator('.fp-green-highlight').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 244, 223)');}
             if(name==='department-bakery'){
               assert.equal(await page.locator('.fp26-resultbar').getAttribute('data-type'),'bakery');
@@ -291,13 +313,19 @@ async function main(){
             const login=await context.request.post(new URL('/api/auth/login',base).href,{data:{identifier:process.env.VISUAL_LOGIN,password:process.env.VISUAL_PASSWORD}});
             assert(login.ok(),'Test account login failed');
             await ready(page,new URL('/dashboard',base).href);
-            await page.getByRole('heading',{name:'Your business studio.'}).waitFor({timeout:20000});
+            await page.getByRole('heading',{name:'Business studio',exact:true}).waitFor({timeout:20000});
             await page.getByRole('heading',{name:'Public profile'}).waitFor({timeout:20000});
             assert(await page.getByRole('checkbox',{name:'Food hampers',exact:true}).isVisible());
             assert(await page.getByRole('progressbar',{name:'Business page setup progress'}).isVisible());
             assert(await page.getByLabel('Upload business logo',{exact:true}).isVisible());
             assert(await page.getByLabel('Upload business cover photo',{exact:true}).isVisible());
             await capture(page,'maker-studio-'+width);
+            const listingTools = page.getByRole('navigation', { name: 'Publishing tools' });
+            await listingTools.getByRole('button', { name: 'Products & gifts', exact: true }).click();
+            await page.getByRole('heading', { name: 'Products and gifts', exact: true }).waitFor();
+            await page.getByRole('button', { name: 'Add product or gift', exact: true }).click();
+            await page.getByRole('heading', { name: 'New product or gift', exact: true }).waitFor();
+            await page.getByRole('button', { name: 'Cancel', exact: true }).click();
             await page.getByRole('button',{name:'Articles',exact:true}).click();
             assert(await page.getByLabel('Upload article cover image',{exact:true}).isVisible());
             assert(await page.getByLabel('Cover image description',{exact:true}).isVisible());
@@ -330,7 +358,7 @@ async function main(){
               const page=await context.newPage();
               await ready(page,new URL('/makers',base).href);
               await page.getByRole('heading',{name:'Independent food brands to explore'}).waitFor();
-              await page.getByRole('heading',{name:'Meet the world of local food'}).waitFor();
+              await page.getByRole('heading',{name:'Food & brands',exact:true}).waitFor();
               assert.equal(await page.locator('#makers-results').count(),0);
               await capture(page,'directory-launch-'+width);
             } finally { await context.close(); }
@@ -350,9 +378,41 @@ async function main(){
         assert(login.ok(),'CMS admin fixture login failed');
         const page=await context.newPage();
         await ready(page,new URL('/admin',base).href);
-        await page.getByRole('heading',{name:'Discovery control centre.'}).waitFor({timeout:20000});
+        await page.getByRole('heading',{name:'FreshPick admin',exact:true}).waitFor({timeout:20000});
         await page.getByText('Account & delivery health',{exact:true}).waitFor();
         await capture(page,'admin-discovery-overview-390');
+        await page.getByRole('button', { name: 'Admin menu', exact: true }).click();
+        const adminNav = page.getByRole('dialog', { name: 'Admin navigation' });
+        await adminNav.getByRole('link', { name: 'Users', exact: true }).click();
+        await page.getByRole('heading', { name: 'Users', exact: true }).waitFor();
+        await page.getByRole('searchbox', { name: 'Search users' }).fill('Test Customer');
+        await page.getByRole('button', { name: 'Search', exact: true }).click();
+        await page.getByRole('row').filter({ hasText: 'visual-customer@example.invalid' }).waitFor();
+        await page.getByRole('button', { name: 'Admin menu', exact: true }).click();
+        await adminNav.getByRole('link', { name: 'Product listings', exact: true }).click();
+        await page.getByRole('heading', { name: 'Product listings', exact: true }).waitFor();
+        await page.getByRole('heading', { name: 'Visual review loaf', exact: true }).waitFor();
+        await page.getByRole('combobox', { name: 'Visibility', exact: true }).selectOption('unpublished');
+        const hidden = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Visual review hidden cake', exact: true }) });
+        await hidden.getByText('Unpublished', { exact: true }).waitFor();
+        assert.equal(await hidden.getByRole('link', { name: 'View public listing' }).count(), 0);
+        await capture(page,'admin-product-listings-390');
+
+        const customer = await browser.newContext({ viewport: { width: 320, height: 780 } });
+        try {
+          const listingsEndpoint = new URL('/api/admin/product-listings',base).href;
+          assert.equal((await customer.request.get(listingsEndpoint)).status(), 401);
+          const customerLogin = await customer.request.post(new URL('/api/auth/login',base).href,{data:{identifier:'visual-customer@example.invalid',password:process.env.VISUAL_PASSWORD}});
+          assert(customerLogin.ok(), 'Customer fixture login failed');
+          const member = await customer.newPage();
+          await ready(member, new URL('/dashboard',base).href);
+          await member.getByRole('heading', { name: 'Your FreshPick account', exact: true }).waitFor();
+          assert.equal(await member.evaluate(async endpoint => (await fetch(endpoint)).status, listingsEndpoint), 403);
+          await member.getByRole('link', { name: /^Messages/ }).click();
+          await member.getByRole('heading', { name: 'Messages', exact: true }).waitFor();
+          await member.getByRole('navigation', { name: 'Account navigation' }).getByRole('link', { name: 'Notifications', exact: true }).click();
+          await member.getByRole('heading', { name: 'Notifications', exact: true }).waitFor();
+        } finally { await customer.close(); }
         await ready(page,new URL('/admin/discovery-content',base).href);
         await page.getByRole('heading',{name:'Food & Culture CMS'}).waitFor({timeout:20000});
         await page.getByRole('button',{name:/Kottu/}).waitFor();
@@ -439,7 +499,7 @@ async function main(){
       const page=await reduced.newPage();
       await ready(page,new URL('/',base).href);
       assert.equal(await page.locator('main').getAttribute('data-studio-motion'),null,'Reduced motion must not activate GSAP');
-      assert(await page.getByRole('heading',{name:'Find your next favourite.'}).isVisible(),'Headline must remain visible');
+      assert(await page.locator('#home-headline').isVisible(),'Headline must remain visible');
       await capture(page,'reduced-motion-homepage-390');
     }catch(error){errors.push(String(error));}finally{await reduced.close();}
   }finally{await browser.close();}

@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -81,7 +83,8 @@ export function ProductsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-normal text-foreground">Products</h1>
+          <h1 className="text-3xl font-normal text-foreground">Shop catalog</h1>
+          <Link href="/admin/product-listings" className="mt-2 inline-flex text-sm font-semibold text-brand-green underline">View listings submitted by businesses</Link>
           <p className="text-muted-foreground mt-2">Manage products and inventory</p>
         </div>
   <Button onClick={() => { setEditing(null); setIsDialogOpen(true); }}>
