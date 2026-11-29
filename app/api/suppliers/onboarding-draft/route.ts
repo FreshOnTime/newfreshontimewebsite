@@ -36,4 +36,4 @@ async function saveDraft(request:NextRequest){
  return reply({saved:true});
 }
 
-export const PUT=withRateLimit(saveDraft,'auth');
+export const PUT=withRateLimit(saveDraft,'general');
