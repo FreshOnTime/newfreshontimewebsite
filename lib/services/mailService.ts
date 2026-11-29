@@ -1,4 +1,5 @@
 import prisma from '@/lib/prisma';
+import {authEmailTemplate} from './authEmailTemplates';
 import {processEmailOutbox} from './emailOutboxService';
 import type { Prisma } from '@prisma/client';
 
@@ -19,12 +20,14 @@ export async function sendEmail(to: string, subject: string, html: string, text?
 async function attemptAuthDelivery(id:string){try{await processEmailOutbox(1,id);}catch{console.error('Authentication email remains queued; delivery provider unavailable.');}}
 export async function sendVerificationEmail(email: string, token: string) {
   const link = `${frontendUrl()}/auth/verify?token=${encodeURIComponent(token)}`;
-  const queued=await sendEmail(email, 'Verify your account', `<p>Please verify your email by clicking <a href="${link}">this link</a>.</p>`, `Verify your account: ${link}`);
+  const template=authEmailTemplate('verify',link);
+  const queued=await sendEmail(email,template.subject,template.html,template.text);
   await attemptAuthDelivery(queued.id);return queued;
 }
 export async function sendPasswordResetEmail(email: string, token: string) {
   const link = `${frontendUrl()}/auth/reset-password?token=${encodeURIComponent(token)}`;
-  const queued=await sendEmail(email, 'Reset your password', `<p>Reset your password <a href="${link}">here</a>. If you did not request this, ignore this email.</p>`, `Reset your password: ${link}`);
+  const template=authEmailTemplate('reset',link);
+  const queued=await sendEmail(email,template.subject,template.html,template.text);
   await attemptAuthDelivery(queued.id);return queued;
 }
 export async function sendOrderEmail(to: string, order: { _id?: string; total?: number }, tx?: Prisma.TransactionClient) {
