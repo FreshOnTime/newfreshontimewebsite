@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { z } from 'zod';
+import { validateOrigin } from '@/lib/middleware/adminAuth';
 import { requireAuth } from '@/lib/auth';
 import { fulfilmentOptions, makerImageSrc, makerKinds, makerSummarySelect } from '@/lib/makers';
 import prisma from '@/lib/prisma';
@@ -9,7 +10,7 @@ import {businessSpecialties,businessArticleTopics} from '@/lib/businessSpecialti
 import {businessMediaSource} from '@/lib/businessMedia';
 import {businessTypes,officialHttps} from '@/lib/businessTypes';
 
-import { publicEmail } from '@/lib/makerContacts';
+import { publicEmail, resolveMakerContacts } from '@/lib/makerContacts';
 
 const optionalEmail = z.string().trim().max(254).refine(v => !v || !!publicEmail(v), 'Enter a valid public email address').optional();
 const optionalPhone = z.string().trim().max(32).refine(v => !v || !!parsePhoneNumberFromString(v,'LK')?.isValid(), 'Enter a valid public phone number').optional();
@@ -42,12 +43,13 @@ const actions = z.discriminatedUnion('action', [
     handle: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).min(3).max(50),
     bio: z.string().trim().max(1200),
     town: z.string().trim().min(2).max(100),
-    phone: z.string().trim().max(32),
+    phone: z.string().trim().max(32).refine(v=>!v||!!parsePhoneNumberFromString(v,'LK')?.isValid(),'Enter a valid WhatsApp number'),
     fulfilment: z.enum(fulfilmentOptions),
     published: z.boolean(),
   }),
   z.object({
     action: z.literal('item'),
+    requestId: z.string().uuid().optional(),
     id: id.optional(),
     updatedAt: z.string().datetime().transform(value => new Date(value)).optional(),
     name: z.string().trim().min(2).max(120),
@@ -74,6 +76,8 @@ const actions = z.discriminatedUnion('action', [
   z.object({ action: z.literal('batch-status'), id, soldOut: z.boolean() }),
   z.object({
     action: z.literal('story'),
+    requestId: z.string().uuid().optional(),
+    updatedAt: z.string().datetime().transform(value=>new Date(value)).optional(),
     category:z.enum(businessArticleTopics).nullable().optional(),
     featuredImage:articleCover.nullable().optional(),
     id: id.optional(),
@@ -116,13 +120,14 @@ export const GET = requireAuth(async request => {
     prisma.blog.findMany({
       where: { supplierId: supplier.id, isDeleted: false },
       orderBy: { updatedAt: 'desc' },
-      select: { id: true, slug: true, title: true, excerpt: true, content: true, category:true, featuredImage:true, published: true, makerItems: { select: { itemId: true } } },
+      select: { id: true, slug: true, title: true, excerpt: true, content: true, category:true, featuredImage:true, updatedAt:true, published: true, makerItems: { select: { itemId: true } } },
     }),
   ]);
   return Response.json({ supplier, items, stories }, { headers: { 'Cache-Control': 'private, no-store' } });
 });
 
 export const POST = requireAuth(async request => {
+  if(!validateOrigin(request))return fail('Invalid request origin.',403);
   const user = request.user!;
   const supplier = await approvedSupplier(user.userId, user.role);
   if (!supplier) return approvalRequired();
@@ -133,8 +138,17 @@ export const POST = requireAuth(async request => {
 
   try {
     if (data.action === 'profile') {
-      const phone = parsePhoneNumberFromString(data.phone, 'LK');
-      if (!phone?.isValid()) return fail('Enter a valid public WhatsApp phone number.', 400);
+      const phone = data.phone ? parsePhoneNumberFromString(data.phone,'LK') : undefined;
+      const contacts=resolveMakerContacts({
+        makerWhatsApp:phone?.number??null,
+        businessPublicEmail:data.publicEmail!==undefined?data.publicEmail:supplier.businessPublicEmail,
+        businessPublicPhone:data.publicPhone!==undefined?normalizePhone(data.publicPhone):supplier.businessPublicPhone,
+        businessWebsite:data.website!==undefined?data.website:supplier.businessWebsite,
+        businessInstagram:data.instagram!==undefined?data.instagram:supplier.businessInstagram,
+        businessFacebook:data.facebook!==undefined?data.facebook:supplier.businessFacebook,
+        businessTikTok:data.tiktok!==undefined?data.tiktok:supplier.businessTikTok,
+      });
+      if(data.published&&!Object.values(contacts).some(Boolean))return fail('Add at least one valid public contact method before publishing.',400);
       const updated = await prisma.supplier.updateMany({
         where: { id: supplierId, status:'active',applicationStatus:'approved', OR: [{ makerHandle: null }, { makerHandle: data.handle }] },
         data: {
@@ -149,7 +163,7 @@ export const POST = requireAuth(async request => {
           ...(data.logo!==undefined?{businessLogo:data.logo}:{}),
           ...(data.cover!==undefined?{businessCover:data.cover}:{}),
           makerHandle: data.handle, makerBio: data.bio, makerTown: data.town,
-          makerWhatsApp: phone.number, makerFulfilment: data.fulfilment, makerPublished: data.published,
+          makerWhatsApp: phone?.number??null, makerFulfilment: data.fulfilment, makerPublished: data.published,
         },
       });
       if (!updated.count) return fail('Your business approval or public handle changed. Refresh your studio before saving.', 409);
@@ -169,11 +183,12 @@ export const POST = requireAuth(async request => {
           ...(data.purchaseUrl!==undefined?{purchaseUrl:officialHttps(data.purchaseUrl)||null}:{}),
         };
         if (!itemId) {
-          await prisma.makerItem.create({ data: { ...fields, supplierId, slug: slugFor(fields.name) } });
+          if(data.requestId){const slug='listing-'+data.requestId;await prisma.makerItem.upsert({where:{supplierId_slug:{supplierId,slug}},create:{...fields,supplierId,slug},update:{}});}else await prisma.makerItem.create({ data: { ...fields, supplierId, slug: slugFor(fields.name) } });
           break;
         }
+        if(published&&await prisma.makerItem.findFirst({where:{id:itemId,supplierId,moderationBlocked:true},select:{id:true}}))return fail('FreshPick has restricted this listing. Contact support before publishing.',403);
         const item = await prisma.makerItem.updateMany({
-          where: { id: itemId, supplierId, ...(updatedAt && { updatedAt }) },
+          where: { id: itemId, supplierId, ...(published?{moderationBlocked:false}:{}), ...(updatedAt && { updatedAt }) },
           data: fields,
         });
         if (!item.count) return updatedAt
@@ -215,9 +230,11 @@ export const POST = requireAuth(async request => {
           };
           const tags = data.itemIds.map(itemId => ({ itemId }));
           if (!data.id) {
+            const slug=data.requestId?'article-'+data.requestId:slugFor(data.title);
+            if(data.requestId&&await tx.blog.findFirst({where:{slug,supplierId},select:{id:true}}))return 'saved';
             await tx.blog.create({
               data: {
-                ...fields, supplierId, authorId: user.userId, slug: slugFor(data.title),
+                ...fields, supplierId, authorId: user.userId, slug,
                 publishedAt: data.published ? new Date() : null, makerItems: { create: tags },
               },
             });
@@ -226,19 +243,22 @@ export const POST = requireAuth(async request => {
 
           const story = await tx.blog.findFirst({
             where: { id: data.id, supplierId, isDeleted: false },
-            select: { id: true, published: true, publishedAt: true },
+            select: { id: true, published: true, publishedAt: true, updatedAt:true },
           });
           if (!story) return 'missing';
-          await tx.blog.update({
-            where: { id: story.id, supplierId, isDeleted: false },
+          if(data.updatedAt&&data.updatedAt.getTime()!==story.updatedAt.getTime())return 'conflict';
+          const changed=await tx.blog.updateMany({
+            where: { id: story.id, supplierId, isDeleted: false, updatedAt:story.updatedAt },
             data: {
               ...fields, publishedAt: data.published ? (story.published ? story.publishedAt : new Date()) : null,
             },
           });
+          if(!changed.count)return 'conflict';
           await tx.makerStoryItem.deleteMany({ where: { storyId: story.id } });
           await tx.makerStoryItem.createMany({ data: tags.map(tag => ({ ...tag, storyId: story.id })) });
           return 'saved';
         });
+        if(result==='conflict')return fail('This article changed. Reload before editing again.',409);
         if (result === 'invalid-tags') return fail('Only tag items from your business studio.', 400);
         if (result === 'missing') return missing();
         break;
