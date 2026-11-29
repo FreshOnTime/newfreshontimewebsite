@@ -99,7 +99,7 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
             setPage(1);
           }}>
             <option value="">All businesses</option>
-            {businessId && !businesses.items.some(item => item._id === businessId) && <option value={businessId}>{businessName || queue.items[0]?.business.name || 'Selected business'}</option>}
+            {businessId && !businesses.items.some(item => item._id === businessId) && <option value={businessId}>{businessName || queue.items.find(item => item.business.id === businessId)?.business.name || 'Selected business'}</option>}
             {businesses.items.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
           </select>
         </label>
