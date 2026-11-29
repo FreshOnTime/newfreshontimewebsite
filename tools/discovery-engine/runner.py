@@ -20,6 +20,7 @@ BUSINESS_TYPES = {
     "Restaurant": "Restaurant", "CafeOrCoffeeShop": "Café",
     "Bakery": "Bakery", "GroceryStore": "Grocery", "FoodEstablishment": "Home kitchen",
 }
+SERVICE_TYPES = {"Plumber":"Plumbing","Electrician":"Electrical","HousePainter":"Painting","HVACBusiness":"HVAC","Locksmith":"Locksmith","MovingCompany":"Moving","RoofingContractor":"Roofing","GeneralContractor":"General contracting"}
 BLOCKED_HOSTS = ("facebook.com", "instagram.com", "tiktok.com", "google.com", "linkedin.com", "x.com", "twitter.com")
 def clean(value, limit):
     return " ".join(value.split())[:limit] if isinstance(value, str) else ""
@@ -125,16 +126,17 @@ def types(node):
     v = node.get("@type", [])
     return [v] if isinstance(v, str) else v if isinstance(v, list) else []
 
-def extract_business(html, source, observed):
+def extract_business(html, source, observed, service=False):
+    mapping = SERVICE_TYPES if service else BUSINESS_TYPES
     parser = JsonLdParser()
     parser.feed(html)
     all_nodes = list(nodes(parser.nodes))
-    businesses = [n for n in all_nodes if any(isinstance(t, str) and t in BUSINESS_TYPES for t in types(n)) and clean(n.get("name"),150)]
+    businesses = [n for n in all_nodes if any(isinstance(t, str) and t in mapping for t in types(n)) and clean(n.get("name"),150)]
     # Ambiguous multi-business pages require human resolution.
     if len(businesses) != 1:
         return None
     business = businesses[0]
-    specific = [BUSINESS_TYPES[t] for t in types(business) if isinstance(t,str) and t in BUSINESS_TYPES and t != "FoodEstablishment"]
+    specific = [mapping[t] for t in types(business) if isinstance(t,str) and t in mapping and t != "FoodEstablishment"]
     # Do not infer a generic establishment as a home kitchen.
     if len(set(specific)) != 1:
         return None
@@ -146,7 +148,9 @@ def extract_business(html, source, observed):
     if clean(country,80).lower() not in ("lk","lka","sri lanka") or not area:
         return None
     # Only extract explicitly nested offerings belonging to this business.
-    products = sorted({clean(n.get("name"),120) for n in nodes(business) if any(t in ("Product","MenuItem") for t in types(n)) and clean(n.get("name"),120)})[:10]
+    products = sorted({clean(n.get("name"),120) for n in nodes(business) if any(t in (("Service",) if service else ("Product","MenuItem")) for t in types(n)) and clean(n.get("name"),120)})[:10]
+    if service:
+        return {"kind":"service_business","name":clean(business.get("name"),150),"category":specific[0],"area":area,"offerings":products,"sourceUrl":safe_url(source["url"]),"authorizationReference":source["authorizationReference"],"retrievedAt":observed}
     return {"name":clean(business.get("name"),150),"category":specific[0],"area":area,
             "sourceUrl":safe_url(source["url"]),"products":products,
             "authorizationReference":source["authorizationReference"],"retrievedAt":observed}
@@ -177,19 +181,20 @@ def extract_feed(xml, source, observed):
 def run(sources):
     if not isinstance(sources,list) or not 1 <= len(sources) <= 20:
         raise ValueError("Configure 1–20 explicitly approved sources")
-    result = {"businesses":[],"news":[],"errors":0}
+    result = {"businesses":[],"serviceBusinesses":[],"news":[],"errors":0}
     observed = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00","Z")
     for source in sources:
         try:
-            if not isinstance(source,dict) or source.get("kind") not in ("business","rss") or not 5 <= len(clean(source.get("authorizationReference"),301)) <= 300:
+            if not isinstance(source,dict) or source.get("kind") not in ("business","service","rss") or not 5 <= len(clean(source.get("authorizationReference"),301)) <= 300:
                 raise ValueError("Source authorization required")
             url = safe_url(source["url"])
             source = {**source,"url":url,"authorizationReference":clean(source["authorizationReference"],300)}
             content = permitted_fetch(url)
-            if source["kind"] == "business":
-                business = extract_business(content, source, observed)
+            if source["kind"] in ("business","service"):
+                service = source["kind"] == "service"
+                business = extract_business(content, source, observed, service=service)
                 if business:
-                    result["businesses"].append(business)
+                    result["serviceBusinesses" if service else "businesses"].append(business)
                 else:
                     result["errors"] += 1
             else:
@@ -232,7 +237,7 @@ def main():
     fd = os.open(out,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     with os.fdopen(fd,"w") as f:
         json.dump(result,f,ensure_ascii=False)
-    summary = {"businesses":len(result["businesses"]),"news":len(result["news"]),"errors":result["errors"]}
+    summary = {"businesses":len(result["businesses"]),"serviceBusinesses":len(result["serviceBusinesses"]),"news":len(result["news"]),"errors":result["errors"]}
     if args.publish:
         summary.update(publish(result["businesses"]))
     print(json.dumps(summary))
