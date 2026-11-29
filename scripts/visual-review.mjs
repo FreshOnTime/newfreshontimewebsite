@@ -42,6 +42,19 @@ async function checkMobile(page,name){
  if(measurements.homeAction)assert(measurements.homeAction.button>=measurements.homeAction.form-32,'Homepage search action should fill its row: '+name);
  assert(measurements.authFirst,'Mobile auth form must precede promotional imagery: '+name);
 }
+// Locator clicks run scrollIntoView through Chromium even when a sticky control is on screen.
+async function pressStickyControl(page, control, touch) {
+  const bounds = await control.boundingBox();
+  const viewport = page.viewportSize();
+  assert(bounds && viewport && bounds.x >= 0 && bounds.y >= 0
+    && bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height,
+  'Sticky header control must be in the viewport before interaction');
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  if (touch) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+}
+
 // Exercise the sticky header from a scrolled page, not just at the top.
 async function checkJournalNavigation(page,width){
   await page.evaluate(()=>window.scrollTo({top:Math.min(400,document.documentElement.scrollHeight-window.innerHeight),behavior:'instant'}));
@@ -51,7 +64,7 @@ async function checkJournalNavigation(page,width){
   const before=await unlocked();
   if(width>=1280){
     const trigger=page.getByRole('button',{name:'Journal and food culture'});
-    await trigger.click();
+    await pressStickyControl(page, trigger, false);
     const menu=page.getByRole('menu').filter({has:page.getByRole('menuitem',{name:'Food guides & comparisons',exact:true})});
     await menu.waitFor();
     const bounds=await menu.boundingBox();
@@ -61,12 +74,12 @@ async function checkJournalNavigation(page,width){
     await page.keyboard.press('Escape');
     await menu.waitFor({state:'hidden'});
     assert(await trigger.evaluate(el=>document.activeElement===el),'Escape should restore focus to Journal');
-    await trigger.click();
+    await pressStickyControl(page, trigger, false);
     await menu.getByRole('menuitem',{name:'Food guides & comparisons',exact:true}).click();
     await page.waitForURL(url=>url.pathname==='/guides');
     await menu.waitFor({state:'hidden'});
   }else{
-    await page.getByRole('button',{name:'Open menu'}).click();
+    await pressStickyControl(page, page.getByRole('button',{name:'Open menu'}), width < 768);
     const nav=page.getByRole('navigation',{name:'Mobile discovery navigation'});
     await nav.waitFor();
     assert(Math.abs(await page.locator('main').evaluate(el=>el.getBoundingClientRect().top)-mainBefore)<=2,'Mobile menu must not push the page down');
@@ -153,7 +166,16 @@ async function main(){
               await page.locator('#main-content .fp26-resultbar[data-query="visual-no-match-000"]').waitFor();
               await page.locator('#main-content').getByRole('heading',{name:'No matching FreshPick profiles yet.',exact:true}).waitFor();
             }
-            if(name==='departments'){assert.equal(await page.locator('.fp-department-card').count(),12);assert.equal(await page.locator('.fp-department-card').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');}
+            if (name === 'departments') {
+              await page.mouse.move(0, 0);
+              const cards = page.locator('.fp-department-card');
+              assert.equal(await cards.count(), 12);
+              const surface = await cards.first().evaluate(async card => {
+                await Promise.allSettled(card.getAnimations().map(animation => animation.finished));
+                return getComputedStyle(card).backgroundColor;
+              });
+              assert.equal(surface, 'rgb(25, 28, 25)');
+            }
             if(name==='experiences'){assert(await page.getByRole('link',{name:'Find mobile vendors serving today',exact:true}).isVisible());assert.equal(await page.locator('.fp-green-highlight').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 244, 223)');}
             if(name==='department-bakery'){
               assert.equal(await page.locator('.fp26-resultbar').getAttribute('data-type'),'bakery');
