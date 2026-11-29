@@ -17,6 +17,11 @@ class DiscoveryTests(unittest.TestCase):
         a={"@type":"Bakery","name":"A","address":{"addressLocality":"Colombo","addressCountry":"LK"}}
         self.assertIsNone(extract_business(html([a,{**a,"name":"B"}]),SOURCE,OBSERVED))
         self.assertIsNone(extract_business(html({**a,"address":{"addressLocality":"Colombo"}}),SOURCE,OBSERVED))
+    def test_service_export_is_distinct(self):
+        record=extract_business(html({"@type":"Plumber","name":"Example Plumbing","address":{"addressLocality":"Colombo","addressCountry":"LK"},"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"Pipe repairs"}}}),SOURCE,OBSERVED,service=True)
+        self.assertEqual(record["category"],"Plumbing")
+        self.assertEqual(record["offerings"],["Pipe repairs"])
+        self.assertNotIn("products",record)
     def test_rss_metadata_only(self):
         rows=extract_feed("<rss><channel><item><title>Example story</title><link>https://example.com/story</link><description>Do not copy this</description></item></channel></rss>",SOURCE,OBSERVED)
         self.assertEqual(len(rows),1)
