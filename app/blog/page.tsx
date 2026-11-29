@@ -69,7 +69,7 @@ export default async function BlogPage() {
               </div>
               <h3 className="mt-6 max-w-[21ch] font-heading text-[clamp(2rem,3.2vw,3.5rem)] font-semibold leading-[1.12] tracking-[-.045em] text-white">{featured.title}</h3>
               <p className="mt-5 max-w-[47ch] text-base leading-8 text-white/80">{featured.excerpt}</p>
-              <Link href={featuredHref} className="mt-8 inline-flex min-h-12 w-fit items-center gap-3 rounded-[3px] bg-white px-6 py-3 text-sm font-semibold text-brand-green-deep transition-colors hover:bg-brand-cream">
+              <Link href={featuredHref} className="mt-8 inline-flex min-h-12 w-fit items-center gap-3 rounded-[3px] bg-brand-action px-6 py-3 text-sm font-semibold text-brand-action-ink transition-colors hover:bg-brand-action-hover">
                 Read the story <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
