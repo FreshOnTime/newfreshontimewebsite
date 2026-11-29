@@ -37,7 +37,7 @@ beforeEach(() => {
   jest.mocked(prisma.makerItem.findMany).mockResolvedValue([]);
   jest.mocked(prisma.makerItem.count).mockResolvedValue(0);
   (prisma.$transaction as jest.Mock).mockImplementation(callback => callback(prisma));
-  jest.mocked(prisma.makerItem.findUnique).mockResolvedValue({ published: true, updatedAt: now } as never);
+  jest.mocked(prisma.makerItem.findUnique).mockResolvedValue({ published: true, moderationBlocked:false, updatedAt: now } as never);
   jest.mocked(prisma.makerItem.updateMany).mockResolvedValue({ count: 1 });
 });
 
@@ -92,11 +92,11 @@ it('applies the same search, owner, and visibility filters to listing rows and c
 it('unpublishes the reviewed version and writes an audit entry in the transaction', async () => {
   expect((await unpublish()).status).toBe(200);
   expect(prisma.makerItem.updateMany).toHaveBeenCalledWith({
-    where: { id: 'item-1', published: true, updatedAt: now }, data: { published: false },
+    where: { id: 'item-1', updatedAt: now }, data: { published: false, moderationBlocked:true },
   });
   expect(prisma.auditLog.create).toHaveBeenCalledWith({ data: {
-    userId: 'admin-1', action: 'unpublish', resourceType: 'maker_item', resourceId: 'item-1',
-    before: { published: true }, after: { published: false },
+    userId: 'admin-1', action: 'restrict', resourceType: 'maker_item', resourceId: 'item-1',
+    before: { published: true, moderationBlocked:false }, after: { published: false, moderationBlocked:true },
   } });
 });
 
@@ -107,7 +107,7 @@ it('leaves newer edits untouched when an admin confirms a stale listing', async 
 });
 
 it('handles an already-unpublished listing without duplicating audit entries', async () => {
-  jest.mocked(prisma.makerItem.findUnique).mockResolvedValue({ published: false, updatedAt: now } as never);
+  jest.mocked(prisma.makerItem.findUnique).mockResolvedValue({ published: false, moderationBlocked:true, updatedAt: now } as never);
   expect((await unpublish()).status).toBe(200);
   expect(prisma.makerItem.updateMany).not.toHaveBeenCalled();
   expect(prisma.auditLog.create).not.toHaveBeenCalled();
