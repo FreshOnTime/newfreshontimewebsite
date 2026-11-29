@@ -127,7 +127,8 @@ export default function AuditLogsPage() {
           <SelectItem value="all">All</SelectItem>
                   <SelectItem value="user">User</SelectItem>
                   <SelectItem value="customer">Customer</SelectItem>
-                  <SelectItem value="supplier">Supplier</SelectItem>
+                  <SelectItem value="supplier">Business</SelectItem>
+                  <SelectItem value="maker_item">Business product listing</SelectItem>
                   <SelectItem value="category">Category</SelectItem>
                   <SelectItem value="product">Product</SelectItem>
                   <SelectItem value="order">Order</SelectItem>

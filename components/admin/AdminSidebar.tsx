@@ -4,20 +4,16 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Wordmark from '@/components/brand/Wordmark';
 import { usePathname } from 'next/navigation';
-import {
-  LayoutDashboard, Users, Package, ShoppingCart, BarChart3, Building2, Tags, Menu,
-  BookOpen, Layers, Handshake, ArrowUpRight, MessageSquare, Mail, Store, MapPin, Radio,
-  Bell, ShieldCheck, ListChecks,
-} from 'lucide-react';
+import { LayoutDashboard, Users, Package, ShoppingCart, BarChart3, Building2, Tags, Menu, BookOpen, Layers, Handshake, ArrowUpRight, MessageSquare, Mail, Store, MapPin, Radio, Bell, ShieldCheck } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
 const groups = [
   { name: 'Platform operations', items: [
-    { name: 'Control centre', href: '/admin', icon: LayoutDashboard },
-    { name: 'Users & access', href: '/admin/users', icon: Users },
-    { name: 'Business listings', href: '/admin/business-listings', icon: ListChecks },
+    { name: 'Admin overview', href: '/admin', icon: LayoutDashboard },
+    { name: 'Users', href: '/admin/users', icon: Users },
     { name: 'Business directory', href: '/admin/suppliers', icon: Store },
+    { name: 'Product listings', href: '/admin/product-listings', icon: Package },
     { name: 'Business applications', href: '/admin/supplier-applications', icon: Building2 },
   ] },
   { name: 'Discovery & publishing', items: [
@@ -36,7 +32,7 @@ const groups = [
 ];
 
 const shopTools = [
-  { name: 'Store products', href: '/admin/products', icon: Package },
+  { name: 'Shop catalog', href: '/admin/products', icon: Package },
   { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
   { name: 'Categories', href: '/admin/categories', icon: Tags },
   { name: 'Customers', href: '/admin/customers', icon: Users },
@@ -66,13 +62,13 @@ export function AdminSidebar() {
       <Link href="/admin" aria-label="Admin home"><Wordmark className="text-xl" /></Link>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-background px-3 text-sm font-semibold">
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-green/20 px-3 text-sm font-semibold text-brand-green">
             <Menu className="h-5 w-5" aria-hidden="true" /> Admin menu
           </button>
         </DialogTrigger>
-        <DialogContent className="left-0 top-0 block h-[100svh] max-h-none w-[min(320px,100vw)] max-w-none translate-x-0 translate-y-0 overflow-y-auto overscroll-contain rounded-none border-0 px-6 py-0 sm:max-h-none sm:rounded-none [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:right-2 [&>button]:top-2">
-          <DialogTitle className="sr-only">Admin menu</DialogTitle>
-          <DialogDescription className="sr-only">Users, businesses, publishing, support and store records.</DialogDescription>
+        <DialogContent className="left-0 top-0 block h-[100dvh] max-h-none w-[min(320px,100vw)] max-w-none translate-x-0 translate-y-0 overflow-y-auto overscroll-contain rounded-none border-0 px-6 py-0 sm:max-h-none sm:rounded-none [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:right-2 [&>button]:top-2">
+          <DialogTitle className="sr-only">Admin navigation</DialogTitle>
+          <DialogDescription className="sr-only">Users, businesses, product listings, approvals and site tools.</DialogDescription>
           <SidebarContent pathname={pathname} onNavigate={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
@@ -83,21 +79,20 @@ export function AdminSidebar() {
 function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return <>
     <Link href="/admin" onClick={onNavigate} className="flex h-20 shrink-0 items-center text-xl font-bold tracking-tight text-brand-green"><Wordmark /></Link>
-    <nav aria-label="Admin navigation" className="space-y-6 pb-8">
-      {groups.map(group => (
-        <div key={group.name}>
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{group.name}</p>
-          <SidebarLinks items={group.items} pathname={pathname} onNavigate={onNavigate} />
-        </div>
-      ))}
+    <nav aria-label="Admin navigation" className="space-y-7 pb-8">
+      {groups.map(group => <div key={group.name}>
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{group.name}</p>
+        <SidebarLinks items={group.items} pathname={pathname} onNavigate={onNavigate} />
+      </div>)}
       <details key={pathname} open={shopTools.some(item => item.href === pathname) || pathname === '/admin/subscription-deliveries'} className="border-t border-border pt-3">
-        <summary className="cursor-pointer py-2 text-xs font-semibold text-muted-foreground">Store records &amp; tools</summary>
+        <summary className="cursor-pointer py-2 text-xs font-semibold text-muted-foreground">Shop records &amp; tools</summary>
         <SidebarLinks items={shopTools} pathname={pathname} onNavigate={onNavigate} />
       </details>
       <Link href="/" onClick={onNavigate} className="flex min-h-11 items-center justify-between border-t border-border pt-4 text-xs font-semibold uppercase text-brand-green">View FreshPick <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
     </nav>
   </>;
 }
+
 
 function SidebarLinks({ items, pathname, onNavigate }: {
   items: typeof shopTools; pathname: string; onNavigate?: () => void;

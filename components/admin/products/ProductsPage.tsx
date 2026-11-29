@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -80,23 +81,21 @@ export function ProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-normal text-foreground">Store products</h1>
-          <p className="mt-2 text-muted-foreground">Manage store inventory, prices and stock.</p>
+          <h1 className="text-3xl font-normal text-foreground">Shop catalog</h1>
+          <Link href="/admin/product-listings" className="mt-2 inline-flex text-sm font-semibold text-brand-green underline">View listings submitted by businesses</Link>
+          <p className="text-muted-foreground mt-2">Manage products and inventory</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild><Link href="/admin/business-listings">View listings from Business Studio</Link></Button>
-          <Button onClick={() => { setEditing(null); setIsDialogOpen(true); }}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add product
-          </Button>
-        </div>
+  <Button onClick={() => { setEditing(null); setIsDialogOpen(true); }}>
+          <Plus className="h-4 w-4 mr-2" />
+          Add Product
+        </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Store inventory</CardTitle>
+          <CardTitle>Product List</CardTitle>
           <CardDescription>View and manage products</CardDescription>
         </CardHeader>
         <CardContent>

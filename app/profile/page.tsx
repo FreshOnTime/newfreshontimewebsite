@@ -23,14 +23,6 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!loading && !user) router.push('/auth/login?redirect=/profile');
-    if (user) {
-      setEditedUser({
-        firstName: user.firstName || '',
-        lastName: user.lastName || '',
-        email: user.email || '',
-        phoneNumber: user.phoneNumber || '',
-      });
-    }
   }, [user, loading, router]);
 
   if (loading) {
@@ -74,7 +66,7 @@ export default function ProfilePage() {
         method: 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editedUser),
+        body: JSON.stringify({ ...editedUser, email: user?.managedAuth ? user.email : editedUser.email }),
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error || 'Unable to update profile');
@@ -99,7 +91,7 @@ export default function ProfilePage() {
                 <h2 className="mt-2 text-xl font-normal text-brand-green">Personal information</h2>
               </div>
               {!isEditing ? (
-                <button type="button" onClick={() => { setIsEditing(true); setMessage(null); setError(null); }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-border hover:text-brand-green"><Edit3 className="h-3.5 w-3.5" /> Edit details</button>
+                <button type="button" onClick={() => { resetForm(); setIsEditing(true); }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-border hover:text-brand-green"><Edit3 className="h-3.5 w-3.5" /> Edit details</button>
               ) : (
                 <div className="flex gap-2">
                   <button type="button" onClick={handleCancel} disabled={isSaving} className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-xs font-semibold text-muted-foreground"><X className="h-3.5 w-3.5" /> Cancel</button>
@@ -114,7 +106,10 @@ export default function ProfilePage() {
             <fieldset disabled={isSaving} className="mt-7 grid gap-6 md:grid-cols-2">
               <ProfileField label="First name" icon={UserRound} editing={isEditing} value={editedUser.firstName} display={user.firstName} onChange={(value) => setEditedUser((current) => ({ ...current, firstName: value }))} />
               <ProfileField label="Last name" icon={UserRound} editing={isEditing} value={editedUser.lastName} display={user.lastName || 'Not added'} onChange={(value) => setEditedUser((current) => ({ ...current, lastName: value }))} />
-              <ProfileField label="Email" icon={Mail} editing={isEditing} value={editedUser.email} display={user.email || 'Not added'} type="email" onChange={(value) => setEditedUser((current) => ({ ...current, email: value }))} />
+              <div>
+                <ProfileField label="Email" icon={Mail} editing={isEditing && !user.managedAuth} value={editedUser.email} display={user.email || 'Not added'} type="email" onChange={(value) => setEditedUser((current) => ({ ...current, email: value }))} />
+                {isEditing && user.managedAuth && <p className="mt-2 text-xs text-muted-foreground"><Link href="/contact" className="font-semibold underline">Contact FreshPick</Link> to change your sign-in email.</p>}
+              </div>
               <ProfileField label="Phone" icon={Phone} editing={isEditing} value={editedUser.phoneNumber} display={user.phoneNumber || 'Not added'} onChange={(value) => setEditedUser((current) => ({ ...current, phoneNumber: value }))} />
             </fieldset>
           </form>

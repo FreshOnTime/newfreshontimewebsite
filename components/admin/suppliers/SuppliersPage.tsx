@@ -103,13 +103,16 @@ export function SuppliersPage() {
                     <TableHead>Email</TableHead>
                     <TableHead>Phone</TableHead>
                     <TableHead>Approval &amp; visibility</TableHead>
-                    <TableHead className="w-[70px]" />
+                    <TableHead>Controls</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {items.map((s) => (
                     <TableRow key={s._id}>
-                      <TableCell className="font-medium">{s.name}</TableCell>
+                      <TableCell className="font-medium">
+                        {s.name}
+                        <Link href={`/admin/product-listings?business=${encodeURIComponent(s._id)}`} className="mt-1 block whitespace-nowrap text-xs font-semibold text-brand-green underline">View product listings</Link>
+                      </TableCell>
                       <TableCell>{s.contactName}</TableCell>
                       <TableCell>{s.email}</TableCell>
                       <TableCell>{s.phone}</TableCell>
@@ -119,16 +122,13 @@ export function SuppliersPage() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
+                            <Button variant="ghost" className="h-10 w-10 p-0" aria-label={`Open controls for ${s.name}`}>
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleView(s)}>
                               <Eye className="h-4 w-4 mr-2" /> View
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <Link href={`/admin/business-listings?business=${encodeURIComponent(s._id)}`}>View business listings</Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleEdit(s)}>
                               <Edit className="h-4 w-4 mr-2" /> Edit

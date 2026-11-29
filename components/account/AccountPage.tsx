@@ -1,10 +1,24 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import { AccountNavigation } from './AccountNavigation';
+import {useAuth} from '@/contexts/AuthContext';
+
+const accountLinks = [
+  { href: '/profile', label: 'Details' },
+  { href: '/saved', label: 'Saved picks' },
+  { href: '/profile/messages', label: 'Messages' },
+  { href: '/profile/notifications', label: 'Notifications' },
+];
 
 export function AccountPage({ title, description, action, children }: { title: string; description: string; action?: ReactNode; children: ReactNode }) {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const admin = user?.role === 'admin' || user?.secondaryRoles?.includes('admin');
+  const home = admin ? { href: '/admin', label: 'Admin dashboard' }
+    : { href: '/dashboard', label: user?.role === 'supplier' ? 'Business studio' : 'Account home' };
   return (
     <div className="fp-account lux-account bg-background pb-12 text-foreground">
       <header className="border-b border-brand-green/10 bg-[#e4f2d7]">
@@ -17,7 +31,12 @@ export function AccountPage({ title, description, action, children }: { title: s
             </div>
             {action}
           </div>
-          <AccountNavigation />
+          <nav aria-label="Account navigation" className="lux-account-nav flex flex-wrap gap-x-6 gap-y-1">
+            {[home, ...accountLinks].map(({ href, label }) => {
+              const active = pathname === href;
+              return <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`shrink-0 border-b-2 py-3 text-sm transition-colors ${active ? 'border-brand-green font-medium text-brand-green' : 'border-transparent text-muted-foreground hover:text-brand-green'}`}>{label}</Link>;
+            })}
+          </nav>
         </div>
       </header>
       <div className="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-10">{children}</div>

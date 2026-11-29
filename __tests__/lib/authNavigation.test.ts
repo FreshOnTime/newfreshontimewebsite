@@ -19,3 +19,9 @@ it('resumes a verified business draft without overriding explicit destinations o
  expect(accountDestination('customer',null,true,['admin'])).toBe('/admin');
  expect(accountDestination('supplier',null,true)).toBe('/dashboard');
 });
+
+it('returns an admin to an explicitly requested admin screen after sign-in', () => {
+  const listings = '/admin/product-listings?business=business-1';
+  expect(accountDestination('admin', listings)).toBe(listings);
+  expect(accountDestination('supplier', listings, false, ['admin'])).toBe(listings);
+});

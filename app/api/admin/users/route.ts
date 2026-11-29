@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
+import { adminDataError } from '@/lib/adminApiErrors';
 import { requireAdminSimple, logAuditAction } from '@/lib/middleware/adminAuth';
 
 const addressSchema = z.object({
@@ -56,9 +57,9 @@ const createUserSchema = z.object({
 });
 
 const querySchema = z.object({
-  page: z.string().optional().transform((v) => (v ? Math.max(parseInt(v, 10) || 1, 1) : 1)),
+  page: z.coerce.number().int().min(1).max(100000).default(1),
   limit: z.string().optional().transform((v) => (v ? Math.min(Math.max(parseInt(v, 10) || 20, 1), 100) : 20)),
-  search: z.string().trim().max(200).optional(),
+  search: z.string().trim().max(120).optional(),
   role: z.enum(roles).optional(),
   sortBy: z.enum(['createdAt', 'firstName', 'email']).optional().default('createdAt'),
   sortOrder: z.enum(['asc', 'desc']).optional().default('desc'),
@@ -98,26 +99,27 @@ export const GET = requireAdminSimple(async (request) => {
     const { searchParams } = new URL(request.url);
     const query = querySchema.parse(Object.fromEntries(searchParams));
 
-    const conditions: Prisma.UserWhereInput[] = [];
-    if (query.search) {
+    const where: Prisma.UserWhereInput = {};
+    if (query.search?.trim()) {
       const search = query.search;
       const nameParts = search.split(/\s+/).slice(0, 10);
-      conditions.push({ OR: [
+      where.OR = [
         { firstName: { contains: search, mode: 'insensitive' } },
         { lastName: { contains: search, mode: 'insensitive' } },
         { email: { contains: search, mode: 'insensitive' } },
         { phoneNumber: { contains: search, mode: 'insensitive' } },
         { id: { contains: search, mode: 'insensitive' } },
-        ...(nameParts.length > 1 ? [{ AND: nameParts.map(part => ({
+      ];
+      if (nameParts.length > 1) {
+        where.OR.push({ AND: nameParts.map(part => ({
           OR: [
-            { firstName: { contains: part, mode: 'insensitive' as const } },
-            { lastName: { contains: part, mode: 'insensitive' as const } },
+            { firstName: { contains: part, mode: 'insensitive' } },
+            { lastName: { contains: part, mode: 'insensitive' } },
           ],
-        })) }] : []),
-      ] });
+        })) });
+      }
     }
-    if (query.role) conditions.push({ OR: [{ role: query.role }, { secondaryRoles: { has: query.role } }] });
-    const where = { AND: conditions };
+    if (query.role) where.AND = { OR: [{ role: query.role }, { secondaryRoles: { has: query.role } }] };
 
     const page = query.page;
     const limit = query.limit;
@@ -142,8 +144,7 @@ export const GET = requireAdminSimple(async (request) => {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: 'Invalid query', details: error.errors }, { status: 400 });
     }
-    console.error('Get users error:', error);
-    return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 });
+    return adminDataError(error, 'Unable to load users. Please try again.');
   }
 });
 

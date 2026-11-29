@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,7 +22,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
-import { QueueFeedback } from '@/components/admin/QueueFeedback';
+import { useAdminQueue } from '@/components/admin/useAdminQueue';
+import { QueueFeedback, QueuePager } from '@/components/admin/QueueFeedback';
 import { UserDialog } from '@/components/admin/users/UserDialog';
 
 type IUser = {
@@ -39,75 +40,31 @@ type IUser = {
   createdAt?: string;
 };
 
-interface UsersResponse {
-  users: IUser[];
-  pagination: { page: number; limit: number; total: number; pages: number };
-}
+const roles = [
+  'customer', 'supplier', 'admin', 'manager', 'delivery_staff',
+  'customer_support', 'marketing_specialist', 'order_processor', 'inventory_manager',
+];
 
 export function UsersPage() {
-  const [users, setUsers] = useState<IUser[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError,setLoadError]=useState('');
-  const loadSequence=useRef(0);
   const [search, setSearch] = useState('');
-  const [role, setRole] = useState<string>('');
+  const [appliedSearch, setAppliedSearch] = useState('');
+  const [role, setRole] = useState('');
   const [page, setPage] = useState(1);
-  const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [readOnlyOpen, setReadOnlyOpen] = useState(false);
   const [editing, setEditing] = useState<IUser | null>(null);
-
-  const fetchUsers = async () => {
-    const sequence=++loadSequence.current;
-    try {
-      setLoading(true);setLoadError('');
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: '20',
-        ...(search ? { search } : {}),
-        ...(role ? { role } : {}),
-      });
-      const res = await authenticatedApiFetch(`/api/admin/users?${params}`, { credentials: 'include', cache: 'no-store' });
-      const response = await res.json().catch(() => ({}));
-      if (!res.ok || !Array.isArray(response.users) || !response.pagination) throw new Error(response.error || 'Failed to fetch users');
-      if(sequence!==loadSequence.current)return;
-
-      const data = response as UsersResponse;
-      setUsers(data.users);
-      setPagination(data.pagination);
-    } catch (error) {
-      if(sequence===loadSequence.current)setLoadError(error instanceof Error ? error.message : 'Failed to load users');
-    } finally {
-      if(sequence===loadSequence.current)setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchUsers();
-    return ()=>{loadSequence.current++;};
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, search, role]);
+  const params = new URLSearchParams({
+    page: String(page), limit: '20',
+    ...(appliedSearch && { search: appliedSearch }),
+    ...(role && { role }),
+  });
+  const { items: users, loading, error: loadError, total, pages, reload } = useAdminQueue<IUser>(`/api/admin/users?${params}`, 'users');
 
   const onSaved = () => {
     setIsDialogOpen(false);
     setEditing(null);
-    fetchUsers();
+    reload();
   };
-
-  const roles = useMemo(
-    () => [
-      'customer',
-      'supplier',
-      'admin',
-      'manager',
-      'delivery_staff',
-      'customer_support',
-      'marketing_specialist',
-      'order_processor',
-      'inventory_manager',
-    ],
-    []
-  );
 
   const deleteUser = async (user: IUser) => {
     if (!confirm(`Delete ${user.firstName} ${user.lastName || ''}? This cannot be undone.`)) return;
@@ -124,7 +81,7 @@ export function UsersPage() {
       if (users.length === 1 && page > 1) {
         setPage((current) => current - 1);
       } else {
-        fetchUsers();
+        reload();
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to delete user');
@@ -155,27 +112,30 @@ export function UsersPage() {
         <CardHeader>
           <CardTitle>All users</CardTitle>
           <CardDescription>
-            {loading || loadError ? 'Search and filter accounts by role.' : `${pagination.total} ${pagination.total === 1 ? 'account' : 'accounts'}${search || role ? ' found' : ' across the platform'}`}
+            {loading ? 'Loading accounts…' : loadError ? 'Account count unavailable' : `${total} matching ${total === 1 ? 'account' : 'accounts'}`}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center">
+          <form className="mb-6 flex flex-wrap items-center gap-3" onSubmit={(event) => {
+            event.preventDefault();
+            setAppliedSearch(search.trim());
+            setPage(1);
+          }}>
             <div className="relative max-w-sm flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                aria-label="Search users"
-                maxLength={200}
                 placeholder="Search name, email, phone or account ID..."
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
+                aria-label="Search users"
+                type="search"
+                maxLength={120}
+                onChange={event => setSearch(event.target.value)}
                 className="pl-10"
               />
             </div>
+            <Button type="submit" variant="outline">Search</Button>
             <select
-              aria-label="Filter users by role"
+              aria-label="Filter by role"
               value={role}
               onChange={(e) => {
                 setRole(e.target.value);
@@ -190,61 +150,37 @@ export function UsersPage() {
                 </option>
               ))}
             </select>
-          </div>
+          </form>
 
-          {loadError ? <QueueFeedback loading={false} error={loadError} retry={fetchUsers}/> : loading ? (
-            <div className="flex items-center justify-center py-8">
-              <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
+          {loadError ? <QueueFeedback loading={false} error={loadError} retry={reload}/> : loading ? (
+            <div role="status" className="flex items-center justify-center py-8">
+              <div aria-hidden="true" className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" /><span className="sr-only">Loading accounts</span>
             </div>
           ) : (
             <>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>User ID</TableHead>
-                    <TableHead>Name</TableHead>
+                    <TableHead>Account</TableHead>
+                    <TableHead>Actions</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Phone</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Created</TableHead>
-                    <TableHead className="w-[70px]">
-                      <span className="sr-only">Actions</span>
-                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {users.map((user) => (
                     <TableRow key={user._id}>
-                      <TableCell className="max-w-[150px] truncate font-mono text-xs" title={user.userId}>
-                        {user.userId}
-                      </TableCell>
-                      <TableCell className="font-medium">
+                      <TableCell className="min-w-40 font-medium">
                         {user.firstName} {user.lastName || ''}
-                      </TableCell>
-                      <TableCell>{user.email || '-'}</TableCell>
-                      <TableCell>{user.phoneNumber || '-'}</TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {[...new Set([user.role, ...(user.secondaryRoles ?? [])])].map(accountRole => (
-                            <Badge key={accountRole} variant={accountRole === user.role ? 'secondary' : 'outline'}>{accountRole.replaceAll('_', ' ')}</Badge>
-                          ))}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {user.isBanned ? (
-                          <Badge variant="destructive">Banned</Badge>
-                        ) : (
-                          <Badge>Active</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
+                        <div title={user.userId} className="max-w-36 truncate font-mono text-xs text-muted-foreground">{user.userId}</div>
                       </TableCell>
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0" aria-label="Open user actions">
+                            <Button variant="ghost" className="h-8 w-8 p-0" aria-label={`Open actions for ${user.firstName} ${user.lastName ?? ""}`.trim()}>
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -274,6 +210,25 @@ export function UsersPage() {
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
+                      <TableCell>{user.email || '-'}</TableCell>
+                      <TableCell>{user.phoneNumber || '-'}</TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                          {[...new Set([user.role, ...(user.secondaryRoles ?? [])])].map(role =>
+                            <Badge className="whitespace-nowrap" variant="secondary" key={role}>{role.replaceAll('_', ' ')}</Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {user.isBanned ? (
+                          <Badge variant="destructive">Banned</Badge>
+                        ) : (
+                          <Badge>Active</Badge>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -283,30 +238,7 @@ export function UsersPage() {
                 <div className="py-8 text-center text-muted-foreground">No users found</div>
               )}
 
-              {pagination.pages > 1 && (
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="text-sm text-foreground">
-                    Showing {(pagination.page - 1) * pagination.limit + 1} to{' '}
-                    {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} users
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => setPage((current) => current - 1)}
-                      disabled={page <= 1}
-                    >
-                      Previous
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setPage((current) => current + 1)}
-                      disabled={page >= pagination.pages}
-                    >
-                      Next
-                    </Button>
-                  </div>
-                </div>
-              )}
+              {(page > 1 || pages > 1) && <QueuePager page={page} pages={pages} change={setPage} />}
             </>
           )}
         </CardContent>
