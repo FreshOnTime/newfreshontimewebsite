@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import { SuppliersPage } from '@/components/admin/suppliers/SuppliersPage';
 
 export const metadata: Metadata = {
-  title: 'Suppliers | Admin Dashboard',
-  description: 'Manage suppliers in the admin dashboard',
+  title: 'Business directory | FreshPick Admin',
+  description: 'Manage business records and account visibility',
 };
 
 export default function Suppliers() {

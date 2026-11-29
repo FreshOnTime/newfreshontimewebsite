@@ -30,6 +30,12 @@ interface Listing {
 }
 
 export function ProductListingsPage({ business, initialVisibility }: { business: string; initialVisibility: string }) {
+  const [businessId, setBusinessId] = useState(business);
+  const [businessName, setBusinessName] = useState('');
+  const [businessSearch, setBusinessSearch] = useState('');
+  const [businessPage, setBusinessPage] = useState(1);
+  const businessParams = new URLSearchParams({ page: String(businessPage), limit: '20', search: businessSearch.trim() });
+  const businesses = useAdminQueue<{ _id: string; name: string }>(`/api/admin/suppliers?${businessParams}`, 'suppliers');
   const [search, setSearch] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [visibility, setVisibility] = useState(initialVisibility);
@@ -39,7 +45,7 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
   const [writeError, setWriteError] = useState('');
 
   const params = new URLSearchParams({ page: String(page) });
-  if (business) params.set('business', business);
+  if (businessId) params.set('business', businessId);
   if (appliedSearch) params.set('search', appliedSearch);
   if (visibility) params.set('visibility', visibility);
   const queue = useAdminQueue<Listing>(`/api/admin/product-listings?${params}`, 'items');
@@ -79,10 +85,28 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
     } />
 
     <section className="ws-panel space-y-4" aria-label="Listing filters">
-      {business && <p className="text-sm">
-        Showing one business{queue.items[0] ? <strong> · {queue.items[0].business.name}</strong> : ''}.{' '}
-        <Link href="/admin/product-listings" className="font-semibold text-brand-green underline">Show all businesses</Link>
-      </p>}
+      <div className="space-y-3">
+        <label className="grid gap-1.5 text-sm font-medium">
+          Find a business
+          <Input type="search" value={businessSearch} maxLength={120} placeholder="Search business name" onChange={event => { setBusinessSearch(event.target.value); setBusinessPage(1); }} />
+        </label>
+        <label className="grid gap-1.5 text-sm font-medium">
+          Select business
+          <select className="min-h-11 rounded-md border bg-background px-3" value={businessId} onChange={event => {
+            const id = event.target.value;
+            setBusinessId(id);
+            setBusinessName(businesses.items.find(item => item._id === id)?.name ?? '');
+            setPage(1);
+          }}>
+            <option value="">All businesses</option>
+            {businessId && !businesses.items.some(item => item._id === businessId) && <option value={businessId}>{businessName || queue.items.find(item => item.business.id === businessId)?.business.name || 'Selected business'}</option>}
+            {businesses.items.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
+          </select>
+        </label>
+        <QueueFeedback loading={businesses.loading} error={businesses.error} retry={businesses.reload} />
+        {!businesses.loading && !businesses.error && businesses.items.length === 0 && <p className="text-sm text-muted-foreground">No businesses match your search.</p>}
+        {!businesses.loading && !businesses.error && (businessPage > 1 || businesses.pages > 1) && <QueuePager page={businessPage} pages={businesses.pages} change={setBusinessPage} />}
+      </div>
       <form className="flex flex-wrap items-end gap-3" onSubmit={event => {
         event.preventDefault();
         setAppliedSearch(search.trim());
