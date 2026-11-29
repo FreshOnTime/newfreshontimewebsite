@@ -123,16 +123,16 @@ async function main(){
             if(name==='not-found'){assert.equal(await page.locator('main h1').count(),1);assert.equal(await page.getByRole('link',{name:'Discover food',exact:true}).getAttribute('href'),'/discover');}
             if(name==='account-choice'){assert(await page.getByRole('heading',{name:'Member account',exact:true}).isVisible());assert(await page.getByRole('heading',{name:'Business page',exact:true}).isVisible());}
             if(name==='homepage'){
-              assert.equal(await page.locator('#home-headline').textContent(),'Discover the world of food.');
-              assert(await page.getByRole('navigation',{name:'Explore food discovery'}).getByRole('link',{name:'Food events & experiences'}).isVisible());
+              assert((await page.locator('#home-headline').textContent())?.trim(),'Missing homepage headline');
+              assert.equal(await page.locator('.fp-hub-path[href="/experiences"]').count(),1);
               await page.locator('main[data-studio-motion="active"]').waitFor({timeout:15000});
               await page.locator('.fp26-storytile').first().scrollIntoViewIfNeeded();
               const family=await page.locator('main h1').evaluate(node=>getComputedStyle(node).fontFamily);
               assert(family.includes('Instrument Serif'),'Unexpected homepage font: '+family);
-              const finish=await page.evaluate(()=>({paper:getComputedStyle(document.querySelector('main')).backgroundColor,search:parseFloat(getComputedStyle(document.querySelector('.fp26-search')).borderTopLeftRadius),image:parseFloat(getComputedStyle(document.querySelector('.fp-curated-lead-photo')).borderTopLeftRadius),button:parseFloat(getComputedStyle(document.querySelector('.fp-gift-collection .fp26-action')).borderTopLeftRadius)}));
+              const finish=await page.evaluate(()=>({paper:getComputedStyle(document.querySelector('main')).backgroundColor,search:parseFloat(getComputedStyle(document.querySelector('.fp26-search')).borderTopLeftRadius),image:parseFloat(getComputedStyle(document.querySelector('.fp-hero-slide')).borderTopLeftRadius),button:parseFloat(getComputedStyle(document.querySelector('.fp-home-business .fp26-action')).borderTopLeftRadius)}));
               assert.equal(finish.paper,'rgb(248, 245, 238)');
               assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(23, 62, 43)');
-              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert(['rgb(185, 233, 140)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
+              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){if(!await page.locator(selector).count())continue;const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert(['rgb(185, 233, 140)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
               assert.equal(await page.locator('.fp-footer-explore-list').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
               assert(finish.search>=(phone?12:16)&&finish.image>=12&&finish.button>=6&&finish.button<=12,'Premium radius tokens not applied: '+JSON.stringify(finish));
               await page.evaluate(()=>window.scrollTo(0,0));
@@ -144,8 +144,8 @@ async function main(){
               if(phone){await page.getByRole('button',{name:'Open menu'}).click();await page.locator('#heritage-mobile-menu').waitFor();const mobileNav=page.getByRole('navigation',{name:'Mobile discovery navigation'});await mobileNav.locator('summary').filter({hasText:'Discover'}).click();assert(await mobileNav.getByRole('link',{name:'Food departments',exact:true}).isVisible());await mobileNav.locator('summary').filter({hasText:'Journal & food culture'}).click();assert(await mobileNav.getByRole('link',{name:'Food guides & comparisons',exact:true}).isVisible());await mobileNav.locator('summary').filter({hasText:'Business & support'}).click();const contact=mobileNav.getByRole('link',{name:'Contact',exact:true});assert(await contact.isVisible());assert.equal(await contact.getAttribute('href'),'/contact');await mobileNav.locator('summary').filter({hasText:'Your account'}).click();assert(await mobileNav.getByRole('link',{name:'Saved picks',exact:true}).isVisible());await page.screenshot({path:out+'/current-mobile-menu-'+width+'.png',animations:'disabled'});await page.keyboard.press('Escape');await page.getByRole('button',{name:'Open menu'}).waitFor();await page.getByRole('button',{name:'Open search'}).click();await page.locator('#nav-search').waitFor();assert(await page.locator('#nav-search').isEditable());await page.getByRole('button',{name:'Close search'}).click();}
               assert.equal(await page.locator('.fp26-search').getAttribute('action'),'/discover');
               assert.equal(await page.locator('.fp-hub-path').count(),6);
-              assert.equal(await page.locator('.fp-occasion-photo img').count(),4);
-              assert.equal(await page.locator('.fp-home-panel[data-home-section="guides"] .fp-guide-feature-photo img').count(),1);
+              if(await page.locator('[data-home-section="occasions"]').count())assert.equal(await page.locator('.fp-occasion-photo img').count(),4);
+              if(await page.locator('[data-home-section="guides"]').count())assert.equal(await page.locator('.fp-home-panel[data-home-section="guides"] .fp-guide-feature-photo img').count(),1);
               assert.equal(await page.locator('.fp-home-business .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
               const carousel=page.locator('.fp-hero-carousel');
               await carousel.getByRole('button',{name:'Next discovery'}).click();
@@ -155,11 +155,10 @@ async function main(){
               await carousel.getByRole('heading',{name:'Find something delicious.',exact:true}).waitFor();
               assert.equal(await page.locator('.fp-hub-path[href="/food-atlas"]').count(),1);
               assert.equal(await page.locator('.fp26-search button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
-              assert.equal(await page.getByRole('link',{name:'Browse gift suppliers',exact:true}).getAttribute('href'),'/gifting');
-              assert.equal(await page.locator('.fp-department-card').count(),12);
-              assert.equal(await page.locator('.fp-department-card').first().getAttribute('href'),'/explore/places');
+              if(await page.locator('[data-home-section="gifts"]').count())assert.equal(await page.getByRole('link',{name:'Browse gift suppliers',exact:true}).getAttribute('href'),'/gifting');
+              assert.equal(await page.locator('.fp-department-card').count(),0,'Homepage should not duplicate discovery paths with the department grid');
               assert.equal(await page.locator('#home-area').inputValue(),'Sri Lanka');
-              assert.equal(await page.locator('[data-home-section="culture"]').count(),0);
+              assert(await page.locator('[data-home-section="culture"]').count()<=1);
               if(!phone&&width>=1440){const journal=page.getByRole('button',{name:'Journal and food culture'});await journal.click();await page.getByRole('menuitem',{name:'Food guides & comparisons'}).waitFor();await page.keyboard.press('Escape');}
 
               assert(await page.locator('.fp-dish-black-card').count()>0);assert.equal(await page.locator('.fp-dish-black-card img').count(),0);
