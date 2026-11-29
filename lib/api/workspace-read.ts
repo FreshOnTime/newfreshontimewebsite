@@ -16,7 +16,15 @@ export async function readWorkspace<T>(path:string,signal?:AbortSignal,timeoutMs
   return await Promise.race([guard,(async()=>{
    if(controller.signal.aborted)throw new DOMException('Request cancelled','AbortError');
    const response=await authenticatedApiFetch(path,{cache:'no-store',signal:controller.signal});
-   if(!response.ok)throw new Error(response.status===401?'Your session expired. Sign in again.':response.status===403?'You do not have access to this section.':'Unable to load this section. Please try again.');
+   if (!response.ok) {
+    if (response.status === 401) throw new Error('Your session expired. Sign in again.');
+    if (response.status === 403) throw new Error('You do not have access to this section.');
+    if (response.status === 503) {
+      const details = await response.json().catch(() => null);
+      if (details?.code === 'DATABASE_SCHEMA_OUTDATED') throw new Error('This admin feature needs the latest database migrations.');
+    }
+    throw new Error('Unable to load this section. Please try again.');
+   }
    return await response.json() as T;
   })()]);
  }finally{if(timer!==undefined)clearTimeout(timer);removeAbort();}

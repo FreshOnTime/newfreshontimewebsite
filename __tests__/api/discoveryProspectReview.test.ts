@@ -2,6 +2,7 @@ import {NextRequest} from 'next/server';
 import prisma from '@/lib/prisma';
 import {GET,PATCH} from '@/app/api/admin/discovery-prospects/route';
 
+jest.mock('next/server', () => jest.requireActual('next/server'));
 jest.mock('@/lib/middleware/adminAuth',()=>({requireAdminSimple:(handler:unknown)=>handler,validateOrigin:()=>true}));
 jest.mock('@/lib/prisma',()=>({__esModule:true,default:{
  $transaction:jest.fn(),discoveryProspect:{findMany:jest.fn(),count:jest.fn(),findUnique:jest.fn(),updateMany:jest.fn(),findUniqueOrThrow:jest.fn()}

@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import LiveStudio from './LiveStudio';
 import SpecialtyPicker from './SpecialtyPicker';
 import ArticleEditor from './ArticleEditor';
 import MediaField from './MediaField';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
-import {businessSetup,businessPresentation} from '@/lib/businessPresentation';
+import {businessSetup} from '@/lib/businessPresentation';
 import {businessArticleTopics} from '@/lib/businessSpecialties';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 import {readWorkspace} from '@/lib/api/workspace-read';
@@ -24,7 +24,7 @@ type Profile = {
 };
 type OfferingFields = { id: string; name: string; description: string | null; price: string | null; image: string | null };
 type Item = OfferingFields & {
-  slug: string; kind: string; madeToOrder: boolean; published: boolean;
+  slug: string; kind: string; madeToOrder: boolean; published: boolean; updatedAt: string;
   contactWhatsApp?:string|null;contactEmail?:string|null;contactPhone?:string|null;contactWebsite?:string|null;purchaseUrl?:string|null;
   batches: { id: string; readyAt: string; cutoff: string; soldOut: boolean }[];
 };
@@ -55,18 +55,29 @@ export default function MakerStudio() {
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
   const [busy, setBusy] = useState(false);
   const [loadVersion,setLoadVersion]=useState(0);
-  const [itemEdit, setItemEdit] = useState('');
+  const [needsReload, setNeedsReload] = useState(false);
+  const [itemEdit, setItemEdit] = useState<string | null>(null);
+  const itemEditorHeading = useRef<HTMLHeadingElement>(null);
   const [tab,setTab] = useState('Profile');
   const [storyEdit, setStoryEdit] = useState('');
   const [editorVersion,setEditorVersion]=useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    readStudio(controller.signal).then(value=>{if(!controller.signal.aborted)setStudio(value)}).catch(error => {
+    readStudio(controller.signal).then(value => {
+      if (controller.signal.aborted) return;
+      setStudio(value);
+      setNeedsReload(false);
+      setNotice(undefined);
+    }).catch(error => {
       if (!controller.signal.aborted) setNotice({ text: error.message, error: true });
     });
     return () => controller.abort();
   }, [loadVersion]);
+
+  useEffect(() => {
+    if (tab === 'Items' && itemEdit !== null) itemEditorHeading.current?.focus();
+  }, [itemEdit, tab]);
 
   async function save(build: () => object | Promise<object>, message: string, onSaved?: () => void) {
     setBusy(true);
@@ -77,13 +88,17 @@ export default function MakerStudio() {
         method: 'POST', body: JSON.stringify(body),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to save your changes.');
+      if (!response.ok) {
+        if (response.status === 409 && 'action' in body && body.action === 'item') setNeedsReload(true);
+        throw new Error(result.error || 'Unable to save your changes.');
+      }
       onSaved?.();
       try {
         setStudio(await readStudio());
         setNotice({ text: message });
       } catch {
-        setNotice({ text: 'Saved. Refresh the dashboard to see your changes.' });
+        setNeedsReload(true);
+        setNotice({ text: 'Saved. Reload your listings to see the changes.' });
       }
     } catch (error) {
       setNotice({ text: error instanceof Error ? error.message : 'Unable to save your changes.', error: true });
@@ -95,7 +110,8 @@ export default function MakerStudio() {
   if (!studio) return <section className="fp-workspace-surface"><h2 className="fp-workspace-heading">Your publishing workspace</h2><p role={notice?.error ? 'alert' : 'status'} className="text-sm text-muted-foreground">{notice?.text || 'Loading business studio…'}</p>{notice?.error&&<div className="flex flex-wrap gap-3 mt-4"><button type="button" className="maker-button" onClick={()=>{setNotice(undefined);setLoadVersion(v=>v+1)}}>Try again</button><Link href="/contact" className="editorial-link">Contact FreshPick</Link><Link href="/for-businesses" className="editorial-link">How business approval works</Link></div>}</section>;
 
   const { supplier, items, stories } = studio;
-  const venue=isVenueOnly(supplier.businessType);
+  const venue = isVenueOnly(supplier.businessType);
+  const publicPage = supplier.makerPublished && !!supplier.makerHandle && !!supplier.makerWhatsApp;
   const item = items.find(entry => entry.id === itemEdit);
   const story = stories.find(entry => entry.id === storyEdit);
   const source = item;
@@ -105,7 +121,6 @@ export default function MakerStudio() {
   const publicStories=stories.filter(entry=>entry.published).length;
   const setup=businessSetup(supplier,openItems.length,publicStories);
   const completed=setup.filter(step=>step.complete).length;
-  const presentation=businessPresentation(supplier.businessType);
 
   function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -135,12 +150,12 @@ export default function MakerStudio() {
         image = result.data.url;
       }
       return {
-        action: 'item', id: item?.id, name: form.get('name'), description: form.get('description'),
+        action: 'item', id: item?.id, updatedAt: item?.updatedAt, name: form.get('name'), description: form.get('description'),
         kind: form.get('kind'), price: form.get('price') ? Number(form.get('price')) : null, image,
         contactWhatsApp:form.get('contactWhatsApp'),contactEmail:form.get('contactEmail'),contactPhone:form.get('contactPhone'),contactWebsite:form.get('contactWebsite'),purchaseUrl:form.get('purchaseUrl'),
         madeToOrder: form.has('madeToOrder'), published: form.has('published'),
       };
-    }, 'Item saved.', () => { element.reset(); setItemEdit(''); });
+    }, 'Item saved.', () => { element.reset(); setItemEdit(null); });
   }
 
   function submitBatch(event: FormEvent<HTMLFormElement>) {
@@ -171,15 +186,26 @@ export default function MakerStudio() {
   }
 
   return <div className="fp-studio space-y-5" aria-busy={busy}>
-    {notice && <p role={notice.error ? 'alert' : 'status'} className={`sticky top-4 z-10 rounded-lg border bg-background p-3 text-sm ${notice.error ? 'border-red-300 text-red-700' : 'border-border text-brand-green'}`}>{notice.text}</p>}
-    <section className="fp-studio-overview rounded-xl bg-[#e4f2d7] text-[#21452f] p-5 sm:p-7" aria-labelledby="studio-overview-title"><div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-widest text-[#315f38]">Your business on FreshPick</p><h2 id="studio-overview-title" className="mt-2 font-serif text-3xl">Build a page worth discovering.</h2><p className="mt-2 text-sm text-[#46624b]">{supplier.makerPublished?"Your profile is published. Keep your information and offerings current.":"Your profile is private until you publish it."}</p></div>{supplier.makerPublished&&supplier.makerHandle&&<Link href={profilePath} className="inline-flex min-h-11 items-center rounded-md bg-[#b9e98c] px-4 text-sm font-semibold text-[#173e2b]">View public page</Link>}</div><div className="mt-5"><p className="text-sm font-semibold">{completed} of {setup.length} setup steps complete</p><progress aria-label="Business page setup progress" value={completed} max={setup.length} className="mt-2 h-2 w-full accent-[#578349]"/><ul className="mt-4 grid gap-2 sm:grid-cols-2">{setup.map(step=><li key={step.key} className="flex items-center gap-2 text-sm"><span aria-hidden="true" className={step.complete?"text-[#315f38]":"text-[#62775b]"}>{step.complete?"✓":"○"}</span>{step.label}<span className="sr-only"> — {step.complete?"Complete":"Not completed"}</span></li>)}</ul><p className="mt-3 text-xs text-[#46624b]">These are recommendations, not mandatory publishing requirements.</p><Link href="/contact?type=suggest&topic=food-event" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold underline">Submit a food event for editorial review</Link></div></section>
+    {notice && <div className={`sticky top-20 z-10 rounded-lg border bg-background p-3 text-sm ${notice.error ? 'border-red-300 text-red-700' : 'border-border text-brand-green'}`}>
+      <p role={notice.error ? 'alert' : 'status'}>{notice.text}</p>
+      {needsReload && <button
+        type="button"
+        className={`min-h-11 ${plain}`}
+        onClick={() => {
+          setItemEdit(null);
+          setLoadVersion(value => value + 1);
+        }}
+      >Reload listings</button>}
+    </div>}
+    {supplier.makerHandle && <nav aria-label="Publishing tools" className="fp-studio-navigation flex flex-wrap gap-2">{(venue?['Profile','Items','Stories','Live']:['Profile','Items','Batches','Stories','Live']).map(name => <button type="button" key={name} onClick={() => setTab(name)} aria-pressed={tab === name} className={tab === name ? 'maker-button' : 'min-h-11 border-b border-border px-5 text-sm'}>{name === "Items" ? venue ? "Menu items & gifts" : "Products & gifts" : name === "Stories" ? "Articles" : name}</button>)}</nav>}
+    <section className="fp-studio-overview rounded-xl bg-[#e4f2d7] text-[#21452f] p-5 sm:p-7" aria-labelledby="studio-overview-title"><div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-widest text-[#315f38]">Your business on FreshPick</p><h2 id="studio-overview-title" className="mt-2 font-serif text-3xl">Build a page worth discovering.</h2><p className="mt-2 text-sm text-[#46624b]">{supplier.makerPublished?"Your profile is published. Keep your information and offerings current.":"Your profile is private until you publish it."}</p></div>{publicPage&&<Link href={profilePath} className="inline-flex min-h-11 items-center rounded-md bg-[#b9e98c] px-4 text-sm font-semibold text-[#173e2b]">View public page</Link>}</div><div className="mt-5"><p className="text-sm font-semibold">{completed} of {setup.length} setup steps complete</p><progress aria-label="Business page setup progress" value={completed} max={setup.length} className="mt-2 h-2 w-full accent-[#578349]"/><ul className="mt-4 grid gap-2 sm:grid-cols-2">{setup.map(step=><li key={step.key} className="flex items-center gap-2 text-sm"><span aria-hidden="true" className={step.complete?"text-[#315f38]":"text-[#62775b]"}>{step.complete?"✓":"○"}</span>{step.label}<span className="sr-only"> — {step.complete?"Complete":"Not completed"}</span></li>)}</ul><p className="mt-3 text-xs text-[#46624b]">These are recommendations, not mandatory publishing requirements.</p><Link href="/contact?type=suggest&topic=food-event" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold underline">Submit a food event for editorial review</Link></div></section>
     <div className="fp-studio-counts" aria-label="Studio totals">{[[openItems.length, venue?"Published menu items":"Published products"], ...(!venue?[[items.reduce((sum, item) => sum + item.batches.length, 0), "Batches"]]:[]), [publicStories, "Published articles"]].map(([count, label]) => <div key={label}><strong>{count}</strong><span>{label}</span></div>)}</div>
-    {supplier.makerHandle && <nav aria-label="Publishing tools" className="fp-studio-navigation flex flex-wrap gap-2">{(venue?['Profile','Items','Stories','Live']:['Profile','Items','Batches','Stories','Live']).map(name => <button type="button" key={name} onClick={() => setTab(name)} aria-pressed={tab === name} className={tab === name ? 'maker-button' : 'min-h-11 border-b border-border px-5 text-sm'}>{name==="Items"?presentation.navigation:name==="Stories"?"Articles":name}</button>)}</nav>}
     {tab==='Live'&&<LiveStudio/>}
+    {!supplier.makerHandle && <p className="fp-workspace-surface text-sm text-muted-foreground">Save your public profile to unlock {venue ? 'menu items' : 'products'}, articles and serving updates. You can keep the profile private while you prepare them.</p>}
     <section hidden={tab !== 'Profile'} className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className={heading}>Public profile</h2>
-        {supplier.makerPublished && <Link href={profilePath} className={plain}>View your page</Link>}
+        {publicPage && <Link href={profilePath} className={plain}>View your page</Link>}
       </div>
       <form key={JSON.stringify([supplier.businessLogo,supplier.businessCover])} onSubmit={submitProfile} className="grid gap-4 md:grid-cols-2">
         <label className={label}>Business type<select name="businessType" className={fields} defaultValue={supplier.businessType||"maker"}>{(supplier.businessType==='gift_creator'?[...selectableBusinessTypes,'gift_creator' as const]:selectableBusinessTypes).map(t=><option value={t} key={t}>{businessTypeLabels[t]}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose your main activity. All types can list food gifts and products.</span><details className="text-xs font-normal"><summary className="cursor-pointer">See category definitions</summary>{selectableBusinessTypes.map(t=><p key={t} className="mt-2"><strong>{businessTypeLabels[t]}:</strong> {businessTypeDetails[t].description}</p>)}</details></label>
@@ -224,8 +250,26 @@ export default function MakerStudio() {
 
     {supplier.makerHandle && <>
       <section hidden={tab !== 'Items'} className={panel}>
-        <h2 className={heading}>{item ? 'Edit offering' : venue?'Add a menu item or gift':'Add a product or gift'}</h2>
-        <form key={item?.id || 'new-item'} onSubmit={submitItem} className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className={heading}>{venue ? 'Menu items and gifts' : 'Products and gifts'}</h2>
+          <button type="button" disabled={busy || itemEdit === 'new'} className={primary} onClick={() => setItemEdit('new')}>
+            {venue ? 'Add menu item or gift' : 'Add product or gift'}
+          </button>
+        </div>
+        {items.length === 0 && <p className="text-sm text-muted-foreground">You haven’t added any listings yet.</p>}
+        {items.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-sm">
+          <div>
+            <p className="font-semibold">{entry.name}</p>
+            <p className="text-muted-foreground">{!entry.published ? 'Unpublished' : publicPage ? 'Public' : 'Business page is private'}</p>
+          </div>
+          <div className="flex items-center gap-4">
+            {entry.published && publicPage && <Link href={makerItemPath(supplier.makerHandle, entry.slug)} className={plain}>View public listing</Link>}
+            <button type="button" disabled={busy} onClick={() => setItemEdit(entry.id)} className={`min-h-11 ${plain}`}>Edit<span className="sr-only"> {entry.name}</span></button>
+          </div>
+        </div>)}
+        {(itemEdit === 'new' || item) && <div className="space-y-4 border-t border-border pt-5">
+          <h3 ref={itemEditorHeading} tabIndex={-1} className={heading}>{item ? `Edit ${item.name}` : venue ? 'New menu item or gift' : 'New product or gift'}</h3>
+          <form key={itemEdit} onSubmit={submitItem} className="grid gap-4 md:grid-cols-2">
           <label className={label}>Item name<input name="name" className={fields} defaultValue={source?.name || ''} required minLength={2} maxLength={120} /></label>
           <label className={label}>Category
             <select name="kind" className={fields} defaultValue={item?.kind || 'Bakery'}>{makerKinds.map(kind => <option key={kind}>{kind}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose Food gifts for hampers, gift boxes or edible gifts, whatever your business type.</span>
@@ -248,17 +292,11 @@ export default function MakerStudio() {
             <label className={`${label} md:col-span-2`}>External purchase link (optional)<input type="url" name="purchaseUrl" className={fields} maxLength={2048} defaultValue={item?.purchaseUrl||''} placeholder="https://"/><span className="text-xs font-normal text-muted-foreground">Customers buy directly on your website; FreshPick does not process this payment.</span></label>
           </fieldset>
           <div className="flex items-center gap-4 md:col-span-2">
-            <button disabled={busy} className={primary}>Save item</button>
-            {item && <button type="button" disabled={busy} onClick={() => setItemEdit('')} className={plain}>Cancel edit</button>}
+            <button disabled={busy || needsReload} className={primary}>Save item</button>
+            <button type="button" disabled={busy} onClick={() => setItemEdit(null)} className={plain}>Cancel</button>
           </div>
-        </form>
-        {items.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-sm">
-          <span>{entry.name} · {entry.published ? 'Published' : 'Hidden'}</span>
-          <div className="flex gap-4">
-            {entry.published && supplier.makerPublished && <Link href={makerItemPath(supplier.makerHandle, entry.slug)} className={plain}>View</Link>}
-            <button type="button" disabled={busy} onClick={() => { setItemEdit(entry.id); }} className={plain}>Edit<span className="sr-only"> {entry.name}</span></button>
-          </div>
-        </div>)}
+          </form>
+        </div>}
       </section>
 
       <section hidden={tab !== 'Batches'} className={panel}>

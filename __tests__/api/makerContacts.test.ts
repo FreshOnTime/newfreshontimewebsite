@@ -48,3 +48,13 @@ it('rejects publishing changes from a pending supplier',async()=>{
  expect(response.status).toBe(403);
  expect(db.makerItem.create).not.toHaveBeenCalled();
 });
+
+it('prevents an older supplier edit from reversing a listing visibility change', async () => {
+ db.makerItem.updateMany.mockResolvedValue({ count: 0 });
+ const updatedAt = '2026-11-28T12:15:00.000Z';
+ const response = await POST(req({ ...item, id: 'item-1', updatedAt }), {});
+ expect(response.status).toBe(409);
+ expect(db.makerItem.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+   where: { id: 'item-1', supplierId: 'business-1', updatedAt: new Date(updatedAt) },
+ }));
+});

@@ -10,7 +10,7 @@ export function middleware(request: NextRequest) {
     // If no token, redirect to login with redirect parameter
     if (!authToken && !request.cookies.get('refreshToken')?.value) {
       const loginUrl = new URL('/auth/login', request.url);
-      loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
+      loginUrl.searchParams.set('redirect', request.nextUrl.pathname + request.nextUrl.search);
       return NextResponse.redirect(loginUrl);
     }
     
