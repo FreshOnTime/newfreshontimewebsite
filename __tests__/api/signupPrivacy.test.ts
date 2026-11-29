@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { POST } from '@/app/api/auth/signup/route';
 import { authService } from '@/lib/services/authService';
+import { sendVerificationEmail } from '@/lib/services/mailService';
 
 jest.mock('@/lib/services/authService', () => ({ authService: { signup: jest.fn() } }));
 jest.mock('@/lib/prisma', () => ({ __esModule: true, default: { emailToken: { create: jest.fn() } } }));
@@ -29,4 +30,11 @@ it('rejects malformed JSON as a client error', async () => {
   expect((await POST({ json: async () => { throw new SyntaxError('malformed JSON'); } } as unknown as NextRequest)).status).toBe(400);
   expect(authService.signup).not.toHaveBeenCalled();
   output.mockRestore();
+});
+
+it.each([true,false])('uses server-returned business onboarding intent for the verification email (%s)', async (business) => {
+  (authService.signup as jest.Mock).mockResolvedValue({ user: { _id: 'new-customer',email:'member@example.com',resumeBusinessOnboarding:business }, accessToken:'access',refreshToken:'refresh' });
+  const response=await POST({json:async()=>({...body,email:'member@example.com',...(business?{businessName:'Example Kitchen'}:{})})} as NextRequest);
+  expect(response.status).toBe(201);
+  expect(sendVerificationEmail).toHaveBeenCalledWith('member@example.com',expect.any(String),business?'business':'member');
 });
