@@ -1,0 +1,12 @@
+[
+  {
+    "kind": "business",
+    "url": "https://example.com/bakery",
+    "authorizationReference": "SYNTHETIC EXAMPLE ONLY - replace with reviewed permission"
+  },
+  {
+    "kind": "rss",
+    "url": "https://example.com/feed.xml",
+    "authorizationReference": "SYNTHETIC EXAMPLE ONLY - replace with reviewed feed rights"
+  }
+]
