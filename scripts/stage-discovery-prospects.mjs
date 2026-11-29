@@ -31,7 +31,7 @@ function normalizeUrl(input,expectedHost){
  const host=url.hostname.toLowerCase().replace(/^www\./,'').replace(/^m\.facebook\.com$/,'facebook.com');
  if(expectedHost&&host!==expectedHost)throw Error('Unexpected social hostname');
  if([...url.searchParams.keys()].some(k=>/token|secret|password|session|api.?key|authorization/i.test(k)))throw Error('URL may contain credentials');
- url.hostname=host;url.hash='';
+ url.hash='';
  for(const k of [...url.searchParams.keys()])if(/^utm_|^fbclid$|^gclid$|^igshid$/i.test(k))url.searchParams.delete(k);
  url.searchParams.sort();
  url.pathname=url.pathname.replace(/\/+$/,'')||'/';
@@ -42,7 +42,7 @@ function keys(row){
  const area=textKey(row.area||row.makerTown||row.city);
  const name=textKey(row.name);
  return [
- ...links.flatMap(k=>{try{const url=normalizeUrl(row[k]);return url?['url:'+url]:[];}catch{return [];}}),
+ ...links.flatMap(k=>{try{const url=normalizeUrl(row[k]);return url?['url:'+url.replace(/^https:\/\/(?:www\.|m\.(?=facebook\.com))/,'https://')]:[];}catch{return [];}}),
  ...(name&&area?['name-area:'+name+'|'+area]:[]),
  ];
 }
