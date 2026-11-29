@@ -41,7 +41,8 @@ try{
     check('discovery identity', /food discovery/i.test(data.title) && /food events/i.test(data.description || ''));
     const identity = page.getByRole('heading', { name: 'What is FreshPick?', exact: true });
     await identity.waitFor({ state: 'visible' });
-    check('homepage identity section', await identity.count() === 1);check('explicit discovery model', /independent food discovery platform/i.test(await page.locator('main [aria-labelledby="freshpick-discovery-title"]:visible').innerText()));
+    check('homepage identity section', await identity.count() === 1);
+    const newsletter=page.locator('main [data-home-section="newsletter"]:visible');await newsletter.waitFor();check('homepage newsletter',await newsletter.count()===1);check('homepage newsletter consent',await newsletter.getByRole('checkbox').count()===1&&await newsletter.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('homepage newsletter details',await newsletter.getByRole('link',{name:'About the newsletter'}).getAttribute('href')==='/newsletter');check('explicit discovery model', /independent food discovery platform/i.test(await page.locator('main [aria-labelledby="freshpick-discovery-title"]:visible').innerText()));
    }
    if(['/discover','/eat-drink','/makers','/food-products','/gifting'].includes(path)){const heading=page.locator('main #discovery-next-steps:visible');await heading.waitFor();check('answer-ready discovery',await heading.count()===1);check('related discovery links',await page.getByRole('navigation',{name:'Related food discoveries'}).getByRole('link').count()>=3);}
    if(path==='/newsletter'){const form=page.locator('main form');check('newsletter consent',await form.getByRole('checkbox').count()===1);check('newsletter submit gated by consent',await form.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('newsletter signup email',await form.getByRole('textbox',{name:'Email address'}).count()===1);}

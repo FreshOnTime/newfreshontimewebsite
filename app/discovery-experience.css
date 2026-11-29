@@ -221,3 +221,14 @@
 .freshpick-market>main[data-publication=true] .fp-charcoal-discovery .fp26-filters :is(select,input):focus-visible{outline:2px solid #528c3b;outline-offset:2px}
 @media(max-width:760px){.freshpick-market>main[data-publication=true] .fp-charcoal-discovery .fp-green-highlight{align-items:stretch;flex-direction:column}.fp-green-highlight .fp26-action{width:100%;justify-content:center}.fp-charcoal-discovery .fp26-storycompact{grid-template-columns:100px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.fp-charcoal-discovery *, .fp-department-card{transition:none}}
+
+/* Homepage newsletter: one quiet editorial callout, using the shared action palette. */
+.freshpick-market>main[data-publication=true] .fp-home-newsletter{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(1.25rem,4vw,3rem);padding:clamp(1.25rem,4vw,3rem);margin-bottom:clamp(1rem,2.6vw,2rem);background:#191c19;color:#fff;border-radius:18px;overflow:hidden}
+.freshpick-market>main[data-publication=true] .fp-home-newsletter h2{font:400 clamp(2rem,4vw,3.5rem)/1.08 var(--fp-serif);color:#fff;margin:.55rem 0 .8rem}
+.fp-home-newsletter .fp-newsletter-kicker{color:var(--fp-action-light);font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.fp-home-newsletter .fp-newsletter-copy{color:#e2e7df;max-width:50ch;line-height:1.65}
+.fp-home-newsletter .fp-newsletter-detail{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:4px}
+.fp-home-newsletter .fp-newsletter-form{min-width:0;background:#fffdf8;color:#202e28;border-radius:12px;padding:clamp(1rem,2.6vw,1.75rem)}
+.fp-home-newsletter .fp-newsletter-form input[type=email]{min-width:0;max-width:100%}
+.fp-home-newsletter :is(a,button,input):focus-visible{outline:2px solid #698b65;outline-offset:3px}
+@media(max-width:767px){.freshpick-market>main[data-publication=true] .fp-home-newsletter{grid-template-columns:minmax(0,1fr);border-radius:14px}.fp-home-newsletter .fp-newsletter-form button{width:100%}}
