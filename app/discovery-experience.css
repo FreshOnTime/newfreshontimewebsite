@@ -184,7 +184,7 @@
 .fp-contact-page .fp-contact-optional{border:1px solid #d5ddd2;padding:12px;border-radius:10px}
 .fp-contact-page .fp-contact-optional summary{min-height:32px;cursor:pointer;font-size:.85rem;font-weight:600}
 .heritage-header .fp-signed-in-account{background:#191c19;color:#fff;border:1px solid #191c19;border-radius:50%}
-.heritage-header .fp-signed-in-account:hover{background:var(--fp-action-hover);color:var(--fp-ink-action)}
+.heritage-header .fp-signed-in-account:hover{background:#303830;color:#fff}
 .heritage-header .fp-signed-in-account:focus-visible{outline:2px solid #528c3b;outline-offset:3px}
 .fp-account-menu-heading{background:#e8f4df;color:#191c19;border-radius:8px;padding:12px;overflow-wrap:anywhere}
 .fp-footer-links .fp-footer-explore-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
