@@ -19,6 +19,13 @@ try{
  const retiredTools = await page.request.get(new URL('/food-tools', base).href, { maxRedirects: 0 });
  assert.equal(retiredTools.status(), 308);
  assert.equal(new URL(retiredTools.headers().location, base).pathname, '/guides');
+ for(const [from,to] of [['/products','/food-products'],['/categories','/explore'],['/collections','/explore'],['/about-us','/about']]){
+  const result=await page.request.get(new URL(from,base).href,{maxRedirects:0});
+  assert.equal(result.status(),308,'Permanent redirect required: '+from);
+  assert.equal(new URL(result.headers().location,base).pathname,to);
+ }
+ const robots=await page.request.get(new URL('/robots.txt',base).href);assert.equal(robots.status(),200);
+ const rules=await robots.text();assert(rules.includes('Sitemap: '+canonicalBase+'/sitemap.xml'));assert(!/^Disallow:\s*\/\s*$/m.test(rules),'Unexpected full site crawl block');
  const titles=new Set();
  for(const path of routes){
   const row={path,checks:{},errors:[]};report.push(row);
