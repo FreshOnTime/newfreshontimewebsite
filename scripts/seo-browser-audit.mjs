@@ -5,7 +5,7 @@ import {chromium} from 'playwright';
 const base=process.env.VISUAL_BASE_URL||process.env.BASE_URL||'http://localhost:3000';
 const configuredBase=(process.env.NEXT_PUBLIC_SITE_URL||'https://www.freshpick.lk').replace(/\/+$/,'');
 const canonicalBase=/^https?:\/\/(?:www\.)?freshpick\.lk$/i.test(configuredBase)?'https://www.freshpick.lk':configuredBase;
-const routes=['/','/discover','/eat-drink','/makers','/food-products','/gifting','/how-it-works','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy'];
+const routes=['/','/discover','/eat-drink','/makers','/food-products','/gifting','/how-it-works','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy','/newsletter'];
 const browser=await chromium.launch({headless:true});
 const report=[];
 try{
@@ -41,9 +41,10 @@ try{
     check('discovery identity', /food discovery/i.test(data.title) && /food events/i.test(data.description || ''));
     const identity = page.getByRole('heading', { name: 'What is FreshPick?', exact: true });
     await identity.waitFor({ state: 'visible' });
-    check('homepage identity section', await identity.count() === 1);check('explicit discovery model', /independent food discovery platform/i.test(await page.locator('[aria-labelledby="freshpick-discovery-title"]').innerText()));
+    check('homepage identity section', await identity.count() === 1);check('explicit discovery model', /independent food discovery platform/i.test(await page.locator('main [aria-labelledby="freshpick-discovery-title"]:visible').innerText()));
    }
-   if(['/discover','/eat-drink','/makers','/food-products','/gifting'].includes(path)){check('answer-ready discovery',await page.locator('#discovery-next-steps').count()===1);check('related discovery links',await page.getByRole('navigation',{name:'Related food discoveries'}).getByRole('link').count()>=3);}
+   if(['/discover','/eat-drink','/makers','/food-products','/gifting'].includes(path)){const heading=page.locator('main #discovery-next-steps:visible');await heading.waitFor();check('answer-ready discovery',await heading.count()===1);check('related discovery links',await page.getByRole('navigation',{name:'Related food discoveries'}).getByRole('link').count()>=3);}
+   if(path==='/newsletter'){const form=page.locator('main form');check('newsletter consent',await form.getByRole('checkbox').count()===1);check('newsletter submit gated by consent',await form.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('newsletter signup email',await form.getByRole('textbox',{name:'Email address'}).count()===1);}
    if(path==='/how-it-works')check('clear delivery distinction',await page.getByRole('heading',{name:'Is FreshPick a grocery delivery service?',exact:true}).count()===1);
    const primary=await page.locator('main .fp26-action:visible,main .fp26-search button:visible,main .fp-contact-submit:visible').evaluateAll(els=>els.map(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})));check('primary action palette',primary.every(v=>v.bg==='rgb(169, 219, 118)'&&v.fg==='rgb(32, 46, 40)'));
    check('description',data.description?.trim());
@@ -58,7 +59,7 @@ try{
    if(['/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions'].includes(path)){const article=data.schemas.find(s=>s['@type']==='Article');check('article dates and source',article?.datePublished&&article?.dateModified&&article?.citation&&article?.author?.url);check('visible modification date',await page.locator('main time[datetime]').count()>0);}
   }catch(e){row.errors.push(String(e.message));}
  }
- for(const path of ['/food-atlas?q=kottu','/explore/bakeries?area=Colombo','/refund']){
+ for(const path of ['/food-atlas?q=kottu','/explore/bakeries?area=Colombo','/refund','/newsletter/confirm','/newsletter/unsubscribe']){
   const row={path,checks:{},errors:[]};report.push(row);
   try{await page.goto(new URL(path,base).href,{waitUntil:'domcontentloaded'});await page.locator('meta[name=robots]').first().waitFor({state:'attached'});const robots=await page.locator('meta[name=robots]').first().getAttribute('content');if(!robots?.includes('noindex'))row.errors.push('Expected noindex');}catch(e){row.errors.push(String(e.message));}
  }
