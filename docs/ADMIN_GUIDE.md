@@ -1,5 +1,18 @@
 # FreshPick admin panel handbook
 
+## Discovery workspace (current navigation)
+
+FreshPick is a discovery and publishing platform, not a procurement or checkout operator. The main workspace now exposes Control centre; Business directory, Business applications, Product listings, Independent listings and Live vendors; Journal articles, Food atlas & guides and Website pages & SEO; User accounts, Support inbox and Audit trail.
+
+- Business directory manages owner records and account status. Approval is separate from publication. The editor no longer submits payment terms or displays historical uploads. New records retain the API's compatibility default; existing payment terms remain unchanged. Deactivate an approved business rather than deleting historical records.
+- Product listings supports a paginated business selector, listing search, visibility filters and unpublishing. Unpublishing is not deletion; owners may republish as permitted by the current owner workflow.
+- Independent listings are researched records; review source, accuracy and publication rights before publishing. They do not create a registered account.
+- Website pages & SEO manages page copy and homepage sections. Food atlas & guides manages dishes, traditions, events and guides. Journal articles remain separate.
+- Business enquiries, notifications, shop tools, historical uploads and other legacy pages are no longer in primary navigation. Their routes and data have NOT been deleted or disabled. Existing access guards remain; retirement of legacy APIs and commerce dependencies requires a separate migration/compatibility review.
+
+The sections below document historical retained tooling and should not be treated as the current discovery navigation or daily operating checklist.
+
+
 This handbook documents the current operator interface and every retained `/admin` page. For technical contracts use the [API reference](API_REFERENCE.md) and [function reference](FUNCTION_REFERENCE.md). Basket operations have an expanded [subscription guide](SUBSCRIPTIONS.md).
 
 ## Access and responsibilities
