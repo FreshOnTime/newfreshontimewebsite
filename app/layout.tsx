@@ -49,7 +49,7 @@ const organizationJsonLd = {
       "alternateName": "FreshPick Sri Lanka",
       "description": DISCOVERY_DESCRIPTION,
       "publisher": { "@id": `${SITE_URL}/#organization` },
-      "inLanguage": "en",
+      "inLanguage": "en-LK",
       "potentialAction": {
         "@type": "SearchAction",
         "target": {
@@ -68,7 +68,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en-LK">
       <body className="min-h-screen bg-background font-sans antialiased">
         <AdminChromeGuard footer={<Footer />}>{children}</AdminChromeGuard>
         <Toaster />
