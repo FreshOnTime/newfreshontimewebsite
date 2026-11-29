@@ -12,8 +12,8 @@ export const SITE_URL = normalizeUrl(
 
 export const SITE_NAME = "FreshPick";
 export const SITE_NAME_LONG = "FreshPick Sri Lanka";
-export const DISCOVERY_TITLE = "Sri Lanka food discovery, dining & events";
-export const DISCOVERY_DESCRIPTION = "Discover restaurants, cafés, local food brands, dishes, food events and culinary stories in Sri Lanka. Connect directly with food businesses.";
+export const DISCOVERY_TITLE = "Sri Lankan food discovery & guides";
+export const DISCOVERY_DESCRIPTION = "Discover restaurants, cafés, food brands, traditional dishes, food events and practical food insights in Sri Lanka. Connect directly with businesses.";
 
 export const SUPPORT_EMAIL =
   process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "concierge@freshpick.lk";
