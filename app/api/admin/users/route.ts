@@ -58,7 +58,7 @@ const createUserSchema = z.object({
 const querySchema = z.object({
   page: z.string().optional().transform((v) => (v ? Math.max(parseInt(v, 10) || 1, 1) : 1)),
   limit: z.string().optional().transform((v) => (v ? Math.min(Math.max(parseInt(v, 10) || 20, 1), 100) : 20)),
-  search: z.string().optional(),
+  search: z.string().trim().max(200).optional(),
   role: z.enum(roles).optional(),
   sortBy: z.enum(['createdAt', 'firstName', 'email']).optional().default('createdAt'),
   sortOrder: z.enum(['asc', 'desc']).optional().default('desc'),
@@ -98,18 +98,26 @@ export const GET = requireAdminSimple(async (request) => {
     const { searchParams } = new URL(request.url);
     const query = querySchema.parse(Object.fromEntries(searchParams));
 
-    const where: Prisma.UserWhereInput = {};
-    if (query.search?.trim()) {
-      const search = query.search.trim();
-      where.OR = [
+    const conditions: Prisma.UserWhereInput[] = [];
+    if (query.search) {
+      const search = query.search;
+      const nameParts = search.split(/\s+/).slice(0, 10);
+      conditions.push({ OR: [
         { firstName: { contains: search, mode: 'insensitive' } },
         { lastName: { contains: search, mode: 'insensitive' } },
         { email: { contains: search, mode: 'insensitive' } },
         { phoneNumber: { contains: search, mode: 'insensitive' } },
         { id: { contains: search, mode: 'insensitive' } },
-      ];
+        ...(nameParts.length > 1 ? [{ AND: nameParts.map(part => ({
+          OR: [
+            { firstName: { contains: part, mode: 'insensitive' as const } },
+            { lastName: { contains: part, mode: 'insensitive' as const } },
+          ],
+        })) }] : []),
+      ] });
     }
-    if (query.role) where.role = query.role;
+    if (query.role) conditions.push({ OR: [{ role: query.role }, { secondaryRoles: { has: query.role } }] });
+    const where = { AND: conditions };
 
     const page = query.page;
     const limit = query.limit;
@@ -118,7 +126,7 @@ export const GET = requireAdminSimple(async (request) => {
     const [users, total] = await Promise.all([
       prisma.user.findMany({
         where,
-        orderBy: { [query.sortBy]: query.sortOrder },
+        orderBy: [{ [query.sortBy]: query.sortOrder }, { id: 'asc' }],
         skip,
         take: limit,
         select: userSelect,
@@ -129,7 +137,7 @@ export const GET = requireAdminSimple(async (request) => {
     return NextResponse.json({
       users: users.map(serializeUser),
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
-    });
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: 'Invalid query', details: error.errors }, { status: 400 });

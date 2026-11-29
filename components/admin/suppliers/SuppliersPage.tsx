@@ -127,6 +127,9 @@ export function SuppliersPage() {
                             <DropdownMenuItem onClick={() => handleView(s)}>
                               <Eye className="h-4 w-4 mr-2" /> View
                             </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link href={`/admin/business-listings?business=${encodeURIComponent(s._id)}`}>View business listings</Link>
+                            </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleEdit(s)}>
                               <Edit className="h-4 w-4 mr-2" /> Edit
                             </DropdownMenuItem>

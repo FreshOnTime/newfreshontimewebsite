@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import LiveStudio from './LiveStudio';
 import SpecialtyPicker from './SpecialtyPicker';
 import ArticleEditor from './ArticleEditor';
 import MediaField from './MediaField';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
-import {businessSetup,businessPresentation} from '@/lib/businessPresentation';
+import {businessSetup} from '@/lib/businessPresentation';
 import {businessArticleTopics} from '@/lib/businessSpecialties';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 import {readWorkspace} from '@/lib/api/workspace-read';
@@ -56,6 +56,8 @@ export default function MakerStudio() {
   const [busy, setBusy] = useState(false);
   const [loadVersion,setLoadVersion]=useState(0);
   const [itemEdit, setItemEdit] = useState('');
+  const [showItemEditor, setShowItemEditor] = useState(false);
+  const itemNameInput = useRef<HTMLInputElement>(null);
   const [tab,setTab] = useState('Profile');
   const [storyEdit, setStoryEdit] = useState('');
   const [editorVersion,setEditorVersion]=useState(0);
@@ -67,6 +69,10 @@ export default function MakerStudio() {
     });
     return () => controller.abort();
   }, [loadVersion]);
+
+  useEffect(() => {
+    if (tab === 'Items' && showItemEditor) itemNameInput.current?.focus();
+  }, [itemEdit, showItemEditor, tab]);
 
   async function save(build: () => object | Promise<object>, message: string, onSaved?: () => void) {
     setBusy(true);
@@ -105,7 +111,12 @@ export default function MakerStudio() {
   const publicStories=stories.filter(entry=>entry.published).length;
   const setup=businessSetup(supplier,openItems.length,publicStories);
   const completed=setup.filter(step=>step.complete).length;
-  const presentation=businessPresentation(supplier.businessType);
+  const listingLabel = venue ? 'Menu & products' : 'Products & offerings';
+
+  function openItemEditor(id = '') {
+    setItemEdit(id);
+    setShowItemEditor(true);
+  }
 
   function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -140,7 +151,7 @@ export default function MakerStudio() {
         contactWhatsApp:form.get('contactWhatsApp'),contactEmail:form.get('contactEmail'),contactPhone:form.get('contactPhone'),contactWebsite:form.get('contactWebsite'),purchaseUrl:form.get('purchaseUrl'),
         madeToOrder: form.has('madeToOrder'), published: form.has('published'),
       };
-    }, 'Item saved.', () => { element.reset(); setItemEdit(''); });
+    }, 'Item saved.', () => { element.reset(); setItemEdit(''); setShowItemEditor(false); });
   }
 
   function submitBatch(event: FormEvent<HTMLFormElement>) {
@@ -172,9 +183,20 @@ export default function MakerStudio() {
 
   return <div className="fp-studio space-y-5" aria-busy={busy}>
     {notice && <p role={notice.error ? 'alert' : 'status'} className={`sticky top-4 z-10 rounded-lg border bg-background p-3 text-sm ${notice.error ? 'border-red-300 text-red-700' : 'border-border text-brand-green'}`}>{notice.text}</p>}
+    {supplier.makerHandle ? (
+      <nav aria-label="Publishing tools" className="fp-studio-navigation flex flex-wrap gap-2">
+        {(venue ? ['Profile', 'Items', 'Stories', 'Live'] : ['Profile', 'Items', 'Batches', 'Stories', 'Live']).map(name => (
+          <button type="button" key={name} onClick={() => setTab(name)} aria-pressed={tab === name} className={tab === name ? 'maker-button' : 'min-h-11 rounded-lg border border-border bg-background px-4 text-sm font-medium'}>
+            {name === 'Items' ? listingLabel : name === 'Stories' ? 'Articles' : name}
+          </button>
+        ))}
+      </nav>
+    ) : <p className="rounded-lg border bg-background p-4 text-sm">Save your business profile to open the listing and publishing tools.</p>}
+    {tab === 'Profile' && <>
     <section className="fp-studio-overview rounded-xl bg-[#e4f2d7] text-[#21452f] p-5 sm:p-7" aria-labelledby="studio-overview-title"><div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-widest text-[#315f38]">Your business on FreshPick</p><h2 id="studio-overview-title" className="mt-2 font-serif text-3xl">Build a page worth discovering.</h2><p className="mt-2 text-sm text-[#46624b]">{supplier.makerPublished?"Your profile is published. Keep your information and offerings current.":"Your profile is private until you publish it."}</p></div>{supplier.makerPublished&&supplier.makerHandle&&<Link href={profilePath} className="inline-flex min-h-11 items-center rounded-md bg-[#b9e98c] px-4 text-sm font-semibold text-[#173e2b]">View public page</Link>}</div><div className="mt-5"><p className="text-sm font-semibold">{completed} of {setup.length} setup steps complete</p><progress aria-label="Business page setup progress" value={completed} max={setup.length} className="mt-2 h-2 w-full accent-[#578349]"/><ul className="mt-4 grid gap-2 sm:grid-cols-2">{setup.map(step=><li key={step.key} className="flex items-center gap-2 text-sm"><span aria-hidden="true" className={step.complete?"text-[#315f38]":"text-[#62775b]"}>{step.complete?"✓":"○"}</span>{step.label}<span className="sr-only"> — {step.complete?"Complete":"Not completed"}</span></li>)}</ul><p className="mt-3 text-xs text-[#46624b]">These are recommendations, not mandatory publishing requirements.</p><Link href="/contact?type=suggest&topic=food-event" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold underline">Submit a food event for editorial review</Link></div></section>
     <div className="fp-studio-counts" aria-label="Studio totals">{[[openItems.length, venue?"Published menu items":"Published products"], ...(!venue?[[items.reduce((sum, item) => sum + item.batches.length, 0), "Batches"]]:[]), [publicStories, "Published articles"]].map(([count, label]) => <div key={label}><strong>{count}</strong><span>{label}</span></div>)}</div>
-    {supplier.makerHandle && <nav aria-label="Publishing tools" className="fp-studio-navigation flex flex-wrap gap-2">{(venue?['Profile','Items','Stories','Live']:['Profile','Items','Batches','Stories','Live']).map(name => <button type="button" key={name} onClick={() => setTab(name)} aria-pressed={tab === name} className={tab === name ? 'maker-button' : 'min-h-11 border-b border-border px-5 text-sm'}>{name==="Items"?presentation.navigation:name==="Stories"?"Articles":name}</button>)}</nav>}
+
+    </>}
     {tab==='Live'&&<LiveStudio/>}
     <section hidden={tab !== 'Profile'} className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -224,9 +246,31 @@ export default function MakerStudio() {
 
     {supplier.makerHandle && <>
       <section hidden={tab !== 'Items'} className={panel}>
-        <h2 className={heading}>{item ? 'Edit offering' : venue?'Add a menu item or gift':'Add a product or gift'}</h2>
-        <form key={item?.id || 'new-item'} onSubmit={submitItem} className="grid gap-4 md:grid-cols-2">
-          <label className={label}>Item name<input name="name" className={fields} defaultValue={source?.name || ''} required minLength={2} maxLength={120} /></label>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className={heading}>{listingLabel}</h2>
+          <button type="button" className={primary} disabled={busy} onClick={() => openItemEditor()}>
+            {venue ? 'Add menu item' : 'Add offering'}
+          </button>
+        </div>
+        {items.length === 0 ? <p className="text-sm text-muted-foreground">You haven’t added any listings yet.</p> : (
+          <ul aria-label="Your listings" className="divide-y divide-border">
+            {items.map(entry => (
+              <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <div className="min-w-0">
+                  <p className="break-words font-medium">{entry.name}</p>
+                  <p className="text-muted-foreground">{!entry.published ? 'Hidden' : supplier.makerPublished ? 'Public' : 'Business page private'}</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  {entry.published && supplier.makerPublished && <Link href={makerItemPath(supplier.makerHandle, entry.slug)} className={`${plain} inline-flex min-h-11 items-center`}>View<span className="sr-only"> {entry.name}</span></Link>}
+                  <button type="button" disabled={busy} onClick={() => openItemEditor(entry.id)} className={`${plain} min-h-11`}>Edit<span className="sr-only"> {entry.name}</span></button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {showItemEditor && <form key={item?.id || 'new-item'} onSubmit={submitItem} className="grid gap-4 border-t pt-4 md:grid-cols-2">
+          <h3 className="text-lg font-semibold md:col-span-2">{item ? `Edit ${item.name}` : 'New listing'}</h3>
+          <label className={label}>Item name<input ref={itemNameInput} name="name" className={`${fields} scroll-mt-24`} defaultValue={source?.name || ''} required minLength={2} maxLength={120} /></label>
           <label className={label}>Category
             <select name="kind" className={fields} defaultValue={item?.kind || 'Bakery'}>{makerKinds.map(kind => <option key={kind}>{kind}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose Food gifts for hampers, gift boxes or edible gifts, whatever your business type.</span>
           </label>
@@ -249,16 +293,9 @@ export default function MakerStudio() {
           </fieldset>
           <div className="flex items-center gap-4 md:col-span-2">
             <button disabled={busy} className={primary}>Save item</button>
-            {item && <button type="button" disabled={busy} onClick={() => setItemEdit('')} className={plain}>Cancel edit</button>}
+            <button type="button" disabled={busy} onClick={() => { setItemEdit(''); setShowItemEditor(false); }} className={`${plain} min-h-11`}>Cancel</button>
           </div>
-        </form>
-        {items.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-sm">
-          <span>{entry.name} · {entry.published ? 'Published' : 'Hidden'}</span>
-          <div className="flex gap-4">
-            {entry.published && supplier.makerPublished && <Link href={makerItemPath(supplier.makerHandle, entry.slug)} className={plain}>View</Link>}
-            <button type="button" disabled={busy} onClick={() => { setItemEdit(entry.id); }} className={plain}>Edit<span className="sr-only"> {entry.name}</span></button>
-          </div>
-        </div>)}
+        </form>}
       </section>
 
       <section hidden={tab !== 'Batches'} className={panel}>

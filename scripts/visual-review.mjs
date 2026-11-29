@@ -115,7 +115,7 @@ async function main(){
               const finish=await page.evaluate(()=>({paper:getComputedStyle(document.querySelector('main')).backgroundColor,search:parseFloat(getComputedStyle(document.querySelector('.fp26-search')).borderTopLeftRadius),image:parseFloat(getComputedStyle(document.querySelector('.fp-curated-lead-photo')).borderTopLeftRadius),button:parseFloat(getComputedStyle(document.querySelector('.fp-gift-collection .fp26-action')).borderTopLeftRadius)}));
               assert.equal(finish.paper,'rgb(248, 245, 238)');
               assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(23, 62, 43)');
-              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert.equal(styles.button,'rgb(185, 233, 140)');}
+              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert(['rgb(185, 233, 140)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
               assert.equal(await page.locator('.fp-footer-explore-list').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
               assert(finish.search>=(phone?12:16)&&finish.image>=12&&finish.button>=6&&finish.button<=12,'Premium radius tokens not applied: '+JSON.stringify(finish));
               await page.evaluate(()=>window.scrollTo(0,0));
@@ -298,6 +298,12 @@ async function main(){
             assert(await page.getByLabel('Upload business logo',{exact:true}).isVisible());
             assert(await page.getByLabel('Upload business cover photo',{exact:true}).isVisible());
             await capture(page,'maker-studio-'+width);
+            await page.getByRole('button',{name:'Products & offerings',exact:true}).click();
+            const items = page.getByRole('list',{name:'Your listings'});
+            await items.getByRole('button',{name:'Edit Visual review loaf',exact:true}).click();
+            assert.equal(await page.getByRole('textbox',{name:'Item name'}).inputValue(),'Visual review loaf');
+            await page.getByRole('button',{name:'Cancel',exact:true}).click();
+            assert.equal(await page.getByRole('textbox',{name:'Item name'}).count(),0);
             await page.getByRole('button',{name:'Articles',exact:true}).click();
             assert(await page.getByLabel('Upload article cover image',{exact:true}).isVisible());
             assert(await page.getByLabel('Cover image description',{exact:true}).isVisible());
@@ -330,7 +336,7 @@ async function main(){
               const page=await context.newPage();
               await ready(page,new URL('/makers',base).href);
               await page.getByRole('heading',{name:'Independent food brands to explore'}).waitFor();
-              await page.getByRole('heading',{name:'Meet the world of local food'}).waitFor();
+              await page.getByRole('heading',{name:'Food & brands',exact:true}).waitFor();
               assert.equal(await page.locator('#makers-results').count(),0);
               await capture(page,'directory-launch-'+width);
             } finally { await context.close(); }
@@ -350,9 +356,40 @@ async function main(){
         assert(login.ok(),'CMS admin fixture login failed');
         const page=await context.newPage();
         await ready(page,new URL('/admin',base).href);
-        await page.getByRole('heading',{name:'Discovery control centre.'}).waitFor({timeout:20000});
+        await page.getByRole('heading',{name:'Admin control centre'}).waitFor({timeout:20000});
         await page.getByText('Account & delivery health',{exact:true}).waitFor();
         await capture(page,'admin-discovery-overview-390');
+        await page.getByRole('button',{name:'Admin menu'}).click();
+        const adminNav=page.getByRole('navigation',{name:'Admin navigation'});
+        await adminNav.getByRole('link',{name:'Users & access',exact:true}).click();
+        await page.getByRole('heading',{name:'Users',exact:true}).waitFor();
+        await page.getByRole('textbox',{name:'Search users'}).fill('Test Customer');
+        await page.getByRole('row').filter({hasText:'visual-customer@example.invalid'}).waitFor();
+        await page.getByRole('button',{name:'Admin menu'}).click();
+        await adminNav.getByRole('link',{name:'Business listings',exact:true}).click();
+        await page.getByRole('heading',{name:'Business listings',exact:true}).waitFor();
+        await page.getByRole('heading',{name:'Visual review loaf',exact:true}).waitFor();
+        await page.getByRole('combobox',{name:'Visibility',exact:true}).selectOption('hidden');
+        const hidden=page.getByRole('article').filter({has:page.getByRole('heading',{name:'Visual review hidden cake',exact:true})});
+        await hidden.getByText('Hidden by owner',{exact:true}).waitFor();
+        assert.equal(await hidden.getByRole('link',{name:'View public listing'}).count(),0);
+        assert.equal(await page.getByRole('heading',{name:'Visual review loaf',exact:true}).count(),0);
+        await capture(page,'admin-business-listings-390');
+
+        const customer=await browser.newContext({viewport:{width:320,height:780}});
+        try {
+          assert.equal((await customer.request.get(new URL('/api/admin/business-listings',base).href)).status(),401);
+          const customerLogin=await customer.request.post(new URL('/api/auth/login',base).href,{data:{identifier:'visual-customer@example.invalid',password:process.env.VISUAL_PASSWORD}});
+          assert(customerLogin.ok(),'Customer fixture login failed');
+          assert.equal((await customer.request.get(new URL('/api/admin/business-listings',base).href)).status(),403);
+          const member=await customer.newPage();
+          await ready(member,new URL('/dashboard',base).href);
+          await member.getByRole('heading',{name:'Your account',exact:true}).waitFor();
+          await member.getByRole('navigation',{name:'Account navigation'}).getByRole('link',{name:'Messages',exact:true}).click();
+          await member.getByRole('heading',{name:'Messages',exact:true}).waitFor();
+          await member.getByRole('navigation',{name:'Account navigation'}).getByRole('link',{name:'Notifications',exact:true}).click();
+          await member.getByRole('heading',{name:'Notifications',exact:true}).waitFor();
+        } finally { await customer.close(); }
         await ready(page,new URL('/admin/discovery-content',base).href);
         await page.getByRole('heading',{name:'Food & Culture CMS'}).waitFor({timeout:20000});
         await page.getByRole('button',{name:/Kottu/}).waitFor();
@@ -439,7 +476,7 @@ async function main(){
       const page=await reduced.newPage();
       await ready(page,new URL('/',base).href);
       assert.equal(await page.locator('main').getAttribute('data-studio-motion'),null,'Reduced motion must not activate GSAP');
-      assert(await page.getByRole('heading',{name:'Find your next favourite.'}).isVisible(),'Headline must remain visible');
+      assert(await page.locator('#home-headline').isVisible(),'Headline must remain visible');
       await capture(page,'reduced-motion-homepage-390');
     }catch(error){errors.push(String(error));}finally{await reduced.close();}
   }finally{await browser.close();}

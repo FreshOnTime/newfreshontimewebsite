@@ -33,6 +33,7 @@ type IUser = {
   email?: string | null;
   phoneNumber?: string | null;
   role: string;
+  secondaryRoles?: string[];
   isBanned?: boolean;
   isEmailVerified?: boolean;
   createdAt?: string;
@@ -66,7 +67,7 @@ export function UsersPage() {
         ...(search ? { search } : {}),
         ...(role ? { role } : {}),
       });
-      const res = await authenticatedApiFetch(`/api/admin/users?${params}`, { credentials: 'include' });
+      const res = await authenticatedApiFetch(`/api/admin/users?${params}`, { credentials: 'include', cache: 'no-store' });
       const response = await res.json().catch(() => ({}));
       if (!res.ok || !Array.isArray(response.users) || !response.pagination) throw new Error(response.error || 'Failed to fetch users');
       if(sequence!==loadSequence.current)return;
@@ -154,7 +155,7 @@ export function UsersPage() {
         <CardHeader>
           <CardTitle>All users</CardTitle>
           <CardDescription>
-            {pagination.total} account{pagination.total === 1 ? '' : 's'} across the platform
+            {loading || loadError ? 'Search and filter accounts by role.' : `${pagination.total} ${pagination.total === 1 ? 'account' : 'accounts'}${search || role ? ' found' : ' across the platform'}`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -162,6 +163,8 @@ export function UsersPage() {
             <div className="relative max-w-sm flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+                aria-label="Search users"
+                maxLength={200}
                 placeholder="Search name, email, phone or account ID..."
                 value={search}
                 onChange={(e) => {
@@ -172,6 +175,7 @@ export function UsersPage() {
               />
             </div>
             <select
+              aria-label="Filter users by role"
               value={role}
               onChange={(e) => {
                 setRole(e.target.value);
@@ -221,7 +225,11 @@ export function UsersPage() {
                       <TableCell>{user.email || '-'}</TableCell>
                       <TableCell>{user.phoneNumber || '-'}</TableCell>
                       <TableCell>
-                        <Badge variant="secondary">{user.role.replaceAll('_', ' ')}</Badge>
+                        <div className="flex flex-wrap gap-1">
+                          {[...new Set([user.role, ...(user.secondaryRoles ?? [])])].map(accountRole => (
+                            <Badge key={accountRole} variant={accountRole === user.role ? 'secondary' : 'outline'}>{accountRole.replaceAll('_', ' ')}</Badge>
+                          ))}
+                        </div>
                       </TableCell>
                       <TableCell>
                         {user.isBanned ? (
