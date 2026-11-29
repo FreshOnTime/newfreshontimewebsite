@@ -1017,6 +1017,7 @@ model MakerItem {
   purchaseUrl String?
   madeToOrder  Boolean        @default(false)
   published    Boolean        @default(true)
+  moderationBlocked Boolean @default(false)
   batches      MakerBatch[]
   stories      MakerStoryItem[]
   createdAt    DateTime       @default(now())
