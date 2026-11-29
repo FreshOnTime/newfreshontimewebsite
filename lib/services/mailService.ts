@@ -18,9 +18,9 @@ export async function sendEmail(to: string, subject: string, html: string, text?
   return db.emailOutbox.create({ data });
 }
 async function attemptAuthDelivery(id:string){try{await processEmailOutbox(1,id);}catch{console.error('Authentication email remains queued; delivery provider unavailable.');}}
-export async function sendVerificationEmail(email: string, token: string) {
+export async function sendVerificationEmail(email: string, token: string, audience: 'member' | 'business' = 'member') {
   const link = `${frontendUrl()}/auth/verify?token=${encodeURIComponent(token)}`;
-  const template=authEmailTemplate('verify',link);
+  const template=authEmailTemplate(audience==='business'?'businessVerify':'verify',link);
   const queued=await sendEmail(email,template.subject,template.html,template.text);
   await attemptAuthDelivery(queued.id);return queued;
 }
