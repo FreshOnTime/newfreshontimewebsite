@@ -24,3 +24,5 @@ it('does not count draft offerings or stories as completed publishing steps',()=
  expect(initial.filter(s=>s.complete).map(s=>s.key)).toEqual(['identity','contact']);
  expect(businessSetup({makerHandle:'example',makerBio:'Our story',makerTown:'Colombo',makerWhatsApp:'+94123456789',businessSpecialties:['food-hampers'],makerPublished:true},1,1).every(s=>s.complete)).toBe(true);
 });
+
+it('accepts non-WhatsApp public contact for setup',()=>{expect(businessSetup({makerTown:'Colombo',businessPublicEmail:'hello@example.com'},0,0).find(s=>s.key==='contact')?.complete).toBe(true);});
