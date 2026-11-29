@@ -8,7 +8,7 @@ import { AccountWorkspace } from './AccountWorkspace';
 export function AccountPage({ title, description, action, children }: { title: string; description: string; action?: ReactNode; children: ReactNode }) {
   return (
     <AccountWorkspace section={title}>
-      <div className="ws-stack ws-account-page">
+      <div className="ws-stack">
         <WorkspaceHero title={title} description={description} action={action} />
         {children}
       </div>

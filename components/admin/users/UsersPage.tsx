@@ -105,7 +105,7 @@ export function UsersPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="ws-list-filters mb-6 flex flex-wrap items-center gap-3" onSubmit={(event) => {
+          <form className="mb-6 flex flex-wrap items-center gap-3" onSubmit={(event) => {
             event.preventDefault();
             setAppliedSearch(search.trim());
             setPage(1);
