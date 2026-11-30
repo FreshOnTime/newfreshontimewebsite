@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 
-const JWT_ACCESS_EXPIRES = process.env.JWT_ACCESS_EXPIRES || '7d';
+const JWT_ACCESS_EXPIRES = process.env.JWT_ACCESS_EXPIRES || '10m';
 const JWT_REFRESH_EXPIRES = process.env.JWT_REFRESH_EXPIRES || '30d';
 
 // Next.js imports route modules during builds. Resolve secrets only when an
