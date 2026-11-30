@@ -14,6 +14,7 @@ interface User {
   phoneNumber: string;
   role: string;
   managedAuth?: boolean;
+  sessionExpiresAt?: number;
   resumeBusinessOnboarding?: boolean;
   secondaryRoles?: string[];
   _id: string;
@@ -36,7 +37,7 @@ interface AuthContextType {
   loading: boolean;
   error: string | null;
   clearError: () => void;
-  login: (identifier: string, password: string) => Promise<User>;
+  login: (identifier: string, password: string, rememberMe?: boolean) => Promise<User>;
   loginWithGoogle: () => Promise<User>;
   signup: (data: SignupData) => Promise<{ verificationRequired: boolean }>;
   logout: () => Promise<void>;
@@ -99,12 +100,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
         } else {
           setUser(null);
         }
-      } else {
+      } else if ([400, 401, 403].includes(response.status)) {
         setUser(null);
+        if (/^\/(admin|dashboard|profile|orders|checkout|bags|wishlist)(\/|$)/.test(window.location.pathname)) {
+          const redirect = window.location.pathname + window.location.search;
+          window.location.replace('/auth/login?expired=1&redirect=' + encodeURIComponent(redirect));
+        }
       }
     } catch (error) {
       console.error('Token refresh failed:', error);
-      setUser(null);
     }
   }, []);
 
@@ -161,19 +165,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [pathname, refreshAuth, user]);
 
   useEffect(() => {
-    if (!user?.managedAuth) return;
-    const interval = window.setInterval(() => { void refreshAuth(); }, 5 * 60 * 1000);
-    return () => window.clearInterval(interval);
-  }, [user?.managedAuth, refreshAuth]);
+    if (!user?.userId) return;
+    const check = () => { void refreshAuth(); };
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+    const interval = window.setInterval(check, 5 * 60 * 1000);
+    const deadline = user.sessionExpiresAt
+      ? window.setTimeout(check, Math.max(0, user.sessionExpiresAt * 1000 - Date.now()) + 50)
+      : undefined;
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(interval);
+      if (deadline !== undefined) window.clearTimeout(deadline);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [user?.userId, user?.sessionExpiresAt, refreshAuth]);
 
-  const login = useCallback(async (identifier: string, password: string) => {
+  const login = useCallback(async (identifier: string, password: string, rememberMe = false) => {
     try {
       clearError();
       setLoading(true);
 
       const response = await apiFetch('/api/auth/signin', {
         method: 'POST',
-        body: JSON.stringify({ identifier, password }),
+        body: JSON.stringify({ identifier, password, rememberMe }),
       });
 
       const data = await response.json();

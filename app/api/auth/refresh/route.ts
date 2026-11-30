@@ -1,50 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authService } from '@/lib/services/authService';
-import { managedRefresh, managedRefreshPrefix, managedSessionResponse, managedError, supabaseAuthEnabled } from '@/lib/supabaseAuth';
-import { setAuthCookies } from '@/lib/utils/cookies';
+import { managedRefresh, managedRefreshPrefix, managedSessionResponse, managedError, ManagedAuthError, supabaseAuthEnabled } from '@/lib/supabaseAuth';
+import { clearAuthCookies, setAuthCookies } from '@/lib/utils/cookies';
+import { ACCESS_SECONDS, readRefreshSession } from '@/lib/sessionPolicy';
 
+function expired() {
+  const response = NextResponse.json({ error: 'Your session has expired. Please sign in again.', code: 'SESSION_EXPIRED' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  clearAuthCookies(response);
+  return response;
+}
 export async function POST(request: NextRequest) {
-  try {
-    const refreshToken = request.cookies.get('refreshToken')?.value;
-
-    if (!refreshToken) {
-      return NextResponse.json(
-        { error: 'Refresh token required' },
-        { status: 401 }
-      );
-    }
-
-    if (refreshToken.startsWith(managedRefreshPrefix)) {
-      if (!supabaseAuthEnabled()) return NextResponse.json({ error: 'Authentication temporarily unavailable' }, { status: 503 });
-      try { return await managedSessionResponse(await managedRefresh(refreshToken.slice(managedRefreshPrefix.length))); }
-      catch (error) { return managedError(error); }
-    }
-    // Attempt to refresh tokens
+  const session = readRefreshSession(request.cookies.get('refreshToken')?.value);
+  // Old unsigned refresh cookies cannot start a new seven-day window.
+  if (!session) return expired();
+  const { token: refreshToken, expiresAt } = session;
+  if (refreshToken.startsWith(managedRefreshPrefix)) {
+    if (!supabaseAuthEnabled()) return NextResponse.json({ error: 'Authentication temporarily unavailable' }, { status: 503 });
     try {
-      const result = await authService.refreshToken(refreshToken);
-
-      // Create response
-      const response = NextResponse.json(
-        { message: 'Tokens refreshed successfully' },
-        { status: 200 }
-      );
-
-      // Set new auth cookies
-      setAuthCookies(response, result.accessToken, result.refreshToken);
-
-      return response;
-    } catch (innerErr: unknown) {
-      // Log additional debug info without exposing raw tokens
-      console.error('Refresh token validation failed for request.');
-      throw innerErr;
+      return await managedSessionResponse(await managedRefresh(refreshToken.slice(managedRefreshPrefix.length)), false, expiresAt);
+    } catch (error) {
+      if (error instanceof ManagedAuthError && error.status === 401) return expired();
+      return managedError(error);
     }
+  }
+  try {
+    const result = await authService.refreshToken(refreshToken);
+    const response = NextResponse.json({ message: 'Tokens refreshed successfully' });
+    setAuthCookies(response, result.accessToken, result.refreshToken, ACCESS_SECONDS, expiresAt);
+    return response;
   } catch (error) {
-  const errMsg = (error && typeof error === 'object' && 'message' in error) ? (error as Error).message : String(error);
-  console.error('Refresh token error:', errMsg);
-
-    return NextResponse.json(
-      { error: 'Invalid or expired refresh token' },
-      { status: 401 }
-    );
+    if (error instanceof Error && ['Invalid or expired refresh token', 'Sign in using your verified email', 'Account is banned', 'Session expired'].includes(error.message)) return expired();
+    return NextResponse.json({ error: 'Authentication temporarily unavailable' }, { status: 503 });
   }
 }

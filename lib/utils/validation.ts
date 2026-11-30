@@ -43,7 +43,8 @@ export const signupSchema = z.object({
 // Login validation schema
 export const loginSchema = z.object({
   identifier: z.string().trim().min(1, 'Email or phone number is required'),
-  password: z.string().min(1, 'Password is required')
+  password: z.string().min(1, 'Password is required'),
+  rememberMe: z.boolean().optional().default(false)
 });
 
 // Email validation helper

@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authService } from '@/lib/services/authService';
 import { managedLogout, managedRefreshPrefix } from '@/lib/supabaseAuth';
+import { readRefreshSession } from '@/lib/sessionPolicy';
 import { clearAuthCookies } from '@/lib/utils/cookies';
 
 export async function POST(request: NextRequest) {
   try {
-    const refreshToken = request.cookies.get('refreshToken')?.value;
+    const cookie = request.cookies.get('refreshToken')?.value;
+    const refreshToken = readRefreshSession(cookie, true)?.token || (cookie && !cookie.startsWith('fp1.') ? cookie : undefined);
 
     if (refreshToken) {
       // Remove the refresh token from database

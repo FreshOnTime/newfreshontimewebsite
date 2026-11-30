@@ -4,6 +4,7 @@ import { businessNameSchema, shouldResumeBusinessOnboarding } from '@/lib/busine
 import prisma from '@/lib/prisma';
 import { signAccessToken } from '@/lib/jwt';
 import { setAuthCookies } from '@/lib/utils/cookies';
+import { ACCESS_SECONDS, newSessionDeadline, remainingSessionSeconds } from '@/lib/sessionPolicy';
 import { passwordSchema } from '@/lib/utils/validation';
 
 export const supabaseAuthEnabled = () => process.env.FRESHPICK_SUPABASE_AUTH === 'true';
@@ -98,16 +99,17 @@ export async function managedUser(session: Session, allowCreate: boolean) {
   if (user.role === 'admin' || user.secondaryRoles.includes('admin')) throw new ManagedAuthError(403, 'Administrator migration requires the MFA rollout.');
   return user;
 }
-export async function managedSessionResponse(session: Session, allowCreate = false) {
+export async function managedSessionResponse(session: Session, allowCreate = false, sessionExpiresAt = newSessionDeadline()) {
   const user = await managedUser(session, allowCreate);
   const response = NextResponse.json({ message: 'Signed in', user: {
     _id: user.id, userId: user.id, firstName: user.firstName, lastName: user.lastName,
     email: user.email, phoneNumber: user.phoneNumber || '', role: user.role, secondaryRoles: user.secondaryRoles,
     isEmailVerified: true, managedAuth: true, resumeBusinessOnboarding: shouldResumeBusinessOnboarding(user),
   } });
-  const ttl = 600;
+  const ttl = Math.min(ACCESS_SECONDS, remainingSessionSeconds(sessionExpiresAt));
+  if (ttl <= 0) throw new ManagedAuthError(401, 'Your session has expired. Please sign in again.');
   const access = signAccessToken({ userId: user.id, email: user.email || undefined, role: user.role }, ttl);
-  setAuthCookies(response, access, managedRefreshPrefix + session.refresh_token, ttl);
+  setAuthCookies(response, access, managedRefreshPrefix + session.refresh_token, ttl, sessionExpiresAt);
   response.headers.set('Cache-Control', 'no-store');
   return response;
 }

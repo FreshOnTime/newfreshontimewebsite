@@ -15,6 +15,7 @@ export function LoginForm() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const { login, error, clearError } = useAuth();
   const searchParams = useSearchParams();
 
@@ -27,7 +28,7 @@ export function LoginForm() {
 
     try {
       setIsLoading(true);
-      const loggedInUser = await login(identifier.trim(), password);
+      const loggedInUser = await login(identifier.trim(), password, rememberMe);
       window.location.href = accountDestination(loggedInUser.role, requestedDestination, loggedInUser.resumeBusinessOnboarding, loggedInUser.secondaryRoles);
     } catch (loginError) {
       console.error('Login error:', loginError);
@@ -63,6 +64,11 @@ export function LoginForm() {
               <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} required className="h-12 rounded-lg border-border bg-background px-4 shadow-none focus-visible:ring-primary/20" />
             </div>
 
+            <label className="flex cursor-pointer items-start gap-3 text-sm text-foreground">
+              <input type="checkbox" name="rememberMe" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-border accent-brand-green focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
+              <span>Remember me for 7 days<span className="mt-1 block text-xs text-muted-foreground">Only use this on a device you trust.</span></span>
+            </label>
+            {searchParams.get('expired') === '1' && <p role="status" className="text-sm text-muted-foreground">Your session has expired. Please sign in again.</p>}
             {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
 
             <Button type="submit" className="h-12 w-full rounded-lg bg-brand-leaf text-sm font-semibold normal-case text-brand-ink shadow-none transition-colors hover:bg-brand-leaf/85" disabled={isLoading || !identifier || !password}>
