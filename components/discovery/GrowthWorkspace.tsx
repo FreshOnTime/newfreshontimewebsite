@@ -11,8 +11,8 @@ type BusinessData={accountId:string;supplier:{id:string;name:string};metrics:Rec
 type CustomerData={accountId:string;requests:RequestRow[];claims:ClaimRow[]};
 type AdminData={claims:(ClaimRow&{evidence:string;user:{email:string|null;firstName:string}})[];plans:{id:string;name:string;growthPlan:{tier:string;expiresAt:string|null}|null}[];trade:(Trade&{item:{name:string;supplier:{name:string}}})[];requests:{status:string;_count:{_all:number}}[]};
 const input='block w-full border border-border rounded-md p-2 mt-1 bg-background';
-const button='inline-flex min-h-11 items-center rounded-md bg-brand-green-deep px-4 py-2 text-white disabled:opacity-50';
-const panel='border border-border rounded-xl p-4 space-y-3 bg-background';
+const button='fp-growth-action inline-flex min-h-11 items-center px-4 py-2 disabled:opacity-50';
+const panel='fp-growth-panel border border-border rounded-xl p-4 space-y-3 bg-background';
 const money=(n:number|null)=>n===null?'Not specified':'Rs. '+n.toLocaleString('en-LK');
 function useGrowth<T>(endpoint:string,admin=false){
  const {user,loading}=useAuth(),owner=user?._id||user?.userId||'';

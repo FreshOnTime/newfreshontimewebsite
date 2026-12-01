@@ -8,6 +8,8 @@ export function ModernMotion() {
   const pathname = usePathname();
   useEffect(() => {
     if (pathname.startsWith('/admin') || pathname.startsWith('/auth') || pathname.startsWith('/dashboard') || pathname.startsWith('/profile')) return;
+    // The journal is a reading surface: keep scroll position and topic changes native.
+    if (pathname === '/stories' || pathname.startsWith('/stories/') || pathname === '/blog' || pathname.startsWith('/blog/')) return;
     const root = document.querySelector<HTMLElement>('.freshpick-market > main');
     if (!root) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
