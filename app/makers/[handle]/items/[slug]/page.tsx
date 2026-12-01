@@ -18,7 +18,7 @@ const findItem = cache(async (handle: string, slug: string) => {
   const maker = await findPublicMaker(handle);
   if (!maker) return null;
   const item = await prisma.makerItem.findFirst({
-    where: { supplierId: maker.id, slug, published: true },
+    where: { supplierId: maker.id, slug, published: true, moderationBlocked: false },
     select: {
       ...publicItemSelect,
       batches: { where: openBatches(), orderBy: { readyAt: 'asc' } },
@@ -43,7 +43,7 @@ export default async function MakerItemPage({ params }: Props) {
   const result = await findItem(handle, slug);
   if (!result) notFound();
   const { item, maker } = result;
-  const related = await prisma.makerItem.findMany({ where: {supplierId: maker.id, published: true, slug: {not: slug}}, orderBy: [{createdAt: 'desc'}, {id:'asc'}], take: 3, select: publicItemSelect });
+  const related = await prisma.makerItem.findMany({ where: {supplierId: maker.id, published: true, moderationBlocked: false, slug: {not: slug}}, orderBy: [{createdAt: 'desc'}, {id:'asc'}], take: 3, select: publicItemSelect });
   const gift=item.kind==='Food gifts';
   const venue=isVenueOnly(maker.businessType)&&!gift;
   const links = makerContactLinks(maker, `${item.name} from ${maker.name}`, makerItemPath(handle,slug), item);
