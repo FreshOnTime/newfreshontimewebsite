@@ -385,9 +385,9 @@ async function main(){
         assert(login.ok(),'CMS admin fixture login failed');
         const page=await context.newPage();
         await ready(page,new URL('/admin',base).href);
-        await page.getByRole('heading',{name:'FreshPick admin',exact:true}).waitFor({timeout:20000});
-        await page.getByRole('heading',{name:'Needs review',exact:true}).waitFor();
-        await page.getByText('Account & delivery health',{exact:true}).waitFor();
+        await page.getByRole('heading',{name:'Discovery control centre',exact:true}).waitFor({timeout:20000});
+        await page.getByRole('heading',{name:'Action required',exact:true}).waitFor();
+        await page.getByText('Authentication health',{exact:true}).waitFor();
         await capture(page,'admin-discovery-overview-390');
         await page.getByRole('button', { name: 'Admin menu', exact: true }).click();
         const adminNav = page.getByRole('dialog', { name: 'Admin navigation' });

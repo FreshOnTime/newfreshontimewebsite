@@ -1,3 +1,4 @@
+import {FreshProductShelf,WeekendDropShelf,NewBusinessShelf} from '@/components/discovery/FreshShelves';
 import HomeNewsletter from '@/components/newsletter/HomeNewsletter';
 import {LiveShelf} from '@/components/discovery/LiveShelf';
 import Image from 'next/image';
@@ -31,6 +32,9 @@ export default async function Home(){
  <div className="fp-home-hero"><section className="fp-explore-intro" aria-labelledby="home-headline"><p className="fp26-label">{config.eyebrow}</p><h1 id="home-headline">{config.title}</h1><p className="fp26-deck">{config.description}</p><div className="mt-3"><Link href="/countries" className="fp26-textlink">Country: Sri Lanka · Explore countries <ArrowUpRight size={14}/></Link></div><ExploreSearch/></section><DiscoveryHeroCarousel/></div>
  <section className="fp26-guide-section" aria-labelledby="freshpick-discovery-title"><h2 id="freshpick-discovery-title" className="text-xl font-semibold">What is FreshPick?</h2><p className="fp26-meta mt-2 max-w-3xl">FreshPick is Sri Lanka&apos;s independent food discovery platform for everyday food decisions. Discover where to eat, what to try, local food brands, food products, traditional dishes and events. Explore practical food guides and insights, then contact businesses directly. FreshPick does not sell groceries, process orders or provide delivery.</p><Link href="/about" className="fp26-textlink mt-2">About FreshPick <ArrowUpRight size={15}/></Link> <Link href="/guides" className="fp26-textlink mt-2 ml-4">Food guides &amp; insights <ArrowUpRight size={15}/></Link> <Link href="/explore/groceries" className="fp26-textlink mt-2 ml-4">Fresh groceries <ArrowUpRight size={15}/></Link> <Link href="/explore/produce" className="fp26-textlink mt-2 ml-4">Fresh produce <ArrowUpRight size={15}/></Link></section>
  {config.sections.filter(section=>section.enabled).map(section=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
+ case 'freshProducts': return <FreshProductShelf key={section.id} title={section.title} intro={section.intro}/>;
+ case 'weekendDrops': return <WeekendDropShelf key={section.id} title={section.title} intro={section.intro}/>;
+ case 'newBusinesses': return <NewBusinessShelf key={section.id} title={section.title} intro={section.intro}/>;
  case 'live': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<LiveShelf title={section.title}/></div>;
  case 'paths': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<HubPaths title={section.title}/></div>;
  case 'dining': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<EditorialPicks group="dining" feature={!journalEnabled} heading={section.title}/></div>;
