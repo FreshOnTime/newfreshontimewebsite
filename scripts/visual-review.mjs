@@ -418,8 +418,12 @@ async function main(){
           });
           await ready(member, new URL('/dashboard',base).href);
           await member.getByRole('heading', { name: 'Your FreshPick account', exact: true }).waitFor();
-          await member.getByRole('link', { name: /Saved Kottu/ }).waitFor();
-          await member.getByRole('link', { name: /Your saved places are ready/ }).waitFor();
+          await ready(member,new URL('/saved',base).href);
+          await member.getByRole('button',{name:'Import browser picks',exact:true}).click();
+          await member.getByRole('link',{name:/Saved Kottu/}).waitFor();
+          await ready(member,new URL('/dashboard',base).href);
+          await member.getByRole('link',{name:/Saved Kottu/}).waitFor();
+          await member.getByRole('link',{name:/All saved picks/}).waitFor();
           await member.getByRole('link', { name: /^1 Unread messages$/ }).waitFor();
           await capture(member,'customer-dashboard-320');
           assert.equal(await member.evaluate(async endpoint => (await fetch(endpoint)).status, listingsEndpoint), 403);

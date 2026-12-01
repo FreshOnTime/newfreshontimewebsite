@@ -168,6 +168,7 @@ model User {
   bags             Bag[]
   subscriptions    Subscription[]
   wishlist         WishlistItem[]
+  savedDiscoveries SavedDiscovery[]
   reviews          Review[]
   emailTokens      EmailToken[]
   notifications    Notification[]
@@ -1177,4 +1178,16 @@ model NewsletterDelivery {
   @@unique([editionId, subscriberId])
   @@index([editionId, status])
   @@map("newsletter_deliveries")
+}
+
+model SavedDiscovery {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  href String
+  title String
+  kind String
+  createdAt DateTime @default(now())
+  @@id([userId, href])
+  @@index([userId, createdAt])
+  @@map("saved_discoveries")
 }
