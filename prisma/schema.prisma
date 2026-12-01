@@ -169,6 +169,7 @@ model User {
   subscriptions    Subscription[]
   wishlist         WishlistItem[]
   savedDiscoveries SavedDiscovery[]
+  businessFollows BusinessFollow[]
   reviews          Review[]
   emailTokens      EmailToken[]
   notifications    Notification[]
@@ -297,6 +298,7 @@ model Supplier {
   makerTown        String?
   makerWhatsApp    String?
   makerFulfilment  String?
+  followers        BusinessFollow[]
   makerItems       MakerItem[]
   makerStories     Blog[]
   liveVendor       LiveVendor?
@@ -1190,4 +1192,16 @@ model SavedDiscovery {
   @@id([userId, href])
   @@index([userId, createdAt])
   @@map("saved_discoveries")
+}
+
+model BusinessFollow {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  supplierId String
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@id([userId, supplierId])
+  @@index([supplierId])
+  @@index([userId, createdAt])
+  @@map("business_follows")
 }
