@@ -28,6 +28,13 @@ export async function processEmailOutbox(limit = 2, onlyId?:string) {
           continue;
         }
       }
+      if(row.dedupeKey?.startsWith('discovery-digest:')){
+        const [,userId,consent]=row.dedupeKey.split(':');
+        const user=await prisma.user.findUnique({where:{id:userId},select:{email:true,isEmailVerified:true,isBanned:true,discoveryNotificationPreference:{select:{digestSince:true}}}});
+        if(!user||user.isBanned||!user.isEmailVerified||user.email!==row.recipient||user.discoveryNotificationPreference?.digestSince?.toISOString()!==decodeURIComponent(consent)){
+          await prisma.emailOutbox.updateMany({where:{id:row.id,claimToken,status:'processing'},data:{status:'sent',sentAt:new Date(),claimToken:null,leaseUntil:null,html:'',text:null}});continue;
+        }
+      }
       await sendgrid.send({ to: row.recipient, from: process.env.SENDGRID_FROM_EMAIL, subject: row.subject, html: row.html, ...(row.text ? { text: row.text } : {}) });
       await prisma.emailOutbox.updateMany({ where: { id: row.id, claimToken, status: 'processing' }, data: { status: 'sent', sentAt: new Date(), leaseUntil: null, claimToken: null, lastError: null, html: '', text: null } });
       sent++;

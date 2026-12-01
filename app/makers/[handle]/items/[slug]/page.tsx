@@ -1,3 +1,4 @@
+import {DiscoveryView,TrackedContact} from '@/components/discovery/DiscoveryTracking';
 import { SavePick } from '@/components/makers/SavedPicks';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -48,7 +49,7 @@ export default async function MakerItemPage({ params }: Props) {
   const venue=isVenueOnly(maker.businessType)&&!gift;
   const links = makerContactLinks(maker, `${item.name} from ${maker.name}`, makerItemPath(handle,slug), item);
   const enquiry = links.whatsappHref;
-  return <div className="fp-item-page editorial-wrap py-10 md:py-16"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:gift?"Food gifts":venue?"Eat & drink":"Food products",path:gift?"/gifting":venue?"/eat-drink":"/food-products"},{name:maker.name,path:"/makers/"+handle},{name:item.name,path:makerItemPath(handle,slug)}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(offeringJsonLd({path:makerItemPath(handle,slug),name:item.name,description:item.description,kind:item.kind,venue,makerHandle:handle,image:makerImageSrc(item.image)}))}}/>
+  return <div className="fp-item-page editorial-wrap py-10 md:py-16"><DiscoveryView supplierId={maker.id} itemId={item.id}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:gift?"Food gifts":venue?"Eat & drink":"Food products",path:gift?"/gifting":venue?"/eat-drink":"/food-products"},{name:maker.name,path:"/makers/"+handle},{name:item.name,path:makerItemPath(handle,slug)}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(offeringJsonLd({path:makerItemPath(handle,slug),name:item.name,description:item.description,kind:item.kind,venue,makerHandle:handle,image:makerImageSrc(item.image)}))}}/>
     <nav aria-label="Breadcrumb" className="journal-breadcrumb"><Link href={gift?"/gifting":venue?"/eat-drink":"/food-products"}>{gift?"Food gifts":venue?"Eat & drink":"Products"}</Link><span aria-hidden="true">/</span><Link href={`/makers/${handle}`}>{maker.name}</Link><span aria-hidden="true">/</span><span aria-current="page">{item.name}</span></nav>
     <div className="journal-item-layout mt-5 grid items-start gap-8 lg:grid-cols-2">
       <div className="journal-item-photo lux-item-visual"><MakerPhoto image={item.image} name={item.name} /></div>
@@ -60,8 +61,8 @@ export default async function MakerItemPage({ params }: Props) {
           <p className="journal-price">{item.price != null ? formatMakerPrice(item.price) : 'Contact the business for a price'}</p>
           <p>{venue?'Menu item · confirm current availability':item.madeToOrder ? 'Made to order' : item.batches.length ? 'Open for preorders' : 'Ask about current availability'}</p>
           <p className="text-sm">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
-          {enquiry && <a href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center sm:w-auto">{gift?"Enquire about this gift on WhatsApp":"Enquire on WhatsApp"}</a>}
-          <ContactLinks links={links} showWhatsApp={false}/>
+          {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center sm:w-auto">{gift?"Enquire about this gift on WhatsApp":"Enquire on WhatsApp"}</TrackedContact>}
+          <ContactLinks links={links} showWhatsApp={false} supplierId={maker.id} itemId={item.id}/>
           <p className="text-xs text-muted-foreground">{venue?"Confirm menu prices, availability and reservations directly with the venue.":"Confirm availability and fulfilment directly with the business."}</p>
         </div>
         <details open className="lux-detail"><summary>About this item</summary><p className="whitespace-pre-wrap break-words leading-7">{item.description}</p></details>
