@@ -23,6 +23,6 @@ it('keeps discovery navigation keyboard accessible and respects reduced motion',
 });
 it('only recommends published items from the same maker', () => {
   const item = source('app/makers/[handle]/items/[slug]/page.tsx');
-  expect(item).toContain('supplierId: maker.id, published: true, slug: {not: slug}');
+  expect(item).toContain('supplierId: maker.id, published: true, moderationBlocked: false, slug: {not: slug}');
   expect(item).toContain('<details open');
 });
