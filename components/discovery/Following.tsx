@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import {usePathname} from 'next/navigation';
+import {accountLink} from '@/lib/authNavigation';
 import {useEffect,useRef,useState} from 'react';
 import {Heart,ArrowUpRight} from 'lucide-react';
 import {useAuth} from '@/contexts/AuthContext';
@@ -13,6 +15,7 @@ async function request(owner:string,init:RequestInit={},target?:string){
  return data;
 }
 export function FollowBusiness({supplierId}:{supplierId:string}){
+ const pathname=usePathname();
  const {user,loading}=useAuth(),owner=user?._id||user?.userId||'';
  const [state,setState]=useState<{owner:string;target:string;following:boolean;ready:boolean;error:string}>({owner:'',target:'',following:false,ready:false,error:''});
  const [busy,setBusy]=useState(false);const [revision,retry]=useState(0);
@@ -26,7 +29,7 @@ export function FollowBusiness({supplierId}:{supplierId:string}){
   return()=>controller.abort();
  },[owner,supplierId,loading,revision]);
  if(loading)return <span className="text-xs text-muted-foreground">Loading…</span>;
- if(!owner)return <Link href="/auth/login" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"><Heart size={16}/> Sign in to follow</Link>;
+ if(!owner)return <Link href={accountLink('/auth/login',pathname)} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"><Heart size={16}/> Sign in to follow</Link>;
  const current=state.owner===owner&&state.target===supplierId;
  async function toggle(){
   if(inFlight.current||!current||!state.ready)return;
@@ -57,7 +60,7 @@ export function FollowingFeed(){
   finally{flight.current=false;setBusy(false);}
  }
  if(loading)return <p role="status">Loading your account…</p>;
- if(!owner)return <div className="space-y-3"><p>Follow businesses to discover their latest products, articles and batches.</p><Link className="fp26-action" href="/auth/login">Sign in to follow businesses</Link><Link className="fp26-textlink ml-4" href="/makers">Explore businesses</Link></div>;
+ if(!owner)return <div className="space-y-3"><p>Follow businesses to discover their latest products, articles and batches.</p><Link className="fp26-action" href={accountLink('/auth/login','/following')}>Sign in to follow businesses</Link><Link className="fp26-textlink ml-4" href="/makers">Explore businesses</Link></div>;
  const current=data?.accountId===owner?data:null;
  return <div className="space-y-8">
  {error&&<p role="alert">{error} <button className="underline" onClick={()=>retry(n=>n+1)} disabled={busy}>Retry</button></p>}

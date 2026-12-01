@@ -20,7 +20,7 @@ export const POST=requireAdminSimple(async req=>{
   const changed=await prisma.$transaction(async tx=>{
    if(d.action==='claim'){
     if(d.decision==='verified'&&!d.confirmed)return false;
-    const changed=await tx.businessClaim.updateMany({where:{id:d.id,status:'pending'},data:{status:d.decision,reviewNotes:d.notes}});
+    const changed=await tx.businessClaim.updateMany({where:{id:d.id,status:'pending',updatedAt:new Date(d.version)},data:{status:d.decision,reviewNotes:d.notes}});
     if(!changed.count)return false;
    }else if(d.action==='plan'){
     if(d.tier!=='free'&&(!d.expiresAt||new Date(d.expiresAt)<=new Date()))return false;
