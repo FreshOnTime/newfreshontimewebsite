@@ -4,6 +4,14 @@
 
 @layer base {
   :root {
+    --fp-charcoal: #191c19;
+    --fp-charcoal-raised: #242a24;
+    --fp-on-charcoal: #f5f8f0;
+    --fp-on-charcoal-muted: #c7d3c2;
+    --fp-mint: #e8f4df;
+    --fp-neutral-canvas: #f4f6f0;
+    --fp-neutral-surface: #ffffff;
+    --fp-neutral-border: #dce3d7;
     --fp-action-light: #A9DB76;
     --fp-action-hover: #97CE62;
     --fp-ink-action: #202E28;

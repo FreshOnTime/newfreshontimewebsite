@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowUpRight, Bell, Bookmark, Bot, Home, LogOut, MessageSquare, Settings } from 'lucide-react';
+import { ArrowUpRight, Bell, Bookmark, Bot, Home, LogOut, MessageSquare, Settings, Heart, ClipboardList, BarChart3 } from 'lucide-react';
 import { WorkspaceFrame } from '@/components/workspace/WorkspaceFrame';
 import { useAuth } from '@/contexts/AuthContext';
 import { accountLink } from '@/lib/authNavigation';
@@ -31,7 +31,7 @@ export function AccountWorkspace({ section, children }: { section: string; child
   const supplier = user.role === 'supplier';
   const home = admin ? '/admin' : '/dashboard';
   const homeLabel = admin ? 'Admin dashboard' : supplier ? 'Business studio' : 'Account home';
-  const links = [{ href: home, label: homeLabel, icon: Home }, ...accountLinks];
+  const links = [{ href: home, label: homeLabel, icon: Home }, ...(supplier&&!admin?[{href:'/profile/growth',label:'Growth & trade',icon:BarChart3}]:[]), {href:'/requests',label:'Food requests',icon:ClipboardList}, {href:'/following',label:'Following',icon:Heart}, ...accountLinks];
 
   return (
     <WorkspaceFrame

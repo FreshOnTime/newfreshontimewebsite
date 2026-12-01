@@ -5,13 +5,24 @@ import {publicMakerWhere} from '@/lib/makers';
 import {publicProspectWhere} from '@/lib/discovery';
 export const dynamic='force-dynamic';
 export const GET=requireAdminSimple(async()=>{
+ const since=new Date(Date.now()-30*86400000);
  const checks={
   pendingApplications:()=>prisma.supplier.count({where:{applicationStatus:'pending'}}),
   businesses:()=>prisma.supplier.count(),
   users:()=>prisma.user.count(),
   productListings:()=>prisma.makerItem.count(),
   publicBusinesses:()=>prisma.supplier.count({where:publicMakerWhere}),
-  publicOfferings:()=>prisma.makerItem.count({where:{published:true,supplier:publicMakerWhere}}),
+  publicOfferings:()=>prisma.makerItem.count({where:{published:true,moderationBlocked:false,supplier:publicMakerWhere}}),
+  profileViews:()=>prisma.discoveryEvent.count({where:{kind:'profile_view',createdAt:{gte:since}}}),
+  itemViews:()=>prisma.discoveryEvent.count({where:{kind:'item_view',createdAt:{gte:since}}}),
+  contactClicks:()=>prisma.discoveryEvent.count({where:{kind:'contact_click',createdAt:{gte:since}}}),
+  savedPicks:()=>prisma.savedDiscovery.count(),
+  followers:()=>prisma.businessFollow.count(),
+  pendingClaims:()=>prisma.businessClaim.count({where:{status:'pending'}}),
+  openRequests:()=>prisma.foodRequest.count({where:{status:{in:['open','quoted']},neededBy:{gt:new Date()}}}),
+  selectedQuotes:()=>prisma.foodRequest.count({where:{status:'selected'}}),
+  tradeListings:()=>prisma.wholesaleListing.count({where:{published:true,blocked:false,item:{published:true,moderationBlocked:false,supplier:publicMakerWhere}}}),
+  activePlans:()=>prisma.growthPlan.count({where:{tier:{in:['growth','trade']},expiresAt:{gt:new Date()},supplier:{status:'active',applicationStatus:'approved'}}}),
   reviewedListings:()=>prisma.discoveryProspect.count({where:publicProspectWhere}),
   pendingListings:()=>prisma.discoveryProspect.count({where:{reviewStatus:'pending'}}),
   publishedContent:()=>prisma.discoveryContent.count({where:{published:true,publishedAt:{not:null}}}),

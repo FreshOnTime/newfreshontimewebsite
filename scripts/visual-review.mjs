@@ -14,9 +14,10 @@ const routes = [
 ];
 const out = process.env.VISUAL_OUTPUT_DIR || 'visual-review';
 async function ready(page,path,expectedStatus=200) {
-  const response = await page.goto(path,{waitUntil:'networkidle',timeout:60000});
+  const response = await page.goto(path,{waitUntil:'domcontentloaded',timeout:60000});
   assert(response && response.status()===expectedStatus, 'Unexpected status for '+path+': '+response?.status());
-  await page.evaluate(async()=>{await document.fonts.ready; await Promise.all(Array.from(document.images).map(async i=>{i.loading='eager';try{await i.decode()}catch{}}));});
+  await page.locator('main').waitFor({state:'visible',timeout:20000});
+  await page.evaluate(async()=>{const bounded=p=>Promise.race([p,new Promise(resolve=>setTimeout(resolve,8000))]);await bounded(document.fonts.ready);await bounded(Promise.all(Array.from(document.images).map(async i=>{i.loading='eager';try{await i.decode()}catch{}})));});
 }
 async function capture(page,name) {
   await page.screenshot({path:out+'/'+name+'.png',fullPage:true,animations:'disabled'});
@@ -59,6 +60,7 @@ async function pressStickyControl(page, control, touch) {
 async function checkJournalNavigation(page,width){
   await page.evaluate(()=>window.scrollTo({top:Math.min(400,document.documentElement.scrollHeight-window.innerHeight),behavior:'instant'}));
   const scrollBefore=await page.evaluate(()=>window.scrollY);
+  assert(await page.locator('.fp-journal-topics').isVisible(),'Journal topics must remain accessible');
   const mainBefore=await page.locator('main').evaluate(el=>el.getBoundingClientRect().top);
   const unlocked=()=>page.evaluate(()=>({pointer:getComputedStyle(document.body).pointerEvents,overflow:getComputedStyle(document.body).overflowY,locked:document.body.hasAttribute('data-scroll-locked')}));
   const before=await unlocked();
@@ -391,7 +393,7 @@ async function main(){
         await capture(page,'admin-discovery-overview-390');
         await page.getByRole('button', { name: 'Admin menu', exact: true }).click();
         const adminNav = page.getByRole('dialog', { name: 'Admin navigation' });
-        await adminNav.getByRole('link', { name: 'Users', exact: true }).click();
+        await adminNav.getByRole('link', { name: 'User accounts', exact: true }).click();
         await page.getByRole('heading', { name: 'Users', exact: true }).waitFor();
         await page.getByRole('searchbox', { name: 'Search users' }).fill('Test Customer');
         await page.getByRole('button', { name: 'Search', exact: true }).click();

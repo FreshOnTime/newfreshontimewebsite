@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowUpRight, BookOpen, Box, CheckCircle2, Circle, ClipboardList, Globe2, LayoutGrid, Plus, Radio, Store } from 'lucide-react';
 import { WorkspaceHero, WorkspaceMetric } from '@/components/workspace/WorkspaceContent';
 import LiveStudio from './LiveStudio';
+import {BusinessEngagementSummary} from '@/components/discovery/BusinessEngagementSummary';
 import SpecialtyPicker from './SpecialtyPicker';
 import ArticleEditor from './ArticleEditor';
 import MediaField from './MediaField';
@@ -244,6 +245,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     </nav>
 
     {tab === 'Overview' && <>
+      <BusinessEngagementSummary/>
       <section aria-label="Studio totals" className={`ws-metrics ${venue ? 'ws-metrics-three' : ''}`}>
         <WorkspaceMetric label={venue ? 'Public menu items' : 'Public products'} value={publicPage ? openItems.length : 0} icon={Globe2} />
         <WorkspaceMetric label="Total listings" value={items.length} icon={Box} />

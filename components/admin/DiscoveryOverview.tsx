@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight, BookOpen, Building2, ClipboardList, Globe2, Layers, Mail,
-  MapPin, MessageSquare, Package, Radio, RefreshCw, Store, Users,
+  MapPin, MessageSquare, Package, Radio, RefreshCw, Store, Users, Heart, ShieldCheck,
 } from 'lucide-react';
 import { readWorkspace } from '@/lib/api/workspace-read';
 import { WorkspaceHero, WorkspaceLinkRow, WorkspaceMetric } from '@/components/workspace/WorkspaceContent';
@@ -23,6 +23,7 @@ const reviews = [
   { key: 'pendingListings', label: 'Independent listings to review', href: '/admin/discovery-prospects', icon: MapPin },
   { key: 'openEnquiries', label: 'Open support requests', href: '/admin/enquiries', icon: MessageSquare },
   { key: 'pendingLive', label: 'Live vendor applications', href: '/admin/live-vendors', icon: Radio },
+  { key: 'pendingClaims', label: 'Ownership claims', href: '/admin/growth', icon: ShieldCheck },
 ];
 
 const publishing = [
@@ -60,6 +61,9 @@ export default function DiscoveryOverview() {
       : <span aria-label={loading ? 'Loading count' : 'Count unavailable'}>{loading ? '…' : '–'}</span>;
   };
 
+  const actionCount=reviews.every(r=>typeof data?.metrics[r.key]==='number')&&!error?reviews.reduce((sum,r)=>sum+(data?.metrics[r.key]??0),0):null;
+  const engagement=[{key:'profileViews',label:'Profile views'},{key:'itemViews',label:'Product views'},{key:'contactClicks',label:'Contact clicks'}];
+  const maxEngagement=Math.max(1,...engagement.map(m=>data?.metrics[m.key]??0));
   function refresh() {
     setLoading(true);
     setError('');
@@ -68,7 +72,7 @@ export default function DiscoveryOverview() {
 
   return (
     <div className="ws-stack">
-      <WorkspaceHero title="Discovery control centre" description="Manage the food discovery ecosystem: businesses, listings, editorial content and support." action={
+      <WorkspaceHero title="Discovery control centre" description="Your operating overview: monitor discovery, customer demand, publishing and the actions that need attention." action={
         <>
           <Link href="/admin/supplier-applications" className="ws-button ws-button-primary">Review applications <ArrowRight size={16} aria-hidden="true" /></Link>
           <button type="button" className="ws-button ws-button-outline" disabled={loading} onClick={refresh}>
@@ -79,15 +83,18 @@ export default function DiscoveryOverview() {
 
       {error && <p className="ws-panel text-sm text-destructive" role="alert">{error} Use Refresh overview to try again.</p>}
 
-      <section aria-label="Platform totals" className="ws-metrics" aria-busy={loading}>
+      <section aria-label="Platform totals" aria-busy={loading}><div className="ws-dashboard-heading"><h2>Platform at a glance</h2><p>Current totals · select a card to manage</p></div><div className="ws-metrics ws-metrics-featured">
         {totals.map(({ key, ...item }) => <WorkspaceMetric key={key} {...item} value={count(key)} />)}
-      </section>
+      </div></section>
+      <section className="ws-action-summary" aria-label="Review queue summary"><div><p className="ws-note">Items awaiting review or support</p><strong>{actionCount===null?(loading?'…':'–'):actionCount.toLocaleString('en-LK')}</strong><p className="ws-note">Business applications, listings, claims, live vendors and support.</p></div><Link href="#review-title" className="ws-button ws-button-primary">Review action queue <ArrowRight size={16}/></Link></section>
+      <section aria-label="Growth metrics"><div className="ws-dashboard-heading"><h2>Demand &amp; growth</h2><p>Current records · not booked sales</p></div><div className="ws-metrics">{[{key:'openRequests',label:'Open requests',icon:ClipboardList},{key:'selectedQuotes',label:'Selected quotations',icon:MessageSquare},{key:'tradeListings',label:'Public wholesale listings',icon:Package},{key:'activePlans',label:'Active plan entitlements',icon:Store}].map(({key,...item})=><WorkspaceMetric key={key} {...item} value={count(key)} href="/admin/growth"/>)}</div></section>
 
       <div className="ws-columns">
         <section className="ws-panel ws-panel-tint" aria-labelledby="review-title">
           <h2 id="review-title" className="ws-panel-title">Action required</h2>
           <div className="ws-rows">{reviews.map(({ key, ...item }) => <WorkspaceLinkRow key={key} {...item} value={count(key)} />)}</div>
         </section>
+        <section className="ws-panel" aria-labelledby="engagement-title"><h2 id="engagement-title" className="ws-panel-title">Discovery engagement</h2><p className="ws-note mb-4">Recorded interactions over the last 30 days. Clicks are not confirmed leads or sales.</p><div className="ws-engagement-bars">{engagement.map(m=><div className="ws-engagement-bar" key={m.key}><span className="text-sm">{m.label}</span><strong>{count(m.key)}</strong>{typeof data?.metrics[m.key]==='number'&&!error&&<progress aria-label={m.label} value={data.metrics[m.key]??0} max={maxEngagement}/>}</div>)}</div><div className="ws-rows mt-4"><WorkspaceLinkRow href="/admin/growth" label="Saved picks" value={count('savedPicks')} icon={Heart}/><WorkspaceLinkRow href="/admin/growth" label="Business follows" value={count('followers')} icon={Users}/></div></section>
         <section className="ws-panel" aria-labelledby="publishing-title">
           <h2 id="publishing-title" className="ws-panel-title">Content management</h2>
           <div className="ws-rows">
