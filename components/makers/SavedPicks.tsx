@@ -1,49 +1,84 @@
 'use client';
 
 import Link from 'next/link';
-import { useSyncExternalStore, useState } from 'react';
+import {createContext,useContext,useEffect,useRef,useState,useSyncExternalStore,useCallback,type ReactNode} from 'react';
 import { PageBand } from '@/components/makers/Edition';
 import { Bookmark } from 'lucide-react';
+import {useAuth} from '@/contexts/AuthContext';
+import {authenticatedApiFetch} from '@/lib/api/authenticated-fetch';
+import {readLocalPicks,savedPick,MAX_SAVED,IMPORT_LIMIT,type Pick} from '@/lib/savedDiscovery';
 
-type Pick = { href: string; title: string; kind: string };
-const key = 'freshpick:saved-maker-picks';
-function subscribe(update: () => void) {
-  window.addEventListener('storage', update);
-  window.addEventListener(key, update);
-  return () => { window.removeEventListener('storage', update); window.removeEventListener(key, update); };
+const key='freshpick:saved-maker-picks';
+function subscribe(update:()=>void){
+ window.addEventListener('storage',update);window.addEventListener(key,update);
+ return()=>{window.removeEventListener('storage',update);window.removeEventListener(key,update);};
 }
-function snapshot() { try { return localStorage.getItem(key) || '[]'; } catch { return '[]'; } }
-function picks(raw: string): Pick[] {
-  try {
-    const entries: unknown = JSON.parse(raw);
-    return Array.isArray(entries) ? entries.filter(p => p && typeof p.href === 'string' && /^\/(?:makers\/[a-z0-9-]+(?:\/(?:items|stories)\/[a-z0-9-]+)?|stories\/[a-z0-9-]+|places\/[a-z0-9-]+|food-atlas\/[a-z0-9-]+|traditions\/[a-z0-9-]+|guides\/[a-z0-9-]+|experiences\/events\/[a-z0-9-]+)$/.test(p.href) && typeof p.title === 'string' && typeof p.kind === 'string') : [];
-  } catch { return []; }
+function snapshot(){try{return localStorage.getItem(key)||'[]';}catch{return '[]';}}
+const serverSnapshot=()=> '[]';
+type State={picks:Pick[];ready:boolean;busy:boolean;error:string;account:boolean;guest:Pick[];toggle:(pick:Pick)=>Promise<void>;importGuest:()=>Promise<void>;reload:()=>void};
+const Context=createContext<State|undefined>(undefined);
+type Remote={owner:string;items:Pick[];ready:boolean;error:string};
+export function SavedPicksProvider({children}:{children:ReactNode}){
+ const {user,loading}=useAuth();
+ const owner=user?._id||user?.userId||'';
+ const guest=readLocalPicks(useSyncExternalStore(subscribe,snapshot,serverSnapshot));
+ const [remote,setRemote]=useState<Remote>({owner:'',items:[],ready:false,error:''});
+ const [busyOwner,setBusyOwner]=useState('');
+ const [revision,setRevision]=useState(0);
+ const active=useRef(owner);active.current=owner;
+ const writeInFlight=useRef(false);
+ const generation=useRef(0);
+ const reload=useCallback(()=>setRevision(n=>n+1),[]);
+ useEffect(()=>{
+  if(loading||!owner)return;
+  const controller=new AbortController();const version=++generation.current;
+  setRemote({owner,items:[],ready:false,error:''});
+  authenticatedApiFetch('/api/discovery/saved',{cache:'no-store',signal:controller.signal})
+   .then(async r=>{const data=await r.json();if(!r.ok||data.accountId!==owner)throw Error('Saved picks are temporarily unavailable.');return readLocalPicks(JSON.stringify(data.picks));})
+   .then(items=>{if(!controller.signal.aborted&&active.current===owner&&generation.current===version)setRemote({owner,items,ready:true,error:''});})
+   .catch(()=>{if(!controller.signal.aborted&&active.current===owner&&generation.current===version)setRemote({owner,items:[],ready:false,error:'Saved picks are temporarily unavailable.'});});
+  return()=>controller.abort();
+ },[owner,loading,revision]);
+ const ready=!loading&&(!owner||(remote.owner===owner&&remote.ready));
+ const items=loading?[]:owner?(remote.owner===owner?remote.items:[]):guest;
+ const error=owner&&remote.owner===owner?remote.error:'';
+ async function write(input:object){
+  if(!owner||!ready||writeInFlight.current)return;
+  writeInFlight.current=true;setBusyOwner(owner);const version=++generation.current;
+  try{
+   const r=await authenticatedApiFetch('/api/discovery/saved',{method:'PUT',body:JSON.stringify({...input,accountId:owner})});
+   const data=await r.json();if(!r.ok||data.accountId!==owner)throw Error(data.error||'Unable to save your changes.');
+   if(active.current===owner&&generation.current===version)setRemote({owner,items:readLocalPicks(JSON.stringify(data.picks)),ready:true,error:''});
+  }catch(e){if(active.current===owner&&generation.current===version)setRemote(old=>({...old,error:e instanceof Error?e.message:'Unable to save your changes.'}));}
+  finally{writeInFlight.current=false;setBusyOwner('');}
+ }
+ async function toggle(pick:Pick){
+  if(!ready)return;
+  const parsed=savedPick.safeParse(pick);if(!parsed.success)throw Error('This pick cannot be saved.');
+  if(owner){await write(items.some(p=>p.href===pick.href)?{action:'remove',href:pick.href}:{action:'save',pick:parsed.data});return;}
+  const current=readLocalPicks(snapshot());const exists=current.some(p=>p.href===pick.href);
+  if(!exists&&current.length>=MAX_SAVED)throw Error('Your collection is full.');
+  localStorage.setItem(key,JSON.stringify(exists?current.filter(p=>p.href!==pick.href):[parsed.data,...current]));window.dispatchEvent(new Event(key));
+ }
+ async function importGuest(){const known=new Set(items.map(p=>p.href));const picks=guest.filter(p=>!known.has(p.href)).slice(0,IMPORT_LIMIT);if(picks.length)await write({action:'import',picks});}
+ return <Context.Provider value={{picks:items,ready,busy:!!busyOwner,error,account:!!owner,guest,toggle,importGuest,reload}}>{children}</Context.Provider>;
 }
-const serverSnapshot = () => '[]';
-
-export function useSavedPicks() {
-  return picks(useSyncExternalStore(subscribe, snapshot, serverSnapshot));
+function useSavedContext(){const value=useContext(Context);if(!value)throw Error('SavedPicksProvider required');return value;}
+export function useSavedPicks(){return useSavedContext().picks;}
+export function useSavedPicksStatus(){return useSavedContext();}
+export function SavePick(pick:Pick){
+ const state=useSavedContext();const saved=state.picks.some(p=>p.href===pick.href);const [error,setError]=useState('');
+ return <span><button type="button" disabled={!state.ready||state.busy} onClick={()=>{setError('');void state.toggle(pick).catch(e=>setError(e instanceof Error?e.message:'Unable to save.'));}} aria-pressed={saved} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold disabled:opacity-60"><Bookmark size={16} fill={saved?'currentColor':'none'}/>{saved?'Saved':'Save'}</button>{(error||state.error)&&<span role="alert" className="block text-xs text-muted-foreground">{error||state.error}</span>}</span>;
 }
-export function SavePick({ href, title, kind }: Pick) {
-  const saved = useSavedPicks().some(p => p.href === href);
-  const [error, setError] = useState(false);
-  function toggle() {
-    const current = picks(snapshot());
-    try {
-      localStorage.setItem(key, JSON.stringify(current.some(p => p.href === href) ? current.filter(p => p.href !== href) : [{href,title,kind}, ...current]));
-      window.dispatchEvent(new Event(key));
-      setError(false);
-    } catch { setError(true); }
-  }
-  return <span><button type="button" onClick={toggle} aria-pressed={saved} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"><Bookmark size={16} fill={saved ? 'currentColor' : 'none'}/>{saved ? 'Saved' : 'Save'}</button>{error && <span role="alert"> Browser storage unavailable.</span>}</span>;
-}
-export function SavedPicks() {
-  const entries = useSavedPicks();
-  return <>
-    <PageBand title="Your saved picks." intro="Your own collection of places, dishes, food businesses, products, traditions, events and stories, kept in this browser."/>
-    <div className="editorial-wrap py-8">
-      {entries.length ? <div className="fp-saved-list">{entries.map(p => <article key={p.href}><Link href={p.href}><span className="fp-kicker">{p.kind}</span><h2>{p.title}</h2></Link><SavePick {...p}/></article>)}</div> :
-        <div className="fp-empty"><div><h2>Start your collection.</h2><p>Tap Save on a business, product or article and you’ll find it here.</p></div><Link className="maker-button" href="/stories">Explore the journal</Link></div>}
-    </div>
-  </>;
+export function SavedPicks(){
+ const state=useSavedContext();const entries=state.picks;const known=new Set(entries.map(p=>p.href));const importCount=state.guest.filter(p=>!known.has(p.href)).length;
+ return <>
+ <PageBand title="Your saved picks." intro={state.account?'Your collection follows your account across devices.':'Keep your favourite food discoveries in this browser, or sign in to sync them.'}/>
+ <div className="editorial-wrap py-8 space-y-4">
+ {state.error&&<div role="alert" className="border p-3">{state.error} <button type="button" className="underline" disabled={state.busy} onClick={state.reload}>Retry</button></div>}
+ {!state.ready&&!state.error&&<p role="status">Loading your saved picks…</p>}
+ {state.ready&&state.account&&importCount>0&&<div className="border p-4 space-y-2"><p>{importCount} pick(s) saved in this browser are not yet in your account. Only import them if they belong to you.</p><button type="button" className="maker-button" disabled={state.busy} onClick={()=>void state.importGuest()}>Import browser picks</button><p className="text-xs text-muted-foreground">Copies up to 100 at a time; browser picks remain on this device.</p></div>}
+ {state.ready&&!state.account&&<Link className="fp26-textlink" href="/auth/login?redirect=/saved">Sign in to sync your collection</Link>}
+ {state.ready&&(entries.length?<div className="fp-saved-list">{entries.map(p=><article key={p.href}><Link href={p.href}><span className="fp-kicker">{p.kind}</span><h2>{p.title}</h2></Link><SavePick {...p}/></article>)}</div>:<div className="fp-empty"><div><h2>Start your collection.</h2><p>Tap Save on a business, product or article and you’ll find it here.</p></div><Link className="maker-button" href="/stories">Explore the journal</Link></div>)}
+ </div></>;
 }

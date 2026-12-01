@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Bell, BookOpen, Bookmark, Compass, Mail, Settings, Store } from 'lucide-react';
-import { useSavedPicks } from '@/components/makers/SavedPicks';
+import { useSavedPicks, useSavedPicksStatus } from '@/components/makers/SavedPicks';
 import { WorkspaceHero, WorkspaceLinkRow, WorkspaceMetric } from '@/components/workspace/WorkspaceContent';
 import { readWorkspace } from '@/lib/api/workspace-read';
 import { formatMakerDate } from '@/lib/makers';
@@ -14,6 +14,7 @@ type Inbox = { unreadCount: number; data: Notice[] };
 
 export function MemberDashboard({ name, resumeBusiness }: { name: string; resumeBusiness?: boolean }) {
   const picks = useSavedPicks();
+  const savedStatus = useSavedPicksStatus();
   const [notifications, setNotifications] = useState<Inbox | null>();
   const [messages, setMessages] = useState<number | null>();
 
@@ -42,7 +43,7 @@ export function MemberDashboard({ name, resumeBusiness }: { name: string; resume
       />
 
       <section aria-label="Your activity" className="ws-metrics ws-metrics-three">
-        <WorkspaceMetric label="Saved picks" value={picks.length} detail="In this browser" href="/saved" icon={Bookmark} />
+        <WorkspaceMetric label="Saved picks" value={savedStatus.ready?picks.length:'–'} detail="Across your devices" href="/saved" icon={Bookmark} />
         <WorkspaceMetric label="Unread messages" value={unreadCount(messages)} href="/profile/messages" icon={Mail} />
         <WorkspaceMetric label="Unread notifications" value={unreadCount(notifications === null ? null : notifications?.unreadCount)} href="/profile/notifications" icon={Bell} />
       </section>
@@ -50,7 +51,7 @@ export function MemberDashboard({ name, resumeBusiness }: { name: string; resume
       <div className="ws-columns">
         <section className="ws-panel" aria-labelledby="saved-title">
           <h2 id="saved-title" className="ws-panel-title">Recently saved</h2>
-          {picks.length ? <>
+          {!savedStatus.ready ? <p className="ws-note" role="status">{savedStatus.error?'Saved picks are temporarily unavailable.':'Loading saved picks…'} <Link href="/saved">Open saved picks</Link></p> : picks.length ? <>
             <div className="ws-rows">{picks.slice(0, 3).map(pick => <WorkspaceLinkRow key={pick.href} href={pick.href} label={pick.title} detail={pick.kind} icon={Bookmark} />)}</div>
             <Link href="/saved" className="ws-button ws-button-outline mt-3">All saved picks <ArrowRight size={15} aria-hidden="true" /></Link>
           </> : <>
