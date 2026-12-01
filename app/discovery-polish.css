@@ -135,3 +135,20 @@
 .fp-growth-page :is(.fp-growth-card,.fp-growth-panel){border:1px solid var(--fp-neutral-border);background:var(--fp-neutral-surface);border-radius:14px;min-width:0;overflow-wrap:anywhere}
 .fp-growth-action{background:var(--fp-action-light);color:var(--fp-ink-action);min-height:44px;border-radius:10px;font-weight:650}
 .fp-growth-action:hover{background:var(--fp-action-hover)}
+
+/* Commercial workspace refinements */
+.fp-request-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.fp-request-status{background:var(--fp-mint);color:#314f38;border-radius:99px;padding:.25rem .65rem;text-transform:capitalize;font-size:.78rem;font-weight:650}
+.fp-request-status[data-status=expired],.fp-request-status[data-status=closed]{background:#e8ebe5;color:#505950}
+.fp-request-status[data-status=selected]{background:var(--fp-action-light);color:var(--fp-ink-action)}
+.fp-quote-box{display:grid;gap:.4rem;background:var(--fp-mint);border:1px solid #c9ddbb;border-radius:12px;padding:1rem;color:#263b2a;overflow-wrap:anywhere}
+.fp-quote-box strong{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.fp-success-note{background:var(--fp-mint);border:1px solid #c9ddbb;border-radius:10px;padding:.8rem;color:#314f38}
+.fp-growth-page .fp-growth-metric{background:var(--fp-charcoal);color:var(--fp-on-charcoal)}
+.fp-growth-page .fp-growth-metric p:first-child{color:var(--fp-on-charcoal-muted)}
+.fp-growth-page .fp-growth-metric p:last-child{color:var(--fp-action-light);font-size:clamp(1.5rem,3vw,2.3rem)}
+.fp-growth-page .fp-trade-card{background:var(--fp-charcoal);color:var(--fp-on-charcoal);display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.freshpick-market>main[data-publication=true] .fp-growth-page .fp-trade-card :is(h2,h2 a){color:var(--fp-on-charcoal)}
+.fp-trade-card .fp26-label{color:var(--fp-action-light)}
+.fp-trade-card .fp26-action{margin-top:auto}
+.fp-growth-page :is(input,select,textarea){min-height:44px;max-width:100%;font-size:16px}

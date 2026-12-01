@@ -4,8 +4,8 @@ let session:string|undefined;
 function track(supplierId:string|undefined,itemId:string|undefined,kind:'profile_view'|'item_view'|'contact_click'){
  if(!supplierId)return;
  try{
-  // In-memory identifier, no cookies, no raw IP or account ID stored in analytics.
-  session??=crypto.randomUUID();
+  // Tab-scoped identifier survives reloads, without cookies or account identifiers.
+  if(!session){try{const key='freshpick:discovery-session';session=sessionStorage.getItem(key)||crypto.randomUUID();sessionStorage.setItem(key,session);}catch{session=crypto.randomUUID();}}
   void fetch('/api/discovery/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supplierId,itemId,kind,session}),keepalive:true}).catch(()=>{});
  }catch{}
 }
