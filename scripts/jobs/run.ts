@@ -8,17 +8,20 @@ import { RecurringOrderService } from '@/lib/services/recurringOrderService';
 import { SubscriptionDeliveryService } from '@/lib/services/subscriptionDeliveryService';
 import { processEmailOutbox } from '@/lib/services/emailOutboxService';
 
-type JobName = 'recurring' | 'outbox';
+import {queueDiscoveryDigests} from '@/lib/services/discoveryDigestService';
+
+type JobName = 'recurring' | 'outbox' | 'discovery-digest';
 
 async function main() {
   const job = process.argv[2] as JobName | undefined;
-  if (job !== 'recurring' && job !== 'outbox') {
-    throw new Error('Expected a scheduled job name: recurring or outbox');
+  if (job !== 'recurring' && job !== 'outbox' && job !== 'discovery-digest') {
+    throw new Error('Expected a scheduled job name: recurring, outbox or discovery-digest');
   }
   if (!process.env.DATABASE_URL) {
     throw new Error('DATABASE_URL is required for scheduled jobs');
   }
 
+  if(job==='discovery-digest'){console.info(JSON.stringify({job,result:await queueDiscoveryDigests()}));return;}
   if (job === 'outbox') {
     const result = await processEmailOutbox();
     console.info(JSON.stringify({ job, result }));

@@ -30,7 +30,7 @@ export default function BusinessWorkspaceGate() {
     return () => controller.abort();
   }, [version]);
 
-  if (!loading && !error && data?.state === 'approved') return <MakerStudio businessName={data.name} />;
+  if (!loading && !error && data?.state === 'approved') return <div className="ws-stack"><div className="flex flex-wrap gap-3"><Link className="ws-button ws-button-primary" href="/profile/growth">Growth &amp; trade studio</Link><Link className="ws-button ws-button-outline" href="/requests">Customer requests</Link></div><MakerStudio businessName={data.name} /></div>;
 
   const state = data && data.state !== 'approved' ? reviewStates[data.state] : null;
   const Icon = state?.icon ?? Clock3;

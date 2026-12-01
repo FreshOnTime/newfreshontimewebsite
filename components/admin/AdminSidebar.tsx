@@ -21,6 +21,7 @@ const groups = [
   ] },
   { name: 'Platform management', items: [
     { name: 'User accounts', href: '/admin/users', icon: Users },
+    { name: 'Growth operations', href: '/admin/growth', icon: Building2 },
     { name: 'Support inbox', href: '/admin/enquiries', icon: MessageSquare },
     { name: 'Audit trail', href: '/admin/audit-logs', icon: ShieldCheck },
   ] },

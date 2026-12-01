@@ -82,6 +82,8 @@ export function MemberDashboard({ name, resumeBusiness }: { name: string; resume
         <section className="ws-panel" aria-labelledby="discover-tools">
           <h2 id="discover-tools" className="ws-panel-title">More from FreshPick</h2>
           <div className="ws-rows">
+            <WorkspaceLinkRow href="/requests" label="Food requests" detail="Manage your quotations and requirements" icon={Store} />
+            <WorkspaceLinkRow href="/claims" label="Business claims" detail="Track your ownership review requests" icon={Store} />
             <WorkspaceLinkRow href="/following" label="Following" detail="Latest offerings from the businesses you follow" icon={Store} />
             <WorkspaceLinkRow href="/stories" label="Food journal" detail="Read guides, comparisons and stories" icon={BookOpen} />
             <WorkspaceLinkRow href="/dashboard/business-onboarding" label={resumeBusiness ? 'Continue your business application' : 'List your business'} icon={Store} />

@@ -5,7 +5,7 @@ import {authenticatedApiFetch} from '@/lib/api/authenticated-fetch';
 import {alertKeys,defaultPreferences,type Preferences} from '@/lib/discoveryAlertPreferences';
 
 const endpoint='/api/discovery/alerts/preferences';
-const labels={products:'New food products',articles:'New business articles',batches:'New limited-batch drops'};
+const labels={products:'New food products',articles:'New business articles',batches:'New limited-batch drops',digest:'Weekly email digest'};
 type State={owner:string;preferences:Preferences;ready:boolean;error:string};
 export function DiscoveryAlertPreferences(){
  const {user,loading}=useAuth(),owner=user?._id||user?.userId||'';
@@ -34,10 +34,10 @@ export function DiscoveryAlertPreferences(){
  }
  return <section className="rounded-xl border border-border p-5 mb-5" aria-labelledby="discovery-alert-title">
  <h2 id="discovery-alert-title" className="text-xl font-semibold">Discovery alerts</h2>
- <p className="text-sm text-muted-foreground mt-2">Choose updates from businesses you follow. Alerts appear here when you open or refresh notifications. No email or push messages are sent.</p>
+ <p className="text-sm text-muted-foreground mt-2">Choose updates from businesses you follow. Alerts appear here when you open or refresh notifications. Email digests are optional and require a verified email. Delivery depends on the scheduled worker. No push messages are sent.</p>
  {current&&state.error&&<p role="alert" className="text-sm mt-3">{state.error} <button className="underline" disabled={busy} onClick={()=>retry(n=>n+1)}>Reload</button></p>}
  {!current||!state.ready?<p role="status" className="mt-3 text-sm">{current&&state.error?'Preferences unavailable':'Loading preferences…'}</p>:<>
- <fieldset className="mt-4 space-y-2" disabled={busy}><legend className="text-sm font-semibold mb-2">In-app updates</legend>{alertKeys.map(key=><label key={key} className="flex items-center gap-3 min-h-11"><input type="checkbox" checked={state.preferences[key]} onChange={e=>{setSaved(false);setState(s=>({...s,preferences:{...s.preferences,[key]:e.target.checked}}));}}/>{labels[key]}</label>)}</fieldset>
+ <fieldset className="mt-4 space-y-2" disabled={busy}><legend className="text-sm font-semibold mb-2">Discovery updates</legend>{alertKeys.map(key=><label key={key} className="flex items-center gap-3 min-h-11"><input type="checkbox" checked={state.preferences[key]} onChange={e=>{setSaved(false);setState(s=>({...s,preferences:{...s.preferences,[key]:e.target.checked}}));}}/>{labels[key]}</label>)}</fieldset>
  <button type="button" className="ws-button ws-button-primary mt-3" disabled={busy} onClick={()=>void save()}>{busy?'Saving…':'Save alert preferences'}</button>
  {saved&&<p role="status" className="text-sm mt-2">Preferences saved.</p>}
  </>}

@@ -171,6 +171,8 @@ model User {
   savedDiscoveries SavedDiscovery[]
   businessFollows BusinessFollow[]
   discoveryNotificationPreference DiscoveryNotificationPreference?
+  foodRequests FoodRequest[]
+  businessClaims BusinessClaim[]
   reviews          Review[]
   emailTokens      EmailToken[]
   notifications    Notification[]
@@ -300,6 +302,9 @@ model Supplier {
   makerWhatsApp    String?
   makerFulfilment  String?
   followers        BusinessFollow[]
+  discoveryEvents DiscoveryEvent[]
+  foodRequests FoodRequest[]
+  growthPlan GrowthPlan?
   makerItems       MakerItem[]
   makerStories     Blog[]
   liveVendor       LiveVendor?
@@ -1023,6 +1028,8 @@ model MakerItem {
   madeToOrder  Boolean        @default(false)
   published    Boolean        @default(true)
   moderationBlocked Boolean @default(false)
+  wholesale WholesaleListing?
+  discoveryEvents DiscoveryEvent[]
   batches      MakerBatch[]
   stories      MakerStoryItem[]
   createdAt    DateTime       @default(now())
@@ -1062,6 +1069,7 @@ model MakerStoryItem {
 
 
 model DiscoveryProspect {
+  claims BusinessClaim[]
   id               String    @id
   name             String
   category         String
@@ -1213,6 +1221,81 @@ model DiscoveryNotificationPreference {
   productsSince DateTime?
   articlesSince DateTime?
   batchesSince DateTime?
+  digestSince DateTime?
   updatedAt DateTime @updatedAt
   @@map("discovery_notification_preferences")
+}
+
+model DiscoveryEvent {
+  id String @id
+  supplierId String
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  itemId String?
+  item MakerItem? @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  kind String
+  createdAt DateTime @default(now())
+  @@index([supplierId, createdAt])
+  @@index([kind, createdAt])
+  @@index([itemId, createdAt])
+  @@map("discovery_events")
+}
+model FoodRequest {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  supplierId String
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  title String
+  requirement String
+  kind String
+  quantity Int
+  budget Int?
+  neededBy DateTime
+  status String @default("open")
+  quoteAmount Int?
+  quoteTerms String?
+  quotedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, createdAt])
+  @@index([supplierId, status, createdAt])
+  @@map("food_requests")
+}
+model BusinessClaim {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prospectId String
+  prospect DiscoveryProspect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  evidence String
+  status String @default("pending")
+  reviewNotes String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([userId, prospectId])
+  @@index([status, createdAt])
+  @@map("business_claims")
+}
+model WholesaleListing {
+  itemId String @id
+  item MakerItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  moq Int
+  unit String
+  unitPrice Int?
+  leadDays Int
+  terms String
+  published Boolean @default(false)
+  blocked Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([published, createdAt])
+  @@map("wholesale_listings")
+}
+model GrowthPlan {
+  supplierId String @id
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  tier String @default("free")
+  expiresAt DateTime?
+  updatedAt DateTime @updatedAt
+  @@map("growth_plans")
 }
