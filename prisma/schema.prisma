@@ -170,6 +170,7 @@ model User {
   wishlist         WishlistItem[]
   savedDiscoveries SavedDiscovery[]
   businessFollows BusinessFollow[]
+  discoveryNotificationPreference DiscoveryNotificationPreference?
   reviews          Review[]
   emailTokens      EmailToken[]
   notifications    Notification[]
@@ -1204,4 +1205,14 @@ model BusinessFollow {
   @@index([supplierId])
   @@index([userId, createdAt])
   @@map("business_follows")
+}
+
+model DiscoveryNotificationPreference {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productsSince DateTime?
+  articlesSince DateTime?
+  batchesSince DateTime?
+  updatedAt DateTime @updatedAt
+  @@map("discovery_notification_preferences")
 }

@@ -30,6 +30,10 @@ export function NotificationCenter() {
     setState(current => ({ ...current, owner: account, rows: current.owner === account ? current.rows : [], loading: true, error: null }));
     void (async () => {
       try {
+        if(page===1&&!unread){
+          // A failed discovery sync must not suppress existing account announcements.
+          await authenticatedApiFetch('/api/discovery/alerts/sync',{method:'POST',signal:controller.signal,body:JSON.stringify({accountId:userId})}).catch(()=>null);
+        }
         const data = await readWorkspace<{success:boolean;data:Notification[];pagination:{pages:number;total:number};unreadCount:number;message?:string;error?:string}>(`/api/notifications?page=${page}&limit=20${unread ? '&unread=true' : ''}`,controller.signal);
         if (!data.success) throw new Error(data.message || data.error || 'Unable to load notifications');
         if (controller.signal.aborted || accountRef.current !== account) return;
