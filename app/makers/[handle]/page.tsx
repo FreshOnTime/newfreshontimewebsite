@@ -32,7 +32,7 @@ export default async function MakerPage({ params }: Props) {
 
   const [items, stories] = await Promise.all([
     prisma.makerItem.findMany({
-      where: { supplierId: maker.id, published: true }, orderBy: { createdAt: 'desc' }, select: publicItemSelect,
+      where: { supplierId: maker.id, published: true, moderationBlocked: false }, orderBy: { createdAt: 'desc' }, select: publicItemSelect,
     }),
     prisma.blog.findMany({
       where: { supplierId: maker.id, published: true, isDeleted: false }, orderBy: { publishedAt: 'desc' },
