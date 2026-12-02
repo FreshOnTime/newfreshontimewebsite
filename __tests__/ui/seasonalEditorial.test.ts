@@ -1,4 +1,5 @@
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
+import {seasonalMedia} from '@/lib/seasonalMedia';
 const read=(p:string)=>readFileSync(p,'utf8');
 it('shares the seasonal visual system across home, hub and topic pages',()=>{
  const component=read('components/discovery/SeasonalDiscovery.tsx');
@@ -9,7 +10,8 @@ it('shares the seasonal visual system across home, hub and topic pages',()=>{
  for(const path of ['app/seasonal/page.tsx','app/seasonal/[slug]/page.tsx']){
  const page=read(path);expect(page).toContain('<SeasonalHero');expect(page).toContain('<SeasonalPlanning');expect(page).toContain('serializeJsonLd');expect(page).toContain('pageMetadata');
  }
- for(const p of ['/images/categories/pantry-staples.webp','/images/categories/bakery.webp','/images/editorial/recipe-ingredients.webp','/images/categories/cooked-food.webp'])expect(existsSync('public'+p)).toBe(true);
+ for(const m of Object.values(seasonalMedia)){expect(m.src).toMatch(/^https:\/\//);expect(m.alt.length).toBeGreaterThan(20);expect(m.author).toBeTruthy();expect(m.licenseUrl).toMatch(/^https:\/\//);}
+ expect(component).not.toContain('/images/categories/bakery.webp');expect(component).toContain('SeasonalImageCredits');
 });
 it('retains real data, seasonal gating and honest empty states',()=>{
  const s=read('components/discovery/SeasonalDiscovery.tsx');
