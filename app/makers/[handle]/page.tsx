@@ -61,6 +61,7 @@ export default async function MakerPage({ params }: Props) {
       {maker.makerBio && <p className="mt-4 max-w-2xl whitespace-pre-wrap break-words leading-7 text-muted-foreground">{maker.makerBio}</p>}
       </div>{leadItem && <Link href={`/makers/${handle}/items/${leadItem.slug}`} className="lux-storefront-feature"><MakerPhoto image={leadItem.image} name={leadItem.name}/><span>Featured offering · {leadItem.name} <span aria-hidden="true">↗</span></span></Link>}
     </header>
+    <section className="rounded-2xl bg-[#191c19] p-5 text-[#f5f8f0] sm:p-7"><p className="text-xs font-semibold uppercase tracking-widest text-[#a9db76]">FreshPick storefront</p><h2 className="mt-2 text-2xl font-semibold">Explore the menu &amp; offerings</h2><p className="mt-2 text-sm text-[#c7d3c2]">Browse a clean, shareable and printable view of this business’s published offerings.</p><Link className="mt-4 inline-flex min-h-12 items-center rounded-full bg-[#a9db76] px-5 font-semibold text-[#202e28]" href={`/makers/${handle}/menu`}>Open digital menu</Link></section>
     <section id="connect-business" className="fp26-panel"><h2>{presentation.contact}</h2><p className="fp26-meta mb-4">{presentation.hint}</p><ContactLinks links={links} supplierId={maker.id}/></section>
     {(items.length>0||stories.length>0)&&<nav className="lux-result-jump" aria-label="Maker page sections">{items.length>0&&<a href="#maker-items">{presentation.navigation}</a>}{stories.length > 0 && <a href="#maker-stories">Articles</a>}</nav>}
     {items.length>0&&<section id="maker-items">
