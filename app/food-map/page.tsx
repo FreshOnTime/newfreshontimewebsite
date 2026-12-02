@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import {pageMetadata} from '@/lib/seo';
+import {directoryMetadata} from '@/lib/seo';
 import {listLiveVendors} from '@/lib/liveVendorService';
 import {directoryProspectWhere} from '@/lib/discovery';
 import {publicMakerWhere} from '@/lib/makers';
 import prisma from '@/lib/prisma';
 import FoodMap from '@/components/discovery/FoodMap';
 export const dynamic='force-dynamic';
-export const metadata=pageMetadata({title:'Sri Lanka Food Map',description:'Find food businesses by town and see business-reported live vendor locations.',path:'/food-map'});
+export async function generateMetadata({searchParams}:{searchParams:Promise<{area?:string}>}){return directoryMetadata('/food-map','Sri Lanka Food Map','Find food businesses by town and see business-reported live vendor locations.',await searchParams);}
 export default async function Page({searchParams}:{searchParams:Promise<{area?:string}>}){
  const p=await searchParams,area=typeof p.area==='string'?p.area.trim().slice(0,100):'';
  const [live,makers,places]=await Promise.all([
