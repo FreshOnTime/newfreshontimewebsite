@@ -2,14 +2,22 @@ import prisma from '@/lib/prisma';
 import {requireAdminSimple,validateOrigin} from '@/lib/middleware/adminAuth';
 import {adminAction} from '@/lib/growthPlatform';
 import {growthReply as reply} from '@/lib/growthAccess';
-export const GET=requireAdminSimple(async()=>{
+import {adminGrowthPage,adminGrowthWindow,adminGrowthSlice} from '@/lib/adminGrowthPagination';
+export const dynamic='force-dynamic';
+export const GET=requireAdminSimple(async req=>{
  try{
+  const query=req.nextUrl.searchParams;
+  const paginated=query.has('claimsPage')||query.has('plansPage')||query.has('tradePage');
+  const pages={claims:adminGrowthPage(query.get('claimsPage')),plans:adminGrowthPage(query.get('plansPage')),trade:adminGrowthPage(query.get('tradePage'))};
+  const window=(page:number)=>paginated?adminGrowthWindow(page):{take:100};
   const [claims,plans,trade,requests]=await Promise.all([
-   prisma.businessClaim.findMany({where:{status:'pending'},include:{prospect:{select:{name:true,sourceUrl:true}},user:{select:{email:true,firstName:true}}},orderBy:{createdAt:'asc'},take:100}),
-   prisma.supplier.findMany({where:{status:'active',applicationStatus:'approved'},select:{id:true,name:true,growthPlan:true},orderBy:{name:'asc'},take:100}),
-   prisma.wholesaleListing.findMany({include:{item:{select:{name:true,supplier:{select:{name:true}}}}},orderBy:{updatedAt:'desc'},take:100}),
+   prisma.businessClaim.findMany({where:{status:'pending'},include:{prospect:{select:{name:true,sourceUrl:true}},user:{select:{email:true,firstName:true}}},orderBy:[{createdAt:'asc'},{id:'asc'}],...window(pages.claims)}),
+   prisma.supplier.findMany({where:{status:'active',applicationStatus:'approved'},select:{id:true,name:true,growthPlan:true},orderBy:[{name:'asc'},{id:'asc'}],...window(pages.plans)}),
+   prisma.wholesaleListing.findMany({include:{item:{select:{name:true,supplier:{select:{name:true}}}}},orderBy:[{updatedAt:'desc'},{itemId:'asc'}],...window(pages.trade)}),
    prisma.foodRequest.groupBy({by:['status'],_count:{_all:true}}),
-  ]);return reply({claims,plans,trade,requests});
+  ]);if(!paginated)return reply({claims,plans,trade,requests});
+  const c=adminGrowthSlice(claims,pages.claims),p=adminGrowthSlice(plans,pages.plans),t=adminGrowthSlice(trade,pages.trade);
+  return reply({claims:c.rows,plans:p.rows,trade:t.rows,requests,pagination:{claims:{page:c.page,more:c.more},plans:{page:p.page,more:p.more},trade:{page:t.page,more:t.more}}});
  }catch{return reply({error:'Growth operations unavailable.'},503);}
 });
 export const POST=requireAdminSimple(async req=>{

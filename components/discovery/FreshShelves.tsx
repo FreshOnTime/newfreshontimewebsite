@@ -23,11 +23,11 @@ function Empty({children}:{children:string}){
 }
 export async function FreshProductShelf({title,intro,full=false,page=1}:ShelfProps){
   const items=await freshProducts(new Date(),full?FRESH_PAGE_SIZE+1:8,full?(page-1)*FRESH_PAGE_SIZE:0).catch(error=>{console.error('Fresh product shelf unavailable',error);return null;});
-  if(!items?.length&&!full)return null;
+  if(items===null&&!full)return null;
   return <section className="fp-home-panel fp26-guide-section" data-home-section="freshProducts">
     <SectionHeading title={title} href={full?undefined:'/fresh'} label="See what's new"/>
     <p className="fp26-meta mb-4">{intro||'Food products added in the past seven days by approved businesses. Contact makers directly to confirm availability.'}</p>
-    {items===null?<Empty>New products are temporarily unavailable.</Empty>:items.length===0?<Empty>No products added in the past seven days yet.</Empty>:<div className={grid}>{items.slice(0,full?FRESH_PAGE_SIZE:8).map(item=><div key={item.id} className="min-w-0"><MakerItemCard handle={item.supplier.makerHandle} item={item} makerName={item.supplier.name} makerTown={item.supplier.makerTown}/><div className="px-3"><SavePick href={makerItemPath(item.supplier.makerHandle,item.slug)} title={item.name} kind="Product"/></div></div>)}</div>}
+    {items===null?<Empty>New products are temporarily unavailable.</Empty>:items.length===0?<div className="border border-border rounded-xl p-6"><p>No verified products added in the past seven days yet.</p><Link href="/makers" className="fp26-textlink mt-3">Discover food businesses <ArrowUpRight size={16}/></Link></div>:<div className={grid}>{items.slice(0,full?FRESH_PAGE_SIZE:8).map(item=><div key={item.id} className="min-w-0"><MakerItemCard handle={item.supplier.makerHandle} item={item} makerName={item.supplier.name} makerTown={item.supplier.makerTown}/><div className="px-3"><SavePick href={makerItemPath(item.supplier.makerHandle,item.slug)} title={item.name} kind="Product"/></div></div>)}</div>}
     {full&&items!==null&&<PageLinks path="/fresh" page={page} more={items.length>FRESH_PAGE_SIZE}/>}
   </section>;
 }

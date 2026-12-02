@@ -1,8 +1,10 @@
 # FreshPick
 
-**A Sri Lankan online fresh-food marketplace connecting customers, local producers and the team operating grocery fulfilment.** FreshPick combines a consumer storefront, customer accounts and bags, producer onboarding, catalogue and editorial content, cash-on-delivery checkout, recurring baskets and an extensive back-office administration system.
+**Sri Lanka's independent food discovery and business growth platform.** Discover food products, restaurants, makers, new releases, live serving locations and editorial guides; follow businesses, request quotations and connect directly. FreshPick does not offer grocery checkout, order fulfilment or delivery in the current public experience.
 
-> **Scope:** This repository is the FreshPick **Next.js web application and its built-in API**, not merely a landing page. Features exist in code, but live fulfilment, external integrations, actual product availability and deployment readiness depend on production configuration and operational acceptance. No online card charging or automatic recurring payment collection is implemented.
+See [growth release](docs/GROWTH_PLATFORM_RELEASE.md), [premium reliability](docs/PREMIUM_RELIABILITY.md) and [production hardening](docs/PRODUCTION_HARDENING.md). Paid plans are manually activated; automated billing is not live.
+
+> The historical commerce architecture below is retained for compatibility and previous-order support. It is not a description of the current public product. Do not reactivate legacy checkout or recurring fulfilment merely because its code remains.
 
 ## What the application does
 
