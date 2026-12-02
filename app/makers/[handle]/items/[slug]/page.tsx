@@ -1,4 +1,6 @@
 import {DiscoveryView,TrackedContact} from '@/components/discovery/DiscoveryTracking';
+import {ShareDiscovery} from '@/components/discovery/ShareDiscovery';
+import {absoluteUrl} from '@/lib/config/site';
 import {TriedButton} from '@/components/discovery/FoodPassport';
 import { SavePick } from '@/components/makers/SavedPicks';
 import Link from 'next/link';
@@ -58,7 +60,7 @@ export default async function MakerItemPage({ params }: Props) {
       <div className="space-y-4 journal-item-info">
         <p className="fp-kicker">{item.kind}</p><Link href={`/makers/${handle}`} className="journal-text-cta">{venue?"Served by":"Made by"} {maker.name}</Link>
         <h1 className="break-words font-serif text-4xl text-brand-green md:text-5xl">{item.name}</h1>
-        <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} /><TriedButton href={makerItemPath(handle,slug)} title={item.name}/>
+        <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} /><TriedButton href={makerItemPath(handle,slug)} title={item.name}/><ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
         <div className="journal-item-order lux-order-panel">
           <p className="journal-price">{item.price != null ? formatMakerPrice(item.price) : 'Contact the business for a price'}</p>
           <p>{venue?'Menu item · confirm current availability':item.madeToOrder ? 'Made to order' : item.batches.length ? 'Open for preorders' : 'Ask about current availability'}</p>
