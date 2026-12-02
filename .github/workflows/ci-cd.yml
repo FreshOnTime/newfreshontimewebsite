@@ -45,8 +45,10 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
-    - name: Test discovery release probes
-      run: npm run test:release
+    - name: Test discovery release probes and route integrity
+      run: |
+        npm run test:release
+        node scripts/check-app-route-conflicts.cjs
 
     # Surface existing vulnerabilities without silently upgrading the lockfile.
     # High/critical findings remain a manual release gate in this hardening PR.

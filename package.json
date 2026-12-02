@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "prisma generate && node scripts/init-uploads.js && next build",
+    "build": "node scripts/check-app-route-conflicts.cjs && prisma generate && node scripts/init-uploads.js && next build",
     "build:netlify": "node scripts/netlify-build.cjs",
     "build-skip-types": "prisma generate && node scripts/init-uploads.js && SKIP_TYPE_CHECK=true next build",
     "start": "node scripts/init-uploads.js && next start",
@@ -28,8 +28,9 @@
     "catalog:market:import": "node -r esbuild-register scripts/import-market-catalog.ts",
     "check:discovery": "node scripts/check-platform-readiness.cjs --discovery",
     "check:http": "node scripts/check-discovery-http.cjs",
-    "test:release": "node --test scripts/check-discovery-http.test.cjs",
-    "jobs:build": "node scripts/jobs/build.cjs"
+    "test:release": "node --test scripts/check-discovery-http.test.cjs scripts/check-app-route-conflicts.test.cjs scripts/check-seo-indexing.test.cjs",
+    "jobs:build": "node scripts/jobs/build.cjs",
+    "check:seo": "node scripts/check-seo-indexing.cjs"
   },
   "prisma": {
     "seed": "node -r esbuild-register prisma/seed.ts"

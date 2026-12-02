@@ -1,6 +1,7 @@
 import {FreshProductShelf} from '@/components/discovery/FreshShelves';
 import {parseFreshPage} from '@/lib/freshPagination';
-import {pageMetadata} from '@/lib/seo';
+import Link from 'next/link';
+import {directoryMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';
-export const metadata=pageMetadata({path:'/fresh',title:'New Food Products in Sri Lanka',description:'Explore food products added to FreshPick in the past seven days. Contact independent food businesses directly.'});
-export default async function FreshPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=parseFreshPage((await searchParams).page);return <div className="fp26-shell py-10"><h1 className="font-serif text-4xl text-brand-green">Fresh this week</h1><FreshProductShelf title="Recently added products" full page={page}/></div>;}
+export async function generateMetadata({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){return directoryMetadata('/fresh','New Food Products in Sri Lanka','Explore food products added to FreshPick in the past seven days. Contact independent food businesses directly.',await searchParams);}
+export default async function FreshPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=parseFreshPage((await searchParams).page);return <div className="fp26-shell py-10"><h1 className="font-serif text-4xl text-brand-green">Fresh this week</h1><p className="max-w-3xl mt-3 mb-6 text-muted-foreground">New discoveries appear here when approved food businesses publish products. Browse the full product catalogue for more choices, or follow local makers to hear about future launches.</p><nav aria-label="More food discoveries" className="flex flex-wrap gap-4 mb-6"><Link className="fp26-textlink" href="/food-products">All food products</Link><Link className="fp26-textlink" href="/makers">Food businesses</Link><Link className="fp26-textlink" href="/seasonal">Seasonal guides</Link></nav><FreshProductShelf title="Recently added products" full page={page}/></div>;}

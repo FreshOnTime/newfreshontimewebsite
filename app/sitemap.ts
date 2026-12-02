@@ -8,6 +8,7 @@ import prisma from '@/lib/prisma';
 import { directoryProspectWhere } from '@/lib/discovery';
 import { makerDestinations } from '@/lib/makerDestinations';
 import { makerItemPath, publicMakerWhere } from '@/lib/makers';
+import { isPublicSitemapPath } from '@/lib/sitemapPaths';
 import { absoluteUrl } from '@/lib/config/site';
 import { publishedJournalWhere } from '@/lib/journalService';
 import { editorialGuides, guidePath } from '@/lib/editorialGuides';
@@ -43,5 +44,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const dates=new Map<string,Date>();
   const date=(path:string,value:Date|undefined)=>{if(value instanceof Date&&!Number.isNaN(value.getTime()))dates.set(path,value);};
   content.forEach(c=>date(contentPath(c.kind,c.slug),c.updatedAt));makers.forEach(m=>date('/makers/'+m.makerHandle,m.updatedAt));items.forEach(i=>date(makerItemPath(i.supplier.makerHandle,i.slug),i.updatedAt));stories.forEach(s=>date('/makers/'+s.supplier?.makerHandle+'/stories/'+s.slug,s.updatedAt));journal.forEach(j=>date('/blog/'+encodeURIComponent(j.slug),j.updatedAt));prospects.forEach(p=>date('/places/'+encodeURIComponent(p.id),p.updatedAt));
-  return [...new Set(paths)].map(path=>({url:absoluteUrl(path),...(dates.has(path)?{lastModified:dates.get(path)}:{})}));
+  return [...new Set(paths)].filter(isPublicSitemapPath).map(path=>({url:absoluteUrl(path),...(dates.has(path)?{lastModified:dates.get(path)}:{})}));
 }
