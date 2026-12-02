@@ -5,7 +5,7 @@ import {availableBatchWhere,freshItemWhere,newBusinessWhere} from '@/lib/discove
 const supplierSelect={name:true,makerHandle:true,makerTown:true,businessType:true} as const;
 const itemSelect={...publicItemSelect,supplier:{select:supplierSelect}} as const;
 export function freshProducts(now=new Date(),take=8,skip=0){
-  return prisma.makerItem.findMany({where:freshItemWhere(now),select:itemSelect,orderBy:[{createdAt:'desc'},{id:'asc'}],take,skip});
+  return prisma.makerItem.findMany({where:freshItemWhere(now),select:itemSelect,orderBy:[{firstPublishedAt:'desc'},{id:'asc'}],take,skip});
 }
 export function availableDrops(now=new Date(),weekendOnly=false,take=8,skip=0){
   return prisma.makerBatch.findMany({where:availableBatchWhere(now,weekendOnly),select:{id:true,price:true,note:true,cutoff:true,readyAt:true,item:{select:itemSelect}},orderBy:[{readyAt:'asc'},{cutoff:'asc'},{id:'asc'}],take,skip});

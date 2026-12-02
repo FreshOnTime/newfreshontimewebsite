@@ -4,7 +4,7 @@ import {contentPath,publishedContentWhere} from '@/lib/discoveryContent';
 import { fieldNotes, notePath } from '@/lib/fieldNotes';
 import type { MetadataRoute } from 'next';
 import prisma from '@/lib/prisma';
-import { publicProspectWhere } from '@/lib/discovery';
+import { directoryProspectWhere } from '@/lib/discovery';
 import { makerDestinations } from '@/lib/makerDestinations';
 import { makerItemPath, publicMakerWhere } from '@/lib/makers';
 import { absoluteUrl } from '@/lib/config/site';
@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     source('stories', () => prisma.blog.findMany({ where:{published:true,isDeleted:false,supplier:publicMakerWhere}, select:{slug:true,updatedAt:true,supplier:{select:{makerHandle:true}}} })),
     source('journal', () => prisma.blog.findMany({ where:publishedJournalWhere, select:{slug:true,updatedAt:true} })),
     source('managed guides', () => prisma.blog.findMany({ where:{slug:{in:editorialGuides.map(g=>g.slug)}}, select:{slug:true} })),
-    source('prospects', () => prisma.discoveryProspect.findMany({where:publicProspectWhere,select:{id:true,updatedAt:true}})),
+    source('prospects', () => prisma.discoveryProspect.findMany({where:directoryProspectWhere,select:{id:true,updatedAt:true}})),
     source('discovery content', () => prisma.discoveryContent.findMany({where:publishedContentWhere,select:{kind:true,slug:true,updatedAt:true}})),
   ]);
   if (failedSources === 7) throw new Error('All dynamic sitemap sources unavailable');

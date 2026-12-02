@@ -1,0 +1,6 @@
+import {collectionAction,shareToken} from '@/lib/discoveryCollections';
+import {prospectBatch,prospectKey} from '@/lib/prospectIntake';
+import {businessAction} from '@/lib/growthPlatform';
+it('validates explicit private collections and bounded saved paths',()=>{const x={action:'create',accountId:'owner',title:'Weekend cafés',hrefs:['/makers/cafe']};expect(collectionAction.safeParse(x).success).toBe(true);expect(collectionAction.safeParse({...x,shareToken:'public'}).success).toBe(false);expect(collectionAction.safeParse({...x,hrefs:['/admin']}).success).toBe(false);expect(collectionAction.safeParse({...x,hrefs:['/makers/cafe','/makers/cafe']}).success).toBe(false);expect(shareToken.safeParse('a'.repeat(64)).success).toBe(true);});
+it('normalizes in-file duplicate keys and bounds intake',()=>{expect(prospectKey('Cafe-A','Colombo  5')).toBe(prospectKey('Cafe A','Colombo5'));expect(prospectBatch.safeParse({rows:[]}).success).toBe(false);});
+it('validates private lead fields without accepting arbitrary stages',()=>{const x={action:'lead',accountId:'a',requestId:'r',version:'2026-12-02T00:00:00Z',stage:'won',notes:'Confirmed by business',followUpAt:null};expect(businessAction.safeParse(x).success).toBe(true);expect(businessAction.safeParse({...x,stage:'paid'}).success).toBe(false);});
