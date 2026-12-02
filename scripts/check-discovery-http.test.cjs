@@ -6,6 +6,8 @@ function fixture(url,options){
  assert.equal(options.redirect,'manual');
  assert.equal(options.method,undefined);
  const path=new URL(url).pathname;
+ if(path.endsWith('/freshpick-release-missing'))return new Response('Not found',{status:404});
+ if(path==='/collections')return new Response(null,{status:308,headers:{location:'/explore'}});
  if(path.startsWith('/api/'))return new Response('{}',{status:401});
  if(path==='/robots.txt')return new Response('Sitemap: https://example.com/sitemap.xml');
  if(path==='/sitemap.xml')return new Response('<urlset></urlset>');
@@ -19,9 +21,11 @@ test('rejects credentials, paths and cleartext remote hosts',()=>{
 });
 test('passes expected public HTML, crawler files and protected APIs',async()=>{
  const result=await checkDiscoveryHttp('https://example.com',fixture);
- assert.equal(result.ready,true);assert.equal(result.results.length,PUBLIC_PATHS.length+5);
+ assert.equal(result.ready,true);assert.equal(result.results.length,PUBLIC_PATHS.length+9);
 });
 test('fails anonymous admin exposure and unavailable sitemap',async()=>{
  const result=await checkDiscoveryHttp('https://example.com',(url,options)=>url.endsWith('/api/admin/growth')?new Response('{}'):url.endsWith('/sitemap.xml')?new Response('unavailable',{status:503}):fixture(url,options));
  assert.equal(result.ready,false);assert.deepEqual(result.results.filter(r=>!r.ok).map(r=>r.path),['/sitemap.xml','/api/admin/growth']);
 });
+
+test('fails soft 404 and masked share-link routes',async()=>{const result=await checkDiscoveryHttp('https://example.com',(url,opts)=>url.includes('/collections/freshpick-release-missing')?new Response('<h1>Page not found</h1>'):fixture(url,opts));assert.equal(result.ready,false);assert.deepEqual(result.results.filter(r=>!r.ok).map(r=>r.path),['/collections/freshpick-release-missing']);});
