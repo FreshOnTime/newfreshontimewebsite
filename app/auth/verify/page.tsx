@@ -1,11 +1,13 @@
 "use client";
 
+import { Suspense } from 'react';
+
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Loader2, MailCheck, XCircle } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 
-export default function VerifyPage() {
+function VerifyPageContent() {
   const params = useSearchParams();
   const managedToken = params.get('token_hash');
   const token = managedToken || params.get('token') || '';
@@ -50,4 +52,8 @@ export default function VerifyPage() {
       </section>
     </div>
   );
+}
+
+export default function VerifyPage() {
+  return <Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading email verification…</p>}><VerifyPageContent /></Suspense>;
 }

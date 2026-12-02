@@ -1,5 +1,7 @@
 "use client";
 
+import { Suspense } from 'react';
+
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { MessageSquare, MapPin, ArrowUpRight, Send, CheckCircle } from "lucide-react";
@@ -11,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { apiFetch } from "@/lib/api/client";
 import { contactSchema, enquiryReference, enquiryTypes, type EnquiryType } from "@/lib/contactEnquiries";
 
-export default function ContactPage() {
+function ContactPageContent() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -114,4 +116,8 @@ export default function ContactPage() {
       </section>
     </div>
   );
+}
+
+export default function ContactPage() {
+  return <Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading contact form…</p>}><ContactPageContent /></Suspense>;
 }
