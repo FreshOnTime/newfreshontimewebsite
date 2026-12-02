@@ -61,5 +61,8 @@ CMD ["node", "dist/jobs/run.cjs", "recurring"]
 FROM jobs AS outbox
 CMD ["node", "dist/jobs/run.cjs", "outbox"]
 
+FROM jobs AS discovery-digest
+CMD ["node", "dist/jobs/run.cjs", "discovery-digest"]
+
 # Keep plain `docker build .` backward-compatible with the storefront image.
 FROM runner AS production

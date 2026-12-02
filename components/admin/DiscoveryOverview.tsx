@@ -56,12 +56,12 @@ export default function DiscoveryOverview() {
 
   const count = (key: string) => {
     const value = data?.metrics[key];
-    return typeof value === 'number' && !error
+    return typeof value === 'number' && !error && !loading
       ? value.toLocaleString('en-LK')
       : <span aria-label={loading ? 'Loading count' : 'Count unavailable'}>{loading ? '…' : '–'}</span>;
   };
 
-  const actionCount=reviews.every(r=>typeof data?.metrics[r.key]==='number')&&!error?reviews.reduce((sum,r)=>sum+(data?.metrics[r.key]??0),0):null;
+  const actionCount=!loading&&reviews.every(r=>typeof data?.metrics[r.key]==='number')&&!error?reviews.reduce((sum,r)=>sum+(data?.metrics[r.key]??0),0):null;
   const engagement=[{key:'profileViews',label:'Profile views'},{key:'itemViews',label:'Product views'},{key:'contactClicks',label:'Contact clicks'}];
   const maxEngagement=Math.max(1,...engagement.map(m=>data?.metrics[m.key]??0));
   function refresh() {
@@ -94,7 +94,7 @@ export default function DiscoveryOverview() {
           <h2 id="review-title" className="ws-panel-title">Action required</h2>
           <div className="ws-rows">{reviews.map(({ key, ...item }) => <WorkspaceLinkRow key={key} {...item} value={count(key)} />)}</div>
         </section>
-        <section className="ws-panel" aria-labelledby="engagement-title"><h2 id="engagement-title" className="ws-panel-title">Discovery engagement</h2><p className="ws-note mb-4">Recorded interactions over the last 30 days. Clicks are not confirmed leads or sales.</p><div className="ws-engagement-bars">{engagement.map(m=><div className="ws-engagement-bar" key={m.key}><span className="text-sm">{m.label}</span><strong>{count(m.key)}</strong>{typeof data?.metrics[m.key]==='number'&&!error&&<progress aria-label={m.label} value={data.metrics[m.key]??0} max={maxEngagement}/>}</div>)}</div><div className="ws-rows mt-4"><WorkspaceLinkRow href="/admin/growth" label="Saved picks" value={count('savedPicks')} icon={Heart}/><WorkspaceLinkRow href="/admin/growth" label="Business follows" value={count('followers')} icon={Users}/></div></section>
+        <section className="ws-panel" aria-labelledby="engagement-title"><h2 id="engagement-title" className="ws-panel-title">Discovery engagement</h2><p className="ws-note mb-4">Recorded interactions over the last 30 days. Clicks are not confirmed leads or sales.</p><div className="ws-engagement-bars">{engagement.map(m=><div className="ws-engagement-bar" key={m.key}><span className="text-sm">{m.label}</span><strong>{count(m.key)}</strong>{typeof data?.metrics[m.key]==='number'&&!error&&!loading&&<progress aria-label={m.label} value={data.metrics[m.key]??0} max={maxEngagement}/>}</div>)}</div><div className="ws-rows mt-4"><WorkspaceLinkRow href="/admin/growth" label="Saved picks" value={count('savedPicks')} icon={Heart}/><WorkspaceLinkRow href="/admin/growth" label="Business follows" value={count('followers')} icon={Users}/></div></section>
         <section className="ws-panel" aria-labelledby="publishing-title">
           <h2 id="publishing-title" className="ws-panel-title">Content management</h2>
           <div className="ws-rows">
@@ -106,6 +106,7 @@ export default function DiscoveryOverview() {
           <h2 id="activity-title" className="ws-panel-title">Platform records</h2>
           <div className="ws-rows">{storefront.map(({ key, ...item }) => <WorkspaceLinkRow key={key} {...item} value={count(key)} />)}</div>
         </section>
+        <section className="ws-panel" aria-labelledby="health-title"><h2 id="health-title" className="ws-panel-title">Operational health</h2><p className="ws-note">Queue records do not confirm provider delivery.</p><div className="ws-rows"><WorkspaceLinkRow href="/admin/growth" label="Verified ownership claims" value={count('verifiedClaims')} icon={ShieldCheck}/></div><dl className="divide-y divide-border">{[{key:'outboxWaiting',label:'Emails awaiting processing'},{key:'outboxFailed',label:'Failed email records'}].map(m=><div key={m.key} className="flex items-center justify-between gap-3 py-3 text-sm"><dt>{m.label}</dt><dd className="font-semibold">{count(m.key)}</dd></div>)}</dl></section>
         <details className="ws-panel">
           <summary className="ws-panel-title cursor-pointer">Authentication health</summary>
           <dl className="divide-y divide-border">

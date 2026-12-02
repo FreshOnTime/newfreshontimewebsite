@@ -34,6 +34,9 @@ export const GET=requireAdminSimple(async()=>{
   activeLive:()=>prisma.liveVendor.count({where:{approval:'approved',servingUntil:{gt:new Date()},supplier:publicMakerWhere}}),
   authMailWaiting:()=>prisma.emailOutbox.count({where:{subject:{in:['Verify your account','Reset your password']},status:{in:['pending','processing']}}}),
   authMailFailed:()=>prisma.emailOutbox.count({where:{subject:{in:['Verify your account','Reset your password']},status:'failed'}}),
+  outboxWaiting:()=>prisma.emailOutbox.count({where:{status:{in:['pending','processing']}}}),
+  outboxFailed:()=>prisma.emailOutbox.count({where:{status:'failed'}}),
+  verifiedClaims:()=>prisma.businessClaim.count({where:{status:'verified'}}),
   managedAccounts:()=>prisma.user.count({where:{supabaseAuthId:{not:null}}}),
  };
  const entries=await Promise.all(Object.entries(checks).map(async([key,check])=>{try{return [key,await check()] as const;}catch{return [key,null] as const;}}));
