@@ -156,3 +156,21 @@
 /* Price and dietary discovery controls use the same accessible native input rhythm. */
 .fp26-filters .fp-filter-select input[type=number]{display:block;width:100%;min-height:44px;padding:.45rem .65rem;border:1px solid var(--fp-rule);border-radius:var(--fp-r-control);background:var(--fp-surface);font-size:16px;box-sizing:border-box}
 .fp26-filters .fp-filter-select select{min-height:44px}
+
+/* Seasonal discovery: charcoal and soft green, without altering the existing theme. */
+.fp-seasonal-home,.fp-seasonal-page{display:grid;gap:1.5rem;margin-block:1.5rem 2.5rem;min-width:0}
+.fp-seasonal-banner{background:#222824;color:#eff6e9;border-radius:24px;padding:clamp(1.25rem,4vw,3rem);display:grid;gap:.85rem;min-width:0}
+.fp-seasonal-banner :is(h1,h2){font:400 clamp(2.2rem,5vw,4rem)/1.06 var(--fp-serif);color:#f2f8ec;max-width:24ch;margin:0;overflow-wrap:anywhere}
+.fp-seasonal-banner p{max-width:70ch;line-height:1.6;color:#e0e9dc}
+.fp-seasonal-banner .fp-seasonal-kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#b9dbac;font-weight:700}
+.fp-seasonal-cta{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;justify-self:start;background:#c6e5b7;color:#17241a;border-radius:12px;padding:.8rem 1.1rem;font-weight:700;min-height:44px}
+.fp-seasonal-topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.fp-seasonal-topic{display:flex;align-items:center;gap:.65rem;min-width:0;min-height:72px;border:1px solid var(--fp-rule);border-radius:14px;background:var(--fp-surface);color:var(--fp-ink);padding:1rem;font-weight:600}
+.fp-seasonal-topic span{flex:1;min-width:0;overflow-wrap:anywhere}.fp-seasonal-topic svg{flex-shrink:0}
+.fp-seasonal-topic[aria-current=page]{border-color:#42734d}
+.fp-seasonal-reference,.fp-seasonal-answer,.fp-seasonal-empty{border:1px solid var(--fp-rule);background:var(--fp-surface);border-radius:16px;padding:1rem;min-width:0;display:grid;gap:.5rem}
+.fp-seasonal-answer{padding:clamp(1rem,3vw,1.8rem)}.fp-seasonal-answer h2{font:400 1.8rem/1.2 var(--fp-serif)}
+.fp-seasonal-source{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;text-decoration:underline;justify-self:start;color:var(--fp-green)}
+.fp-seasonal-home :is(a,button):focus-visible,.fp-seasonal-page :is(a,button):focus-visible{outline:2px solid #54895b;outline-offset:3px}
+@media(max-width:1000px){.fp-seasonal-topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.fp-seasonal-topics{grid-template-columns:1fr}.fp-seasonal-cta{justify-self:stretch;text-align:center}.fp-seasonal-topic{min-height:56px}}

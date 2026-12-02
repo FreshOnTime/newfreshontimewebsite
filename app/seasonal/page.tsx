@@ -1,0 +1,12 @@
+import Link from 'next/link';
+import {SeasonalProducts,SeasonalReferences,SeasonalTopics} from '@/components/discovery/SeasonalDiscovery';
+import {pageMetadata,breadcrumbJsonLd,serializeJsonLd} from '@/lib/seo';
+import {absoluteUrl} from '@/lib/config/site';
+import {seasonalTopics,seasonalPath} from '@/lib/seasonalDiscovery';
+export const dynamic='force-dynamic';
+const title='Christmas & New Year Food in Sri Lanka';
+const description='Explore Christmas hampers, festive cakes, corporate food gifts and year-end catering in Sri Lanka. Find food businesses and official seasonal references.';
+export const metadata=pageMetadata({title,description,path:seasonalPath()});
+export default function SeasonalPage(){
+ return <div className="fp26-shell fp-seasonal-page py-10"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:'Home',path:'/'},{name:'Seasonal food',path:seasonalPath()}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd({'@context':'https://schema.org','@type':'CollectionPage',name:title,description,url:absoluteUrl(seasonalPath()),inLanguage:'en-LK',isPartOf:{'@id':absoluteUrl('/#website')},mainEntity:{'@type':'ItemList',itemListElement:seasonalTopics.map((t,i)=>({'@type':'ListItem',position:i+1,name:t.title,url:absoluteUrl(seasonalPath(t.slug))}))}})}}/><nav aria-label="Breadcrumb"><Link href="/">Home</Link> / Seasonal food</nav><header className="fp-seasonal-banner"><p className="fp-seasonal-kicker">FreshPick seasonal guide</p><h1>{title}</h1><p>{description}</p><p>FreshPick helps you discover and contact food businesses; it does not sell or deliver the listed food.</p></header><SeasonalTopics/><SeasonalReferences/><SeasonalProducts/><section className="space-y-3"><h2 className="font-serif text-2xl">Plan before you order</h2><p>Compare contents, quantity, budget, lead time, food preferences and collection or delivery arrangements. Confirm details directly with businesses, particularly for December 24, 25 and 31.</p><Link className="fp26-textlink" href="/requests">Request a quotation from participating businesses</Link> · <Link className="fp26-textlink" href="/editorial-policy">Our editorial policy</Link></section><section className="fp-seasonal-empty"><h2 className="font-semibold">Running a food business?</h2><p>Publish your festive products, gifting options and seasonal batches.</p><Link className="fp26-textlink" href="/join">Join FreshPick</Link></section></div>;
+}

@@ -1,0 +1,6 @@
+import {seasonalTopics,seasonalPaths,referencesFor,showSeasonalHomepage} from '@/lib/seasonalDiscovery';
+import {seasonalItemWhere} from '@/lib/seasonalQueries';
+jest.mock('@/lib/prisma',()=>({__esModule:true,default:{}}));
+it('keeps a stable unique set of indexable seasonal paths',()=>{expect(seasonalPaths).toHaveLength(5);expect(new Set(seasonalPaths).size).toBe(5);expect(seasonalTopics.every(t=>t.checks.length>=4&&t.answer.length>100)).toBe(true);});
+it('uses Colombo season boundaries and retires dated references',()=>{expect(showSeasonalHomepage(new Date('2026-11-14T18:29:00Z'))).toBe(false);expect(showSeasonalHomepage(new Date('2026-11-14T18:30:00Z'))).toBe(true);expect(showSeasonalHomepage(new Date('2027-01-03T00:00:00Z'))).toBe(false);expect(referencesFor(undefined,new Date('2026-12-02T10:00:00Z'))).toHaveLength(4);expect(referencesFor(undefined,new Date('2027-01-01T00:00:00Z'))).toHaveLength(0);});
+it('only selects public, unrestricted seasonal products',()=>{expect(seasonalItemWhere(seasonalTopics[0])).toMatchObject({published:true,moderationBlocked:false,supplier:{status:'active',applicationStatus:'approved',makerPublished:true}});expect(seasonalItemWhere(seasonalTopics[0]).OR).toEqual(expect.arrayContaining([{name:{contains:'christmas hamper',mode:'insensitive'}}]));});
