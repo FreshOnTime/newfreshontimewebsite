@@ -6,7 +6,7 @@ import {absoluteUrl} from '@/lib/config/site';
 import {isRateLimited,makeKey} from '@/lib/middleware/rateLimiter';
 import {newsletterSenderConfigured,sendNewsletterEmail} from '@/lib/newsletterSender';
 import {escapeHtml} from '@/lib/newsletterEditorial';
-const schema=z.object({email:z.string().trim().toLowerCase().max(254).email(),source:z.enum(['homepage','footer']),consent:z.literal(true)}).strict();
+const schema=z.object({email:z.string().trim().toLowerCase().max(254).email(),source:z.enum(['homepage','footer','popup']),consent:z.literal(true)}).strict();
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'no-store'}});
 export async function POST(request:Request){
  const ip=request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||'unknown';
