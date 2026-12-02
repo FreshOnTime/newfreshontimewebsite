@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowUpRight,BookOpen,CalendarDays,ChefHat,Sprout,Store,Share2,Apple} from 'lucide-react';
+import {ArrowUpRight,BookOpen,CalendarDays,ChefHat,Sprout,Store,Apple} from 'lucide-react';
 import prisma from '@/lib/prisma';
 import {publicMakerWhere} from '@/lib/makers';
 import {businessTypeLabel} from '@/lib/businessTypes';
