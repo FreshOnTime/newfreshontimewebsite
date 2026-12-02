@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowUpRight, Bell, Bookmark, Bot, Home, LogOut, MessageSquare, Settings, Heart, ClipboardList, BarChart3 } from 'lucide-react';
+import { ArrowUpRight, Bell, Bookmark, Bot, Home, LogOut, MessageSquare, Settings, Heart, ClipboardList, BarChart3, Compass, Ticket } from 'lucide-react';
 import { WorkspaceFrame } from '@/components/workspace/WorkspaceFrame';
 import { useAuth } from '@/contexts/AuthContext';
 import { accountLink } from '@/lib/authNavigation';
@@ -31,7 +31,7 @@ export function AccountWorkspace({ section, children }: { section: string; child
   const supplier = user.role === 'supplier';
   const home = admin ? '/admin' : '/dashboard';
   const homeLabel = admin ? 'Admin dashboard' : supplier ? 'Business studio' : 'Account home';
-  const links = [{ href: home, label: homeLabel, icon: Home }, ...(supplier&&!admin?[{href:'/profile/growth',label:'Growth & trade',icon:BarChart3}]:[]), {href:'/requests',label:'Food requests',icon:ClipboardList}, {href:'/following',label:'Following',icon:Heart}, ...accountLinks];
+  const links = [{ href: home, label: homeLabel, icon: Home }, ...(supplier&&!admin?[{href:'/profile/growth',label:'Growth & trade',icon:BarChart3}]:[]), {href:'/requests',label:'Food requests',icon:ClipboardList}, {href:'/following',label:'Following',icon:Heart}, {href:'/food-passport',label:'Food Passport',icon:Ticket}, ...accountLinks];
 
   return (
     <WorkspaceFrame
@@ -49,7 +49,7 @@ export function AccountWorkspace({ section, children }: { section: string; child
             </Link>
           </li>)}</ul>
         </div>
-        <div className="ws-nav-extra">
+        <div className="ws-nav-extra"><Link href="/food-guide" onClick={dismiss} className="ws-nav-link"><Compass size={17} aria-hidden="true" /> Food discovery</Link>
           <Link href="/profile/agent-access" onClick={dismiss} aria-current={pathname === '/profile/agent-access' ? 'page' : undefined} className="ws-nav-link"><Bot size={17} aria-hidden="true" /> AI assistant access</Link>
           <Link href="/" onClick={dismiss} className="ws-nav-link"><ArrowUpRight size={17} aria-hidden="true" /> View FreshPick</Link>
         </div>
