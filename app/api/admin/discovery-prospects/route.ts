@@ -1,7 +1,10 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {z} from 'zod';
 import prisma from '@/lib/prisma';
-import {requireAdminSimple,validateOrigin} from '@/lib/middleware/adminAuth';
+import {requireAdminSimple,validateOrigin,checkRateLimit} from '@/lib/middleware/adminAuth';
+import {Prisma} from '@prisma/client';
+import {randomUUID} from 'node:crypto';
+import {prospectIntake,normalizePublicSource} from '@/lib/prospectIntake';
 
 const query=z.object({page:z.coerce.number().int().min(1).max(100000).default(1),status:z.enum(['pending','approved','rejected']).optional()});
 const review=z.object({version:z.string().datetime(),id:z.string().min(1).max(120),decision:z.enum(['pending','approved','rejected']),notes:z.string().trim().min(1).max(2000),confirmed:z.boolean()});
@@ -23,4 +26,26 @@ export const PATCH=requireAdminSimple(async (request:NextRequest)=>{
  if(result.count!==1)return NextResponse.json({error:'Listing changed. Refresh before reviewing again.'},{status:409});
  const record=await prisma.discoveryProspect.findUniqueOrThrow({where:{id}});
  return NextResponse.json({record},{headers:{'Cache-Control':'private, no-store'}});
+});
+
+/** Admin-only review intake. Never fetch external URLs or publish automatically. */
+export const POST=requireAdminSimple(async request=>{
+ const headers={'Cache-Control':'private, no-store'};
+ const respond=(body:unknown,status=200)=>NextResponse.json(body,{status,headers});
+ if(!validateOrigin(request))return respond({error:'Invalid request origin'},403);
+ if(!checkRateLimit('prospect-intake:'+request.user!.userId,30,60000))return respond({error:'Too many submissions'},429);
+ const parsed=prospectIntake.safeParse(await request.json().catch(()=>null));
+ if(!parsed.success)return respond({error:'Provide a valid business name, category, area, HTTPS source and review notes.'},400);
+ const d=parsed.data;
+ try{
+  const result=await prisma.$transaction(async tx=>{
+   const duplicate=await tx.discoveryProspect.findFirst({where:{name:{equals:d.name,mode:'insensitive'},area:{equals:d.area,mode:'insensitive'}},select:{id:true}});
+   const registered=await tx.supplier.findFirst({where:{name:{equals:d.name,mode:'insensitive'},OR:[{makerTown:{equals:d.area,mode:'insensitive'}},{city:{equals:d.area,mode:'insensitive'}}]},select:{id:true}});
+   if(duplicate||registered)return null;
+   const record=await tx.discoveryProspect.create({data:{id:randomUUID(),name:d.name,category:d.category,area:d.area,products:d.products||null,sourceUrl:normalizePublicSource(d.sourceUrl),website:d.website?normalizePublicSource(d.website):null,reviewNotes:d.notes,reviewStatus:'pending',permissionStatus:'not_assessed'},select:{id:true}});
+   await tx.auditLog.create({data:{userId:request.user!.userId,action:'prospect_intake',resourceType:'discovery_prospect',resourceId:record.id}});
+   return record;
+  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+  return result?respond({id:result.id,status:'pending'},201):respond({error:'A business with this name and area already exists. Review the existing record first.'},409);
+ }catch{return respond({error:'Unable to submit listing. Refresh and retry.'},503);}
 });
