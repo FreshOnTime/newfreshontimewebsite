@@ -1,5 +1,7 @@
 "use client";
 
+import { Suspense } from 'react';
+
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -65,7 +67,7 @@ function LoadingState({ message }: { message: string }) {
   );
 }
 
-export default function CheckoutPage() {
+function CheckoutPageContent() {
   const params = useSearchParams();
   const router = useRouter();
   const bagId = params.get("bagId");
@@ -870,4 +872,8 @@ export default function CheckoutPage() {
       </div>
     </div>
   );
+}
+
+export default function CheckoutPage() {
+  return <Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading checkout…</p>}><CheckoutPageContent /></Suspense>;
 }

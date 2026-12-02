@@ -1,0 +1,3 @@
+import {isPublicSitemapPath} from '@/lib/sitemapPaths';
+it('retains canonical public discovery routes',()=>{for(const path of ['/','/seasonal/christmas-hampers','/guides/food-prices-sri-lanka','/makers/bakery','/food-products','/locations/colombo'])expect(isPublicSitemapPath(path)).toBe(true);});
+it('excludes legacy redirects, private collections, query variants and unsafe URLs',()=>{for(const path of ['/products/old','/collections/token','/collections','/admin','/auth/login','/requests','/makers?q=cake','//example.com','/makers/../admin','/makers/%2e%2e/admin','/refund'])expect(isPublicSitemapPath(path)).toBe(false);});

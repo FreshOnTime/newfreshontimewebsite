@@ -1,4 +1,5 @@
 import { serializeJsonLd } from '@/lib/seo';
+import { Suspense } from 'react';
 import type { Metadata } from "next";
 import "./globals.css";
 import "./discovery.css";
@@ -74,7 +75,7 @@ export default function RootLayout({
         <Toaster />
         <ServiceWorkerRegistration />
         {process.env.NEXT_PUBLIC_GA_ID && (
-          <GoogleAnalytics GA_MEASUREMENT_ID={process.env.NEXT_PUBLIC_GA_ID} />
+          <Suspense fallback={null}><GoogleAnalytics GA_MEASUREMENT_ID={process.env.NEXT_PUBLIC_GA_ID} /></Suspense>
         )}
         <script
           type="application/ld+json"

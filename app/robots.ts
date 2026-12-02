@@ -1,24 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL, absoluteUrl } from '@/lib/config/site';
 
-const PRIVATE_PATHS = [
-  '/api/',
-  '/admin',
-  '/dashboard',
-  '/auth/',
-  '/checkout',
-  '/profile',
-  '/orders',
-  '/wishlist',
-  '/bags',
-  '/for-you',
-  '/supplier',
-  '/saved',
-  '/collections/',
-  '/following',
-  '/requests',
-  '/claims',
-];
+import {privateCrawlPaths} from '@/lib/sitemapPaths';
+const PRIVATE_PATHS = [...privateCrawlPaths];
 
 export default function robots(): MetadataRoute.Robots {
   return {

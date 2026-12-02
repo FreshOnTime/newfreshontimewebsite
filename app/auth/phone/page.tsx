@@ -1,6 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 
+import { Suspense } from 'react';
+
 import { useEffect, useState } from "react";
 import { PhoneNumberInput } from "./phone-number-input";
 import { OtpVerification } from "./otpverification";
@@ -25,7 +27,7 @@ interface User {
   _id: string;
 }
 
-export default function PhoneAuthPage() {
+function PhoneAuthPageContent() {
   const { user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -192,4 +194,8 @@ export default function PhoneAuthPage() {
       </div>
     </PageContainer>
   );
+}
+
+export default function PhoneAuthPage() {
+  return <Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading phone verification…</p>}><PhoneAuthPageContent /></Suspense>;
 }

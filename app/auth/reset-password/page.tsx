@@ -1,5 +1,7 @@
 "use client";
 
+import { Suspense } from 'react';
+
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -7,7 +9,7 @@ import { PasswordInput } from '@/components/auth/PasswordInput';
 import { passwordSchema } from '@/lib/utils/validation';
 import { ArrowLeft, ArrowRight, KeyRound, Loader2 } from 'lucide-react';
 
-export default function ResetPasswordPage() {
+function ResetPasswordPageContent() {
   const params = useSearchParams();
   const managedToken = params.get('token_hash');
   const token = managedToken || params.get('token') || '';
@@ -85,4 +87,8 @@ export default function ResetPasswordPage() {
       </section>
     </div>
   );
+}
+
+export default function ResetPasswordPage() {
+  return <Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading password reset…</p>}><ResetPasswordPageContent /></Suspense>;
 }

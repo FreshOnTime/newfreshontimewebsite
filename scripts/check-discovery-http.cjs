@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- standalone read-only HTTP probe */
-const PUBLIC_PATHS=['/','/food-products','/makers','/fresh','/drops','/live','/trade','/stories','/join'];
+const PUBLIC_PATHS=['/','/food-products','/makers','/fresh','/drops','/live','/trade','/stories','/join','/guides','/seasonal','/seasonal/christmas-hampers','/seasonal/christmas-cakes','/seasonal/corporate-food-gifts','/seasonal/festive-catering','/locations/colombo'];
 function target(value){
  const url=new URL(value);
  if(url.username||url.password||url.search||url.hash||url.pathname!=='/'||!['https:','http:'].includes(url.protocol))throw Error('Supply a site origin without credentials, paths or query strings.');
@@ -21,6 +21,9 @@ async function checkDiscoveryHttp(value,request=fetch){
  for(const path of PUBLIC_PATHS)await probe(path,html);
  await probe('/robots.txt',async r=>r.ok&&/sitemap:\s*https?:\/\/[^\s]+\/sitemap\.xml/i.test(await r.text()));
  await probe('/sitemap.xml',async r=>r.ok&&/<(?:urlset|sitemapindex)\b/i.test(await r.text()));
+ // Missing dynamic pages should return a real 404, not a streamed 200 or generic redirect.
+ for(const path of ['/seasonal/freshpick-release-missing','/collections/freshpick-release-missing','/makers/freshpick-release-missing'])await probe(path,async r=>r.status===404);
+ await probe('/collections',async r=>[301,308].includes(r.status)&&new URL(r.headers.get('location')||'/',origin).pathname==='/explore');
  await probe('/api/admin/growth',async r=>[401,403].includes(r.status));
  await probe('/api/growth/customer',async r=>[401,403].includes(r.status));
  await probe('/api/growth/business',async r=>[401,403].includes(r.status));

@@ -1,6 +1,7 @@
 import {WeekendDropShelf} from '@/components/discovery/FreshShelves';
 import {parseFreshPage} from '@/lib/freshPagination';
-import {pageMetadata} from '@/lib/seo';
+import Link from 'next/link';
+import {directoryMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';
-export const metadata=pageMetadata({path:'/drops',title:'Upcoming Food Drops & Preorders in Sri Lanka',description:'Discover upcoming small-batch food offerings and contact independent food makers directly about availability.'});
-export default async function DropsPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=parseFreshPage((await searchParams).page);return <div className="fp26-shell py-10"><h1 className="font-serif text-4xl text-brand-green">FreshPick drops</h1><WeekendDropShelf title="Upcoming batches" full page={page}/></div>;}
+export async function generateMetadata({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){return directoryMetadata('/drops','Upcoming Food Drops & Preorders in Sri Lanka','Discover upcoming small-batch food offerings and contact independent food makers directly about availability.',await searchParams);}
+export default async function DropsPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=parseFreshPage((await searchParams).page);return <div className="fp26-shell py-10"><h1 className="font-serif text-4xl text-brand-green">FreshPick drops</h1><p className="max-w-3xl mt-3 mb-6 text-muted-foreground">A food drop is a limited or time-sensitive batch from a food business. Check the maker’s preorder cutoff, collection date, price and availability directly before arranging a purchase. Explore makers or seasonal food guides when there are no upcoming batches.</p><nav aria-label="More food discoveries" className="flex flex-wrap gap-4 mb-6"><Link className="fp26-textlink" href="/food-products">All food products</Link><Link className="fp26-textlink" href="/makers">Food businesses</Link><Link className="fp26-textlink" href="/seasonal">Seasonal guides</Link></nav><WeekendDropShelf title="Upcoming batches" full page={page}/></div>;}
