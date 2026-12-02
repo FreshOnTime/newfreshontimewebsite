@@ -6,6 +6,7 @@ const money=z.number().int().positive().max(100000000);
 const text=(max:number)=>z.string().trim().min(1).max(max);
 export const customerAction=z.discriminatedUnion('action',[
  z.object({action:z.literal('request'),accountId,supplierId:id,itemId:id.optional(),title:text(100),requirement:text(1500),kind:z.enum(['custom','wholesale']),quantity:z.number().int().positive().max(100000),budget:money.nullable(),neededBy:z.string().datetime()}).strict(),
+ z.object({action:z.literal('requestMultiple'),accountId,supplierIds:z.array(id).min(2).max(5).refine(ids=>new Set(ids).size===ids.length),title:text(100),requirement:text(1500),kind:z.enum(['custom','wholesale']),quantity:z.number().int().positive().max(100000),budget:money.nullable(),neededBy:z.string().datetime()}).strict(),
  z.object({action:z.literal('select'),accountId,requestId:id,version:z.string().datetime(),amount:money,terms:text(1500)}).strict(),
  z.object({action:z.literal('close'),accountId,requestId:id}).strict(),
  z.object({action:z.literal('claim'),accountId,prospectId:id,evidence:text(2000)}).strict(),

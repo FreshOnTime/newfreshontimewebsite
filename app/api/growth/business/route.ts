@@ -10,16 +10,22 @@ export const GET=requireAuth(async req=>{
  try{
   const supplier=await approvedGrowthSupplier(userId,req.user!.role);if(!supplier)return reply({error:'Approved business access required.'},403);
   const supplierId=supplier.id,since=new Date(Date.now()-30*86400000);
-  const [events,followers,saves,requests,items,plan]=await Promise.all([
+  const now=new Date();
+  const [events,followers,saves,requests,items,plan,total,awaitingQuote,activeQuotes,selected,expired]=await Promise.all([
    prisma.discoveryEvent.groupBy({by:['kind'],where:{supplierId,createdAt:{gte:since}},_count:{_all:true}}),
    prisma.businessFollow.count({where:{supplierId}}),
    supplier.makerHandle?prisma.savedDiscovery.count({where:{OR:[{href:'/makers/'+supplier.makerHandle},{href:{startsWith:'/makers/'+supplier.makerHandle+'/'}}]}}):Promise.resolve(0),
    prisma.foodRequest.findMany({where:{supplierId},select:{id:true,title:true,requirement:true,kind:true,quantity:true,budget:true,neededBy:true,status:true,quoteAmount:true,quoteTerms:true,updatedAt:true},orderBy:{createdAt:'desc'},take:100}),
    prisma.makerItem.findMany({where:{supplierId,OR:[{published:true,moderationBlocked:false},{wholesale:{isNot:null}}]},select:{id:true,name:true,wholesale:true},take:100,orderBy:{name:'asc'}}),
    prisma.growthPlan.findUnique({where:{supplierId}}),
+   prisma.foodRequest.count({where:{supplierId}}),
+   prisma.foodRequest.count({where:{supplierId,status:'open',neededBy:{gt:now}}}),
+   prisma.foodRequest.count({where:{supplierId,status:'quoted',neededBy:{gt:now}}}),
+   prisma.foodRequest.count({where:{supplierId,status:'selected'}}),
+   prisma.foodRequest.count({where:{supplierId,status:{in:['open','quoted']},neededBy:{lte:now}}}),
   ]);
   const tier=effectiveTier(plan);
-  return reply({accountId:userId,supplier:{id:supplierId,name:supplier.name},metrics:{profileViews:events.find(e=>e.kind==='profile_view')?._count._all??0,itemViews:events.find(e=>e.kind==='item_view')?._count._all??0,contactClicks:events.find(e=>e.kind==='contact_click')?._count._all??0,followers,saves},requests,items,tier,tradeLimit:tradeLimit(tier)});
+  return reply({accountId:userId,supplier:{id:supplierId,name:supplier.name},metrics:{profileViews:events.find(e=>e.kind==='profile_view')?._count._all??0,itemViews:events.find(e=>e.kind==='item_view')?._count._all??0,contactClicks:events.find(e=>e.kind==='contact_click')?._count._all??0,followers,saves},requests,items,pipeline:{total,awaitingQuote,activeQuotes,selected,expired},tier,tradeLimit:tradeLimit(tier)});
  }catch{return reply({error:'Growth studio is temporarily unavailable.'},503);}
 });
 export const POST=requireAuth(async req=>{
