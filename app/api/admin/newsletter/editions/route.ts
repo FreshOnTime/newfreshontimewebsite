@@ -7,7 +7,7 @@ import {newsletterSenderConfigured,sendNewsletterEmail} from '@/lib/newsletterSe
 import {unsubscribeToken} from '@/lib/newsletterTokens';
 import {absoluteUrl} from '@/lib/config/site';
 import {publicMakerWhere,makerItemPath} from '@/lib/makers';
-import {publicProspectWhere} from '@/lib/discovery';
+import {directoryProspectWhere} from '@/lib/discovery';
 import {publishedContentWhere,contentPath} from '@/lib/discoveryContent';
 import {publishedJournalWhere} from '@/lib/journalService';
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -18,7 +18,7 @@ export const GET=requireAdminSimple(async()=>{
  prisma.newsletterEdition.findMany({orderBy:{createdAt:'desc'},take:30,include:{_count:{select:{deliveries:true}}}}),
  prisma.subscriber.count({where:eligible}),
  prisma.supplier.findMany({where:{...publicMakerWhere,updatedAt:{gte:since}},select:{name:true,makerBio:true,makerHandle:true},take:20,orderBy:{updatedAt:'desc'}}),
- prisma.discoveryProspect.findMany({where:{...publicProspectWhere,reviewedAt:{gte:since}},select:{id:true,name:true,products:true},take:20,orderBy:{reviewedAt:'desc'}}),
+ prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,reviewedAt:{gte:since}},select:{id:true,name:true,products:true},take:20,orderBy:{reviewedAt:'desc'}}),
  prisma.makerItem.findMany({where:{published:true,moderationBlocked:false,updatedAt:{gte:since},supplier:publicMakerWhere},select:{name:true,description:true,slug:true,supplier:{select:{makerHandle:true}}},take:20,orderBy:{updatedAt:'desc'}}),
  prisma.discoveryContent.findMany({where:{...publishedContentWhere,updatedAt:{gte:since},OR:[{kind:{not:'event'}},{kind:'event',endsAt:{gte:new Date()}}]},select:{title:true,summary:true,kind:true,slug:true},take:20,orderBy:{updatedAt:'desc'}}),
  prisma.blog.findMany({where:{published:true,isDeleted:false,publishedAt:{gte:since},OR:[publishedJournalWhere,{supplier:publicMakerWhere}]},select:{title:true,excerpt:true,slug:true,supplier:{select:{makerHandle:true}}},take:20,orderBy:{publishedAt:'desc'}})

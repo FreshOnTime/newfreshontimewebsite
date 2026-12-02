@@ -5,7 +5,7 @@ import {searchTerms,containsTerm} from '@/lib/discoveryMatching';
 import {publicMakerWhere} from '@/lib/makers';
 
 export const publicProspectWhere = {reviewStatus:'approved',permissionStatus:'cleared',reviewedAt:{not:null}} satisfies Prisma.DiscoveryProspectWhereInput;
-export const directoryProspectWhere={...publicProspectWhere,NOT:{canonicalSupplier:{is:publicMakerWhere}}} satisfies Prisma.DiscoveryProspectWhereInput;
+export const directoryProspectWhere={...publicProspectWhere,OR:[{canonicalSupplierId:null},{canonicalSupplier:{isNot:publicMakerWhere}}]} satisfies Prisma.DiscoveryProspectWhereInput;
 export const publicProspectSelect = {id:true,name:true,category:true,area:true,products:true,website:true,instagram:true,facebook:true,tiktok:true,reviewedAt:true} satisfies Prisma.DiscoveryProspectSelect;
 export const diningCategories = ['Café','Café / mobile coffee','Restaurant','Home catering','Grazing / catering','Food experiences','Bakery','Home bakery','Home kitchen'];
 export type DiscoveryMode='all'|'dining'|'products'|'gifting'|'makers';
@@ -18,6 +18,6 @@ const kindCategories:Record<string,string[]>={Bakery:['Home bakery','Bakery'], '
 export async function listProspects(mode:DiscoveryMode,q:string,area:string,page:number,filters?:{type?:BusinessType;kind?:string}){
  const terms=searchTerms(q);
  const category=mode==='dining'?{category:{in:diningCategories}}:mode==='makers'?{category:{notIn:['Café','Café / mobile coffee','Restaurant','Food experiences']}}:mode==='products'?{category:{notIn:diningCategories}}:mode==='gifting'?{OR:[{category:{in:['Food gifts','Gift hampers','Home bakery','Chocolate','Tea','Coffee','Grazing / catering']}},{products:{contains:'gift',mode:'insensitive' as const}}]}:{};
- const where:Prisma.DiscoveryProspectWhereInput={AND:[directoryProspectWhere,category,...(filters?.type?[{category:{in:typeCategories[filters.type]}}]:[]),...(filters?.kind?[{category:{in:kindCategories[filters.kind]||[]}}]:[]),...terms.map(term=>({OR:[{name:containsTerm(term)},{products:containsTerm(term)},{category:containsTerm(term)},{area:containsTerm(term)}]})),...(area?[{area:{contains:area,mode:'insensitive' as const}}]:[])]};
+ const where:Prisma.DiscoveryProspectWhereInput={AND:[publicProspectWhere,{OR:directoryProspectWhere.OR},category,...(filters?.type?[{category:{in:typeCategories[filters.type]}}]:[]),...(filters?.kind?[{category:{in:kindCategories[filters.kind]||[]}}]:[]),...terms.map(term=>({OR:[{name:containsTerm(term)},{products:containsTerm(term)},{category:containsTerm(term)},{area:containsTerm(term)}]})),...(area?[{area:{contains:area,mode:'insensitive' as const}}]:[])]};
  return prisma.discoveryProspect.findMany({where,select:publicProspectSelect,orderBy:[{name:'asc'},{id:'asc'}],skip:(page-1)*24,take:25});
 }

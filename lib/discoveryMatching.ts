@@ -1,6 +1,7 @@
 /** Bounded deterministic search. No LLM, external service, or personal tracking. */
+const foodSpelling:Readonly<Record<string,string>>=Object.freeze({choclate:'chocolate',chocalate:'chocolate',cofee:'coffee',coffe:'coffee',bakrey:'bakery',resturant:'restaurant',restaraunt:'restaurant',sandwhich:'sandwich',sourdouh:'sourdough',vegitarian:'vegetarian'});
 export function searchTerms(value:string){
- return [...new Set(value.trim().slice(0,100).toLowerCase().split(/\s+/u).filter(Boolean))].slice(0,8);
+ return [...new Set(value.trim().slice(0,100).toLowerCase().split(/\s+/u).filter(Boolean).map(term=>Object.prototype.hasOwnProperty.call(foodSpelling,term)?foodSpelling[term]:term))].slice(0,8);
 }
 export function containsTerm(value:string){return {contains:value,mode:'insensitive' as const};}
 export function positiveFilter(value:unknown,max=100000000):number|undefined{

@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { z } from 'zod';
-import { validateOrigin } from '@/lib/middleware/adminAuth';
+import {dietaryTagSchema,productDraftBatch} from '@/lib/productIntake';
+import { validateOrigin,checkRateLimit } from '@/lib/middleware/adminAuth';
 import { requireAuth } from '@/lib/auth';
 import { fulfilmentOptions, makerImageSrc, makerKinds, makerSummarySelect } from '@/lib/makers';
 import prisma from '@/lib/prisma';
@@ -55,6 +56,7 @@ const actions = z.discriminatedUnion('action', [
     name: z.string().trim().min(2).max(120),
     description: z.string().trim().min(2).max(2000),
     kind: z.enum(makerKinds),
+    dietaryTags:dietaryTagSchema.optional(),
     price: price.nullable(),
     image: z.string().max(2048).nullable().refine(value => value === null || !!makerImageSrc(value), 'Choose a valid item image'),
     contactWhatsApp: optionalPhone,
@@ -131,7 +133,27 @@ export const POST = requireAuth(async request => {
   const user = request.user!;
   const supplier = await approvedSupplier(user.userId, user.role);
   if (!supplier) return approvalRequired();
-  const parsed = actions.safeParse(await request.json().catch(() => null));
+  const body=await request.json().catch(()=>null);
+  if(body?.action==='importDrafts'){
+    if(!supplier.makerHandle)return fail('Save your business profile first.',409);
+    if(!checkRateLimit('maker-import:'+user.userId,5,60000))return fail('Too many imports.',429);
+    const batch=productDraftBatch.safeParse({rows:body.rows});if(!batch.success)return fail('Import requires 1–30 valid products.',400);
+    try{
+     const result=await prisma.$transaction(async tx=>{
+      const current=await tx.user.findFirst({where:{id:user.userId,supplierId:supplier.id,supplier:{status:'active',applicationStatus:'approved'}},select:{id:true}});
+      if(!current)return null;
+      const seen=new Set<string>();let created=0,skipped=0;
+      for(const row of batch.data.rows){
+       const key=row.name.normalize('NFKC').trim().toLowerCase();
+       if(seen.has(key)||await tx.makerItem.findFirst({where:{supplierId:supplier.id,name:{equals:row.name,mode:'insensitive'}},select:{id:true}})){skipped++;continue;}seen.add(key);
+       await tx.makerItem.create({data:{...row,supplierId:supplier.id,slug:slugFor(row.name),published:false}});created++;
+      }
+      return {created,skipped};
+     },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:15000});
+     return result?Response.json({ok:true,...result}):approvalRequired();
+    }catch{return fail('Draft import failed. No partial changes committed.',503);}
+  }
+  const parsed = actions.safeParse(body);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'Check the submitted fields.', 400);
   const data = parsed.data;
   const supplierId = supplier.id;
@@ -176,6 +198,7 @@ export const POST = requireAuth(async request => {
       case 'item': {
         const { id: itemId, updatedAt, name, description, kind, price, image, madeToOrder, published } = data;
         const fields = { name, description, kind, price, image, madeToOrder, published,
+          ...(data.dietaryTags!==undefined?{dietaryTags:data.dietaryTags}:{}),
           ...(data.contactWhatsApp!==undefined?{contactWhatsApp:normalizePhone(data.contactWhatsApp)}:{}),
           ...(data.contactEmail!==undefined?{contactEmail:data.contactEmail||null}:{}),
           ...(data.contactPhone!==undefined?{contactPhone:normalizePhone(data.contactPhone)}:{}),

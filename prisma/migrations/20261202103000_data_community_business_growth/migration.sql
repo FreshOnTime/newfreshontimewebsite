@@ -45,3 +45,6 @@ DO $$ DECLARE r TEXT; BEGIN
   EXECUTE format('REVOKE ALL ON TABLE public.business_request_leads, public.discovery_collections FROM %I',r);
  END LOOP;
 END $$;
+
+ALTER TABLE "maker_items" ADD COLUMN "dietaryTags" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "maker_items" ADD CONSTRAINT "maker_items_dietary_tags" CHECK ("dietaryTags" <@ ARRAY['vegetarian','vegan','eggless']::TEXT[] AND cardinality("dietaryTags")<=3);

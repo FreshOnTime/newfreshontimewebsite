@@ -1031,6 +1031,7 @@ model MakerItem {
   published    Boolean        @default(true)
   moderationBlocked Boolean @default(false)
   firstPublishedAt DateTime?
+  dietaryTags String[] @default([])
   wholesale WholesaleListing?
   discoveryEvents DiscoveryEvent[]
   batches      MakerBatch[]
