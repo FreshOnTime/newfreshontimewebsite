@@ -21,15 +21,15 @@ const panel='fp-growth-panel border border-border rounded-xl p-4 space-y-3 bg-ba
 const money=(n:number|null)=>n===null?'Not specified':'Rs. '+n.toLocaleString('en-LK');
 function useGrowth<T>(endpoint:string,admin=false){
  const {user,loading}=useAuth(),owner=user?._id||user?.userId||'';
- const [state,setState]=useState<{owner:string;data:T|null;error:string}>({owner:'',data:null,error:''});
+ const [state,setState]=useState<{owner:string;endpoint:string;data:T|null;error:string}>({owner:'',endpoint:'',data:null,error:''});
  const [revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const active=useRef(owner);active.current=owner;const lock=useRef(false);
  useEffect(()=>{
   if(!owner||loading)return;const controller=new AbortController();
-  setState({owner,data:null,error:''});
+  setState({owner,endpoint,data:null,error:''});
   authenticatedApiFetch(endpoint,{cache:'no-store',signal:controller.signal}).then(async r=>{const d=await r.json();if(!r.ok||(!admin&&d.accountId!==owner))throw Error(d.error||'Unable to load.');return d as T;})
-  .then(data=>{if(!controller.signal.aborted&&active.current===owner)setState({owner,data,error:''});})
-  .catch(e=>{if(!controller.signal.aborted&&active.current===owner)setState({owner,data:null,error:e.message});});return()=>controller.abort();
+  .then(data=>{if(!controller.signal.aborted&&active.current===owner)setState({owner,endpoint,data,error:''});})
+  .catch(e=>{if(!controller.signal.aborted&&active.current===owner)setState({owner,endpoint,data:null,error:e.message});});return()=>controller.abort();
  },[owner,loading,endpoint,admin,revision]);
  async function write(action:Record<string,unknown>){
   if(!owner||lock.current)return false;lock.current=true;setBusy(true);setNotice('');
@@ -37,7 +37,8 @@ function useGrowth<T>(endpoint:string,admin=false){
   catch(e){if(active.current===owner)setState(s=>({...s,error:e instanceof Error?e.message:'Unable to save.'}));return false;}
   finally{lock.current=false;setBusy(false);}
  }
- return {owner,loading,data:state.owner===owner?state.data:null,error:state.owner===owner?state.error:'',busy,notice,write,refresh:()=>setRevision(n=>n+1)};
+ const current=!loading&&state.owner===owner&&state.endpoint===endpoint;
+ return {owner,loading,data:current?state.data:null,error:current?state.error:'',busy,notice:current?notice:'',write,refresh:()=>setRevision(n=>n+1)};
 }
 function Feedback({error,loading,retry}:{error:string;loading:boolean;retry:()=>void}){return error?<p role="alert" className="text-sm">{error} <button className="underline" onClick={retry}>Retry</button></p>:loading?<p role="status">Loading workspace…</p>:null;}
 function Field({label,children}:{label:string;children:ReactNode}){return <label className="block text-sm font-medium">{label}{children}</label>;}
@@ -82,7 +83,7 @@ export function GrowthAdmin(){
  return <div className="ws-stack"><h1 className="text-3xl font-semibold">Growth operations</h1>{s.notice&&<p className="fp-success-note" role="status">{s.notice}</p>}<Feedback error={s.error} loading={!s.data} retry={s.refresh}/>{s.data&&<>
  <section className={panel}><h2 className="text-xl font-semibold">Request pipeline</h2>{s.data.requests.map(r=><p key={r.status}>{r.status}: {r._count._all}</p>)}</section>
  <section className="space-y-3"><h2 className="text-xl font-semibold">Pending ownership claims</h2>{!s.data.claims.length&&<p>No pending claims.</p>}{s.data.claims.map(c=><article className={panel} key={c.id}><h3 className="font-semibold">{c.prospect.name}</h3><p>{c.user.firstName} · {c.user.email}</p><p className="whitespace-pre-wrap break-words">{c.evidence}</p><Form busy={s.busy} label="Record review" submit={f=>s.write({action:'claim',id:c.id,version:c.updatedAt,decision:val(f,'decision'),notes:val(f,'notes'),confirmed:f.has('confirmed')})}><Field label="Decision"><select className={input} name="decision"><option value="rejected">Reject</option><option value="verified">Evidence verified</option></select></Field><Field label="Review notes"><textarea className={input} name="notes" required maxLength={2000}/></Field><label className="flex gap-2"><input name="confirmed" type="checkbox"/> Independently verified authority through official channels</label><p className="text-xs">Verification does not transfer ownership. Onboarding and reconciliation remain manual.</p></Form></article>)}{pager('claims','Ownership claims')}</section>
- <section className={panel}><h2 className="text-xl font-semibold">Manual business entitlements</h2><Form busy={s.busy} label="Set entitlement" submit={f=>s.write({action:'plan',supplierId:val(f,'supplier'),tier:val(f,'tier'),expiresAt:val(f,'date')?new Date(val(f,'date')+'T23:59:00+05:30').toISOString():null,notes:val(f,'notes')})}><Field label="Business"><select name="supplier" className={input} required>{s.data.plans.map(p=><option key={p.id} value={p.id}>{p.name} · {p.growthPlan?.tier||'free'}</option>)}</select></Field><Field label="Tier"><select name="tier" className={input}><option value="free">Free</option><option value="growth">Growth</option><option value="trade">Trade</option></select></Field><Field label="Expiry for paid tiers"><input name="date" type="date" className={input}/></Field><Field label="Reason / verified payment reference (no card data)"><input name="notes" className={input} maxLength={500} required/></Field></Form>{pager('plans','Business entitlements')}</section>
+ <section className={panel}><h2 className="text-xl font-semibold">Manual business entitlements</h2><Form key={pages.plans} busy={s.busy||!s.data.plans.length} label="Set entitlement" submit={f=>s.write({action:'plan',supplierId:val(f,'supplier'),tier:val(f,'tier'),expiresAt:val(f,'date')?new Date(val(f,'date')+'T23:59:00+05:30').toISOString():null,notes:val(f,'notes')})}><Field label="Business"><select name="supplier" className={input} required>{s.data.plans.map(p=><option key={p.id} value={p.id}>{p.name} · {p.growthPlan?.tier||'free'}</option>)}</select></Field><Field label="Tier"><select name="tier" className={input}><option value="free">Free</option><option value="growth">Growth</option><option value="trade">Trade</option></select></Field><Field label="Expiry for paid tiers"><input name="date" type="date" className={input}/></Field><Field label="Reason / verified payment reference (no card data)"><input name="notes" className={input} maxLength={500} required/></Field></Form>{pager('plans','Business entitlements')}</section>
  <section className="space-y-3"><h2 className="text-xl font-semibold">Wholesale moderation</h2>{s.data.trade.map(t=><article key={t.itemId} className={panel}><h3>{t.item.name} · {t.item.supplier.name}</h3><p>{t.blocked?'Restricted':t.published?'Public':'Unpublished'}</p><Form busy={s.busy} label={t.blocked?'Restore publishing access':'Restrict listing'} submit={f=>s.write({action:'moderateTrade',itemId:t.itemId,blocked:!t.blocked,notes:val(f,'notes')})}><Field label="Reason"><input name="notes" className={input} required maxLength={500}/></Field></Form></article>)}{pager('trade','Wholesale moderation')}</section>
  </>}</div>;
 }
