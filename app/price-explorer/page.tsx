@@ -2,9 +2,9 @@ import Link from 'next/link';
 import prisma from '@/lib/prisma';
 import {publicMakerWhere,makerItemPath,formatMakerPrice} from '@/lib/makers';
 import {searchTerms,containsTerm,positiveFilter} from '@/lib/discoveryMatching';
-import {pageMetadata} from '@/lib/seo';
+import {directoryMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';
-export const metadata=pageMetadata({title:'Food Price Explorer Sri Lanka',description:'Browse published food product prices by keyword, area and budget. Confirm final prices and quantities with businesses.',path:'/price-explorer'});
+export async function generateMetadata({searchParams}:{searchParams:Promise<{q?:string;area?:string;maxPrice?:string}>}){return directoryMetadata('/price-explorer','Food Price Explorer Sri Lanka','Browse published food product prices by keyword, area and budget. Confirm final prices and quantities with businesses.',await searchParams);} 
 export default async function Page({searchParams}:{searchParams:Promise<{q?:string;area?:string;maxPrice?:string}>}){
  const p=await searchParams,q=typeof p.q==='string'?p.q.trim().slice(0,100):'',area=typeof p.area==='string'?p.area.trim().slice(0,100):'',max=positiveFilter(p.maxPrice);
  const rows=q?await prisma.makerItem.findMany({where:{published:true,moderationBlocked:false,price:{not:null,...(max?{lte:max}:{})},supplier:{...publicMakerWhere,...(area?{makerTown:containsTerm(area)}:{})},AND:searchTerms(q).map(t=>({OR:[{name:containsTerm(t)},{description:containsTerm(t)}]}))},select:{id:true,name:true,slug:true,kind:true,price:true,description:true,supplier:{select:{name:true,makerHandle:true,makerTown:true}}},orderBy:[{price:'asc'},{id:'asc'}],take:50}).catch(()=>null):[];
