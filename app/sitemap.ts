@@ -1,3 +1,4 @@
+import {christmasTradition,christmasReviewedAt} from '@/lib/christmasTradition';
 import {seasonalPaths} from '@/lib/seasonalDiscovery';
 import {locationGuides} from '@/lib/searchDiscovery';
 import {foodDepartments,departmentPath} from '@/lib/foodDepartments';
@@ -38,12 +39,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   if (failedSources === 7) throw new Error('All dynamic sitemap sources unavailable');
   const managed = new Set(managedGuides.map(row=>row.slug));
-  const paths = [...seasonalPaths,'/fresh','/drops','/newsletter','/countries','/explore','/site-map','/editorial-policy',...locationGuides.map(l=>l.path),...foodDepartments.map(d=>departmentPath(d.slug)),...content.map(c=>contentPath(c.kind,c.slug)),...fieldNotes.map(notePath), ...makerDestinations.filter(([path])=>path!=='/refund').map(([path])=>path), ...makers.map(m=>`/makers/${m.makerHandle}`), ...prospects.map(p=>`/places/${encodeURIComponent(p.id)}`),
+  const paths = [christmasTradition.path,...seasonalPaths,'/fresh','/drops','/newsletter','/countries','/explore','/site-map','/editorial-policy',...locationGuides.map(l=>l.path),...foodDepartments.map(d=>departmentPath(d.slug)),...content.map(c=>contentPath(c.kind,c.slug)),...fieldNotes.map(notePath), ...makerDestinations.filter(([path])=>path!=='/refund').map(([path])=>path), ...makers.map(m=>`/makers/${m.makerHandle}`), ...prospects.map(p=>`/places/${encodeURIComponent(p.id)}`),
     ...items.map(i=>makerItemPath(i.supplier.makerHandle,i.slug)), ...stories.map(s=>`/makers/${s.supplier?.makerHandle}/stories/${s.slug}`),
     ...journal.map(j=>`/blog/${encodeURIComponent(j.slug)}`), ...editorialGuides.filter(g=>!managed.has(g.slug)).map(g => guidePath(g.slug))];
   const dates=new Map<string,Date>();
   const date=(path:string,value:Date|undefined)=>{if(value instanceof Date&&!Number.isNaN(value.getTime()))dates.set(path,value);};
   fieldNotes.forEach(n=>{if(n.reviewed)date(notePath(n),new Date(n.reviewed+'T00:00:00+05:30'))});
-  content.forEach(c=>date(contentPath(c.kind,c.slug),c.updatedAt));makers.forEach(m=>date('/makers/'+m.makerHandle,m.updatedAt));items.forEach(i=>date(makerItemPath(i.supplier.makerHandle,i.slug),i.updatedAt));stories.forEach(s=>date('/makers/'+s.supplier?.makerHandle+'/stories/'+s.slug,s.updatedAt));journal.forEach(j=>date('/blog/'+encodeURIComponent(j.slug),j.updatedAt));prospects.forEach(p=>date('/places/'+encodeURIComponent(p.id),p.updatedAt));
+  content.forEach(c=>date(contentPath(c.kind,c.slug),c.updatedAt));date(christmasTradition.path,christmasReviewedAt);makers.forEach(m=>date('/makers/'+m.makerHandle,m.updatedAt));items.forEach(i=>date(makerItemPath(i.supplier.makerHandle,i.slug),i.updatedAt));stories.forEach(s=>date('/makers/'+s.supplier?.makerHandle+'/stories/'+s.slug,s.updatedAt));journal.forEach(j=>date('/blog/'+encodeURIComponent(j.slug),j.updatedAt));prospects.forEach(p=>date('/places/'+encodeURIComponent(p.id),p.updatedAt));
   return [...new Set(paths)].filter(isPublicSitemapPath).map(path=>({url:absoluteUrl(path),...(dates.has(path)?{lastModified:dates.get(path)}:{})}));
 }

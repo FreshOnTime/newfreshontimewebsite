@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- standalone read-only HTTP probe */
-const PUBLIC_PATHS=['/','/food-products','/makers','/fresh','/drops','/live','/trade','/stories','/join','/guides','/seasonal','/seasonal/christmas-hampers','/seasonal/christmas-cakes','/seasonal/corporate-food-gifts','/seasonal/festive-catering','/locations/colombo'];
+const PUBLIC_PATHS=['/','/food-products','/makers','/fresh','/drops','/live','/trade','/stories','/join','/guides','/traditions','/traditions/christmas-food-traditions','/seasonal','/seasonal/christmas-hampers','/seasonal/christmas-cakes','/seasonal/corporate-food-gifts','/seasonal/festive-catering','/locations/colombo'];
 function target(value){
  const url=new URL(value);
  if(url.username||url.password||url.search||url.hash||url.pathname!=='/'||!['https:','http:'].includes(url.protocol))throw Error('Supply a site origin without credentials, paths or query strings.');
