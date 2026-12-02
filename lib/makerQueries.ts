@@ -9,6 +9,6 @@ export const findPublicMaker = cache((handle: string) => prisma.supplier.findFir
 
 export const publicItemSelect = {
   id: true, slug: true, name: true, description: true, price: true,
-  image: true, kind: true, madeToOrder: true,
+  image: true, kind: true, madeToOrder: true, dietaryTags: true,
   contactWhatsApp: true, contactEmail: true, contactPhone: true, contactWebsite: true, purchaseUrl: true,
 } as const;

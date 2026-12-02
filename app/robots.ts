@@ -14,6 +14,10 @@ const PRIVATE_PATHS = [
   '/for-you',
   '/supplier',
   '/saved',
+  '/collections/',
+  '/following',
+  '/requests',
+  '/claims',
 ];
 
 export default function robots(): MetadataRoute.Robots {

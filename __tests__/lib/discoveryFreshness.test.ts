@@ -10,7 +10,7 @@ describe('fresh discovery',()=>{
     expect(weekendWindow(new Date('2026-12-06T09:00:00Z'))).toEqual(weekend);
   });
   it('only selects recent public, unrestricted items',()=>{
-    expect(freshItemWhere(now)).toMatchObject({published:true,moderationBlocked:false,supplier:{status:'active',applicationStatus:'approved',makerPublished:true},createdAt:{gte:new Date('2026-11-24T12:00:00Z'),lte:now}});
+    expect(freshItemWhere(now)).toMatchObject({published:true,moderationBlocked:false,supplier:{status:'active',applicationStatus:'approved',makerPublished:true},firstPublishedAt:{gte:new Date('2026-11-24T12:00:00Z'),lte:now}});
   });
   it('excludes expired and sold-out batches and restricts weekend readiness',()=>{
     expect(availableBatchWhere(now,true)).toMatchObject({soldOut:false,cutoff:{gt:now},readyAt:{gte:new Date('2026-12-04T18:30:00Z'),lt:new Date('2026-12-06T18:30:00Z')},item:{published:true,moderationBlocked:false}});

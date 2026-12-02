@@ -15,8 +15,8 @@ export async function queueDiscoveryDigests(now=new Date()){
    const follows=await prisma.businessFollow.findMany({where:{userId:row.userId,supplier:publicMakerWhere},select:{supplierId:true,createdAt:true},take:100});
    if(!follows.length)continue;
    const ids=follows.map(f=>f.supplierId);
-   const updates=await prisma.makerItem.findMany({where:{published:true,moderationBlocked:false,supplier:{...publicMakerWhere,id:{in:ids}},createdAt:{gte:since,lte:now}},select:{supplierId:true,createdAt:true},take:100,orderBy:{createdAt:'desc'}});
-   if(!updates.some(u=>u.createdAt>=(follows.find(f=>f.supplierId===u.supplierId)?.createdAt||now)))continue;
+   const updates=await prisma.makerItem.findMany({where:{published:true,moderationBlocked:false,supplier:{...publicMakerWhere,id:{in:ids}},firstPublishedAt:{gte:since,lte:now}},select:{supplierId:true,firstPublishedAt:true},take:100,orderBy:{firstPublishedAt:'desc'}});
+   if(!updates.some(u=>u.firstPublishedAt!==null&&u.firstPublishedAt>=(follows.find(f=>f.supplierId===u.supplierId)?.createdAt||now)))continue;
    const url=absoluteUrl('/following'),prefs=absoluteUrl('/profile/notifications');
    const key='discovery-digest:'+row.userId+':'+encodeURIComponent(row.digestSince.toISOString())+':'+weekKey;
    await sendEmail(row.user.email,'Your FreshPick discovery digest', '<p>New products are available from businesses you follow.</p><p><a href="'+url+'">See your following feed</a></p><p><a href="'+prefs+'">Manage email preferences or unsubscribe</a></p>', 'See new products: '+url+'\nManage preferences: '+prefs,{dedupeKey:key});queued++;

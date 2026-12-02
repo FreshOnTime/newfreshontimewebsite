@@ -152,3 +152,7 @@
 .fp-trade-card .fp26-label{color:var(--fp-action-light)}
 .fp-trade-card .fp26-action{margin-top:auto}
 .fp-growth-page :is(input,select,textarea){min-height:44px;max-width:100%;font-size:16px}
+
+/* Price and dietary discovery controls use the same accessible native input rhythm. */
+.fp26-filters .fp-filter-select input[type=number]{display:block;width:100%;min-height:44px;padding:.45rem .65rem;border:1px solid var(--fp-rule);border-radius:var(--fp-r-control);background:var(--fp-surface);font-size:16px;box-sizing:border-box}
+.fp26-filters .fp-filter-select select{min-height:44px}

@@ -169,6 +169,7 @@ model User {
   subscriptions    Subscription[]
   wishlist         WishlistItem[]
   savedDiscoveries SavedDiscovery[]
+  discoveryCollections DiscoveryCollection[]
   businessFollows BusinessFollow[]
   discoveryNotificationPreference DiscoveryNotificationPreference?
   foodRequests FoodRequest[]
@@ -301,6 +302,7 @@ model Supplier {
   makerTown        String?
   makerWhatsApp    String?
   makerFulfilment  String?
+  canonicalProspects DiscoveryProspect[] @relation("CanonicalProspects")
   followers        BusinessFollow[]
   discoveryEvents DiscoveryEvent[]
   foodRequests FoodRequest[]
@@ -1028,6 +1030,8 @@ model MakerItem {
   madeToOrder  Boolean        @default(false)
   published    Boolean        @default(true)
   moderationBlocked Boolean @default(false)
+  firstPublishedAt DateTime?
+  dietaryTags String[] @default([])
   wholesale WholesaleListing?
   discoveryEvents DiscoveryEvent[]
   batches      MakerBatch[]
@@ -1037,6 +1041,7 @@ model MakerItem {
 
   @@unique([supplierId, slug])
   @@index([supplierId, published, createdAt])
+  @@index([published, firstPublishedAt])
   @@map("maker_items")
 }
 
@@ -1070,6 +1075,8 @@ model MakerStoryItem {
 
 model DiscoveryProspect {
   claims BusinessClaim[]
+  canonicalSupplierId String?
+  canonicalSupplier Supplier? @relation("CanonicalProspects", fields:[canonicalSupplierId], references:[id], onDelete:SetNull)
   id               String    @id
   name             String
   category         String
@@ -1088,6 +1095,7 @@ model DiscoveryProspect {
   updatedAt        DateTime  @updatedAt
 
   @@index([reviewStatus, category])
+  @@index([canonicalSupplierId])
   @@map("discovery_prospects")
 }
 
@@ -1255,6 +1263,7 @@ model FoodRequest {
   quoteAmount Int?
   quoteTerms String?
   quotedAt DateTime?
+  businessLead BusinessRequestLead?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([userId, createdAt])
@@ -1298,4 +1307,26 @@ model GrowthPlan {
   expiresAt DateTime?
   updatedAt DateTime @updatedAt
   @@map("growth_plans")
+}
+
+model BusinessRequestLead {
+  requestId String @id
+  request FoodRequest @relation(fields:[requestId], references:[id], onDelete:Cascade)
+  stage String @default("new")
+  notes String @default("")
+  followUpAt DateTime?
+  updatedAt DateTime @updatedAt
+  @@map("business_request_leads")
+}
+model DiscoveryCollection {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  title String
+  hrefs String[] @default([])
+  shareToken String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, createdAt])
+  @@map("discovery_collections")
 }

@@ -15,7 +15,7 @@ export const GET=requireAuth(async req=>{
    prisma.discoveryEvent.groupBy({by:['kind'],where:{supplierId,createdAt:{gte:since}},_count:{_all:true}}),
    prisma.businessFollow.count({where:{supplierId}}),
    supplier.makerHandle?prisma.savedDiscovery.count({where:{OR:[{href:'/makers/'+supplier.makerHandle},{href:{startsWith:'/makers/'+supplier.makerHandle+'/'}}]}}):Promise.resolve(0),
-   prisma.foodRequest.findMany({where:{supplierId},select:{id:true,title:true,requirement:true,kind:true,quantity:true,budget:true,neededBy:true,status:true,quoteAmount:true,quoteTerms:true,updatedAt:true},orderBy:{createdAt:'desc'},take:100}),
+   prisma.foodRequest.findMany({where:{supplierId},select:{id:true,title:true,requirement:true,kind:true,quantity:true,budget:true,neededBy:true,status:true,quoteAmount:true,quoteTerms:true,updatedAt:true,businessLead:{select:{stage:true,notes:true,followUpAt:true,updatedAt:true}}},orderBy:{createdAt:'desc'},take:100}),
    prisma.makerItem.findMany({where:{supplierId,OR:[{published:true,moderationBlocked:false},{wholesale:{isNot:null}}]},select:{id:true,name:true,wholesale:true},take:100,orderBy:{name:'asc'}}),
    prisma.growthPlan.findUnique({where:{supplierId}}),
    prisma.foodRequest.count({where:{supplierId}}),
@@ -36,6 +36,16 @@ export const POST=requireAuth(async req=>{
  const d=parsed.data;if(d.accountId!==userId)return reply({error:'Account changed.'},409);
  try{
   const supplier=await approvedGrowthSupplier(userId,req.user!.role);if(!supplier)return reply({error:'Approved business access required.'},403);const supplierId=supplier.id;
+  if(d.action==='lead'){
+   const outcome=await prisma.$transaction(async tx=>{
+    const request=await tx.foodRequest.findFirst({where:{id:d.requestId,supplierId},select:{updatedAt:true,businessLead:{select:{updatedAt:true}}}});
+    if(!request||(request.businessLead?.updatedAt||request.updatedAt).toISOString()!==d.version)return false;
+    const fields={stage:d.stage,notes:d.notes,followUpAt:d.followUpAt?new Date(d.followUpAt):null};
+    await tx.businessRequestLead.upsert({where:{requestId:d.requestId},create:{requestId:d.requestId,...fields},update:fields});
+    return true;
+   },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+   return outcome?reply({ok:true}):reply({error:'Lead changed or unavailable. Refresh before saving.'},409);
+  }
   if(d.action==='quote'){
    const changed=await prisma.foodRequest.updateMany({where:{id:d.requestId,supplierId,status:{in:['open','quoted']},neededBy:{gt:new Date()},updatedAt:new Date(d.version)},data:{status:'quoted',quoteAmount:d.amount,quoteTerms:d.terms,quotedAt:new Date()}});
    return changed.count?reply({ok:true}):reply({error:'Request expired or changed. Refresh before sending a quotation.'},409);

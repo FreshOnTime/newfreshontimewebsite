@@ -22,16 +22,16 @@ export const GET=requireAuth(async req=>{
   const [follows,publicBusinesses,items,stories,batches]=await Promise.all([
    prisma.businessFollow.findMany({where:{userId},select:{supplierId:true},orderBy:[{createdAt:'desc'},{supplierId:'asc'}],take:MAX_FOLLOWS}),
    prisma.supplier.findMany({where:{...publicMakerWhere,followers:{some:{userId}}},select:{id:true,...supplierSelect,businessType:true,businessSpecialties:true},take:MAX_FOLLOWS,orderBy:{id:'asc'}}),
-   prisma.makerItem.findMany({where:where.items,select:{id:true,name:true,slug:true,createdAt:true,supplier:{select:supplierSelect}},orderBy:[{createdAt:'desc'},{id:'asc'}],take:30}),
+   prisma.makerItem.findMany({where:where.items,select:{id:true,name:true,slug:true,createdAt:true,firstPublishedAt:true,supplier:{select:supplierSelect}},orderBy:[{firstPublishedAt:{sort:'desc',nulls:'last'}},{id:'asc'}],take:30}),
    prisma.blog.findMany({where:where.stories,select:{id:true,title:true,slug:true,publishedAt:true,supplier:{select:supplierSelect}},orderBy:[{publishedAt:'desc'},{id:'asc'}],take:30}),
    prisma.makerBatch.findMany({where:where.batches,select:{id:true,createdAt:true,readyAt:true,item:{select:{name:true,slug:true,supplier:{select:supplierSelect}}}},orderBy:[{createdAt:'desc'},{id:'asc'}],take:30}),
   ]);
   const businesses=new Map(publicBusinesses.map(b=>[b.id,{id:b.id,name:b.name,makerHandle:b.makerHandle,makerTown:b.makerTown}]));
   const types=rankAffinities(publicBusinesses.map(b=>b.businessType),4),specialties=rankAffinities(publicBusinesses.flatMap(b=>b.businessSpecialties),8);
-  const recommendations=types.length||specialties.length?await prisma.supplier.findMany({where:{...publicMakerWhere,followers:{none:{userId}},OR:[...(types.length?[{businessType:{in:types}}]:[]),...(specialties.length?[{businessSpecialties:{hasSome:specialties}}]:[])]},select:{id:true,name:true,makerHandle:true,makerTown:true,businessType:true,businessSpecialties:true},orderBy:[{createdAt:'desc'},{id:'asc'}],take:30}).catch(()=>[]):[];
+  const recommendations=types.length||specialties.length?await prisma.supplier.findMany({where:{...publicMakerWhere,followers:{none:{userId}},AND:[{OR:[...(types.length?[{businessType:{in:types}}]:[]),...(specialties.length?[{businessSpecialties:{hasSome:specialties}}]:[])]}]},select:{id:true,name:true,makerHandle:true,makerTown:true,businessType:true,businessSpecialties:true},orderBy:[{createdAt:'desc'},{id:'asc'}],take:30}).catch(()=>[]):[];
   const recommended=recommendations.map(b=>({id:b.id,name:b.name,makerHandle:b.makerHandle,makerTown:b.makerTown,score:(types.includes(b.businessType)?2:0)+b.businessSpecialties.filter(s=>specialties.includes(s)).length})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,6).map(({score,...b})=>({...b,reason:score>=2?'Similar business types or specialities':'A speciality you follow'}));
   const feed:FeedEntry[]=[
-   ...items.map(i=>({id:'item:'+i.id,kind:'Product' as const,title:i.name,business:i.supplier.name,href:makerItemPath(i.supplier.makerHandle,i.slug),date:i.createdAt.toISOString()})),
+   ...items.map(i=>({id:'item:'+i.id,kind:'Product' as const,title:i.name,business:i.supplier.name,href:makerItemPath(i.supplier.makerHandle,i.slug),date:(i.firstPublishedAt||i.createdAt).toISOString()})),
    ...stories.flatMap(s=>s.supplier&&s.publishedAt?[{id:'story:'+s.id,kind:'Article' as const,title:s.title,business:s.supplier.name,href:'/makers/'+s.supplier.makerHandle+'/stories/'+s.slug,date:s.publishedAt.toISOString()}]:[]),
    ...batches.map(b=>({id:'batch:'+b.id,kind:'Batch' as const,title:b.item.name,business:b.item.supplier.name,href:makerItemPath(b.item.supplier.makerHandle,b.item.slug),date:b.createdAt.toISOString(),detail:'Ready '+formatMakerDate(b.readyAt)})),
   ];

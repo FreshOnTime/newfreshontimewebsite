@@ -17,7 +17,7 @@ export const publicDiscoveryItemWhere={
   OR:[{supplier:{businessType:{notIn:[...venueOnlyTypes]}}},{kind:'Food gifts'}]
 } satisfies Prisma.MakerItemWhereInput;
 export function freshItemWhere(now:Date):Prisma.MakerItemWhereInput{
-  return {...publicDiscoveryItemWhere,createdAt:{gte:new Date(now.getTime()-7*DAY),lte:now}};
+  return {...publicDiscoveryItemWhere,firstPublishedAt:{gte:new Date(now.getTime()-7*DAY),lte:now}};
 }
 export function availableBatchWhere(now:Date,weekendOnly=false):Prisma.MakerBatchWhereInput{
   const {start,end}=weekendWindow(now);
