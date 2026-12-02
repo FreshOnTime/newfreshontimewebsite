@@ -45,6 +45,15 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
+    - name: Test discovery release probes
+      run: npm run test:release
+
+    # Surface existing vulnerabilities without silently upgrading the lockfile.
+    # High/critical findings remain a manual release gate in this hardening PR.
+    - name: Audit production dependencies
+      continue-on-error: true
+      run: npm audit --omit=dev --audit-level=high
+
     - name: Bundle OpenChoreo scheduled tasks
       run: |
         node scripts/jobs/build.cjs
@@ -110,3 +119,4 @@ jobs:
           exit 1
         fi
         npm run test:smoke -- --runInBand
+        npm run check:http -- http://localhost:3000
