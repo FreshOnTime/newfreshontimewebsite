@@ -4,6 +4,8 @@ import {ArrowUpRight,ArrowRight,Gift,CakeSlice,BriefcaseBusiness,Utensils,Calend
 import {MakerItemCard} from '@/components/makers/MakerCards';
 import {seasonalTopics,seasonalPath,referencesFor,showSeasonalHomepage,type SeasonalTopic} from '@/lib/seasonalDiscovery';
 import {seasonalItems} from '@/lib/seasonalQueries';
+import {seasonalFieldNotes} from '@/lib/seasonalFieldNotes';
+import {notePath} from '@/lib/fieldNotes';
 
 const visuals=[
  {label:'Christmas hampers',detail:'Thoughtful food gifts',image:'/images/categories/pantry-staples.webp',icon:Gift},
@@ -40,7 +42,12 @@ export function SeasonalPlanning({topic}:{topic?:SeasonalTopic}){
 
 export function SeasonalBusinessCTA(){return <section className="fp-seasonal-business"><div><p className="fp-seasonal-eyebrow">For food businesses</p><h2>Bring your festive creations to the table.</h2><p>Publish your seasonal products, gifting options and upcoming batches.</p></div><Link className="fp-seasonal-dark-button" href="/join">Join FreshPick <ArrowUpRight size={18} aria-hidden="true"/></Link></section>}
 
+export function SeasonalJournal({topic,compact=false}:{topic?:SeasonalTopic;compact?:boolean}){
+ const rows=seasonalFieldNotes.filter(n=>!topic||n.seasonalTopic===topic.slug);
+ if(!rows.length)return null;
+ return <section className="fp-seasonal-journal"><div className="fp-seasonal-heading"><div><p className="fp-seasonal-eyebrow">The festive journal</p><h2>Good reads for the season.</h2></div><Link className="fp-seasonal-quiet" href="/stories">Read the journal <ArrowUpRight size={16} aria-hidden="true"/></Link></div><div className={'fp-seasonal-journal-grid'+(compact?' fp-seasonal-journal-compact':'')}>{rows.map(n=><Link href={notePath(n)} key={n.slug} className="fp-seasonal-journal-card"><div className="fp-seasonal-journal-image"><Image src={n.image} alt="" fill sizes="(max-width:700px) 90vw, 25vw" className="fp-seasonal-image"/></div><div className="fp-seasonal-journal-copy"><p className="fp-seasonal-eyebrow">{n.category}</p><h3>{n.title}</h3><p>{n.excerpt}</p><span>Read the guide <ArrowUpRight size={15} aria-hidden="true"/></span></div></Link>)}</div></section>;
+}
 export async function SeasonalHomepage(){
  if(!showSeasonalHomepage())return null;
- return <section data-home-section="seasonal" aria-labelledby="seasonal-home-title" className="fp-seasonal-home"><SeasonalHero home/><SeasonalTopics compact/><SeasonalReferences limit={4} compact/><SeasonalProducts limit={4} compact/></section>;
+ return <section data-home-section="seasonal" aria-labelledby="seasonal-home-title" className="fp-seasonal-home"><SeasonalHero home/><SeasonalTopics compact/><SeasonalJournal compact/><SeasonalReferences limit={4} compact/><SeasonalProducts limit={4} compact/></section>;
 }
