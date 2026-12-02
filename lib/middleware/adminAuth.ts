@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyToken, TokenPayload } from '@/lib/jwt';
 import { adminDataError } from '@/lib/adminApiErrors';
+import { requestOriginAllowed } from '@/lib/requestOrigin';
 
 export interface AdminUser {
   userId: string;
@@ -186,22 +187,5 @@ export function checkRateLimit(key: string, limit: number, windowMs: number): bo
  * Validate request origin (basic CSRF protection)
  */
 export function validateOrigin(request: NextRequest): boolean {
-  const origin = request.headers.get('origin');
-  const referer = request.headers.get('referer');
-  const host = request.headers.get('host');
-
-  // For same-site requests, origin might be null
-  if (!origin && !referer) {
-    return false;
-  }
-
-  const allowedOrigins = [
-    `https://${host}`,
-    `http://${host}`,
-    process.env.FRONTEND_URL,
-  ].filter(Boolean);
-
-  return allowedOrigins.some(allowed =>
-    origin === allowed || referer?.startsWith(allowed + '/')
-  );
+  return requestOriginAllowed(request.headers.get('origin'),request.headers.get('referer'),request.headers.get('host'),process.env.FRONTEND_URL);
 }

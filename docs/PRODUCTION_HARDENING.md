@@ -17,3 +17,6 @@ Full browser automation, dependency upgrades, production migration/worker activa
 
 ## Repeatable read-only HTTP check
 Run `npm run test:release` for probe unit tests, then `npm run check:http -- https://www.freshpick.lk` against the canonical site (or an approved staging origin). The probe checks public HTML, robots, sitemap, and anonymous rejection by private growth APIs. It does not write records, log in or verify actual provider delivery. Redirects are reported as failures; supply the canonical origin. No schedules are activated automatically.
+
+## Request-origin hardening
+Mutation endpoints using the shared origin guard reject an explicit foreign or opaque Origin, even when a same-site Referer is present. The Referer is used only when Origin is absent. Configured frontend origins are normalized; valid same-origin browser calls retain compatibility. Regression tests cover the guard. The proxy must continue to supply trusted Host headers. This is not a distributed abuse-prevention or full vulnerability audit.
