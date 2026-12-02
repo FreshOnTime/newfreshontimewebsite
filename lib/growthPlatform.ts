@@ -13,6 +13,7 @@ export const customerAction=z.discriminatedUnion('action',[
 ]);
 export const businessAction=z.discriminatedUnion('action',[
  z.object({action:z.literal('quote'),accountId,requestId:id,version:z.string().datetime(),amount:money,terms:text(1500)}).strict(),
+ z.object({action:z.literal('lead'),accountId,requestId:id,version:z.string().datetime(),stage:z.enum(['new','contacted','won','lost']),notes:z.string().trim().max(2000),followUpAt:z.string().datetime().nullable()}).strict(),
  z.object({action:z.literal('wholesale'),accountId,itemId:id,moq:z.number().int().positive().max(100000),unit:text(40),unitPrice:money.nullable(),leadDays:z.number().int().min(0).max(365),terms:text(1000),published:z.boolean()}).strict(),
 ]);
 export const adminAction=z.discriminatedUnion('action',[
