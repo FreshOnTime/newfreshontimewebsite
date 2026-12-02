@@ -42,7 +42,7 @@ ALTER TABLE "discovery_collections" ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON "business_request_leads", "discovery_collections" FROM PUBLIC;
 DO $$ DECLARE r TEXT; BEGIN
  FOR r IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role') LOOP
-  EXECUTE format('REVOKE ALL ON TABLE public.business_request_leads, public.discovery_collections FROM %I',r);
+  EXECUTE format('REVOKE ALL ON TABLE %I.business_request_leads, %I.discovery_collections FROM %I',current_schema(),current_schema(),r);
  END LOOP;
 END $$;
 

@@ -3,7 +3,7 @@ import {makerKinds} from './makers';
 export const dietaryTags=['vegetarian','vegan','eggless'] as const;
 export const dietaryLabels={vegetarian:'Vegetarian',vegan:'Vegan',eggless:'Eggless'} as const;
 export const dietaryTagSchema=z.array(z.enum(dietaryTags)).max(3).transform(tags=>[...new Set(tags)]);
-export const productDraftRow=z.object({name:z.string().trim().min(2).max(120),description:z.string().trim().min(2).max(2000),kind:z.enum(makerKinds),price:z.number().min(.01).max(9999999999.99).nullable(),madeToOrder:z.boolean(),dietaryTags:dietaryTagSchema}).strict();
+export const productDraftRow=z.object({name:z.string().trim().min(2).max(120),description:z.string().trim().min(2).max(2000),kind:z.enum(makerKinds),price:z.number().min(.01).max(9999999999.99).multipleOf(.01).nullable(),madeToOrder:z.boolean(),dietaryTags:dietaryTagSchema}).strict();
 export const productDraftBatch=z.object({rows:z.array(productDraftRow).min(1).max(30)}).strict();
 export function parseProductCSVRow(row:Record<string,string>){
  const price=(row.price||'').trim();

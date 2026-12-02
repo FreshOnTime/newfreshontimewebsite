@@ -52,7 +52,18 @@ jobs:
     # High/critical findings remain a manual release gate in this hardening PR.
     - name: Audit production dependencies
       continue-on-error: true
-      run: npm audit --omit=dev --audit-level=high
+      run: |
+        npm audit --omit=dev --audit-level=high --json > production-audit.json || audit_status=$?
+        node -e 'const a=require("./production-audit.json");if(!a.metadata?.vulnerabilities)throw Error("Audit report unavailable");console.log(JSON.stringify(a.metadata.vulnerabilities,null,2));'
+        exit ${audit_status:-0}
+
+    - name: Upload production dependency audit
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: production-dependency-audit
+        path: production-audit.json
+        if-no-files-found: ignore
 
     - name: Bundle OpenChoreo scheduled tasks
       run: |
@@ -70,6 +81,9 @@ jobs:
 
     - name: Verify live vendor database constraints
       run: node scripts/verify-live-vendors.mjs
+
+    - name: Verify data and community database constraints
+      run: node scripts/verify-data-community-growth.mjs
 
     - name: Run linter
       run: npm run lint

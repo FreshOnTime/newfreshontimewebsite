@@ -12,6 +12,7 @@ import prisma from '@/lib/prisma';
 import {isVenueOnly} from '@/lib/businessTypes';
 import { pageMetadata,serializeJsonLd,breadcrumbJsonLd } from '@/lib/seo';
 import {offeringJsonLd} from '@/lib/searchDiscovery';
+import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ handle: string; slug: string }> };
@@ -65,7 +66,7 @@ export default async function MakerItemPage({ params }: Props) {
           <ContactLinks links={links} showWhatsApp={false} supplierId={maker.id} itemId={item.id}/>
           <p className="text-xs text-muted-foreground">{venue?"Confirm menu prices, availability and reservations directly with the venue.":"Confirm availability and fulfilment directly with the business."}</p>
         </div>
-        <details open className="lux-detail"><summary>About this item</summary><p className="whitespace-pre-wrap break-words leading-7">{item.description}</p></details>
+        <details open className="lux-detail"><summary>About this item</summary><p className="whitespace-pre-wrap break-words leading-7">{item.description}</p>{item.dietaryTags.length>0&&<div className="mt-3"><p className="text-sm font-semibold">Business-declared dietary attributes</p><p className="text-sm">{dietaryTags.filter(tag=>item.dietaryTags.includes(tag)).map(tag=>dietaryLabels[tag]).join(' · ')}</p><p className="text-xs text-muted-foreground">Confirm ingredients and cross-contact with the business. These attributes are not allergy certifications.</p></div>}</details>
         {!venue&&<details open className="lux-detail">
           <summary>Current batches</summary>
           {item.batches.length === 0 && <p className="mt-2 text-sm text-muted-foreground">There are no open batches right now.</p>}

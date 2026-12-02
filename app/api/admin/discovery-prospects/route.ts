@@ -71,7 +71,7 @@ export const PUT=requireAdminSimple(async request=>{
    }
    await tx.auditLog.create({data:{userId:request.user!.userId,action:'prospect_batch_intake',resourceType:'discovery_prospect',after:{created,skipped}}});
    return {created:created.length,skipped};
-  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:20000});
   return reply(result,201);
  }catch{return reply({error:'Import failed; no partial changes were committed. Retry after refreshing.'},503);}
 });
