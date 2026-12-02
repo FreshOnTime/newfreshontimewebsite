@@ -1,3 +1,4 @@
+import {TriedButton} from '@/components/discovery/FoodPassport';
 import {DiscoveryView} from '@/components/discovery/DiscoveryTracking';
 import BusinessMedia from '@/components/makers/BusinessMedia';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
@@ -54,13 +55,14 @@ export default async function MakerPage({ params }: Props) {
       <Link href={presentation.directory} className="text-sm font-semibold text-brand-green underline">{presentation.directoryLabel}</Link>
       {businessMediaSource(maker.businessLogo)&&<BusinessMedia src={maker.businessLogo} alt="" className="fp-business-logo"/>}
       <p className="fp-kicker mt-6">{businessTypeLabel(maker.businessType)}</p><h1 className="mt-3 font-serif text-4xl text-brand-green md:text-6xl">{maker.name}</h1>
-      <div className="flex flex-wrap items-center gap-3 mt-4"><a href="#connect-business" className="fp26-action">{presentation.action}</a><SavePick href={`/makers/${handle}`} title={maker.name} kind={businessTypeLabel(maker.businessType)} /><FollowBusiness supplierId={maker.id}/><Link className="fp26-textlink" href={'/requests?supplier='+encodeURIComponent(maker.id)}>Request a quotation</Link></div>
+      <div className="flex flex-wrap items-center gap-3 mt-4"><a href="#connect-business" className="fp26-action">{presentation.action}</a><SavePick href={`/makers/${handle}`} title={maker.name} kind={businessTypeLabel(maker.businessType)} /><FollowBusiness supplierId={maker.id}/><TriedButton href={'/makers/'+handle} title={maker.name}/><Link className="fp26-textlink" href={'/requests?supplier='+encodeURIComponent(maker.id)}>Request a quotation</Link></div>
         <p className="mt-3 text-sm font-medium">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
       {!!maker.businessOfferingLabels?.length&&<p className="mt-4 text-sm">{maker.businessOfferingLabels.join(' · ')}</p>}
        {!!maker.businessSpecialties?.length && <ul aria-label="Business specialities" className="mt-4 flex flex-wrap gap-2">{maker.businessSpecialties.map(s=><li key={s}><Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-brand-green hover:underline" href={'/discover?specialty='+encodeURIComponent(s)}>{specialtyLabel(s)}</Link></li>)}</ul>}
       {maker.makerBio && <p className="mt-4 max-w-2xl whitespace-pre-wrap break-words leading-7 text-muted-foreground">{maker.makerBio}</p>}
       </div>{leadItem && <Link href={`/makers/${handle}/items/${leadItem.slug}`} className="lux-storefront-feature"><MakerPhoto image={leadItem.image} name={leadItem.name}/><span>Featured offering · {leadItem.name} <span aria-hidden="true">↗</span></span></Link>}
     </header>
+    <section className="rounded-2xl bg-[#191c19] p-5 text-[#f5f8f0] sm:p-7"><p className="text-xs font-semibold uppercase tracking-widest text-[#a9db76]">FreshPick storefront</p><h2 className="mt-2 text-2xl font-semibold">Explore the menu &amp; offerings</h2><p className="mt-2 text-sm text-[#c7d3c2]">Browse a clean, shareable and printable view of this business’s published offerings.</p><Link className="mt-4 inline-flex min-h-12 items-center rounded-full bg-[#a9db76] px-5 font-semibold text-[#202e28]" href={`/makers/${handle}/menu`}>Open digital menu</Link></section>
     <section id="connect-business" className="fp26-panel"><h2>{presentation.contact}</h2><p className="fp26-meta mb-4">{presentation.hint}</p><ContactLinks links={links} supplierId={maker.id}/></section>
     {(items.length>0||stories.length>0)&&<nav className="lux-result-jump" aria-label="Maker page sections">{items.length>0&&<a href="#maker-items">{presentation.navigation}</a>}{stories.length > 0 && <a href="#maker-stories">Articles</a>}</nav>}
     {items.length>0&&<section id="maker-items">
