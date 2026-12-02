@@ -29,6 +29,7 @@ export const GET=requireAdminSimple(async()=>{
   draftContent:()=>prisma.discoveryContent.count({where:{published:false}}),
   foodTraditions:()=>prisma.discoveryContent.count({where:{kind:'tradition',published:true,publishedAt:{not:null}}}),
   foodGuides:()=>prisma.discoveryContent.count({where:{kind:'guide',published:true,publishedAt:{not:null}}}),
+  recipeGuides:()=>prisma.discoveryContent.count({where:{kind:'guide',category:'Recipe',published:true,publishedAt:{not:null}}}),
   homeGardeningGuides:()=>prisma.discoveryContent.count({where:{kind:'guide',category:'Home gardening',published:true,publishedAt:{not:null}}}),
   homeCookingGuides:()=>prisma.discoveryContent.count({where:{kind:'guide',category:'Home cooking',published:true,publishedAt:{not:null}}}),
   upcomingEvents:()=>prisma.discoveryContent.count({where:{kind:'event',published:true,publishedAt:{not:null},startsAt:{not:null},endsAt:{gte:new Date()}}}),
