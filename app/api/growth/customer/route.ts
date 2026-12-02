@@ -35,6 +35,20 @@ export const POST=requireAuth(async req=>{
    },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
    return result==='pending'?reply({ok:true,status:result}):reply({error:result==='verified'?'This listing already has verified ownership. Contact support for a dispute.':'Claim changed. Refresh and retry.'},409);
   }
+  if(d.action==='requestMultiple'){
+   if(!validNeededBy(d.neededBy))return reply({error:'Choose a future requirement date within one year.'},400);
+   const result=await prisma.$transaction(async tx=>{
+    const owner=await tx.user.findUnique({where:{id:userId},select:{supplier:{select:{id:true}}}});
+    if(owner?.supplier&&d.supplierIds.includes(owner.supplier.id))return 'self';
+    const eligible=await tx.supplier.count({where:{...publicMakerWhere,id:{in:d.supplierIds}}});
+    if(eligible!==d.supplierIds.length)return 'unavailable';
+    const active=await tx.foodRequest.count({where:{userId,...activeRequestWhere(new Date())}});
+    if(active+d.supplierIds.length>20)return 'full';
+    await tx.foodRequest.createMany({data:d.supplierIds.map(supplierId=>({userId,supplierId,title:d.title,requirement:d.requirement,kind:d.kind,quantity:d.quantity,budget:d.budget,neededBy:new Date(d.neededBy)}))});
+    return 'ok';
+   },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+   return result==='ok'?reply({ok:true},201):reply({error:result==='full'?'Close existing active requests first.':result==='self'?'Remove your own business from the selection.':'At least one business is unavailable. Refresh the list.'},409);
+  }
   if(d.action==='request'){
    if(!validNeededBy(d.neededBy))return reply({error:'Choose a future requirement date within one year.'},400);
    const result=await prisma.$transaction(async tx=>{

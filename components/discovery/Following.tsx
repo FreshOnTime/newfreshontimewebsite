@@ -41,7 +41,7 @@ export function FollowBusiness({supplierId}:{supplierId:string}){
  return <span><button type="button" disabled={busy||!current||!state.ready} aria-pressed={current&&state.following} onClick={()=>void toggle()} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold disabled:opacity-60"><Heart size={16} fill={current&&state.following?'currentColor':'none'}/>{current&&state.following?'Following':'Follow business'}</button>{current&&state.error&&<span role="alert" className="block text-xs">{state.error} <button type="button" onClick={()=>retry(n=>n+1)} className="underline">Retry</button></span>}</span>;
 }
 type Business={id:string;business:{name:string;makerHandle:string;makerTown:string|null}|null};
-type Data={accountId:string;businesses:Business[];feed:FeedEntry[]};
+type Data={accountId:string;businesses:Business[];feed:FeedEntry[];recommendations?:{id:string;name:string;makerHandle:string|null;makerTown:string|null;reason:string}[]};
 export function FollowingFeed(){
  const {user,loading}=useAuth(),owner=user?._id||user?.userId||'';
  const [data,setData]=useState<Data|null>(null);const [error,setError]=useState('');const [busy,setBusy]=useState(false);const [revision,retry]=useState(0);
@@ -72,6 +72,6 @@ export function FollowingFeed(){
  </section>
  <section aria-labelledby="following-updates"><h2 id="following-updates" className="font-serif text-2xl text-brand-green">Latest from your favourites</h2><p className="mt-2 text-sm text-muted-foreground">Recent listings, published articles and open batches. Confirm availability directly with each business.</p>
  {current.feed.length===0?<p className="mt-4">No updates from followed businesses yet.</p>:<div className="grid gap-3 mt-4 sm:grid-cols-2 lg:grid-cols-3">{current.feed.map(entry=><Link key={entry.id} href={entry.href} className="border rounded-lg p-4 block hover:border-brand-green"><p className="text-xs font-semibold text-muted-foreground">{entry.kind} · {entry.business}</p><h3 className="mt-2 text-xl font-serif text-brand-green break-words">{entry.title}</h3>{entry.detail&&<p className="text-sm mt-2">{entry.detail}</p>}<span className="fp26-textlink mt-3">View discovery <ArrowUpRight size={15}/></span></Link>)}</div>}
- </section></>}
+ </section>{!!current.recommendations?.length&&<section aria-labelledby="recommended-businesses"><h2 id="recommended-businesses" className="font-serif text-2xl text-brand-green">Discover similar businesses</h2><p className="text-sm text-muted-foreground mt-2">Based only on the types and specialities of businesses you explicitly follow. No AI or cross-site tracking.</p><div className="grid gap-3 mt-4 sm:grid-cols-2 lg:grid-cols-3">{current.recommendations.map(b=><article key={b.id} className="border rounded-lg p-4 space-y-2"><h3 className="font-semibold">{b.makerHandle?<Link href={'/makers/'+b.makerHandle}>{b.name}</Link>:b.name}</h3><p className="text-sm">{b.makerTown||'Sri Lanka'}</p><p className="text-xs text-muted-foreground">{b.reason}</p><FollowBusiness supplierId={b.id}/></article>)}</div></section>}</>}
  </div>;
 }
