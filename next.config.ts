@@ -54,6 +54,12 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
+      // Only the specific reviewed festive image URLs.
+      {"protocol":"https","hostname":"images.pexels.com","pathname":"/photos/16897958/pexels-photo-16897958/free-photo-of-a-basket-with-food-packed-as-gifts.jpeg","search":"?auto=compress&dpr=1&h=750&w=1260"},
+      {"protocol":"https","hostname":"upload.wikimedia.org","pathname":"/wikipedia/commons/2/27/Love_Cake.jpg","search":""},
+      {"protocol":"https","hostname":"images.pexels.com","pathname":"/photos/6578933/pexels-photo-6578933.jpeg","search":"?auto=compress&dpr=1&h=750&w=1260"},
+      {"protocol":"https","hostname":"images.pexels.com","pathname":"/photos/5768967/pexels-photo-5768967.jpeg","search":"?auto=compress&dpr=1&h=750&w=1260"},
+      {"protocol":"https","hostname":"images.pexels.com","pathname":"/photos/20810841/pexels-photo-20810841/free-photo-of-sweet-cakes-on-plates.jpeg","search":"?auto=compress&dpr=1&h=750&w=1260"},
       { protocol: 'https', hostname: '**.supabase.co', pathname: '/storage/v1/object/public/**' },
       {
         protocol: 'https',
