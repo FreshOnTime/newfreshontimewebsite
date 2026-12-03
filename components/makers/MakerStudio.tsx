@@ -22,6 +22,7 @@ import { fulfilmentOptions, makerImageSrc, makerItemPath, makerKinds, formatMake
 import {selectableBusinessTypes,businessTypeLabels,businessTypeDetails,isVenueOnly,type BusinessType} from '@/lib/businessTypes';
 
 type Profile = {
+  publicMapLatitude?:number|null;publicMapLongitude?:number|null;
   businessLogo?:string|null;businessCover?:string|null;
   businessType?:BusinessType;businessSpecialties?:string[];businessWebsite?:string|null;businessInstagram?:string|null;
   businessPublicEmail?:string|null;businessPublicPhone?:string|null;businessFacebook?:string|null;businessTikTok?:string|null;
@@ -150,6 +151,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     void save(async () => ({
       logo:await uploadedMedia(form,'logo',supplier.businessLogo),cover:await uploadedMedia(form,'cover',supplier.businessCover),
       action: 'profile', businessType:form.get('businessType'),businessSpecialties:form.getAll('businessSpecialties'),website:form.get('website'),instagram:form.get('instagram'), handle: form.get('handle'), bio: form.get('bio'), town: form.get('town'),
+      publicMapLocation:form.has('publishMapPin')?{latitude:String(form.get('mapLat')||'').trim()?Number(form.get('mapLat')):null,longitude:String(form.get('mapLon')||'').trim()?Number(form.get('mapLon')):null,consent:true}:null,
       publicEmail:form.get('publicEmail'),publicPhone:form.get('publicPhone'),facebook:form.get('facebook'),tiktok:form.get('tiktok'),
       phone: form.get('phone'), fulfilment: form.get('fulfilment'), published: form.has('published'),
     }), 'Business profile and specialities saved.',()=>{element.querySelectorAll<HTMLInputElement>('input[type=file]').forEach(input=>input.value='');element.querySelectorAll<HTMLInputElement>('input[name=logoRemove],input[name=coverRemove]').forEach(input=>input.checked=false);});
@@ -298,6 +300,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         <label className={label}>Town
           <input name="town" className={fields} defaultValue={supplier.makerTown || ''} required minLength={2} maxLength={100} />
         </label>
+        <fieldset className="md:col-span-2 rounded-lg border p-4 space-y-3"><legend className="font-semibold">Public food map location (optional)</legend><p className="text-sm text-muted-foreground">Only enter a public storefront or agreed customer pickup point. Do not publish a private home address. Leaving consent unchecked removes the pin.</p><label className="flex gap-2 items-center"><input type="checkbox" name="publishMapPin" defaultChecked={supplier.publicMapLatitude!=null&&supplier.publicMapLongitude!=null}/> Publish these coordinates on FreshPick when my profile is public</label><div className="grid gap-3 sm:grid-cols-2"><label className={label}>Latitude<input name="mapLat" type="number" step="any" min="5.8" max="10" defaultValue={supplier.publicMapLatitude??''} className={fields}/></label><label className={label}>Longitude<input name="mapLon" type="number" step="any" min="79.4" max="82.1" defaultValue={supplier.publicMapLongitude??''} className={fields}/></label></div></fieldset>
         <label className={label}>Public WhatsApp number (optional)
           <input type="tel" name="phone" className={fields} defaultValue={supplier.makerWhatsApp || ''} maxLength={32} />
           <span className="text-xs font-normal text-muted-foreground">Add at least one public contact method before publishing. WhatsApp is optional.</span>
