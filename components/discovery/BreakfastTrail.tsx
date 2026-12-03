@@ -14,7 +14,8 @@ export default function BreakfastTrail(){
  const [selected,setSelected]=useState<string>(breakfastStops[0].id),[includeProgress,setIncludeProgress]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
  const opened=useRef(false),pendingSave=useRef<string|null>(null);
  const count=breakfastProgress(passport.entries);
- useEffect(()=>{if(opened.current)return;opened.current=true;track('trail_opened');if(new URLSearchParams(window.location.search).get('from')==='share')track('trail_shared_link_visit');const hash=window.location.hash;const stop=breakfastStops.find(s=>'#stop-'+s.id===hash);if(stop)setSelected(stop.id);},[]);
+ useEffect(()=>{if(opened.current)return;opened.current=true;track('trail_opened');if(new URLSearchParams(window.location.search).get('from')==='share')track('trail_shared_link_visit');},[]);
+ useEffect(()=>{const sync=()=>{const stop=breakfastStops.find(s=>'#stop-'+s.id===window.location.hash);if(stop)setSelected(stop.id);};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);},[]);
  useEffect(()=>{if(pendingSave.current&&saved.picks.some(p=>p.href===breakfastStopHref(pendingSave.current!))){track('trail_stop_saved',pendingSave.current);pendingSave.current=null;}else if(saved.error){pendingSave.current=null;}},[saved.picks,saved.error]);
  function select(id:string){setSelected(id);document.getElementById('stop-'+id)?.scrollIntoView({block:'nearest',behavior:'auto'});}
  async function toggle(stop:typeof breakfastStops[number]){setError('');const href=breakfastStopHref(stop.id);const exists=saved.picks.some(p=>p.href===href);pendingSave.current=exists?null:stop.id;try{await saved.toggle({href,title:stop.name,kind:'Breakfast trail stop'});}catch(e){pendingSave.current=null;setError(e instanceof Error?e.message:'Unable to save this stop.');}}
