@@ -129,9 +129,16 @@ async function main(){
               await needed.fill(await needed.getAttribute('min'));
               await form.getByRole('button',{name:'Compare hampers'}).click();
               await page.waitForURL(url=>url.pathname==='/seasonal/christmas-hampers'&&url.searchParams.get('budget')==='5000'&&url.searchParams.get('area')==='Colombo'&&url.searchParams.has('neededBy'));
-              assert(await panel.getByRole('status').getByText('No confirmed matches for your filters.').isVisible());
-              assert.equal(await panel.locator('[data-hamper-status="match"]').count(),0);
+              for(const card of await panel.locator('[data-hamper-status]').all()){
+                assert(await card.getByRole('link',{name:/Enquire with/}).getAttribute('href'),'Missing direct enquiry link');
+                assert(await card.getByRole('link',{name:'Seller source'}).getAttribute('href'),'Missing seller source');
+              }
               await capture(page,'hamper-filtered-'+width);
+              await panel.getByLabel('Delivery area').fill('visual-no-match-000');
+              await panel.getByRole('button',{name:'Compare hampers'}).click();
+              await page.waitForURL(url=>url.searchParams.get('area')==='visual-no-match-000');
+              await panel.getByRole('status').getByText('No confirmed matches for your filters.').waitFor();
+              assert.equal(await panel.locator('[data-hamper-status="match"]').count(),0);
             }
             if(name==='journal')await checkJournalNavigation(page,width);
             if (['discovery', 'directory', 'dining', 'food-products', 'gifting', 'department-bakery'].includes(name)) {
@@ -140,7 +147,9 @@ async function main(){
             }
             if(name==='not-found'){assert.equal(await page.locator('main h1').count(),1);assert.equal(await page.getByRole('link',{name:'Discover food',exact:true}).getAttribute('href'),'/discover');}
             if(name==='account-choice'){assert(await page.getByRole('heading',{name:'Member account',exact:true}).isVisible());assert(await page.getByRole('heading',{name:'Business page',exact:true}).isVisible());}
+            if(name==='seasonal')assert.equal(await page.getByRole('link',{name:'Compare Christmas Hampers',exact:true}).getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
             if(name==='homepage'){
+              assert.equal(await page.locator('.fp26-search + a').getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
               assert((await page.locator('#home-headline').textContent())?.trim(),'Missing homepage headline');
               assert.equal(await page.locator('.fp-hub-path[href="/experiences"]').count(),1);
               await page.locator('main[data-studio-motion="active"]').waitFor({timeout:15000});

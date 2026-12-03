@@ -80,6 +80,7 @@ export function evaluateHamper(offer:HamperOffer, filters:HamperFilters, now:Dat
   if(!Number.isFinite(cutoff)) reasons.push('Order cutoff is unknown.');
   const deliveryBy=delivery?.deliveryBy;
   if(!deliveryBy||!validDate(deliveryBy)||deliveryBy<today) reasons.push('No current seller-supported delivery-by date.');
+  else if(Number.isFinite(cutoff)&&deliveryBy<(delivery?.orderCutoff??'').slice(0,10)) reasons.push('Delivery date and cutoff conflict.');
   else if(filters.neededBy&&deliveryBy>filters.neededBy) return excluded('Published delivery-by date is later than requested.');
   if(!filters.neededBy) reasons.push('Choose a needed-by date to check delivery.');
   if(filters.budget===null||!filters.area) reasons.push('Choose a budget and area.');

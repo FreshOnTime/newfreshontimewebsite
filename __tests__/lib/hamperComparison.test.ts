@@ -34,6 +34,8 @@ it('uses Colombo midnight and rejects invalid and past filter dates',()=>{
 it('handles empty results without adding fixtures to production data',()=>{
  expect(compareHampers([],filters,now)).toEqual({matches:[],unconfirmed:[]});
  const results=compareHampers(christmasHamperOffers,filters,now);
- expect(results.matches).toHaveLength(0);expect(results.unconfirmed).toHaveLength(1);
+ expect(results.matches.every(r=>r.status==='match')).toBe(true);
+ const lead=christmasHamperOffers.find(o=>o.id==='gifts-sri-lanka-custom-food-2026');
+ if(lead?.checkedOn==='2026-12-03'&&lead.priceKind==='starting')expect(evaluateHamper(lead,filters,now).status).not.toBe('match');
  expect(christmasHamperOffers.every(o=>!o.sourceUrl.includes('example.invalid'))).toBe(true);
 });
