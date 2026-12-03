@@ -1,3 +1,4 @@
+import {publicMapLocationSchema} from '@/lib/publicMapLocation';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
@@ -31,6 +32,7 @@ const articleCover=z.object({url:mediaUrl,alt:z.string().trim().min(1).max(200)}
 const actions = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('profile'),
+    publicMapLocation:publicMapLocationSchema.optional(),
     businessType:z.enum(businessTypes).optional(),
     businessSpecialties:z.array(z.enum(businessSpecialties)).max(8).transform(values=>[...new Set(values)]).optional(),
     website:z.string().trim().max(2048).optional().refine(v=>!v||!!officialHttps(v),'Enter a valid HTTPS website'),
@@ -100,7 +102,7 @@ async function approvedSupplier(userId: string, role: string) {
   if (role !== 'supplier') return null;
   const account = await prisma.user.findUnique({
     where: { id: userId },
-    select: { supplier: { select: { ...makerSummarySelect, status: true, applicationStatus: true, makerPublished: true } } },
+    select: { supplier: { select: { ...makerSummarySelect, publicMapLatitude:true,publicMapLongitude:true, status: true, applicationStatus: true, makerPublished: true } } },
   });
   const supplier = account?.supplier;
   return supplier?.status === 'active' && supplier.applicationStatus === 'approved' ? supplier : null;
@@ -184,6 +186,7 @@ export const POST = requireAuth(async request => {
           ...(data.tiktok!==undefined?{businessTikTok:officialHttps(data.tiktok,'tiktok.com')||null}:{}),
           ...(data.logo!==undefined?{businessLogo:data.logo}:{}),
           ...(data.cover!==undefined?{businessCover:data.cover}:{}),
+          ...(data.publicMapLocation!==undefined?{publicMapLatitude:data.publicMapLocation?.latitude??null,publicMapLongitude:data.publicMapLocation?.longitude??null}:{}),
           makerHandle: data.handle, makerBio: data.bio, makerTown: data.town,
           makerWhatsApp: phone?.number??null, makerFulfilment: data.fulfilment, makerPublished: data.published,
         },
