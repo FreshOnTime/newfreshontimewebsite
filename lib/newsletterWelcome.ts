@@ -1,5 +1,5 @@
 export const WELCOME_STORAGE_KEY='freshpick:newsletter-welcome:v1';
-export const WELCOME_DELAY_MS=2400;
+export const WELCOME_DELAY_MS=12000;
 export const DISMISS_DAYS=14;
 export const REQUEST_DAYS=180;
 export function welcomeSuppressed(value:string|null,now=Date.now()){

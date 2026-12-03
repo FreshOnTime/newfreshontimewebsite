@@ -9,9 +9,9 @@ import {businessTypeLabel} from '@/lib/businessTypes';
 import {freshProducts,availableDrops,newBusinesses} from '@/lib/freshDiscoveryQueries';
 
 const grid='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4';
-type ShelfProps={title:string;intro?:string;full?:boolean;page?:number};
-function PageLinks({path,page,more}:{path:string;page:number;more:boolean}){
-  const href=(n:number)=>n===1?path:path+'?page='+n;
+type ShelfProps={title:string;intro?:string;full?:boolean;page?:number;filters?:{area?:string;kind?:string}};
+function PageLinks({path,page,more,filters}:{path:string;page:number;more:boolean;filters?:{area?:string;kind?:string}}){
+  const href=(n:number)=>{const params=new URLSearchParams();if(filters?.area)params.set('area',filters.area);if(filters?.kind)params.set('kind',filters.kind);if(n>1)params.set('page',String(n));return path+(params.size?'?'+params.toString():'');};
   return <nav aria-label="Discovery pages" className="mt-6 flex flex-wrap items-center gap-4">
     {page>1&&<Link className="fp26-textlink" href={href(page-1)} rel="prev">Previous page</Link>}
     <span className="text-sm text-muted-foreground">Page {page}</span>
@@ -31,8 +31,8 @@ export async function FreshProductShelf({title,intro,full=false,page=1}:ShelfPro
     {full&&items!==null&&<PageLinks path="/fresh" page={page} more={items.length>FRESH_PAGE_SIZE}/>}
   </section>;
 }
-export async function WeekendDropShelf({title,intro,full=false,page=1}:ShelfProps){
-  const drops=await availableDrops(new Date(),!full,full?FRESH_PAGE_SIZE+1:8,full?(page-1)*FRESH_PAGE_SIZE:0).catch(error=>{console.error('Drop shelf unavailable',error);return null;});
+export async function WeekendDropShelf({title,intro,full=false,page=1,filters}:ShelfProps){
+  const drops=await availableDrops(new Date(),!full,full?FRESH_PAGE_SIZE+1:8,full?(page-1)*FRESH_PAGE_SIZE:0,filters).catch(error=>{console.error('Drop shelf unavailable',error);return null;});
   if(!drops?.length&&!full)return null;
   return <section className="fp-home-panel fp26-guide-section" data-home-section="weekendDrops">
     <SectionHeading title={title} href={full?undefined:'/drops'} label="All upcoming batches"/>
@@ -45,13 +45,13 @@ export async function WeekendDropShelf({title,intro,full=false,page=1}:ShelfProp
           <h3 className="font-serif text-xl text-brand-green break-words">{batch.item.name}</h3>
           <p className="text-sm text-muted-foreground">{batch.item.supplier.name}{batch.item.supplier.makerTown?' · '+batch.item.supplier.makerTown:''}</p>
           <p className="font-semibold">{formatMakerPrice(batch.price)}</p>
-          <p className="text-xs">Ready {formatMakerDate(batch.readyAt)}</p>
+          <p className="text-xs">Ready {formatMakerDate(batch.readyAt)}</p>{batch.note&&<p className="text-sm break-words">{batch.note}</p>}
           <p className="text-xs text-muted-foreground">Enquire by {formatMakerDate(batch.cutoff)}</p>
           <span className="fp26-textlink">View batch details <ArrowUpRight size={15}/></span>
         </div>
       </Link><div className="px-3"><SavePick href={makerItemPath(batch.item.supplier.makerHandle,batch.item.slug)} title={batch.item.name} kind="Product"/></div>
     </article>)}</div>}
-    {full&&drops!==null&&<PageLinks path="/drops" page={page} more={drops.length>FRESH_PAGE_SIZE}/>}
+    {full&&drops!==null&&<PageLinks path="/drops" page={page} more={drops.length>FRESH_PAGE_SIZE} filters={filters}/>}
   </section>;
 }
 export async function NewBusinessShelf({title,intro}:ShelfProps){

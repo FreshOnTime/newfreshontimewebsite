@@ -7,7 +7,11 @@ it('opens discovery and maker publishing from the homepage', () => {
   expect(readFileSync('components/discovery/ExploreSearch.tsx','utf8')).toContain('action="/discover"');
   expect(html).toContain('href="/for-businesses"');
   expect(html).toContain('supplier:publicMakerWhere');
-  expect(MARKET_NAVIGATION.map(link => link.href)).toEqual(['/discover','/eat-drink','/makers','/stories']);
+  expect(html).toContain('<QuickDiscoveryLinks/>');
+  expect(html).toContain('<StartHere/>');
+  const journeys=readFileSync('components/discovery/StartHere.tsx','utf8');
+  for(const href of ['/food-map','/food-feed','/food-passport','/ask-freshpick','/drops','/live','/food-atlas','/guides','/stories','/newsletter'])expect(journeys).toContain(href);
+  expect(MARKET_NAVIGATION.map(link => link.href)).toEqual(['/discover','/eat-drink','/food-feed','/makers','/stories']);
 });
 
 it('maps previous public commerce and procurement links to maker workflows', async () => {

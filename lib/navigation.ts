@@ -1,6 +1,7 @@
 export const MARKET_NAVIGATION = [
   { label:'Explore',href:'/discover' },
   { label:'Dining',href:'/eat-drink' },
+  { label:'Feed',href:'/food-feed' },
   { label:'Food & brands',href:'/makers' },
   { label:'Journal',href:'/stories' },
 ] as const;

@@ -9,6 +9,8 @@ import {absoluteUrl} from '@/lib/config/site';
 import {publicMakerWhere,makerItemPath} from '@/lib/makers';
 import {directoryProspectWhere} from '@/lib/discovery';
 import {publishedContentWhere,contentPath} from '@/lib/discoveryContent';
+import {fieldNotes,notePath} from '@/lib/fieldNotes';
+import {readPublicFoodFeed} from '@/lib/publicFoodFeed';
 import {publishedJournalWhere} from '@/lib/journalService';
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 const eligible={isActive:true,newsletterConfirmedAt:{not:null}} as const;
@@ -24,9 +26,12 @@ export const GET=requireAdminSimple(async()=>{
  prisma.blog.findMany({where:{published:true,isDeleted:false,publishedAt:{gte:since},OR:[publishedJournalWhere,{supplier:publicMakerWhere}]},select:{title:true,excerpt:true,slug:true,supplier:{select:{makerHandle:true}}},take:20,orderBy:{publishedAt:'desc'}})
  ]);
  const block=(heading:string,body:string|null,href:string,label:string)=>({heading:heading.slice(0,160),body:(body||'').slice(0,2000),href,label});
+ const feed=await readPublicFoodFeed();
+ const feedBlocks=feed.entries.slice(0,15).map(e=>block(e.title,e.kind==='Drop'?'Time-sensitive batch: '+e.body+' Confirm with the maker; this may change before delivery.':e.body,e.href,'View discovery'));
  const candidates=[...businesses.map(b=>block(b.name,b.makerBio,'/makers/'+b.makerHandle,'Meet the business')),...prospects.map(b=>block(b.name,b.products,'/places/'+b.id,'Discover business')),...products.map(p=>block(p.name,p.description,makerItemPath(p.supplier.makerHandle,p.slug),'Discover offering')),...content.map(c=>block(c.title,c.summary,contentPath(c.kind,c.slug),'Read more')),...stories.map(s=>block(s.title,s.excerpt,s.supplier?.makerHandle?'/makers/'+s.supplier.makerHandle+'/stories/'+s.slug:'/blog/'+s.slug,'Read the story'))];
+ const uniqueCandidates=[block('FreshPick Feed','See current food discoveries, new products and upcoming drops.','/food-feed','Explore the feed'),block('FreshPick Live','Check current reported stops when you open the live directory.','/live','View live vendors'),...feedBlocks,...fieldNotes.slice(0,8).map(n=>block(n.title,n.excerpt,notePath(n),'Read the journal')),...candidates].filter((v,i,all)=>all.findIndex(x=>x.href===v.href)===i);
  const counts=await prisma.newsletterDelivery.groupBy({by:['editionId','status'],where:{editionId:{in:editions.map(e=>e.id)}},_count:{_all:true}});
- return reply({editions,candidates,subscribers,counts,senderConfigured:newsletterSenderConfigured()});
+ return reply({editions,candidates:uniqueCandidates,subscribers,counts,senderConfigured:newsletterSenderConfigured()});
 });
 const save=z.object({action:z.literal('save'),id:z.string().uuid().optional(),version:z.string().datetime().optional(),edition:newsletterEditionSchema}).strict();
 const operate=z.object({action:z.enum(['queue','send']),id:z.string().uuid(),version:z.string().datetime(),confirmed:z.literal(true)}).strict();

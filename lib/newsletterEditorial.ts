@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {absoluteUrl} from '@/lib/config/site';
-const link=z.string().max(350).refine(v=>v===''||(/^\/(?:discover|eat-drink|makers|places|food-products|food-atlas|guides|stories|blog|experiences|traditions|explore|gifting|live)(?:\/[a-z0-9-]+)*\/?$/i.test(v)),'Use a FreshPick public content path');
+const link=z.string().max(350).refine(v=>v===''||(/^\/(?:discover|eat-drink|makers|places|food-products|food-atlas|guides|stories|blog|experiences|traditions|explore|gifting|live|food-feed|food-map|drops|fresh)(?:\/[a-z0-9-]+)*\/?$/i.test(v)),'Use a FreshPick public content path');
 export const newsletterBlockSchema=z.object({heading:z.string().trim().min(1).max(160),body:z.string().trim().max(2000),href:link,label:z.string().trim().max(80),image:z.string().max(300).refine(v=>v===''||/^\/(?:images|uploads)\/[a-z0-9/_.-]+\.(?:webp|png|jpe?g)$/i.test(v)&&!v.includes('..'),'Use an approved FreshPick image path').optional(),imageAlt:z.string().trim().max(150).optional()}).strict();
 export const newsletterEditionSchema=z.object({subject:z.string().trim().min(1).max(150).refine(v=>!/[\r\n]/.test(v)),title:z.string().trim().min(1).max(160),preheader:z.string().trim().max(140),intro:z.string().trim().max(3000),blocks:z.array(newsletterBlockSchema).min(1).max(20)}).strict();
 export type NewsletterEditionInput=z.infer<typeof newsletterEditionSchema>;
