@@ -1,6 +1,8 @@
+import {wellbeingFieldNotes} from './wellbeingFieldNotes';
 import {seasonalFieldNotes} from './seasonalFieldNotes';
 export type FieldNote={slug:string;title:string;category:string;excerpt:string;image:string;alt:string;kind:string;destination?:string;sections:string[][];seasonalTopic?:string;reviewed?:string;sources?:{name:string;url:string}[]};
 export const fieldNotes:FieldNote[] = [
+  ...wellbeingFieldNotes,
   ...seasonalFieldNotes,
   {
     slug: 'the-bread-window', title: 'The bread window', category: 'Baking',
