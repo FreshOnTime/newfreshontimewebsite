@@ -149,7 +149,7 @@ async function main(){
             if(name==='account-choice'){assert(await page.getByRole('heading',{name:'Member account',exact:true}).isVisible());assert(await page.getByRole('heading',{name:'Business page',exact:true}).isVisible());}
             if(name==='seasonal')assert.equal(await page.getByRole('link',{name:'Compare Christmas Hampers',exact:true}).getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
             if(name==='homepage'){
-              assert.equal(await page.locator('.fp26-search + a').getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
+              assert.equal(await page.locator('.fp-explore-search + a').getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
               assert((await page.locator('#home-headline').textContent())?.trim(),'Missing homepage headline');
               assert.equal(await page.locator('.fp-hub-path[href="/experiences"]').count(),1);
               await page.locator('main[data-studio-motion="active"]').waitFor({timeout:15000});
