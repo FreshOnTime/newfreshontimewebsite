@@ -300,6 +300,8 @@ model Supplier {
   makerPublished   Boolean     @default(false)
   makerBio         String?
   makerTown        String?
+  publicMapLatitude Float?
+  publicMapLongitude Float?
   makerWhatsApp    String?
   makerFulfilment  String?
   canonicalProspects DiscoveryProspect[] @relation("CanonicalProspects")
