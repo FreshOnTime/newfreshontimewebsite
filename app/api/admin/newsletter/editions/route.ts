@@ -9,6 +9,7 @@ import {absoluteUrl} from '@/lib/config/site';
 import {publicMakerWhere,makerItemPath} from '@/lib/makers';
 import {directoryProspectWhere} from '@/lib/discovery';
 import {publishedContentWhere,contentPath} from '@/lib/discoveryContent';
+import {fieldNotes,notePath} from '@/lib/fieldNotes';
 import {readPublicFoodFeed} from '@/lib/publicFoodFeed';
 import {publishedJournalWhere} from '@/lib/journalService';
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -28,7 +29,7 @@ export const GET=requireAdminSimple(async()=>{
  const feed=await readPublicFoodFeed();
  const feedBlocks=feed.entries.slice(0,15).map(e=>block(e.title,e.kind==='Drop'?'Time-sensitive batch: '+e.body+' Confirm with the maker; this may change before delivery.':e.body,e.href,'View discovery'));
  const candidates=[...businesses.map(b=>block(b.name,b.makerBio,'/makers/'+b.makerHandle,'Meet the business')),...prospects.map(b=>block(b.name,b.products,'/places/'+b.id,'Discover business')),...products.map(p=>block(p.name,p.description,makerItemPath(p.supplier.makerHandle,p.slug),'Discover offering')),...content.map(c=>block(c.title,c.summary,contentPath(c.kind,c.slug),'Read more')),...stories.map(s=>block(s.title,s.excerpt,s.supplier?.makerHandle?'/makers/'+s.supplier.makerHandle+'/stories/'+s.slug:'/blog/'+s.slug,'Read the story'))];
- const uniqueCandidates=[block('FreshPick Feed','See current food discoveries, new products and upcoming drops.','/food-feed','Explore the feed'),block('FreshPick Live','Check current reported stops when you open the live directory.','/live','View live vendors'),...feedBlocks,...candidates].filter((v,i,all)=>all.findIndex(x=>x.href===v.href)===i);
+ const uniqueCandidates=[block('FreshPick Feed','See current food discoveries, new products and upcoming drops.','/food-feed','Explore the feed'),block('FreshPick Live','Check current reported stops when you open the live directory.','/live','View live vendors'),...feedBlocks,...fieldNotes.slice(0,8).map(n=>block(n.title,n.excerpt,notePath(n),'Read the journal')),...candidates].filter((v,i,all)=>all.findIndex(x=>x.href===v.href)===i);
  const counts=await prisma.newsletterDelivery.groupBy({by:['editionId','status'],where:{editionId:{in:editions.map(e=>e.id)}},_count:{_all:true}});
  return reply({editions,candidates:uniqueCandidates,subscribers,counts,senderConfigured:newsletterSenderConfigured()});
 });
