@@ -1,7 +1,8 @@
 import {z} from 'zod';
+import {isBreakfastStopHref} from './breakfastTrail';
 export const MAX_SAVED=1000;
 export const IMPORT_LIMIT=100;
-export const savedHref=z.string().max(500).regex(/^\/(?:makers\/[a-z0-9-]+(?:\/(?:items|stories)\/[a-z0-9-]+)?|stories\/[a-z0-9-]+|places\/[a-z0-9-]+|food-atlas\/[a-z0-9-]+|traditions\/[a-z0-9-]+|guides\/[a-z0-9-]+|experiences\/events\/[a-z0-9-]+)$/);
+export const savedHref=z.string().max(500).refine(href=>isBreakfastStopHref(href)||/^\/(?:makers\/[a-z0-9-]+(?:\/(?:items|stories)\/[a-z0-9-]+)?|stories\/[a-z0-9-]+|places\/[a-z0-9-]+|food-atlas\/[a-z0-9-]+|traditions\/[a-z0-9-]+|guides\/[a-z0-9-]+|experiences\/events\/[a-z0-9-]+)$/.test(href));
 export const savedPick=z.object({href:savedHref,title:z.string().trim().min(1).max(200),kind:z.string().trim().min(1).max(80)}).strict();
 export type Pick=z.infer<typeof savedPick>;
 const owner=z.string().min(1).max(100);

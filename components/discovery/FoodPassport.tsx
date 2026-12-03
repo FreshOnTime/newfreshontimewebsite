@@ -4,14 +4,15 @@ import Link from 'next/link';
 import {useAuth} from '@/contexts/AuthContext';
 import {readPassport,passportHref,passportKind,type PassportEntry as Entry} from '@/lib/foodPassport';
 function read(key:string):Entry[]{try{return readPassport(localStorage.getItem(key)||'[]');}catch{return [];}}
-function usePassport(){
+export function usePassport(){
  const {user,loading}=useAuth();const owner=user?._id||user?.userId||'guest';const key='freshpick:passport:'+owner;
  const [state,setState]=useState<{key:string;entries:Entry[]}>({key:'',entries:[]});const [error,setError]=useState('');
  useEffect(()=>{if(loading)return;const refresh=()=>setState({key,entries:read(key)});refresh();setError('');window.addEventListener('storage',refresh);window.addEventListener('freshpick:passport',refresh);return()=>{window.removeEventListener('storage',refresh);window.removeEventListener('freshpick:passport',refresh);};},[key,loading]);
  const ready=!loading&&state.key===key;
  function toggle(href:string,title:string){if(!ready||!passportHref(href))return;try{const current=read(key),next=current.some(e=>e.href===href)?current.filter(e=>e.href!==href):[{href,title:title.slice(0,150),date:new Date().toISOString()},...current].slice(0,200);localStorage.setItem(key,JSON.stringify(next));setState({key,entries:next});setError('');window.dispatchEvent(new Event('freshpick:passport'));}catch{setError('Unable to save on this device.');}}
+ function markTried(href:string,title:string){if(!ready||!passportHref(href))return false;try{const current=read(key);if(current.some(e=>e.href===href))return false;const next=[{href,title:title.slice(0,150),date:new Date().toISOString()},...current].slice(0,200);localStorage.setItem(key,JSON.stringify(next));setState({key,entries:next});setError('');window.dispatchEvent(new Event('freshpick:passport'));return true;}catch{setError('Unable to save on this device.');return false;}}
  function note(href:string,note:string){if(!ready)return;try{const next=read(key).map(e=>e.href===href?{...e,note:note.trim().slice(0,300)}:e);localStorage.setItem(key,JSON.stringify(next));setState({key,entries:next});setError('');window.dispatchEvent(new Event('freshpick:passport'));}catch{setError('Unable to save on this device.');}}
- return {ready,entries:ready?state.entries:[],toggle,note,error};
+ return {ready,entries:ready?state.entries:[],toggle,markTried,note,error};
 }
 export function TriedButton({href,title}:{href:string;title:string}){const p=usePassport(),tried=p.entries.some(e=>e.href===href);return <span><button className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-semibold" type="button" disabled={!p.ready} aria-pressed={tried} onClick={()=>p.toggle(href,title)}>{tried?'✓ Tried':'Mark as tried'}</button>{p.error&&<span role="alert" className="block text-sm">{p.error}</span>}</span>;}
 export function PassportList(){

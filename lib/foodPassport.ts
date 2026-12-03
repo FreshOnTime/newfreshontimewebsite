@@ -1,5 +1,6 @@
+import {isBreakfastStopHref} from './breakfastTrail';
 export type PassportEntry={href:string;title:string;date:string;note?:string};
-export const passportHref=(href:string)=>/^\/(?:makers\/[a-zA-Z0-9_-]+(?:\/items\/[a-zA-Z0-9_-]+)?|food-atlas\/[a-zA-Z0-9_-]+)$/.test(href);
+export const passportHref=(href:string)=>isBreakfastStopHref(href)||/^\/(?:makers\/[a-zA-Z0-9_-]+(?:\/items\/[a-zA-Z0-9_-]+)?|food-atlas\/[a-zA-Z0-9_-]+)$/.test(href);
 export const passportKind=(href:string)=>href.startsWith('/food-atlas/')?'Dish':href.includes('/items/')?'Product':'Business';
 export function readPassport(raw:string):PassportEntry[]{
  try{const values:unknown=JSON.parse(raw);if(!Array.isArray(values))return [];
