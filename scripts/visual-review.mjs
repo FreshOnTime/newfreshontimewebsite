@@ -69,6 +69,7 @@ async function checkJournalNavigation(page,width){
     await pressStickyControl(page, trigger, false);
     const menu=page.getByRole('menu').filter({has:page.getByRole('menuitem',{name:'Food guides & comparisons',exact:true})});
     await menu.waitFor();
+    assert(await trigger.evaluate(el=>['borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius'].every(property=>parseFloat(getComputedStyle(el)[property])===0)),'Journal navigation underline must have square corners when open');
     const bounds=await menu.boundingBox();
     assert(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+1&&bounds.y+bounds.height<=page.viewportSize().height+1,'Journal dropdown is clipped');
     assert.deepEqual(await unlocked(),before,'Opening Journal must not lock the document');

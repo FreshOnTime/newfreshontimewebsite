@@ -14,7 +14,9 @@
 .freshpick-market[data-fp-theme="tasting-room"] .heritage-header{background:var(--fp-paper);border-color:var(--fp-rule)}
 .freshpick-market[data-fp-theme="tasting-room"] .heritage-header nav a{font-size:.87rem;letter-spacing:-.01em}
 .freshpick-market[data-fp-theme="tasting-room"] .heritage-header nav a[aria-current=page]{color:var(--fp-green);border-color:var(--fp-green)}
-.freshpick-market[data-fp-theme="tasting-room"] .heritage-header :is(button,a)[aria-label]{border-radius:12px}
+/* Keep rounded icon controls separate from the desktop navigation underline. */
+.freshpick-market[data-fp-theme="tasting-room"] .heritage-header .fp-header-inner > a[aria-label],
+.freshpick-market[data-fp-theme="tasting-room"] .heritage-header .fp-header-inner > div :is(button,a)[aria-label]{border-radius:12px}
 .freshpick-market[data-fp-theme="tasting-room"] #header-search input{border-radius:var(--fp-r-control);background:var(--fp-surface)}
 .freshpick-market[data-fp-theme="tasting-room"] #heritage-mobile-menu{background:var(--fp-paper)}
 .freshpick-market[data-fp-theme="tasting-room"] .heritage-footer{background:var(--fp-footer);border-radius:24px 24px 0 0}
