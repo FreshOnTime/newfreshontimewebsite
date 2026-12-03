@@ -114,9 +114,25 @@ async function main(){
       const page=await context.newPage();
       try{
         for(const [name,path] of routes){
-          if((width===320||width===430)&&!['homepage','departments','department-bakery','department-coffee','department-produce','live','atlas','atlas-dish','experiences','traditions','guides','guide-detail','tradition-detail','event-detail','discovery','dining','food-products','directory','businesses','maker-profile','item','journal','field-note','join','login','signup','account-choice','not-found','contact'].includes(name))continue;
+          if((width===320||width===430)&&!['homepage','seasonal-hampers','departments','department-bakery','department-coffee','department-produce','live','atlas','atlas-dish','experiences','traditions','guides','guide-detail','tradition-detail','event-detail','discovery','dining','food-products','directory','businesses','maker-profile','item','journal','field-note','join','login','signup','account-choice','not-found','contact'].includes(name))continue;
           try{await ready(page,new URL(path,base).href,name==='not-found'?404:200);await capture(page,name+'-'+width);
             if(phone)await checkMobile(page,name+'-'+width);
+            if(name==='seasonal-hampers'){
+              const panel=page.locator('#compare-hampers');
+              assert(await panel.isVisible());
+              const form=panel.getByRole('form',{name:'Filter Christmas hampers'});
+              const geometry=await form.locator('input,button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height,font:parseFloat(getComputedStyle(n).fontSize),button:n.tagName==='BUTTON'};}));
+              assert(geometry.every(r=>r.left>=-1&&r.right<=width+1&&r.height>=43&&(r.button||r.font>=16)),'Hamper filter controls clipped or too small at '+width);
+              await form.getByLabel('Maximum budget (LKR)').fill('5000');
+              await form.getByLabel('Delivery area').fill('Colombo');
+              const needed=form.getByLabel('Needed by (Sri Lanka time)');
+              await needed.fill(await needed.getAttribute('min'));
+              await form.getByRole('button',{name:'Compare hampers'}).click();
+              await page.waitForURL(url=>url.pathname==='/seasonal/christmas-hampers'&&url.searchParams.get('budget')==='5000'&&url.searchParams.get('area')==='Colombo'&&url.searchParams.has('neededBy'));
+              assert(await panel.getByRole('status').getByText('No confirmed matches for your filters.').isVisible());
+              assert.equal(await panel.locator('[data-hamper-status="match"]').count(),0);
+              await capture(page,'hamper-filtered-'+width);
+            }
             if(name==='journal')await checkJournalNavigation(page,width);
             if (['discovery', 'directory', 'dining', 'food-products', 'gifting', 'department-bakery'].includes(name)) {
               assert.equal(await page.getByRole('heading', { name: 'Helpful food tools', exact: true }).count(), 0);
