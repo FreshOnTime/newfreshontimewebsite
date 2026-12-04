@@ -1,3 +1,4 @@
+import {businessStatusEmail} from '@/lib/services/lifecycleEmailTemplates';
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -70,7 +71,7 @@ async function handleRegister(request: NextRequest) {
     const productNotes = (body.productListCsv || body.productList || '').trim() || undefined;
 
     const result = await prisma.$transaction(async tx => {
-      const user = await tx.user.findUnique({ where: { id: auth.userId }, select: { id: true, role: true, secondaryRoles:true, supplierId: true, isBanned: true, firstName:true, lastName:true, email:true } });
+      const user = await tx.user.findUnique({ where: { id: auth.userId }, select: { id: true, role: true, secondaryRoles:true, supplierId: true, isBanned: true, firstName:true, lastName:true, email:true,isEmailVerified:true } });
       if (!user || user.isBanned) throw new RegistrationError('Sign in before applying as a supplier', 401);
 
       if (!isBusinessApplicant(user.role,user.secondaryRoles)) throw new RegistrationError('Use a regular member account to register a business',403);
@@ -122,6 +123,10 @@ async function handleRegister(request: NextRequest) {
       } });
       const link = await tx.user.updateMany({ where: { id: user.id, supplierId: null }, data: { supplierId: supplier.id, ...(user.role === 'customer' ? { role: 'supplier' as const } : {}) } });
       if (link.count !== 1) throw new RegistrationError('Your supplier account changed. Retry to load its current link.', 409);
+      if(user.email&&user.isEmailVerified){
+        const template=businessStatusEmail('submitted'),dedupeKey='business-submitted:'+supplier.id+':'+user.id;
+        await tx.emailOutbox.upsert({where:{dedupeKey},create:{recipient:user.email,...template,dedupeKey},update:{}});
+      }
       return { supplier, created: true, updated: false };
     }, { isolationLevel: 'Serializable' });
 

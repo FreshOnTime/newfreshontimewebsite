@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma';
 
 jest.mock('bcryptjs', () => ({ compare: jest.fn().mockResolvedValue(true), hash: jest.fn().mockResolvedValue('new-hash') }));
 jest.mock('@/lib/middleware/rateLimiter', () => ({ isRateLimited: () => false, makeKey: () => 'reset' }));
-jest.mock('@/lib/prisma', () => ({ __esModule: true, default: { $transaction: jest.fn(), emailToken: { findMany: jest.fn(), deleteMany: jest.fn() }, user: { findUnique: jest.fn(), update: jest.fn() }, refreshToken: { deleteMany: jest.fn() } } }));
+jest.mock('@/lib/prisma', () => ({ __esModule: true, default: { $transaction: jest.fn(), emailToken: { findMany: jest.fn(), deleteMany: jest.fn() }, user: { findUnique: jest.fn(), update: jest.fn() }, refreshToken: { deleteMany: jest.fn() }, emailOutbox:{upsert:jest.fn()} } }));
 const request = (password: unknown) => ({ json: async () => ({ token: 'valid-reset-token', password }), headers: new Headers() }) as NextRequest;
 beforeEach(() => {
   jest.clearAllMocks();
@@ -30,3 +30,5 @@ it('cannot reuse a consumed or expired token in a concurrent reset', async () =>
   expect(prisma.user.update).not.toHaveBeenCalled();
   expect(prisma.refreshToken.deleteMany).not.toHaveBeenCalled();
 });
+
+it('queues a password change security notification only after a successful verified-account reset',async()=>{(prisma.user.findUnique as jest.Mock).mockResolvedValue({id:'customer',email:'test@example.invalid',isEmailVerified:true});expect((await POST(request('StrongPassword1'))).status).toBe(200);expect(prisma.emailOutbox.upsert).toHaveBeenCalledWith(expect.objectContaining({where:{dedupeKey:'password-changed:reset-id'},create:expect.objectContaining({recipient:'test@example.invalid',subject:'Your FreshPick password has changed'})}));});

@@ -1,3 +1,6 @@
+import {absoluteUrl} from '@/lib/config/site';
+import {unsubscribeToken} from '@/lib/newsletterTokens';
+import {newsletterWelcomeEmail} from '@/lib/services/lifecycleEmailTemplates';
 import {NextResponse} from 'next/server';
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
@@ -12,9 +15,13 @@ export async function POST(request:Request){
    if(!row||row.expiresAt<=new Date())return false;
    const consumed=await tx.newsletterConfirmation.deleteMany({where:{tokenHash,expiresAt:{gt:new Date()}}});if(!consumed.count)return false;
    const existing=await tx.subscriber.findUnique({where:{email:row.email}});
+   // A second pending request may have been issued before the first confirmation.
+   if(existing?.isActive&&existing.newsletterConfirmedAt)return true;
    const now=new Date();
-   if(existing)await tx.subscriber.update({where:{id:existing.id},data:{isActive:true,newsletterConfirmedAt:now,subscribedAt:now,unsubscribedAt:null,source:row.source,...(!existing.isActive?{unsubscribeVersion:{increment:1}}:{})}});
-   else await tx.subscriber.create({data:{email:row.email,source:row.source,newsletterConfirmedAt:now}});
+   const subscriber=existing?await tx.subscriber.update({where:{id:existing.id},data:{isActive:true,newsletterConfirmedAt:now,subscribedAt:now,unsubscribedAt:null,source:row.source,...(!existing.isActive?{unsubscribeVersion:{increment:1}}:{})}}):await tx.subscriber.create({data:{email:row.email,source:row.source,newsletterConfirmedAt:now}});
+   const link=absoluteUrl('/newsletter/unsubscribe?token='+encodeURIComponent(unsubscribeToken(subscriber.id,subscriber.unsubscribeVersion)));
+   const template=newsletterWelcomeEmail(link,true),dedupeKey='newsletter-confirmed-welcome:'+subscriber.id+':'+subscriber.unsubscribeVersion;
+   await tx.emailOutbox.upsert({where:{dedupeKey},create:{recipient:subscriber.email,...template,dedupeKey},update:{}});
    return true;
   },{isolationLevel:'Serializable'});
   return confirmed?reply({ok:true,message:'You are subscribed to The Good Food Edit.'}):reply({error:'This confirmation link expired or was already used.'},410);

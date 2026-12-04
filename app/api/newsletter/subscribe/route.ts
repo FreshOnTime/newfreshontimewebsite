@@ -5,7 +5,7 @@ import prisma from '@/lib/prisma';
 import {absoluteUrl} from '@/lib/config/site';
 import {isRateLimited,makeKey} from '@/lib/middleware/rateLimiter';
 import {newsletterSenderConfigured,sendNewsletterEmail} from '@/lib/newsletterSender';
-import {escapeHtml} from '@/lib/newsletterEditorial';
+import {newsletterConfirmationEmail} from '@/lib/services/lifecycleEmailTemplates';
 const schema=z.object({email:z.string().trim().toLowerCase().max(254).email(),source:z.enum(['homepage','footer','popup']),consent:z.literal(true)}).strict();
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'no-store'}});
 export async function POST(request:Request){
@@ -23,7 +23,7 @@ export async function POST(request:Request){
   await prisma.newsletterConfirmation.deleteMany({where:{expiresAt:{lt:new Date()}}});
   await prisma.newsletterConfirmation.upsert({where:{email},create:{email,tokenHash,source,expiresAt},update:{tokenHash,source,expiresAt,createdAt:new Date()}});
   const url=absoluteUrl('/newsletter/confirm?token='+encodeURIComponent(token));
-  await sendNewsletterEmail({to:email,subject:'Confirm your FreshPick newsletter subscription',html:'<h1>The Good Food Edit</h1><p>Confirm your weekly FreshPick newsletter subscription. If you did not request this, ignore this message.</p><p><a href="'+escapeHtml(url)+'">Confirm subscription</a></p>',text:'Confirm your newsletter subscription: '+url,key:'newsletter-confirm:'+tokenHash});
+  await sendNewsletterEmail({to:email,...newsletterConfirmationEmail(url),key:'newsletter-confirm:'+tokenHash});
   return reply({ok:true,message});
  }catch{return reply({error:'Unable to request confirmation. Please try again later.'},503);}
 }

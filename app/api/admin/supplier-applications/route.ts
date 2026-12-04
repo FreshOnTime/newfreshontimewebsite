@@ -1,3 +1,4 @@
+import {businessStatusEmail} from '@/lib/services/lifecycleEmailTemplates';
 import { randomUUID } from 'crypto';
 import { adminDataError } from '@/lib/adminApiErrors';
 import { NextResponse } from 'next/server';
@@ -81,8 +82,13 @@ export const PATCH = requireAdminSimple(async request => {
       if (current.applicationStatus !== status) {
         const accounts = await tx.user.findMany({
           where: { supplierId: id, isBanned: false },
-          select: { id: true },
+          select: { id: true,email:true,isEmailVerified:true },
         });
+        for(const account of accounts){
+          if(!account.email||!account.isEmailVerified)continue;
+          const template=businessStatusEmail(status),dedupeKey='business-review:'+id+':'+(version+1)+':'+account.id;
+          await tx.emailOutbox.upsert({where:{dedupeKey},create:{recipient:account.email,...template,dedupeKey},update:{}});
+        }
         if (accounts.length) {
           const approved = status === 'approved';
           await tx.notification.createMany({
