@@ -11,7 +11,7 @@ jest.mock('@/lib/prisma', () => ({
     $transaction: jest.fn(),
     user: { findUnique: jest.fn(), updateMany: jest.fn(), findMany: jest.fn() },
     supplier: { findMany:jest.fn(),findUnique: jest.fn(), findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
-    notification: { createMany: jest.fn() },
+    notification: { createMany: jest.fn() }, emailOutbox:{upsert:jest.fn()},
   },
 }));
 
@@ -172,3 +172,5 @@ it('returns a conflict rather than rewriting an application that was reviewed du
 });
 
 it('rejects an equivalent legacy number on a different business',async()=>{(prisma.supplier.findMany as jest.Mock).mockResolvedValue([{id:'other',phone:'077 123 4567'}]);expect((await POST(request({...body,phone:'+94771234567'}))).status).toBe(409);expect(prisma.supplier.create).not.toHaveBeenCalled();});
+
+it('queues a receipt for the verified account rather than the submitted business contact',async()=>{(prisma.user.findUnique as jest.Mock).mockResolvedValue({id:'customer',role:'customer',supplierId:null,isBanned:false,email:'verified@example.invalid',isEmailVerified:true});expect((await POST(request())).status).toBe(201);expect(prisma.emailOutbox.upsert).toHaveBeenCalledWith(expect.objectContaining({where:{dedupeKey:'business-submitted:new-supplier:customer'},create:expect.objectContaining({recipient:'verified@example.invalid'})}));});

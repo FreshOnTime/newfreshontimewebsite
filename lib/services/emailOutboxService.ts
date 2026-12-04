@@ -7,11 +7,14 @@ import sendgrid from '@sendgrid/mail';
 /** At-least-once delivery: a provider success followed by a DB failure can resend. */
 export async function processEmailOutbox(limit = 2, onlyId?:string) {
   const from=process.env.SENDGRID_FROM_EMAIL,apiKey=process.env.SENDGRID_API_KEY;
-  if ((!apiKey || !from) && !newsletterSenderConfigured()) throw new Error('Email provider is not configured');
+  const newsletterReady=newsletterSenderConfigured();
+  if ((!apiKey || !from) && !newsletterReady) throw new Error('Email provider is not configured');
   if(apiKey&&from){sendgrid.setApiKey(apiKey);sendgrid.setTimeout(8000);}
   const now = new Date();
   const eligibility = { OR: [{ status: 'pending', nextAttemptAt: { lte: now } }, { status: 'processing', leaseUntil: { lt: now } }], attempts: { lt: 6 } };
-  const rows = await prisma.emailOutbox.findMany({ where: {...eligibility,...(onlyId?{id:onlyId}:{})}, orderBy: { createdAt: 'asc' }, take: Math.min(Math.max(limit,1),2) });
+  // Missing provider credentials must not consume another provider's retry budget.
+  const providerFilter=apiKey&&from?(newsletterReady?{}:{AND:[{OR:[{dedupeKey:null},{NOT:{dedupeKey:{startsWith:'newsletter-confirmed-welcome:'}}}]}]}):{dedupeKey:{startsWith:'newsletter-confirmed-welcome:'}};
+  const rows = await prisma.emailOutbox.findMany({ where: {...eligibility,...providerFilter,...(onlyId?{id:onlyId}:{})}, orderBy: { createdAt: 'asc' }, take: Math.min(Math.max(limit,1),2) });
   let sent = 0, failed = 0;
   const deadline = Date.now()+20_000;
   for (const row of rows) {
