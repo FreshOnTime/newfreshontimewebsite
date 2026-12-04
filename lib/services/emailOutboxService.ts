@@ -1,11 +1,14 @@
+import {newsletterSenderConfigured,sendNewsletterEmail} from '@/lib/newsletterSender';
+import {absoluteUrl} from '@/lib/config/site';
+import {unsubscribeToken} from '@/lib/newsletterTokens';
 import { randomUUID } from 'crypto';
 import prisma from '@/lib/prisma';
 import sendgrid from '@sendgrid/mail';
 /** At-least-once delivery: a provider success followed by a DB failure can resend. */
 export async function processEmailOutbox(limit = 2, onlyId?:string) {
-  if (!process.env.SENDGRID_API_KEY || !process.env.SENDGRID_FROM_EMAIL) throw new Error('Email provider is not configured');
-  sendgrid.setApiKey(process.env.SENDGRID_API_KEY);
-  sendgrid.setTimeout(8000);
+  const from=process.env.SENDGRID_FROM_EMAIL,apiKey=process.env.SENDGRID_API_KEY;
+  if ((!apiKey || !from) && !newsletterSenderConfigured()) throw new Error('Email provider is not configured');
+  if(apiKey&&from){sendgrid.setApiKey(apiKey);sendgrid.setTimeout(8000);}
   const now = new Date();
   const eligibility = { OR: [{ status: 'pending', nextAttemptAt: { lte: now } }, { status: 'processing', leaseUntil: { lt: now } }], attempts: { lt: 6 } };
   const rows = await prisma.emailOutbox.findMany({ where: {...eligibility,...(onlyId?{id:onlyId}:{})}, orderBy: { createdAt: 'asc' }, take: Math.min(Math.max(limit,1),2) });
@@ -20,10 +23,11 @@ export async function processEmailOutbox(limit = 2, onlyId?:string) {
       if (['Reset your password','Verify your account'].includes(row.subject) && Date.now()-new Date(row.createdAt).getTime() >= (row.subject==='Reset your password'?3600_000:24*3600_000)) {
         await prisma.emailOutbox.updateMany({where:{id:row.id,claimToken,status:'processing'},data:{status:'failed',claimToken:null,leaseUntil:null,lastError:'Authentication link expired before delivery.',html:'',text:null}});failed++;continue;
       }
-      if (row.dedupeKey?.startsWith('newsletter-welcome:')) {
-        const [,id,version] = row.dedupeKey.split(':');
+      const confirmedWelcome=row.dedupeKey?.startsWith('newsletter-confirmed-welcome:');
+      if (confirmedWelcome || row.dedupeKey?.startsWith('newsletter-welcome:')) {
+        const [,id,version] = row.dedupeKey!.split(':');
         const subscriber = await prisma.subscriber.findUnique({ where: { id } });
-        if (!subscriber?.isActive || subscriber.unsubscribeVersion !== Number(version)) {
+        if (!subscriber?.isActive || subscriber.unsubscribeVersion !== Number(version) || (confirmedWelcome&&(!subscriber.newsletterConfirmedAt||subscriber.email!==row.recipient)) || (!confirmedWelcome&&Boolean(subscriber.newsletterConfirmedAt))) {
           await prisma.emailOutbox.updateMany({where:{id:row.id,claimToken,status:'processing'},data:{status:'sent',sentAt:new Date(),claimToken:null,leaseUntil:null,html:'',text:null}});
           continue;
         }
@@ -35,7 +39,17 @@ export async function processEmailOutbox(limit = 2, onlyId?:string) {
           await prisma.emailOutbox.updateMany({where:{id:row.id,claimToken,status:'processing'},data:{status:'sent',sentAt:new Date(),claimToken:null,leaseUntil:null,html:'',text:null}});continue;
         }
       }
-      await sendgrid.send({ to: row.recipient, from: process.env.SENDGRID_FROM_EMAIL, subject: row.subject, html: row.html, ...(row.text ? { text: row.text } : {}) });
+      if(confirmedWelcome){
+        if(Date.now()-new Date(row.createdAt).getTime()>=23*3600_000){
+          await prisma.emailOutbox.updateMany({where:{id:row.id,claimToken,status:'processing'},data:{status:'failed',claimToken:null,leaseUntil:null,lastError:'Welcome delivery window expired; reconcile provider activity.',html:'',text:null}});failed++;continue;
+        }
+        const [,id,version]=row.dedupeKey!.split(':');
+        const oneClick=absoluteUrl('/api/newsletter/one-click?token='+encodeURIComponent(unsubscribeToken(id,Number(version))));
+        await sendNewsletterEmail({to:row.recipient,subject:row.subject,html:row.html,text:row.text||'',key:row.dedupeKey!,headers:{'List-Unsubscribe':'<'+oneClick+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}});
+      }else{
+        if(!apiKey||!from)throw new Error('Authentication provider is not configured');
+        await sendgrid.send({to:row.recipient,from,subject:row.subject,html:row.html,...(row.text?{text:row.text}:{})});
+      }
       await prisma.emailOutbox.updateMany({ where: { id: row.id, claimToken, status: 'processing' }, data: { status: 'sent', sentAt: new Date(), leaseUntil: null, claimToken: null, lastError: null, html: '', text: null } });
       sent++;
     } catch {

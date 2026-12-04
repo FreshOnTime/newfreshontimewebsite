@@ -1,3 +1,4 @@
+import {passwordChangedEmail} from '@/lib/services/lifecycleEmailTemplates';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
@@ -52,6 +53,10 @@ export const POST = async (request: NextRequest) => {
       if (consumed.count !== 1) return false;
       await tx.user.update({ where: { id: user.id }, data: { passwordHash } });
       await tx.refreshToken.deleteMany({ where: { userId: user.id } });
+      if(user.email&&user.isEmailVerified){
+        const template=passwordChangedEmail(),dedupeKey='password-changed:'+matched.id;
+        await tx.emailOutbox.upsert({where:{dedupeKey},create:{recipient:user.email,...template,dedupeKey},update:{}});
+      }
       return true;
     });
     if (!reset) return NextResponse.json({ error: 'Invalid or expired token' }, { status: 400 });

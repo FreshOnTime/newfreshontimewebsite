@@ -1,0 +1,9 @@
+import {POST} from '@/app/api/newsletter/confirm/route';
+const mockTx={newsletterConfirmation:{findUnique:jest.fn(),deleteMany:jest.fn()},subscriber:{findUnique:jest.fn(),create:jest.fn(),update:jest.fn()},emailOutbox:{upsert:jest.fn()}};
+jest.mock('@/lib/prisma',()=>({__esModule:true,default:{$transaction:jest.fn(async(fn:(tx:unknown)=>unknown)=>fn(mockTx))}}));
+jest.mock('@/lib/newsletterTokens',()=>({unsubscribeToken:()=> 'signed-test-token'}));
+const request=()=>new Request('http://localhost/api/newsletter/confirm',{method:'POST',body:JSON.stringify({token:'a'.repeat(43)})});
+beforeEach(()=>{jest.clearAllMocks();mockTx.newsletterConfirmation.findUnique.mockResolvedValue({email:'test@example.invalid',source:'footer',expiresAt:new Date(Date.now()+60000)});mockTx.newsletterConfirmation.deleteMany.mockResolvedValue({count:1});mockTx.subscriber.findUnique.mockResolvedValue(null);mockTx.subscriber.create.mockResolvedValue({id:'subscriber',email:'test@example.invalid',unsubscribeVersion:0});mockTx.emailOutbox.upsert.mockResolvedValue({});});
+it('queues confirmed welcome within the confirmation transaction with stable key',async()=>{expect((await POST(request())).status).toBe(200);expect(mockTx.emailOutbox.upsert).toHaveBeenCalledWith(expect.objectContaining({where:{dedupeKey:'newsletter-confirmed-welcome:subscriber:0'},create:expect.objectContaining({recipient:'test@example.invalid',html:expect.stringContaining('signed-test-token')}),update:{}}));});
+it('never queues a duplicate or unconsumed confirmation',async()=>{mockTx.newsletterConfirmation.deleteMany.mockResolvedValue({count:0});expect((await POST(request())).status).toBe(410);expect(mockTx.emailOutbox.upsert).not.toHaveBeenCalled();});
+it('never queues an expired confirmation',async()=>{mockTx.newsletterConfirmation.findUnique.mockResolvedValue({expiresAt:new Date(0)});expect((await POST(request())).status).toBe(410);expect(mockTx.emailOutbox.upsert).not.toHaveBeenCalled();});
