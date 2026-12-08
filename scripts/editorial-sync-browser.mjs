@@ -31,4 +31,27 @@ try{
  assert(await page.locator('main [data-editorial-entry="hoppers-and-string-hoppers"]').isVisible(),'Hoppers tradition must be discoverable');
  await page.goto(new URL('/guides?q=hoppers',base).href);
  assert(await page.locator('main [data-editorial-entry="hoppers-vs-string-hoppers"]').isVisible(),'Hoppers comparison must be discoverable');
+ await page.goto(new URL('/guides/hoppers-vs-string-hoppers',base).href);
+ await page.getByRole('button',{name:'Create share image',exact:true}).click();
+ const png=page.getByRole('link',{name:'Download PNG',exact:true});await png.waitFor();
+ const bytes=await page.evaluate(async()=>{const a=document.querySelector('a[download="freshpick-discovery.png"]');const r=await fetch(a.href);return {type:r.headers.get('content-type'),size:(await r.blob()).size};});
+ assert.equal(bytes.type,'image/png');assert(bytes.size>1000,'Empty share image');
+ const download=page.waitForEvent('download');await png.click();assert.equal((await download).suggestedFilename(),'freshpick-discovery.png');
+ await page.goto(new URL('/stories',base).href);
+ for(const file of ['food-price-comparison.csv','hamper-buying-checklist.csv','food-business-setup-checklist.txt']){
+  const href='/resources/'+file;assert(await page.locator('a[download][href="'+href+'"]').isVisible());
+  const response=await page.request.get(new URL(href,base).href);assert.equal(response.status(),200);assert((await response.body()).length>50);
+ }
+ await page.goto(new URL('/ask-freshpick',base).href);
+ await page.locator('input[name=q]').fill('hoppers');
+ await page.locator('select[name=scope]').selectOption('guides');
+ await page.getByRole('button',{name:'Find food',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/guides'&&url.searchParams.get('q')==='hoppers');
+ assert(await page.locator('main [data-editorial-entry="hoppers-vs-string-hoppers"]').isVisible());
+ await page.goto(new URL('/makers',base).href);
+ const search=page.locator('main form[role=search]');await search.locator('input[name=q]').fill('Visual review fixture');
+ await search.getByRole('button',{name:'Search',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/makers'&&url.searchParams.get('q')==='Visual review fixture');
+ await page.locator('#discovery-results[data-query="Visual review fixture"]').waitFor();
+ assert(await page.getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).isVisible(),'Search must return matching fixture business');
 }finally{await browser.close();await db.$disconnect();}
