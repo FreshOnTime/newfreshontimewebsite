@@ -5,5 +5,5 @@ const retired=['/products','/categories','/collections','/search','/food-tools',
 const matches=(path:string,prefix:string)=>path===prefix.replace(/\/$/,'')||path.startsWith(prefix.endsWith('/')?prefix:prefix+'/');
 export function isPublicSitemapPath(path:string){
  if(!path.startsWith('/')||path.startsWith('//')||/[?#\\]/.test(path)||path.includes('//')||(path!=='/'&&path.endsWith('/')))return false;
- try{const decoded=decodeURIComponent(path);if(/[?#\\]/.test(decoded)||decoded.includes('//')||decoded.split('/').some(s=>s==='.'||s==='..'))return false;return ![...privateCrawlPaths,...retired].some(prefix=>matches(decoded,prefix));}catch{return false;}
+ try{const decoded=decodeURIComponent(path);if(/[?#\\]/.test(decoded)||decoded.includes('//')||decoded.split('/').some(s=>s==='.'||s==='..'))return false;return decoded!=='/food-map'&&![...privateCrawlPaths,...retired].some(prefix=>matches(decoded,prefix));}catch{return false;}
 }

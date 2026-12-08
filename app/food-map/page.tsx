@@ -1,26 +1,9 @@
-import Link from 'next/link';
-import {directoryMetadata} from '@/lib/seo';
-import {listLiveVendors} from '@/lib/liveVendorService';
-import {directoryProspectWhere} from '@/lib/discovery';
-import {publicMakerWhere} from '@/lib/makers';
-import prisma from '@/lib/prisma';
-import {validPublicCoordinates} from '@/lib/publicMapLocation';
-import {businessTypeLabel} from '@/lib/businessTypes';
-import {liveLabels} from '@/lib/liveVendor';
-import FoodMap,{type FoodMapPin} from '@/components/discovery/FoodMap';
+import {permanentRedirect} from 'next/navigation';
+import {nationwideArea} from '@/lib/foodDepartments';
 export const dynamic='force-dynamic';
-export async function generateMetadata({searchParams}:{searchParams:Promise<{area?:string}>}){return directoryMetadata('/food-map','Sri Lanka Food Map','Find food businesses by town and see business-reported live vendor locations.',await searchParams);}
+// Retire the incomplete general map without breaking existing bookmarks.
+// The distinct editorial breakfast trail remains available at its own URL.
 export default async function Page({searchParams}:{searchParams:Promise<{area?:string}>}){
- const p=await searchParams,area=typeof p.area==='string'?p.area.trim().slice(0,100):'';
- const [live,makers,places,publishedPins]=await Promise.all([
- listLiveVendors().catch(()=>null),
- prisma.supplier.findMany({where:{...publicMakerWhere,...(area?{makerTown:{contains:area,mode:'insensitive' as const}}:{})},select:{id:true,name:true,makerHandle:true,makerTown:true},orderBy:[{name:'asc'},{id:'asc'}],take:50}).catch(()=>null),
- prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,...(area?{area:{contains:area,mode:'insensitive' as const}}:{})},select:{id:true,name:true,area:true},orderBy:[{name:'asc'},{id:'asc'}],take:50}).catch(()=>null),
- prisma.supplier.findMany({where:{...publicMakerWhere,publicMapLatitude:{not:null},publicMapLongitude:{not:null},...(area?{makerTown:{contains:area,mode:'insensitive' as const}}:{})},select:{id:true,name:true,makerHandle:true,makerTown:true,businessType:true,publicMapLatitude:true,publicMapLongitude:true},orderBy:[{name:'asc'},{id:'asc'}],take:100}).catch(()=>null)
- ]);
- const livePins:FoodMapPin[]=(live||[]).flatMap(v=>typeof v.latitude==='number'&&typeof v.longitude==='number'&&Number.isFinite(v.latitude)&&Number.isFinite(v.longitude)&&Math.abs(v.latitude)<=90&&Math.abs(v.longitude)<=180&&(!area||v.area.toLowerCase().includes(area.toLowerCase()))?[{id:'live:'+v.handle,name:v.name,handle:v.handle,area:v.area,location:v.location,lat:v.latitude,lon:v.longitude,until:v.servingUntil,category:liveLabels[v.kind]}]:[]);
- const businessPins:FoodMapPin[]=(publishedPins||[]).flatMap(m=>m.makerHandle&&m.publicMapLatitude!==null&&m.publicMapLongitude!==null&&validPublicCoordinates(m.publicMapLatitude,m.publicMapLongitude)?[{id:'business:'+m.id,name:m.name,handle:m.makerHandle,area:m.makerTown||'Sri Lanka',location:'Public business location',lat:m.publicMapLatitude,lon:m.publicMapLongitude,category:businessTypeLabel(m.businessType)}]:[]);
- const pins=[...livePins,...businessPins];
- const rows=[...(makers||[]).map(m=>({key:'m'+m.id,name:m.name,area:m.makerTown,href:'/makers/'+m.makerHandle,type:'Owner-managed'})),...(places||[]).map(m=>({key:'p'+m.id,name:m.name,area:m.area,href:'/places/'+encodeURIComponent(m.id),type:'Independent listing'}))];
- return <div className="fp26-shell py-8 space-y-8"><header className="rounded-3xl bg-[#191c19] p-6 text-[#f5f8f0] sm:p-10"><p className="text-[#a9db76] text-sm font-semibold">FreshPick discovery</p><h1 className="mt-3 font-heading text-4xl sm:text-6xl">Food map</h1><p className="mt-4 text-[#c7d3c2]">Explore owner-published business locations and reported live stops. Other listings use name and area searches only.</p><Link href="/food-map/colombo-breakfast-trail" className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#c6ee76] underline">Try the Colombo Breakfast Trail · 3 stops</Link></header><form className="flex flex-wrap items-end gap-3" action="/food-map"><label className="flex-1 min-w-[160px]">Town or area<input name="area" defaultValue={area} maxLength={100} className="mt-2 block w-full rounded-xl border border-border bg-background p-3" placeholder="Colombo, Kandy…"/></label><button className="fp26-action" type="submit">Find food</button></form><section><h2 className="mb-4 text-2xl font-semibold">Public food map</h2>{live===null&&<p role="alert">Live stops temporarily unavailable.</p>}{publishedPins===null&&<p role="alert">Public business pins temporarily unavailable.</p>}<FoodMap pins={pins}/><Link href="/live" className="fp26-textlink mt-3">See refreshing Live directory</Link></section><section><h2 className="text-2xl font-semibold">Browse food businesses</h2><p className="mt-2 text-sm text-muted-foreground">External map search links below are name and area searches, not verified pins. Up to 50 results per listing type.</p>{(makers===null||places===null)&&<p role="alert">Some directory results are temporarily unavailable.</p>}<div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map(m=><article key={m.key} className="rounded-xl border border-border p-4"><h3 className="font-semibold"><Link href={m.href} className="hover:underline">{m.name}</Link></h3><p className="text-sm text-muted-foreground">{m.type} · {m.area||'Sri Lanka'}</p><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m.name+' '+(m.area||'')+' Sri Lanka')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline text-sm">Search on map</a></article>)}</div>{!rows.length&&makers!==null&&places!==null&&<p>No matching food businesses.</p>}<Link className="mt-4 inline-block underline" href={'/discover'+(area?'?area='+encodeURIComponent(area):'')}>See more discovery results</Link></section></div>;
+ const area=nationwideArea((await searchParams).area);
+ permanentRedirect('/discover'+(area?'?area='+encodeURIComponent(area):''));
 }

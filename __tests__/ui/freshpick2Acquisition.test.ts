@@ -24,5 +24,5 @@ it('keeps the business application private and preserves secure draft submission
 });
 it('offers mobile entry points for discovery, nearby food, picks and business setup',()=>{
  const nav=read('components/layout/Navbar.tsx');
- for(const label of ['Discover food','Nearby food','My picks','List your business']) expect(nav).toContain(label);
+ for(const label of ['Discover food','Find food','My picks','List your business']) expect(nav).toContain(label);
 });

@@ -10,7 +10,8 @@ it('opens discovery and maker publishing from the homepage', () => {
   expect(html).toContain('<QuickDiscoveryLinks/>');
   expect(html).toContain('<StartHere/>');
   const journeys=readFileSync('components/discovery/StartHere.tsx','utf8');
-  for(const href of ['/food-map','/food-feed','/food-passport','/ask-freshpick','/drops','/live','/food-atlas','/guides','/stories','/newsletter'])expect(journeys).toContain(href);
+  for(const href of ['/discover','/food-feed','/food-passport','/ask-freshpick','/drops','/live','/food-atlas','/guides','/stories','/newsletter'])expect(journeys).toContain(href);
+  expect(journeys).not.toContain("'/food-map'");
   expect(MARKET_NAVIGATION.map(link => link.href)).toEqual(['/discover','/eat-drink','/food-feed','/makers','/stories']);
 });
 

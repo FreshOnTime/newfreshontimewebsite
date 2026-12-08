@@ -4,7 +4,7 @@ export const contentKinds=['dish','tradition','event','guide'] as const;
 export type ContentKind=typeof contentKinds[number];
 export const publishedContentWhere={published:true,publishedAt:{not:null}} as const;
 export const publicContentSelect={slug:true,kind:true,title:true,category:true,summary:true,body:true,aliases:true,variations:true,relatedDishes:true,searchTerm:true,sourceUrl:true,sourceName:true,location:true,startsAt:true,endsAt:true,publishedAt:true,updatedAt:true} as const;
-export const readPublishedContent=async(kind:ContentKind)=>prisma.discoveryContent.findMany({where:{...publishedContentWhere,kind},select:publicContentSelect,orderBy:[{publishedAt:'desc'},{slug:'asc'}],take:500});
+export const readPublishedContent=async(kind:ContentKind)=>prisma.discoveryContent.findMany({where:{...publishedContentWhere,kind},select:publicContentSelect,orderBy:[{publishedAt:'desc'},{slug:'asc'}]});
 export const getPublishedDishes=async():Promise<AtlasDish[]>=>{
  const rows=await readPublishedContent('dish');
  return rows.map(r=>({slug:r.slug,name:r.title,aliases:r.aliases,category:r.category,intro:r.summary,detail:r.body,try:r.variations,search:r.searchTerm||r.title,source:r.sourceUrl,sourceName:r.sourceName,publishedAt:r.publishedAt,updatedAt:r.updatedAt}));

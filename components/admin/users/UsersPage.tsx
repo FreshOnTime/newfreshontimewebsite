@@ -24,6 +24,9 @@ import { toast } from 'sonner';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 import { useAdminQueue } from '@/components/admin/useAdminQueue';
 import { QueueFeedback, QueuePager } from '@/components/admin/QueueFeedback';
+import { AdminMessageSender } from '@/components/admin/AdminMessageSender';
+import SupportEmailComposer from '@/components/admin/SupportEmailComposer';
+import {Dialog,DialogContent,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 import { UserDialog } from '@/components/admin/users/UserDialog';
 import { WorkspaceHero } from '@/components/workspace/WorkspaceContent';
 
@@ -53,6 +56,8 @@ export function UsersPage() {
   const [page, setPage] = useState(1);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [readOnlyOpen, setReadOnlyOpen] = useState(false);
+  const [messageUser,setMessageUser]=useState<IUser|null>(null);
+  const [emailUser,setEmailUser]=useState<IUser|null>(null);
   const [editing, setEditing] = useState<IUser | null>(null);
   const params = new URLSearchParams({
     page: String(page), limit: '20',
@@ -192,6 +197,8 @@ export function UsersPage() {
                               <Edit className="mr-2 h-4 w-4" />
                               Edit
                             </DropdownMenuItem>
+                            <DropdownMenuItem disabled={user.isBanned} onClick={()=>setMessageUser(user)}>Send in-app message</DropdownMenuItem>
+                            <DropdownMenuItem disabled={user.isBanned||!user.isEmailVerified||!user.email} onClick={()=>setEmailUser(user)}>Send support email</DropdownMenuItem>
                             <DropdownMenuItem className="text-red-600" onClick={() => deleteUser(user)}>
                               <Trash2 className="mr-2 h-4 w-4" />
                               Delete
@@ -233,6 +240,8 @@ export function UsersPage() {
         </CardContent>
       </Card>
 
+      {messageUser&&<AdminMessageSender open onOpenChange={open=>{if(!open)setMessageUser(null)}} recipientId={messageUser._id} recipientName={[messageUser.firstName,messageUser.lastName].filter(Boolean).join(' ')}/>}
+      {emailUser&&<Dialog open onOpenChange={open=>{if(!open)setEmailUser(null)}}><DialogContent className="max-h-[90vh] overflow-auto"><DialogHeader><DialogTitle>Support email</DialogTitle></DialogHeader><SupportEmailComposer recipientId={emailUser._id} recipientEmail={emailUser.email||''}/></DialogContent></Dialog>}
       <UserDialog
         open={isDialogOpen}
         onOpenChange={(open) => {

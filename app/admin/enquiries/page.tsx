@@ -1,5 +1,6 @@
 'use client';
 
+import SupportEmailComposer from '@/components/admin/SupportEmailComposer';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Inbox, RefreshCw } from 'lucide-react';
 import { authenticatedApiFetch as apiFetch } from '@/lib/api/authenticated-fetch';
@@ -41,6 +42,7 @@ function EnquiryCard({ enquiry, onSaved }: { enquiry: Enquiry; onSaved: () => vo
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <Button type="submit" disabled={!changed || saving} className="min-h-11">{saving ? 'Saving…' : 'Save enquiry'}</Button>
       </fieldset></form>
+      <details className="mt-5 border-t pt-4"><summary className="cursor-pointer font-semibold">Reply by email</summary><SupportEmailComposer enquiryId={enquiry.id} recipientEmail={enquiry.email} initialSubject={'Re: '+(enquiry.subject||'FreshPick enquiry '+enquiryReference(enquiry.id))}/></details>
     </CardContent>
   </Card>;
 }
