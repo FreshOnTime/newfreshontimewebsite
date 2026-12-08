@@ -13,6 +13,7 @@ export async function POST(request:NextRequest){
  const ip=request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||'unknown';
  if(isRateLimited(makeKey('newsletter-confirm-ip',ip),8,600000))return reply({error:'Try again later.'},429);
  const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return reply({error:'Enter a valid email and consent to the weekly newsletter.'},400);
+ if(!newsletterSenderConfigured())return reply({error:'Newsletter signup is temporarily unavailable.'},503);
  const {email,source}=parsed.data;
  if(isRateLimited(makeKey('newsletter-confirm-email',createHash('sha256').update(email).digest('hex')),2,3600000))return reply({error:'Try again later.'},429);
  try{
@@ -24,7 +25,6 @@ export async function POST(request:NextRequest){
    if(owner?.isEmailVerified&&!owner.isBanned&&owner.email?.trim().toLowerCase()===email)return reply({ok:true,message:'You are already subscribed to the FreshPick newsletter.',alreadySubscribed:true});
    return reply({ok:true,message});
   }
-  if(!newsletterSenderConfigured())return reply({error:'Newsletter signup is temporarily unavailable.'},503);
   const token=randomBytes(32).toString('base64url'),tokenHash=createHash('sha256').update(token).digest('hex'),expiresAt=new Date(Date.now()+86400000);
   await prisma.newsletterConfirmation.deleteMany({where:{expiresAt:{lt:new Date()}}});
   await prisma.newsletterConfirmation.upsert({where:{email},create:{email,tokenHash,source,expiresAt},update:{tokenHash,source,expiresAt,createdAt:new Date()}});
