@@ -10,6 +10,7 @@ import SpecialtyPicker from './SpecialtyPicker';
 import ArticleEditor from './ArticleEditor';
 import MediaField from './MediaField';
 import ProductCSV from './ProductCSV';
+import MenuTextImport from './MenuTextImport';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
 import {resolveMakerContacts} from '@/lib/makerContacts';
@@ -339,6 +340,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
             {venue ? 'Add menu item or gift' : 'Add product or gift'}
           </button>
         </div>
+        <MenuTextImport disabled={busy} reload={()=>setLoadVersion(v=>v+1)}/>
         <ProductCSV disabled={busy} reload={()=>setLoadVersion(v=>v+1)}/>
         {items.length === 0 && <p className="text-sm text-muted-foreground">You haven’t added any listings yet.</p>}
         {visibleItems.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
