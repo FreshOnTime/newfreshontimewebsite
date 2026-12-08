@@ -7,6 +7,7 @@ import { ArrowRight, Bell, BookOpen, Bookmark, Compass, Mail, Settings, Store, H
 import { useSavedPicks, useSavedPicksStatus } from '@/components/makers/SavedPicks';
 import { WorkspaceHero, WorkspaceLinkRow, WorkspaceMetric } from '@/components/workspace/WorkspaceContent';
 import { readWorkspace } from '@/lib/api/workspace-read';
+import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
 import { formatMakerDate } from '@/lib/makers';
 
 type Notice = { _id: string; title: string; createdAt: string; isRead: boolean };
@@ -44,6 +45,7 @@ export function MemberDashboard({ name, resumeBusiness }: { name: string; resume
         image={<Image src="/images/editorial/kitchen-basket.webp" alt="" fill sizes="(min-width: 1024px) 400px, 45vw" />}
       />
 
+      <DiscoveryPreferences/>
       <section aria-label="Your activity" className="ws-metrics ws-metrics-featured">
         <WorkspaceMetric label="Saved picks" value={savedStatus.ready?picks.length:'–'} detail="Across your devices" href="/saved" icon={Bookmark} />
         <WorkspaceMetric label="Following" value={unreadCount(overview===null?null:overview?.following)} href="/following" icon={Heart}/>

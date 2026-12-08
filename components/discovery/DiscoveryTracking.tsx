@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,type AnchorHTMLAttributes} from 'react';
+import {trackAcquisition} from '@/lib/acquisitionAnalytics';
 let session:string|undefined;
 function track(supplierId:string|undefined,itemId:string|undefined,kind:'profile_view'|'item_view'|'contact_click'){
  if(!supplierId)return;
@@ -13,5 +14,5 @@ export function DiscoveryView({supplierId,itemId}:{supplierId:string;itemId?:str
  useEffect(()=>{track(supplierId,itemId,itemId?'item_view':'profile_view');},[supplierId,itemId]);return null;
 }
 export function TrackedContact({supplierId,itemId,onClick,...props}:AnchorHTMLAttributes<HTMLAnchorElement>&{supplierId?:string;itemId?:string}){
- return <a {...props} onClick={event=>{track(supplierId,itemId,'contact_click');onClick?.(event);}}/>;
+ return <a {...props} onClick={event=>{track(supplierId,itemId,'contact_click');if(props.href?.startsWith('https://wa.me/'))trackAcquisition('whatsapp_contact_click');onClick?.(event);}}/>;
 }

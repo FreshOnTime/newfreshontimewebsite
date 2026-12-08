@@ -232,3 +232,15 @@
 .fp-home-newsletter .fp-newsletter-form input[type=email]{min-width:0;max-width:100%}
 .fp-home-newsletter :is(a,button,input):focus-visible{outline:2px solid #698b65;outline-offset:3px}
 @media(max-width:767px){.freshpick-market>main[data-publication=true] .fp-home-newsletter{grid-template-columns:minmax(0,1fr);border-radius:14px}.fp-home-newsletter .fp-newsletter-form button{width:100%}}
+
+/* FreshPick 2.0 acquisition surfaces: scoped editorial hierarchy, no global resets. */
+.freshpick-market>main[data-publication=true] .fp2-home .fp-home-hero{border:0;border-bottom:1px solid var(--fp-rule);border-radius:0;background:transparent;padding:clamp(1rem,3vw,2.5rem) 0}
+.freshpick-market>main[data-publication=true] .fp2-home .fp-home-panel{border-radius:8px}
+.freshpick-market>main[data-publication=true] .fp2-business-page .fp-business-hero{gap:clamp(1.25rem,4vw,4rem)}
+.fp2-preferences{min-width:0;isolation:isolate}
+.fp2-preferences input:not([type=checkbox]),.fp2-preferences select{width:100%;max-width:100%}
+.fp2-preferences :is(input,select,button,a):focus-visible,.fp2-marketing-kit :is(input,textarea,button,a):focus-visible{outline:2px solid #578349;outline-offset:3px}
+.fp2-storefront .fp2-menu-band{border-radius:8px}
+.fp2-marketing-kit{min-width:0}
+.fp2-marketing-kit input,.fp2-marketing-kit textarea{min-width:0}
+@media(max-width:639px){.fp2-preferences form{grid-template-columns:minmax(0,1fr)}.fp2-preferences form>div{grid-column:1/-1}.fp2-storefront .lux-storefront-copy{min-width:0}.fp2-marketing-kit svg{max-width:160px}}

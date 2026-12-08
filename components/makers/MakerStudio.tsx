@@ -10,6 +10,8 @@ import SpecialtyPicker from './SpecialtyPicker';
 import ArticleEditor from './ArticleEditor';
 import MediaField from './MediaField';
 import ProductCSV from './ProductCSV';
+import MenuTextImport from './MenuTextImport';
+import BusinessMarketingKit from './BusinessMarketingKit';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
 import {resolveMakerContacts} from '@/lib/makerContacts';
@@ -136,7 +138,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
   const story = stories.find(entry => entry.id === storyEdit);
   const source = item;
   const sourceImage = makerImageSrc(source?.image ?? null);
-  const openItems = items.filter(entry => entry.published);
+  const openItems = items.filter(entry => entry.published&&!entry.moderationBlocked);
   const profilePath = `/makers/${supplier.makerHandle}`;
   const visibleItems=items.slice((Math.min(itemPage,Math.max(1,Math.ceil(items.length/20)))-1)*20,Math.min(itemPage,Math.max(1,Math.ceil(items.length/20)))*20);
   const visibleStories=stories.slice((Math.min(storyPage,Math.max(1,Math.ceil(stories.length/20)))-1)*20,Math.min(storyPage,Math.max(1,Math.ceil(stories.length/20)))*20);
@@ -250,6 +252,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
 
     {tab === 'Overview' && <>
       <BusinessEngagementSummary/>
+      {publicPage&&<BusinessMarketingKit name={businessName||'Our business'} profilePath={profilePath}/>}
       <section aria-labelledby="business-growth-tools"><div className="ws-dashboard-heading"><div><h2 id="business-growth-tools">Grow your food business</h2><p>Manage your presence, enquiries and discovery opportunities.</p></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[{href:'/profile/growth',title:'Business intelligence',description:'View engagement, popular offerings and your wholesale listings',icon:BarChart3},{href:'/profile/growth#customer-requests',title:'Customer quotations',description:'Respond to requests and manage private leads',icon:ClipboardList},{href:'/contact?type=suggest&topic=food-event',title:'Submit a food event',description:'Suggest an event for editorial review',icon:CalendarDays},...(publicPage?[{href:profilePath+'/menu',title:'Digital menu',description:'Share and print your public offerings',icon:Share2}]:[])].map(({href,title,description,icon:Icon})=><Link key={href} href={href} className="rounded-2xl border border-white/10 bg-[#242a24] p-5 text-[#f5f8f0] hover:border-[#a9db76] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"><Icon size={23} className="text-[#a9db76]" aria-hidden="true"/><h3 className="mt-3 font-semibold">{title}</h3><p className="mt-1 text-sm text-[#c7d3c2]">{description}</p><span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#a9db76]">Open <ArrowUpRight size={15} aria-hidden="true"/></span></Link>)}</div></section>
       <section aria-label="Studio totals" className={`ws-metrics ${venue ? 'ws-metrics-three' : ''}`}>
         <WorkspaceMetric label={venue ? 'Public menu items' : 'Public products'} value={publicPage ? openItems.length : 0} icon={Globe2} />
@@ -339,6 +342,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
             {venue ? 'Add menu item or gift' : 'Add product or gift'}
           </button>
         </div>
+        <MenuTextImport disabled={busy} reload={()=>setLoadVersion(v=>v+1)}/>
         <ProductCSV disabled={busy} reload={()=>setLoadVersion(v=>v+1)}/>
         {items.length === 0 && <p className="text-sm text-muted-foreground">You haven’t added any listings yet.</p>}
         {visibleItems.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
