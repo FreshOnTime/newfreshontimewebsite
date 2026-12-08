@@ -76,15 +76,32 @@ try{
  const applicant=await db.user.create({data:{firstName:'Test applicant',email:'visual-application@example.invalid',passwordHash:await bcrypt.hash('VisualFixtureOnly123!',10),role:'customer',isEmailVerified:false}});
  const session=await browser.newContext({viewport:{width:390,height:844}});
  try{
-   const login=await session.request.post(new URL('/api/auth/login',base).href,{data:{identifier:applicant.email,password:'VisualFixtureOnly123!'}});
-   assert(login.ok(),'Fixture member login failed: '+login.status());
+   // Chromium treats loopback as a trustworthy origin for Secure cookies.
+   // APIRequestContext's HTTP cookie jar can omit them on subsequent requests.
+   // Exercise browser fetch, just like the real onboarding form; never copy
+   // credentials into headers or weaken production cookie flags.
+   const member=await session.newPage();
+   await member.goto(new URL('/auth/login',base).href,{waitUntil:'domcontentloaded'});
+   const request=async(path,method='GET',data)=>member.evaluate(async({path,method,data})=>{
+     const response=await fetch(path,{method,credentials:'same-origin',...(data===undefined?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
+     return {status:response.status,ok:response.ok,body:await response.json().catch(()=>null)};
+   },{path,method,data});
+   assert.equal((await request('/api/suppliers/onboarding-draft')).status,401,'Anonymous draft must remain private');
+   const login=await request('/api/auth/login','POST',{identifier:applicant.email,password:'VisualFixtureOnly123!'});
+   assert(login.ok,'Fixture member login failed: '+login.status);
+   const cookies=await session.cookies();
+   assert(cookies.some(c=>c.name==='accessToken'&&c.httpOnly&&c.secure),'Login must issue a Secure HttpOnly access cookie');
+   const initial=await request('/api/suppliers/onboarding-draft');
+   assert.equal(initial.status,200,'Authenticated draft read failed: '+JSON.stringify(initial.body));
    const draft={name:'Visual application fixture',type:'cafe',town:'Jaffna',phone:'0779876543',step:3,offerings:[{label:'Matcha',category:'tea-coffee'}]};
-   const saved=await session.request.put(new URL('/api/suppliers/onboarding-draft',base).href,{data:draft});
-   assert.equal(saved.status(),200,'Draft save: '+await saved.text());
-   const loaded=await session.request.get(new URL('/api/suppliers/onboarding-draft',base).href);
-   assert.equal((await loaded.json()).draft.name,draft.name);
-   const submitted=await session.request.post(new URL('/api/suppliers/register',base).href,{data:{businessType:draft.type,companyName:draft.name,town:draft.town,country:'Sri Lanka',phone:draft.phone,offerings:draft.offerings,businessSpecialties:['tea-coffee']}});
-   assert.equal(submitted.status(),201,'Application submit: '+await submitted.text());
+   const saved=await request('/api/suppliers/onboarding-draft','PUT',draft);
+   assert.equal(saved.status,200,'Draft save: '+JSON.stringify(saved.body));
+   const loaded=await request('/api/suppliers/onboarding-draft');
+   assert.equal(loaded.status,200);
+   assert.deepEqual(loaded.body.draft,draft);
+   const submitted=await request('/api/suppliers/register','POST',{businessType:draft.type,companyName:draft.name,town:draft.town,country:'Sri Lanka',phone:draft.phone,offerings:draft.offerings,businessSpecialties:['tea-coffee']});
+   // Avoid logging the supplier record or account details on success/failure.
+   assert.equal(submitted.status,201,'Application submit failed with HTTP '+submitted.status);
    const linked=await db.user.findUnique({where:{id:applicant.id},include:{supplier:true}});
    assert.equal(linked.role,'supplier');assert.equal(linked.supplier.applicationStatus,'pending');assert.equal(linked.supplier.status,'inactive');assert.equal(linked.supplier.makerPublished,false);
    assert.equal(await db.emailOutbox.count({where:{recipient:applicant.email}}),0,'Unverified applicant should not receive submission email');
