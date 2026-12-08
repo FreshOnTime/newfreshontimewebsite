@@ -5,10 +5,12 @@ it('keeps guest discovery and merchant acquisition accessible from the homepage'
  const home=read('app/page.tsx');
  expect(home).toContain('href="/join"');
  expect(home).toContain('href="/discover"');
- expect(home).toContain('action="/discover"');
- expect(home).toContain('name="scope"');
- expect(home).toContain('name="area"');
- expect(home).toContain('No account needed.');
+ expect(home).toContain('<DiscoveryPreferences/>');
+ const preferences=read('components/discovery/DiscoveryPreferences.tsx');
+ expect(preferences).toContain('action="/discover"');
+ expect(preferences).toContain('name="scope"');
+ expect(preferences).toContain('name="area"');
+ expect(preferences).toContain('No account needed.');
  expect(home).toContain('<StartHere/>');
 });
 it('keeps the business application private and preserves secure draft submission',()=>{
