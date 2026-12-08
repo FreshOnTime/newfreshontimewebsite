@@ -16,13 +16,21 @@ async function checkDiscoveryHttp(value,request=fetch){
    results.push({path,status:response.status,ok});
   }catch{results.push({path,status:null,ok:false});}
  }
- const html=async r=>r.ok&&/text\/html/i.test(r.headers.get('content-type')||'')&&/<(?:h1|title)[\s>]/i.test(await r.text());
+ const html=async r=>{
+  if(!r.ok||!/text\/html/i.test(r.headers.get('content-type')||''))return false;
+  const body=await r.text();
+  return /<h1[\s>]/i.test(body)&&!/<h1[^>]*>\s*(?:404|Page not found|Internal server error|Application error)\s*<\/h1>/i.test(body);
+ };
+ const resources=['/resources/food-price-comparison.csv','/resources/hamper-buying-checklist.csv','/resources/food-business-setup-checklist.txt'];
  // Sequential probes intentionally avoid load spikes on the public deployment.
  for(const path of PUBLIC_PATHS)await probe(path,html);
  await probe('/robots.txt',async r=>r.ok&&/sitemap:\s*https?:\/\/[^\s]+\/sitemap\.xml/i.test(await r.text()));
  await probe('/sitemap.xml',async r=>r.ok&&/<(?:urlset|sitemapindex)\b/i.test(await r.text()));
  // Missing dynamic pages should return a real 404, not a streamed 200 or generic redirect.
  for(const path of ['/seasonal/freshpick-release-missing','/collections/freshpick-release-missing','/makers/freshpick-release-missing'])await probe(path,async r=>r.status===404);
+ for(const path of resources)await probe(path,async r=>r.ok&&!/text\/html/i.test(r.headers.get('content-type')||'')&&(await r.text()).trim().length>50);
+ await probe('/food-map',async r=>[301,308].includes(r.status)&&new URL(r.headers.get('location')||'/',origin).pathname==='/discover');
+ await probe('/api/suppliers/onboarding-draft',async r=>[401,403].includes(r.status));
  await probe('/collections',async r=>[301,308].includes(r.status)&&new URL(r.headers.get('location')||'/',origin).pathname==='/explore');
  await probe('/api/admin/growth',async r=>[401,403].includes(r.status));
  await probe('/api/growth/customer',async r=>[401,403].includes(r.status));

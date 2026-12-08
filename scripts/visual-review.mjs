@@ -279,6 +279,11 @@ async function main(){
             }
             if(name==='story'){assert(await page.locator('.fp-article-cover[alt="Test editorial image"]').isVisible());}
             if(name==='join'){
+              const joinHero=page.locator('.fp-join-premium');
+              const heroBox=await joinHero.boundingBox();
+              assert(heroBox&&heroBox.x>=0&&heroBox.x+heroBox.width<=width+1,'Join hero must fit viewport');
+              assert(Math.abs(heroBox.x-(width-heroBox.x-heroBox.width))<=2,'Join hero must be horizontally centered');
+              assert.equal(await joinHero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(37, 40, 37)','Join hero should use the intended charcoal background');
               assert(await page.getByRole('heading',{name:'A website for your craft.',exact:true}).isVisible());
               const signupLink=page.getByRole('link',{name:'Create a free business account',exact:true});
               assert(await signupLink.isVisible());
