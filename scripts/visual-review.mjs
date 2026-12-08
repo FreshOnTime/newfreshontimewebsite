@@ -461,7 +461,7 @@ async function main(){
           await member.getByRole('heading', { name: 'Notifications', exact: true }).waitFor();
         } finally { await customer.close(); }
         await ready(page,new URL('/admin/discovery-content',base).href);
-        await page.getByRole('heading',{name:'Food & Culture CMS'}).waitFor({timeout:20000});
+        await page.getByRole('heading',{name:'Food atlas & guides'}).waitFor({timeout:20000});
         await page.getByRole('button',{name:/Kottu/}).waitFor();
         await capture(page,'admin-discovery-cms-390');
         const write=async(url,method,data)=>page.evaluate(async({url,method,data})=>{const r=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {status:r.status,ok:r.ok,body:await r.json().catch(()=>null)};},{url,method,data});

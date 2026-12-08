@@ -224,7 +224,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
   return <div className="ws-stack" aria-busy={busy}>
     <WorkspaceHero title="Business studio" description={businessName ?? 'Manage your business page, products and articles.'} action={
       <>
-        {publicPage && <Link href={profilePath} className="ws-button ws-button-primary">View public page <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+        {publicPage && <Link href={profilePath} className="ws-button ws-button-primary">View public portfolio <ArrowUpRight size={16} aria-hidden="true" /></Link>}
         {tab === 'Overview' && supplier.makerHandle && <button type="button" disabled={busy} className="ws-button ws-button-outline" onClick={() => {
           setTab('Items');
           setItemEdit('new');
@@ -266,7 +266,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
             <h2 id="public-page-status" className="ws-panel-title !mb-0">Business page</h2>
             <span className={`ws-pill ${publicPage ? '' : 'ws-pill-quiet'}`}>{publicPage ? 'Public' : 'Private'}</span>
           </div>
-          <p className="ws-note">{publicPage ? 'Customers can find your page and published listings.' : 'Save and publish your business profile to make it visible to customers.'}</p>
+          <p className="ws-note">{publicPage ? 'Customers can find your page and published listings.' : 'Set your portfolio address, add public contact details and publish your profile to make it visible to customers.'}</p>
           <button type="button" onClick={() => setTab('Profile')} className="ws-button ws-button-dark mt-4">Edit public profile</button>
         </section>
         <section className="ws-panel" aria-labelledby="setup-title">
@@ -329,7 +329,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         <label className="flex items-center gap-2 text-sm md:col-span-2">
           <input name="published" type="checkbox" defaultChecked={supplier.makerPublished} /> Make my profile, published offerings and articles public
         </label>
-        <details className="md:col-span-2 rounded-lg border p-4"><summary className="cursor-pointer font-semibold">Preview saved profile</summary><p className="text-xs text-muted-foreground">This private preview reflects your last saved details.</p><h3 className="mt-3 text-xl font-semibold">{businessName}</h3><p>{supplier.makerTown||'Town not set'}</p><p className="whitespace-pre-wrap">{supplier.makerBio||'No description yet'}</p><p className="text-sm">{Object.values(resolveMakerContacts(supplier)).some(Boolean)?'Public contact added':'No public contact yet'}</p></details>
+        <details className="md:col-span-2 rounded-lg border p-4"><summary className="cursor-pointer font-semibold">Preview saved portfolio</summary><p className="text-xs text-muted-foreground">This private preview reflects your last saved details.</p><h3 className="mt-3 text-xl font-semibold">{businessName}</h3><p>{supplier.makerTown||'Town not set'}</p><p className="whitespace-pre-wrap">{supplier.makerBio||'No description yet'}</p><p className="text-sm">{Object.values(resolveMakerContacts(supplier)).some(Boolean)?'Public contact added':'No public contact yet'}</p></details>
         <div><button disabled={busy} className={primary}>Save profile</button></div>
       </form>
     </section>
