@@ -20,7 +20,7 @@ try{
  const retiredTools = await page.request.get(new URL('/food-tools', base).href, { maxRedirects: 0 });
  assert.equal(retiredTools.status(), 308);
  assert.equal(new URL(retiredTools.headers().location, base).pathname, '/guides');
- for(const [from,to] of [['/products','/food-products'],['/categories','/explore'],['/collections','/explore'],['/about-us','/about']]){
+ for(const [from,to] of [['/products','/food-products'],['/categories','/explore'],['/collections','/explore'],['/about-us','/about'],['/food-map','/discover']]){
   const result=await page.request.get(new URL(from,base).href,{maxRedirects:0});
   assert.equal(result.status(),308,'Permanent redirect required: '+from);
   assert.equal(new URL(result.headers().location,base).pathname,to);
@@ -45,7 +45,7 @@ try{
     check('homepage identity section', await identity.count() === 1);
     const disclosure=page.locator('main details').filter({has:page.getByText('Explore all FreshPick experiences',{exact:true})});check('discoverable homepage journey disclosure',await disclosure.count()===1&&await disclosure.locator('summary').isVisible());await disclosure.locator('summary').focus();await disclosure.locator('summary').press('Enter');await disclosure.locator('summary').evaluate(el=>el.blur());
     const start=page.locator('main [data-discovery-start]:visible');check('six first-visit journeys',await start.locator('article').count()===6);
-    for(const href of ['/food-map','/food-feed','/food-passport','/ask-freshpick','/drops','/live','/food-atlas','/guides','/stories','/newsletter'])check('homepage discovery '+href,await start.locator('a[href="'+href+'"]:visible').count()===1);
+    for(const href of ['/discover','/food-feed','/food-passport','/ask-freshpick','/drops','/live','/food-atlas','/guides','/stories','/newsletter'])check('homepage discovery '+href,await start.locator('a[href="'+href+'"]:visible').count()===1);
     check('quick shortcuts',await page.getByRole('navigation',{name:'Quick discovery shortcuts'}).getByRole('link').count()===3);
     const newsletter=page.locator('main [data-home-section="newsletter"]:visible');await newsletter.waitFor();check('homepage newsletter',await newsletter.count()===1);check('homepage newsletter consent',await newsletter.getByRole('checkbox').count()===1&&await newsletter.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('homepage newsletter details',await newsletter.getByRole('link',{name:'About the newsletter'}).getAttribute('href')==='/newsletter');check('explicit discovery model', /independent food discovery platform/i.test(await page.locator('main [aria-labelledby="freshpick-discovery-title"]:visible').innerText()));
    }
@@ -55,6 +55,7 @@ try{
    if(groceryGuides.includes(path)){const article=data.schemas.find(s=>s['@type']==='Article');check('grocery guide citations',Array.isArray(article?.citation)&&article.citation.length>=2);check('source links visible',await page.locator('main .fp26-reading a[href^="https://"]:visible').count()>=2);check('related grocery destinations',await page.getByRole('navigation',{name:'Related grocery discovery'}).getByRole('link').count()===3);check('editorial dates',article?.datePublished&&article?.dateModified&&await page.locator('main time[datetime]:visible').count()===1);}
    if(path==='/newsletter'){const form=page.locator('main form');check('newsletter consent',await form.getByRole('checkbox').count()===1);check('newsletter submit gated by consent',await form.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('newsletter signup email',await form.getByRole('textbox',{name:'Email address'}).count()===1);}
    if(path==='/how-it-works')check('clear delivery distinction',await page.getByRole('heading',{name:'Is FreshPick a grocery delivery service?',exact:true}).count()===1);
+   await page.mouse.move(0,0);
    const primary=await page.locator('main .fp26-action:visible,main .fp26-search button:visible,main .fp-contact-submit:visible').evaluateAll(els=>els.map(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})));check('primary action palette',primary.every(v=>v.bg==='rgb(169, 219, 118)'&&v.fg==='rgb(32, 46, 40)'));
    check('description',data.description?.trim());
    // The origin with or without a final slash denotes the same homepage URL.
