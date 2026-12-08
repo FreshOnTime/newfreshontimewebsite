@@ -16,13 +16,13 @@ const groups = [
   { name: 'Content management', items: [
     { name: 'Journal articles', href: '/admin/blogs', icon: BookOpen },
     { name: 'Newsletter Studio', href: '/admin/newsletter', icon: Mail },
-    { name: 'Food atlas, traditions & events', href: '/admin/discovery-content', icon: BookOpen },
+    { name: 'Food atlas, traditions & guides', href: '/admin/discovery-content', icon: BookOpen },
     { name: 'Website pages & SEO', href: '/admin/site-pages', icon: Layers },
   ] },
   { name: 'Platform management', items: [
-    { name: 'User accounts', href: '/admin/users', icon: Users },
+    { name: 'User accounts & messages', href: '/admin/users', icon: Users },
     { name: 'Growth & intelligence', href: '/admin/growth', icon: Building2 },
-    { name: 'Support inbox', href: '/admin/enquiries', icon: MessageSquare },
+    { name: 'Support inbox & email', href: '/admin/enquiries', icon: MessageSquare },
     { name: 'Audit trail', href: '/admin/audit-logs', icon: ShieldCheck },
   ] },
 ];
