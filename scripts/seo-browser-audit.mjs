@@ -43,7 +43,7 @@ try{
     const identity = page.getByRole('heading', { name: 'What is FreshPick?', exact: true });
     await identity.waitFor({ state: 'visible' });
     check('homepage identity section', await identity.count() === 1);
-    const disclosure=page.locator('main details').filter({has:page.getByText('Explore all FreshPick experiences',{exact:true})});check('discoverable homepage journey disclosure',await disclosure.count()===1&&await disclosure.locator('summary').isVisible());await disclosure.locator('summary').click();
+    const disclosure=page.locator('main details').filter({has:page.getByText('Explore all FreshPick experiences',{exact:true})});check('discoverable homepage journey disclosure',await disclosure.count()===1&&await disclosure.locator('summary').isVisible());await disclosure.locator('summary').focus();await disclosure.locator('summary').press('Enter');await disclosure.locator('summary').evaluate(el=>el.blur());
     const start=page.locator('main [data-discovery-start]:visible');check('six first-visit journeys',await start.locator('article').count()===6);
     for(const href of ['/food-map','/food-feed','/food-passport','/ask-freshpick','/drops','/live','/food-atlas','/guides','/stories','/newsletter'])check('homepage discovery '+href,await start.locator('a[href="'+href+'"]:visible').count()===1);
     check('quick shortcuts',await page.getByRole('navigation',{name:'Quick discovery shortcuts'}).getByRole('link').count()===3);
