@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useState } from 'react';
+import { Suspense, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import Link from 'next/link';
@@ -39,16 +39,21 @@ function ReviewCard({ application, saved }: { application: Application; saved: (
   const [confirmed,setConfirmed]=useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const saving = useRef(false);
+  const approvalHintId = useId();
 
   const needsVerification = status === 'approved' && application.applicationStatus !== 'approved';
   const unchanged = status === application.applicationStatus && notes.trim() === application.reviewNotes.trim();
+  const approvalIncomplete = needsVerification && (!confirmed || !notes.trim());
+  const isRejecting = status === 'rejected' && application.applicationStatus !== 'rejected';
 
   async function save() {
-    if (busy || unchanged) return;
-    if (needsVerification && (!confirmed || !notes.trim())) {
+    if (saving.current || busy || unchanged) return;
+    if (approvalIncomplete) {
       setError('To approve this business, enter your review evidence and confirm that you checked its identity, ownership and contact details.');
       return;
     }
+    saving.current = true;
     setBusy(true);
     setError('');
     try {
@@ -63,13 +68,14 @@ function ReviewCard({ application, saved }: { application: Application; saved: (
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Unable to save review');
     } finally {
+      saving.current = false;
       setBusy(false);
     }
   }
 
   return (
-    <Card className="ws-card">
-      <CardContent className="space-y-5 pt-6">
+    <Card className="ws-card min-w-0">
+      <CardContent className="min-w-0 space-y-5 pt-6">
         <div>
           <h2 className="text-xl font-semibold">{application.name}</h2><p className="text-xs font-semibold text-brand-green">{businessTypeLabel(application.businessType)}</p>
           {!!application.businessSpecialties?.length && <p className="mt-1 text-sm text-muted-foreground">{application.businessSpecialties.map(specialtyLabel).join(' · ')}</p>}
@@ -102,29 +108,30 @@ function ReviewCard({ application, saved }: { application: Application; saved: (
         </section>}
 
         <form onSubmit={event => { event.preventDefault(); void save(); }}>
-          <fieldset disabled={busy} className="space-y-4">
-            <label className="block text-sm">
+          <fieldset disabled={busy} className="min-w-0 space-y-4">
+            <label className="grid gap-2 text-sm font-medium">
               Application status
               <select
                 aria-label="Application status"
                 value={status}
-                onChange={event => setStatus(event.target.value)}
-                className="ml-3 min-h-11 rounded-lg border bg-background px-3"
+                onChange={event => { setStatus(event.target.value); setConfirmed(false); setError(''); }}
+                className="min-h-11 w-full min-w-0 rounded-lg border bg-background px-3 text-base"
               >
                 {['pending','approved','rejected'].map(value => <option key={value} value={value}>{value}</option>)}
               </select>
             </label>
             <label className="block text-sm">
               Private review evidence / notes {needsVerification && <span className="text-destructive">(required for approval)</span>}
-              <Textarea className="mt-2" maxLength={5000} value={notes} placeholder={needsVerification ? 'Record how you verified this business (e.g. owner contact and official page).' : 'Optional review notes'} onChange={event => setNotes(event.target.value)} />
+              <Textarea className="mt-2" maxLength={5000} value={notes} placeholder={needsVerification ? 'Record how you verified this business (e.g. owner contact and official page).' : 'Optional review notes'} onChange={event => { setNotes(event.target.value); setConfirmed(false); setError(''); }} />
             </label>
-            {needsVerification&&<label className="flex gap-2 items-start text-sm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I checked the business identity, ownership and contact details and recorded the evidence above.</label>}<p className="text-xs leading-6 text-muted-foreground">
+            {needsVerification&&<label className="flex min-h-11 gap-3 items-start rounded-lg border p-3 text-sm"><input className="mt-1 size-4 shrink-0" type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I checked the business identity, ownership and contact details and recorded the evidence above.</label>}<p className="text-xs leading-6 text-muted-foreground">
               Approval opens Business Studio for publishing. The business receives an in-app notification when the application status changes.
             </p>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            {needsVerification && (!confirmed || !notes.trim()) && <p className="text-sm text-muted-foreground">Approval requires both review evidence and the confirmation checkbox. Selecting a status alone does not save it.</p>}
-            <Button type="submit" disabled={busy || unchanged}>
-              {busy ? 'Saving…' : status === 'approved' && needsVerification ? 'Approve business' : 'Save review'}
+            {approvalIncomplete && <p id={approvalHintId} role="status" className="text-sm text-muted-foreground">Add review evidence and confirm the identity, ownership and contact checks to enable approval.</p>}
+            {unchanged && !busy && <p className="text-xs text-muted-foreground">Change the status or review notes to enable Save review.</p>}
+            <Button type="submit" variant={isRejecting?'destructive':'default'} className="w-full sm:w-auto" disabled={busy || unchanged || approvalIncomplete} aria-describedby={approvalIncomplete?approvalHintId:undefined}>
+              {busy ? 'Saving…' : needsVerification ? 'Approve business' : isRejecting ? 'Reject business' : 'Save review'}
             </Button>
           </fieldset>
         </form>
@@ -149,20 +156,20 @@ function ApplicationQueue() {
       <WorkspaceHero title="Business applications" description="Check ownership and contact details before giving a business access to publishing tools." action={
         <Link href="/admin/suppliers" className="ws-button ws-button-primary">Business directory</Link>
       } />
-      <div className="ws-panel flex flex-wrap items-center justify-between gap-3">
-        {business ? <Link className="text-sm text-brand-green underline" href="/admin/supplier-applications">Back to all applications</Link> : <label className="flex items-center gap-3 text-sm">
+      <div className="ws-panel flex flex-wrap items-end justify-between gap-3">
+        {business ? <Link className="text-sm text-brand-green underline" href="/admin/supplier-applications">Back to all applications</Link> : <label className="grid min-w-0 flex-1 gap-2 text-sm sm:flex-none">
           Review status
           <select
             aria-label="Review status filter"
             value={status}
             onChange={event => { setPage(1); setStatus(event.target.value); }}
-            className="min-h-11 rounded-lg border bg-background px-3"
+            className="min-h-11 w-full min-w-0 rounded-lg border bg-background px-3 text-base"
           >
             <option value="">All</option>
             {['pending','approved','rejected'].map(value => <option key={value} value={value}>{value}</option>)}
           </select>
         </label>}
-        <Button variant="outline" disabled={queue.loading} onClick={queue.reload}>Refresh</Button>
+        <Button type="button" variant="outline" disabled={queue.loading} onClick={queue.reload}>{queue.loading?'Refreshing…':'Refresh'}</Button>
       </div>
       <QueueFeedback loading={queue.loading} error={queue.error} retry={queue.reload} />
       {!queue.loading && !queue.error && (

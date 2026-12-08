@@ -319,3 +319,18 @@
 @media(max-width:600px){.fp-feed-grid,.fp-feed-filters,.fp-brand-invitation,.fp-portfolio-about{grid-template-columns:minmax(0,1fr)}.fp-join-visual{min-height:260px}}
 
 @media(max-width:767px){.freshpick-market>main.studio-content[data-publication=true] .fp-join-landing .fp-join-premium{grid-template-columns:minmax(0,1fr)}.freshpick-market>main.studio-content[data-publication=true] .fp-join-premium .maker-hero-copy{padding:clamp(1rem,4vw,2rem)}.freshpick-market>main.studio-content[data-publication=true] .fp-join-premium .maker-hero-photo{min-height:260px}}
+
+/* Keep action labels legible and targets stable on narrow cards and forms. */
+.freshpick-market>main[data-publication=true] :is(.fp26-action,.fp-onboard-primary,.fp-contact-submit){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.3;min-height:48px}
+.freshpick-market>main[data-publication=true] :is(.fp26-action,.fp-onboard-primary,.fp-contact-submit)>svg{flex-shrink:0;color:currentColor}
+.freshpick-market>main[data-publication=true] .fp-onboard-primary:disabled{opacity:.7;cursor:not-allowed}
+.freshpick-market>main[data-publication=true] :is(.fp26-action,.fp-onboard-primary,.fp-contact-submit,.fp-share-button):focus-visible{outline:2px solid currentColor;outline-offset:2px;box-shadow:0 0 0 4px #f8f5ee,0 0 0 6px #29362b}
+.freshpick-market>main[data-publication=true] .fp-share-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;box-sizing:border-box;min-height:44px;min-width:0;max-width:100%;padding:.5rem .75rem;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font-size:.84rem;line-height:1.35;font-weight:600;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.fp-share-button svg{flex-shrink:0}
+.fp-share-button:not(:disabled):hover{text-decoration:underline}
+.fp-share-button:disabled{opacity:.65;cursor:wait}
+.fp-share-feedback{color:inherit;overflow-wrap:anywhere}
+.freshpick-market>main[data-publication=true] :is(.fp-feed-card,.fp-brand-portfolio-card) .fp26-textlink{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.fp-feed-filters>label,.fp-ask-form>label{min-width:0}
+@media(max-width:900px){.freshpick-market>main[data-publication=true] :is(.fp-feed-filters,.fp-ask-form) .fp26-action{width:100%;justify-content:center}.fp-feed-filters>.fp26-textlink{min-height:44px}}
+@media(max-width:480px){.fp-share-actions>.fp-share-button{flex:1 1 120px}.freshpick-market>main[data-publication=true] .fp-contact-submit{height:auto;min-height:48px}}
