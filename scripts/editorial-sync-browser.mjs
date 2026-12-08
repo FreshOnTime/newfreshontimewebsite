@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {PrismaClient} from '@prisma/client';
+import bcrypt from 'bcryptjs';
 import {chromium} from 'playwright';
 const base=new URL(process.env.VISUAL_BASE_URL||'http://127.0.0.1:3000');
 const database=new URL(process.env.DATABASE_URL||'postgresql://invalid');
@@ -54,4 +55,42 @@ try{
  await page.waitForURL(url=>url.pathname==='/makers'&&url.searchParams.get('q')==='Visual review fixture');
  await page.locator('#discovery-results[data-query="Visual review fixture"]').waitFor();
  assert(await page.getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).isVisible(),'Search must return matching fixture business');
+
+ await page.getByRole('link',{name:'View business portfolio',exact:true}).first().click();
+ await page.waitForURL(url=>url.pathname==='/makers/visual-review-bakery');
+ assert(await page.getByRole('navigation',{name:'Business portfolio sections'}).isVisible());
+ assert(await page.getByRole('heading',{name:'About Visual review fixture — bakery',exact:true}).isVisible());
+ assert(await page.getByText('Visual review loaf',{exact:true}).count()>0);
+ assert.equal(await page.getByText('Visual review hidden cake',{exact:true}).count(),0);
+ await page.goto(new URL('/food-feed?kind=Product&area=Test%20town',base).href);
+ assert(await page.locator('main [data-feed-entry]').count()>0,'Expected published test products');
+ assert.equal(await page.locator('main [data-feed-entry]:not([data-feed-kind="Product"])').count(),0);
+ assert.equal(await page.getByText('Visual review hidden cake',{exact:true}).count(),0);
+ const feedCard=page.locator('main [data-feed-entry]').first();
+ assert.equal(await feedCard.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 242, 223)');
+ await page.goto(new URL('/food-feed?kind=Product&area=No%20such%20fixture%20town',base).href);
+ assert.equal(await page.locator('main [data-feed-entry]').count(),0);
+ await page.goto(new URL('/join',base).href);
+ assert(await page.getByRole('heading',{name:'Give your food business a place of its own.',exact:true}).isVisible());
+ assert(await page.getByRole('heading',{name:'A website for your craft.',exact:true}).isVisible());
+ const applicant=await db.user.create({data:{firstName:'Test applicant',email:'visual-application@example.invalid',passwordHash:await bcrypt.hash('VisualFixtureOnly123!',10),role:'customer',isEmailVerified:false}});
+ const session=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+   const login=await session.request.post(new URL('/api/auth/login',base).href,{data:{identifier:applicant.email,password:'VisualFixtureOnly123!'}});
+   assert(login.ok(),'Fixture member login failed: '+login.status());
+   const draft={name:'Visual application fixture',type:'cafe',town:'Jaffna',phone:'0779876543',step:3,offerings:[{label:'Matcha',category:'tea-coffee'}]};
+   const saved=await session.request.put(new URL('/api/suppliers/onboarding-draft',base).href,{data:draft});
+   assert.equal(saved.status(),200,'Draft save: '+await saved.text());
+   const loaded=await session.request.get(new URL('/api/suppliers/onboarding-draft',base).href);
+   assert.equal((await loaded.json()).draft.name,draft.name);
+   const submitted=await session.request.post(new URL('/api/suppliers/register',base).href,{data:{businessType:draft.type,companyName:draft.name,town:draft.town,country:'Sri Lanka',phone:draft.phone,offerings:draft.offerings,businessSpecialties:['tea-coffee']}});
+   assert.equal(submitted.status(),201,'Application submit: '+await submitted.text());
+   const linked=await db.user.findUnique({where:{id:applicant.id},include:{supplier:true}});
+   assert.equal(linked.role,'supplier');assert.equal(linked.supplier.applicationStatus,'pending');assert.equal(linked.supplier.status,'inactive');assert.equal(linked.supplier.makerPublished,false);
+   assert.equal(await db.emailOutbox.count({where:{recipient:applicant.email}}),0,'Unverified applicant should not receive submission email');
+   await page.goto(new URL('/makers?q=Visual%20application%20fixture',base).href);
+   assert.equal(await page.getByRole('heading',{name:draft.name,exact:true}).count(),0,'Private application appeared publicly');
+ }finally{await session.close();}
+ console.log('Portfolio, feed, merchant draft and private application workflow checks passed');
 }finally{await browser.close();await db.$disconnect();}
+
