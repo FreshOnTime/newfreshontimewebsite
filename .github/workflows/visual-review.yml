@@ -4,6 +4,9 @@ on:
     branches: [main, feat/discovery-hub-foundation]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   screenshots:
     runs-on: ubuntu-24.04

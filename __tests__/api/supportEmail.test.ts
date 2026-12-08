@@ -1,3 +1,4 @@
+jest.mock('next/server', () => jest.requireActual('next/server'));
 import {NextRequest} from 'next/server';
 import {POST} from '@/app/api/admin/support-email/route';
 import prisma from '@/lib/prisma';

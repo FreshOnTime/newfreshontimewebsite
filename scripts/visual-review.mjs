@@ -6,7 +6,7 @@ const base = process.env.VISUAL_BASE_URL || 'http://localhost:3000';
 const historical = process.env.HISTORICAL_BASE_URL;
 const maker = process.env.VISUAL_MAKER_PATH || '/makers/visual-review-bakery';
 const routes = [
-  ['homepage','/'],['kitchen','/kitchen'],['recipe','/guides/parippu-coconut-dhal'],['garden','/garden'],['in-season','/in-season'],['this-weekend','/this-weekend'],['business-of-week','/business-of-the-week'],['christmas-tradition','/traditions/christmas-food-traditions'],['seasonal','/seasonal'],['seasonal-hampers','/seasonal/christmas-hampers'],['seasonal-cakes','/seasonal/christmas-cakes'],['seasonal-corporate','/seasonal/corporate-food-gifts'],['seasonal-catering','/seasonal/festive-catering'],['departments','/explore'],['department-bakery','/explore/bakeries'],['department-coffee','/explore/coffee-cafes'],['department-produce','/explore/produce'],['live','/live'],['atlas','/food-atlas'],['atlas-dish','/food-atlas/kottu'],['experiences','/experiences'],['traditions','/traditions'],['guides','/guides'],['guide-detail','/guides/hoppers-vs-string-hoppers'],['tradition-detail','/traditions/avurudu-food-traditions'],['event-detail','/experiences/events/visual-review-event'],['discovery','/discover'],['dining','/eat-drink'],['food-products','/food-products'],['gifting','/gifting'],['businesses','/for-businesses'],['directory','/makers'],['maker-profile',maker],
+  ['homepage','/'],['kitchen','/kitchen'],['recipe','/guides/parippu-coconut-dhal'],['garden','/garden'],['in-season','/in-season'],['this-weekend','/this-weekend'],['business-of-week','/business-of-the-week'],['christmas-tradition','/traditions/christmas-food-traditions'],['seasonal','/seasonal'],['seasonal-hampers','/seasonal/christmas-hampers'],['seasonal-cakes','/seasonal/christmas-cakes'],['seasonal-corporate','/seasonal/corporate-food-gifts'],['seasonal-catering','/seasonal/festive-catering'],['departments','/explore'],['department-bakery','/explore/bakeries'],['department-coffee','/explore/coffee-cafes'],['department-produce','/explore/produce'],['live','/live'],['food-feed','/food-feed'],['atlas','/food-atlas'],['atlas-dish','/food-atlas/kottu'],['experiences','/experiences'],['traditions','/traditions'],['guides','/guides'],['guide-detail','/guides/hoppers-vs-string-hoppers'],['tradition-detail','/traditions/avurudu-food-traditions'],['event-detail','/experiences/events/visual-review-event'],['discovery','/discover'],['dining','/eat-drink'],['food-products','/food-products'],['gifting','/gifting'],['businesses','/for-businesses'],['directory','/makers'],['maker-profile',maker],
   ['item',process.env.VISUAL_ITEM_PATH || maker+'/items/visual-review-loaf'],
   ['story',process.env.VISUAL_STORY_PATH || maker+'/stories/visual-review-story'],
   ['field-note','/stories/the-bread-window'],['empty-directory','/makers?q=visual-no-match-000'],
@@ -115,7 +115,7 @@ async function main(){
       const page=await context.newPage();
       try{
         for(const [name,path] of routes){
-          if((width===320||width===430)&&!['homepage','seasonal-hampers','departments','department-bakery','department-coffee','department-produce','live','atlas','atlas-dish','experiences','traditions','guides','guide-detail','tradition-detail','event-detail','discovery','dining','food-products','directory','businesses','maker-profile','item','journal','field-note','join','login','signup','account-choice','not-found','contact'].includes(name))continue;
+          if((width===320||width===430)&&!['homepage','seasonal-hampers','departments','department-bakery','department-coffee','department-produce','live','food-feed','atlas','atlas-dish','experiences','traditions','guides','guide-detail','tradition-detail','event-detail','discovery','dining','food-products','directory','businesses','maker-profile','item','journal','field-note','join','login','signup','account-choice','not-found','contact'].includes(name))continue;
           try{await ready(page,new URL(path,base).href,name==='not-found'?404:200);await capture(page,name+'-'+width);
             if(phone)await checkMobile(page,name+'-'+width);
             if(name==='seasonal-hampers'){
@@ -268,6 +268,8 @@ async function main(){
               assert.equal(await page.locator('.fp-contact-submit').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
             }
             if(name==='maker-profile'){
+              assert(await page.getByRole('navigation',{name:'Business portfolio sections'}).isVisible());
+              assert(await page.getByRole('heading',{name:'About Visual review fixture — bakery',exact:true}).isVisible());
               assert(await page.locator('.fp-business-logo').isVisible());
               assert(await page.locator('.fp-business-cover').isVisible());
               await page.getByRole('heading',{name:'Explore baked creations',exact:true}).waitFor();
@@ -277,6 +279,7 @@ async function main(){
             }
             if(name==='story'){assert(await page.locator('.fp-article-cover[alt="Test editorial image"]').isVisible());}
             if(name==='join'){
+              assert(await page.getByRole('heading',{name:'A website for your craft.',exact:true}).isVisible());
               const signupLink=page.getByRole('link',{name:'Create a free business account',exact:true});
               assert(await signupLink.isVisible());
               assert(await page.getByText('Free to get started.',{exact:true}).isVisible());
@@ -461,7 +464,7 @@ async function main(){
           await member.getByRole('heading', { name: 'Notifications', exact: true }).waitFor();
         } finally { await customer.close(); }
         await ready(page,new URL('/admin/discovery-content',base).href);
-        await page.getByRole('heading',{name:'Food & Culture CMS'}).waitFor({timeout:20000});
+        await page.getByRole('heading',{name:'Food atlas & guides'}).waitFor({timeout:20000});
         await page.getByRole('button',{name:/Kottu/}).waitFor();
         await capture(page,'admin-discovery-cms-390');
         const write=async(url,method,data)=>page.evaluate(async({url,method,data})=>{const r=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {status:r.status,ok:r.ok,body:await r.json().catch(()=>null)};},{url,method,data});
