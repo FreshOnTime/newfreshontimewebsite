@@ -25,8 +25,10 @@ it('preserves old passport entries, accepts dish notes and rejects invalid or ex
 it('accepts new public newsletter routes but excludes private following and passport routes',()=>{
  for(const href of ['/food-feed','/food-map','/drops','/live','/fresh'])expect(newsletterBlockSchema.safeParse({heading:'Discover',body:'',href,label:'Read'}).success).toBe(true);
  for(const href of ['/following','/food-passport','https://example.com'])expect(newsletterBlockSchema.safeParse({heading:'Discover',body:'',href,label:'Read'}).success).toBe(false);
- for(const path of ['/food-feed','/ask-freshpick','/food-map']){expect(isPublicSitemapPath(path)).toBe(true);expect(makerDestinations.some(([href])=>href===path)).toBe(true);}
+ for(const path of ['/food-feed','/ask-freshpick','/discover']){expect(isPublicSitemapPath(path)).toBe(true);expect(makerDestinations.some(([href])=>href===path)).toBe(true);}
  expect(isPublicSitemapPath('/food-passport')).toBe(false);
+ expect(isPublicSitemapPath('/food-map')).toBe(false);
+ expect(isPublicSitemapPath('/food-map/colombo-breakfast-trail')).toBe(true);
 });
 it('keeps drop filters inside the database query, feed moderation, and the newsletter approval flow',()=>{
  const read=(path:string)=>readFileSync(path,'utf8');
