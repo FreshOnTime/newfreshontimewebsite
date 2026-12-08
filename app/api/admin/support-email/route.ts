@@ -14,6 +14,7 @@ export const POST=requireAdminSimple(async request=>{
  const account=input.recipientId?await prisma.user.findFirst({where:{id:input.recipientId,isBanned:false,isEmailVerified:true},select:{email:true}}):null;
  const to=enquiry?.email||account?.email;
  if(!to)return reply({error:'No eligible recipient. For unverified accounts, use the support enquiry or in-app message.'},404);
+ if(to.trim().toLowerCase()!==input.expectedEmail)return reply({error:'The recipient email changed. Refresh before sending.'},409);
  const prefix=supportEmailKey(admin,input.submissionId),fingerprint=supportEmailFingerprint(to,input.subject,input.content),dedupeKey=prefix+':'+fingerprint;
  // The primary key depends on the send intent ID, not the contents. A replay with
  // different content cannot create another email, even after the outbox body is cleared.
