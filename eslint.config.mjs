@@ -10,7 +10,7 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
-  { ignores: [".next/**", "out/**", "build/**", "coverage/**", "dist/**"] },
+  { ignores: [".next/**", "out/**", "build/**", "coverage/**", "dist/**", "lib/vendor/qrcode-generator/qrcode.js"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
