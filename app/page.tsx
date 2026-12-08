@@ -34,7 +34,7 @@ export default async function Home(){
  ]);
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
- return <div className="fp26-home fp-discovery-home"><NewsletterWelcome/><div className="fp26-shell">
+ return <div className="fp26-home fp-discovery-home fp2-home"><NewsletterWelcome/><div className="fp26-shell">
  <div className="fp-home-hero"><section className="fp-explore-intro" aria-labelledby="home-headline"><p className="fp26-label">{config.eyebrow}</p><h1 id="home-headline">{config.title}</h1><p className="fp26-deck">{config.description}</p><div className="mt-3"><Link href="/countries" className="fp26-textlink">Country: Sri Lanka · Explore countries <ArrowUpRight size={14}/></Link></div><ExploreSearch/>
  <nav aria-label="Choose your FreshPick journey" className="mt-5 flex flex-wrap items-center gap-3">
   <Link href="/discover" className="fp26-action inline-flex min-h-11 items-center gap-2">Explore food <ArrowUpRight size={18} aria-hidden="true"/></Link>
