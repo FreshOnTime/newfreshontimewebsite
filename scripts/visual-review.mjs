@@ -159,7 +159,7 @@ async function main(){
               assert(family.includes('Instrument Serif'),'Unexpected homepage font: '+family);
               const finish=await page.evaluate(()=>({paper:getComputedStyle(document.querySelector('main')).backgroundColor,search:parseFloat(getComputedStyle(document.querySelector('.fp26-search')).borderTopLeftRadius),image:parseFloat(getComputedStyle(document.querySelector('.fp-hero-slide')).borderTopLeftRadius),button:parseFloat(getComputedStyle(document.querySelector('.fp-home-business .fp26-action')).borderTopLeftRadius)}));
               assert.equal(finish.paper,'rgb(248, 245, 238)');
-              assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(23, 62, 43)');
+              assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');
               for(const selector of ['.fp-gift-collection','.fp-return-shelf']){if(!await page.locator(selector).count())continue;const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert(['rgb(185, 233, 140)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
               assert.equal(await page.locator('.fp-footer-explore-list').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
               assert(finish.search>=(phone?12:16)&&finish.image>=12&&finish.button>=6&&finish.button<=12,'Premium radius tokens not applied: '+JSON.stringify(finish));
@@ -419,7 +419,7 @@ async function main(){
         await capture(page,'admin-discovery-overview-390');
         await page.getByRole('button', { name: 'Admin menu', exact: true }).click();
         const adminNav = page.getByRole('dialog', { name: 'Admin navigation' });
-        await adminNav.getByRole('link', { name: 'User accounts', exact: true }).click();
+        await adminNav.getByRole('link', { name: 'User accounts & messages', exact: true }).click();
         await page.getByRole('heading', { name: 'Users', exact: true }).waitFor();
         await page.getByRole('searchbox', { name: 'Search users' }).fill('Test Customer');
         await page.getByRole('button', { name: 'Search', exact: true }).click();
