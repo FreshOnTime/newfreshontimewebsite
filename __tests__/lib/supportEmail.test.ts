@@ -1,7 +1,7 @@
 import {supportEmailInput,supportEmailTemplate,supportEmailKey,supportEmailFingerprint} from '@/lib/supportEmail';
 const submissionId='00000000-0000-4000-8000-000000000000';
 it('requires one stored recipient and deliberate confirmation',()=>{
- const input={submissionId,subject:'Your enquiry',content:'Hello',confirmed:true};
+ const input={submissionId,expectedEmail:'member@example.invalid',subject:'Your enquiry',content:'Hello',confirmed:true};
  expect(supportEmailInput.safeParse({...input,recipientId:'account'}).success).toBe(true);
  expect(supportEmailInput.safeParse({...input,enquiryId:submissionId,recipientId:'account'}).success).toBe(false);
  expect(supportEmailInput.safeParse({...input,recipientId:'account',confirmed:false}).success).toBe(false);
