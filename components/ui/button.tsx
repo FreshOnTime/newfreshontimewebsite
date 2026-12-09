@@ -5,11 +5,11 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold ring-offset-background transition-[transform,background-color,border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 duration-200 ease-out",
+  "inline-flex items-center justify-center gap-2 min-w-0 max-w-full whitespace-normal break-words text-center rounded-xl text-sm font-semibold leading-snug ring-offset-background transition-[transform,background-color,border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 duration-200 ease-out",
   {
     variants: {
       variant: {
-        default: "bg-brand-action text-brand-action-ink hover:bg-brand-action-hover motion-safe:hover:-translate-y-0.5",
+        default: "bg-brand-action text-brand-action-ink hover:bg-brand-action-hover",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
         outline:
@@ -22,10 +22,10 @@ const buttonVariants = cva(
         "luxury": "bg-brand-ink text-brand-cream hover:bg-brand-ink/90",
       },
       size: {
-        default: "h-12 px-6 py-2 text-base",
-        sm: "h-11 rounded-md px-4 text-sm",
-        lg: "h-12 rounded-xl px-7 text-sm font-semibold",
-        icon: "h-12 w-12 rounded-lg",
+        default: "min-h-12 h-auto px-6 py-2 text-base",
+        sm: "min-h-11 h-auto rounded-md px-4 py-2 text-sm",
+        lg: "min-h-12 h-auto rounded-xl px-7 py-2 text-sm font-semibold",
+        icon: "h-12 w-12 shrink-0 rounded-lg",
       },
     },
     defaultVariants: {

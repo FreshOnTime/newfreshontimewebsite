@@ -6,7 +6,7 @@ const base = process.env.VISUAL_BASE_URL || 'http://localhost:3000';
 const historical = process.env.HISTORICAL_BASE_URL;
 const maker = process.env.VISUAL_MAKER_PATH || '/makers/visual-review-bakery';
 const routes = [
-  ['homepage','/'],['kitchen','/kitchen'],['recipe','/guides/parippu-coconut-dhal'],['garden','/garden'],['in-season','/in-season'],['this-weekend','/this-weekend'],['business-of-week','/business-of-the-week'],['christmas-tradition','/traditions/christmas-food-traditions'],['seasonal','/seasonal'],['seasonal-hampers','/seasonal/christmas-hampers'],['seasonal-cakes','/seasonal/christmas-cakes'],['seasonal-corporate','/seasonal/corporate-food-gifts'],['seasonal-catering','/seasonal/festive-catering'],['departments','/explore'],['department-bakery','/explore/bakeries'],['department-coffee','/explore/coffee-cafes'],['department-produce','/explore/produce'],['live','/live'],['food-feed','/food-feed'],['atlas','/food-atlas'],['atlas-dish','/food-atlas/kottu'],['experiences','/experiences'],['traditions','/traditions'],['guides','/guides'],['guide-detail','/guides/hoppers-vs-string-hoppers'],['tradition-detail','/traditions/avurudu-food-traditions'],['event-detail','/experiences/events/visual-review-event'],['discovery','/discover'],['dining','/eat-drink'],['food-products','/food-products'],['gifting','/gifting'],['businesses','/for-businesses'],['directory','/makers'],['maker-profile',maker],
+  ['homepage','/'],['kitchen','/kitchen'],['recipe','/guides/parippu-coconut-dhal'],['garden','/garden'],['in-season','/in-season'],['this-weekend','/this-weekend'],['business-of-week','/business-of-the-week'],['christmas-tradition','/traditions/christmas-food-traditions'],['seasonal','/seasonal'],['seasonal-hampers','/seasonal/christmas-hampers'],['seasonal-cakes','/seasonal/christmas-cakes'],['seasonal-corporate','/seasonal/corporate-food-gifts'],['seasonal-catering','/seasonal/festive-catering'],['departments','/explore'],['department-bakery','/explore/bakeries'],['department-coffee','/explore/coffee-cafes'],['department-produce','/explore/produce'],['live','/live'],['food-feed','/food-feed'],['atlas','/food-atlas'],['atlas-dish','/food-atlas/kottu'],['experiences','/experiences'],['traditions','/traditions'],['guides','/guides'],['guide-detail','/guides/hoppers-vs-string-hoppers'],['tradition-detail','/traditions/avurudu-food-traditions'],['event-detail','/experiences/events/visual-review-event'],['discovery','/discover'],['ask','/ask-freshpick'],['dining','/eat-drink'],['food-products','/food-products'],['gifting','/gifting'],['businesses','/for-businesses'],['directory','/makers'],['maker-profile',maker],
   ['item',process.env.VISUAL_ITEM_PATH || maker+'/items/visual-review-loaf'],
   ['story',process.env.VISUAL_STORY_PATH || maker+'/stories/visual-review-story'],
   ['field-note','/stories/the-bread-window'],['empty-directory','/makers?q=visual-no-match-000'],
@@ -18,6 +18,12 @@ async function ready(page,path,expectedStatus=200) {
   assert(response && response.status()===expectedStatus, 'Unexpected status for '+path+': '+response?.status());
   await page.locator('main').waitFor({state:'visible',timeout:20000});
   await page.evaluate(async()=>{const bounded=p=>Promise.race([p,new Promise(resolve=>setTimeout(resolve,8000))]);await bounded(document.fonts.ready);await bounded(Promise.all(Array.from(document.images).map(async i=>{i.loading='eager';try{await i.decode()}catch{}})));});
+}
+async function assertAction(page,control,name){
+  await control.waitFor({state:'visible'});
+  const geometry=await control.evaluate(el=>{const rect=el.getBoundingClientRect();return {width:rect.width,height:rect.height,left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,scroll:el.scrollWidth,client:el.clientWidth};});
+  assert(geometry.width>=43&&geometry.height>=43&&geometry.left>=-1&&geometry.right<=geometry.viewport+1&&geometry.scroll<=geometry.client+2,'Action clipped or undersized: '+name+' '+JSON.stringify(geometry));
+  if(await control.isEnabled())await control.click({trial:true});
 }
 async function capture(page,name) {
   await page.screenshot({path:out+'/'+name+'.png',fullPage:true,animations:'disabled'});
@@ -115,7 +121,7 @@ async function main(){
       const page=await context.newPage();
       try{
         for(const [name,path] of routes){
-          if((width===320||width===430)&&!['homepage','seasonal-hampers','departments','department-bakery','department-coffee','department-produce','live','food-feed','atlas','atlas-dish','experiences','traditions','guides','guide-detail','tradition-detail','event-detail','discovery','dining','food-products','directory','businesses','maker-profile','item','journal','field-note','join','login','signup','account-choice','not-found','contact'].includes(name))continue;
+          if((width===320||width===430)&&!['homepage','seasonal-hampers','departments','department-bakery','department-coffee','department-produce','live','food-feed','atlas','atlas-dish','experiences','traditions','guides','guide-detail','tradition-detail','event-detail','discovery','ask','dining','food-products','directory','businesses','maker-profile','item','journal','field-note','join','login','signup','account-choice','not-found','contact'].includes(name))continue;
           try{await ready(page,new URL(path,base).href,name==='not-found'?404:200);await capture(page,name+'-'+width);
             if(phone)await checkMobile(page,name+'-'+width);
             if(name==='seasonal-hampers'){
@@ -258,6 +264,9 @@ async function main(){
               await details.locator('summary').click();
               assert(await details.evaluate(node=>node.open),'Item accordion did not open');
             }
+            if(name==='ask')await assertAction(page,page.getByRole('button',{name:'Find food',exact:true}),'Ask FreshPick search '+width);
+            if(name==='food-feed')await assertAction(page,page.getByRole('button',{name:'Apply filters',exact:true}),'Feed filters '+width);
+            if(name==='guide-detail')await assertAction(page,page.getByRole('button',{name:'Create share image',exact:true}),'Guide share '+width);
             if(name==='contact'){
               assert.equal(await page.locator('.fp-contact-hero img').count(),1);
               assert.equal(await page.locator('.fp-contact-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');
@@ -265,6 +274,7 @@ async function main(){
               await page.getByRole('textbox',{name:'Email',exact:true}).fill('visual@example.invalid');
               await page.getByRole('textbox',{name:'Message',exact:true}).fill('Visual review only; not submitted.');
               assert(await page.getByRole('button',{name:'Send enquiry'}).isEnabled());
+              await assertAction(page,page.getByRole('button',{name:'Send enquiry'}),'Contact submit '+width);
               assert.equal(await page.locator('.fp-contact-submit').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
             }
             if(name==='maker-profile'){
@@ -287,6 +297,7 @@ async function main(){
               assert(await page.getByRole('heading',{name:'A website for your craft.',exact:true}).isVisible());
               const signupLink=page.getByRole('link',{name:'Create a free business account',exact:true});
               assert(await signupLink.isVisible());
+              await assertAction(page,signupLink,'Join signup '+width);
               assert(await page.getByText('Free to get started.',{exact:true}).isVisible());
               assert.equal(await page.getByRole('combobox',{name:'Business type',exact:true}).count(),1);
               const target=new URL(await signupLink.getAttribute('href'),base);
@@ -441,6 +452,28 @@ async function main(){
         await hidden.getByText('Unpublished', { exact: true }).waitFor();
         assert.equal(await hidden.getByRole('link', { name: 'View public listing' }).count(), 0);
         await capture(page,'admin-product-listings-390');
+
+        await ready(page,new URL('/admin/supplier-applications',base).href);
+        const review=page.locator('.ws-card').filter({has:page.getByRole('heading',{name:'Visual application fixture',exact:true})});
+        await review.waitFor();
+        assert(await review.getByRole('button',{name:'Save review',exact:true}).isDisabled(),'Unchanged review must not save');
+        await review.getByRole('combobox',{name:'Application status',exact:true}).selectOption('approved');
+        const approve=review.getByRole('button',{name:'Approve business',exact:true});
+        assert(await approve.isDisabled(),'Approval without evidence must remain disabled');
+        const notes=review.getByRole('textbox',{name:/Private review evidence/});
+        await notes.fill('Fictional browser test evidence; do not submit.');
+        assert(await approve.isDisabled(),'Approval requires explicit confirmation');
+        await review.getByRole('checkbox').check();
+        assert(await approve.isEnabled());
+        await assertAction(page,approve,'Admin approve action at 390px');
+        await notes.fill('Changed fictional evidence.');
+        assert(await approve.isDisabled(),'Editing review evidence must invalidate confirmation');
+        await review.getByRole('combobox',{name:'Application status',exact:true}).selectOption('rejected');
+        const reject=review.getByRole('button',{name:'Reject business',exact:true});
+        assert(await reject.isEnabled());
+        await assertAction(page,reject,'Admin reject action at 390px');
+        await capture(page,'admin-application-actions-390');
+        // No review submitted: the fixture application must remain pending.
 
         const customer = await browser.newContext({ viewport: { width: 320, height: 780 } });
         try {
