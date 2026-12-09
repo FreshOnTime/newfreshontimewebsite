@@ -1,3 +1,4 @@
+import {expiredAuthEmailWhere,isExpiredAuthEmail} from '@/lib/emailQueueHealth';
 import {newsletterSenderConfigured,sendNewsletterEmail} from '@/lib/newsletterSender';
 import {absoluteUrl} from '@/lib/config/site';
 import {unsubscribeToken} from '@/lib/newsletterTokens';
@@ -6,11 +7,14 @@ import prisma from '@/lib/prisma';
 import sendgrid from '@sendgrid/mail';
 /** At-least-once delivery: a provider success followed by a DB failure can resend. */
 export async function processEmailOutbox(limit = 2, onlyId?:string) {
+  const now = new Date();
+  // Expired authentication links cannot become useful again, even if the mail
+  // provider is temporarily unavailable. Do not touch a live worker lease.
+  if(!onlyId)await prisma.emailOutbox.updateMany({where:expiredAuthEmailWhere(now),data:{status:'failed',claimToken:null,leaseUntil:null,lastError:'Authentication link expired before delivery.',html:'',text:null}});
   const from=process.env.SENDGRID_FROM_EMAIL,apiKey=process.env.SENDGRID_API_KEY;
   const newsletterReady=newsletterSenderConfigured();
   if ((!apiKey || !from) && !newsletterReady) throw new Error('Email provider is not configured');
   if(apiKey&&from){sendgrid.setApiKey(apiKey);sendgrid.setTimeout(8000);}
-  const now = new Date();
   const eligibility = { OR: [{ status: 'pending', nextAttemptAt: { lte: now } }, { status: 'processing', leaseUntil: { lt: now } }], attempts: { lt: 6 } };
   // Missing provider credentials must not consume another provider's retry budget.
   const providerFilter=apiKey&&from?(newsletterReady?{}:{AND:[{OR:[{dedupeKey:null},{NOT:{dedupeKey:{startsWith:'newsletter-confirmed-welcome:'}}}]}]}):{dedupeKey:{startsWith:'newsletter-confirmed-welcome:'}};
@@ -23,7 +27,7 @@ export async function processEmailOutbox(limit = 2, onlyId?:string) {
     const claim = await prisma.emailOutbox.updateMany({ where: { id: row.id, ...eligibility }, data: { status: 'processing', claimToken, leaseUntil: new Date(Date.now()+5*60_000), attempts: { increment: 1 } } });
     if (!claim.count) continue;
     try {
-      if (['Reset your password','Verify your account'].includes(row.subject) && Date.now()-new Date(row.createdAt).getTime() >= (row.subject==='Reset your password'?3600_000:24*3600_000)) {
+      if (isExpiredAuthEmail(row.subject,row.createdAt,new Date())) {
         await prisma.emailOutbox.updateMany({where:{id:row.id,claimToken,status:'processing'},data:{status:'failed',claimToken:null,leaseUntil:null,lastError:'Authentication link expired before delivery.',html:'',text:null}});failed++;continue;
       }
       const confirmedWelcome=row.dedupeKey?.startsWith('newsletter-confirmed-welcome:');

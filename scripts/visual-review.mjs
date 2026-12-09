@@ -274,8 +274,11 @@ async function main(){
               await page.getByRole('textbox',{name:'Email',exact:true}).fill('visual@example.invalid');
               await page.getByRole('textbox',{name:'Message',exact:true}).fill('Visual review only; not submitted.');
               assert(await page.getByRole('button',{name:'Send enquiry'}).isEnabled());
+              // Trial clicks move the pointer onto the control; assert the default
+              // palette before that action so hover does not masquerade as a regression.
+              await page.mouse.move(0,0);
+              await page.waitForFunction(()=>getComputedStyle(document.querySelector('.fp-contact-submit')).backgroundColor==='rgb(169, 219, 118)');
               await assertAction(page,page.getByRole('button',{name:'Send enquiry'}),'Contact submit '+width);
-              assert.equal(await page.locator('.fp-contact-submit').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
             }
             if(name==='maker-profile'){
               assert(await page.getByRole('navigation',{name:'Business portfolio sections'}).isVisible());
