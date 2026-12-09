@@ -134,3 +134,19 @@ staging acceptance with real business configuration.
 - NotificationRead records persist each account's state independently for broadcasts. Historical targeted reads are migrated; broadcast legacy read flags cannot be attributed and start unread.
 - Sending checks current admin access, validates active targets and local action links, deduplicates submitted retry keys and writes one audit record. Failed sends retain drafts.
 - 377 unit/API tests and production build pass locally. Nine built-app browser scenarios pass using isolated Prisma fixtures, including interrupted committed sends, read failures and cross-account isolation. PostgreSQL receipt/concurrency checks are included in the disposable CI harness; production credentials and hosted rollout remain separate verification.
+
+## Email queue operational follow-up (December 2026)
+
+The discovery control centre distinguishes overdue pending rows (15 minutes past
+retry time), expired authentication links and expired leases from failed rows.
+Queue status is not an inbox-delivery receipt. The scheduled worker now clears
+expired auth links even when a provider is unconfigured, without reclaiming live
+leases or touching unrelated rows during a targeted request. Users must initiate
+a fresh verification or password reset when the old link has expired.
+
+Netlify contains a scheduled outbox function; Vercel does not currently have a
+cron declaration. Verify which scheduler is actually connected to production,
+its last successful invocation, provider configuration and delivery activity
+before enabling another worker. Existing queued customer emails must not be
+blindly replayed. This release adds diagnostics and worker safeguards, not a new
+production email schedule.

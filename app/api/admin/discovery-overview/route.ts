@@ -1,3 +1,4 @@
+import {expiredAuthEmailWhere,overdueEmailWhere,expiredLeaseWhere} from '@/lib/emailQueueHealth';
 import {NextResponse} from 'next/server';
 import prisma from '@/lib/prisma';
 import {requireAdminSimple} from '@/lib/middleware/adminAuth';
@@ -5,7 +6,8 @@ import {publicMakerWhere} from '@/lib/makers';
 import {publicProspectWhere} from '@/lib/discovery';
 export const dynamic='force-dynamic';
 export const GET=requireAdminSimple(async()=>{
- const since=new Date(Date.now()-30*86400000);
+ const now=new Date();
+ const since=new Date(now.getTime()-30*86400000);
  const checks={
   pendingApplications:()=>prisma.supplier.count({where:{applicationStatus:'pending'}}),
   businesses:()=>prisma.supplier.count(),
@@ -45,6 +47,9 @@ export const GET=requireAdminSimple(async()=>{
   authMailWaiting:()=>prisma.emailOutbox.count({where:{subject:{in:['Verify your account','Reset your password']},status:{in:['pending','processing']}}}),
   authMailFailed:()=>prisma.emailOutbox.count({where:{subject:{in:['Verify your account','Reset your password']},status:'failed'}}),
   outboxWaiting:()=>prisma.emailOutbox.count({where:{status:{in:['pending','processing']}}}),
+  outboxOverdue:()=>prisma.emailOutbox.count({where:overdueEmailWhere(now)}),
+  outboxExpiredAuth:()=>prisma.emailOutbox.count({where:expiredAuthEmailWhere(now)}),
+  outboxExpiredLeases:()=>prisma.emailOutbox.count({where:expiredLeaseWhere(now)}),
   outboxFailed:()=>prisma.emailOutbox.count({where:{status:'failed'}}),
   verifiedClaims:()=>prisma.businessClaim.count({where:{status:'verified'}}),
   managedAccounts:()=>prisma.user.count({where:{supabaseAuthId:{not:null}}}),
