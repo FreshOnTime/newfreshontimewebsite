@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     const lead = leadSchema.parse(await request.json());
     const savedLead = await prisma.businessLead.create({ data: lead });
 
-    const recipient = process.env.B2B_INQUIRY_EMAIL || "concierge@freshpick.lk";
+    const recipient = process.env.B2B_INQUIRY_EMAIL || "hello@freshpick.lk";
     const details = [
       ["Organisation", lead.organizationName],
       ["Contact", lead.contactName],
