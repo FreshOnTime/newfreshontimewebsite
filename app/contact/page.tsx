@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { apiFetch } from "@/lib/api/client";
+import { SUPPORT_EMAIL } from "@/lib/config/site";
 import { contactSchema, enquiryReference, enquiryTypes, type EnquiryType } from "@/lib/contactEnquiries";
 
 function ContactPageContent() {
@@ -65,7 +66,7 @@ function ContactPageContent() {
   return (
 
       <section className="fp-contact-grid">
-          <aside className="fp-contact-aside"><p className="fp26-label">How can we help?</p><h2>Let’s talk.</h2><div className="fp-contact-options"><div><MessageSquare size={22} aria-hidden="true"/><h3>Platform help &amp; feedback</h3><p>Ask about your account, a listing, or suggest an improvement. Your enquiry goes to the FreshPick team.</p></div><div><ArrowUpRight size={22} aria-hidden="true"/><h3>For food businesses</h3><p>Discover how to publish your profile, menus, products and stories.</p><Link href="/for-businesses">Explore business features</Link></div><div><MapPin size={22} aria-hidden="true"/><h3>Contact a food business</h3><p>For availability, bookings and fulfilment, contact the relevant business directly using its public profile.</p><Link href="/discover">Find a business</Link></div></div><p className="fp-contact-region">Independent food discovery · Starting in Sri Lanka</p></aside>
+          <aside className="fp-contact-aside"><p className="fp26-label">How can we help?</p><h2>Let’s talk.</h2><div className="fp-contact-options"><div><MessageSquare size={22} aria-hidden="true"/><h3>Platform help &amp; feedback</h3><p>Ask about your account, a listing, or suggest an improvement. Your enquiry goes to the FreshPick team.</p><a href={`mailto:${SUPPORT_EMAIL}`} className="break-all underline underline-offset-4">{SUPPORT_EMAIL}</a></div><div><ArrowUpRight size={22} aria-hidden="true"/><h3>For food businesses</h3><p>Discover how to publish your profile, menus, products and stories.</p><Link href="/for-businesses">Explore business features</Link></div><div><MapPin size={22} aria-hidden="true"/><h3>Contact a food business</h3><p>For availability, bookings and fulfilment, contact the relevant business directly using its public profile.</p><Link href="/discover">Find a business</Link></div></div><p className="fp-contact-region">Independent food discovery · Starting in Sri Lanka</p></aside>
           <form onSubmit={handleSubmit}><fieldset disabled={status === "sending"} className="fp-contact-form grid min-w-0 grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2"><legend className="sr-only">Send an enquiry to FreshPick</legend><div className="md:col-span-2"><h2>Send us a message</h2><p className="fp-contact-form-hint">Your message goes directly to the FreshPick team. Include your email so we can get back to you.</p></div>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
               Name
