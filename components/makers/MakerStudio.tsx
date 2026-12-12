@@ -11,6 +11,8 @@ import ArticleEditor from './ArticleEditor';
 import MediaField from './MediaField';
 import ProductCSV from './ProductCSV';
 import MenuTextImport from './MenuTextImport';
+import PublishReview from './PublishReview';
+import {suggestHandle} from '@/lib/businessPreview';
 import BusinessMarketingKit from './BusinessMarketingKit';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
@@ -174,7 +176,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
       publicMapLocation:form.has('publishMapPin')?{latitude:String(form.get('mapLat')||'').trim()?Number(form.get('mapLat')):null,longitude:String(form.get('mapLon')||'').trim()?Number(form.get('mapLon')):null,consent:true}:null,
       publicEmail:form.get('publicEmail'),publicPhone:form.get('publicPhone'),facebook:form.get('facebook'),tiktok:form.get('tiktok'),
       phone: form.get('phone'), fulfilment: form.get('fulfilment'), published: form.has('published'),
-    }), 'Business profile and specialities saved.',()=>{element.querySelectorAll<HTMLInputElement>('input[type=file]').forEach(input=>input.value='');element.querySelectorAll<HTMLInputElement>('input[name=logoRemove],input[name=coverRemove]').forEach(input=>input.checked=false);});
+    }), form.has('published')?'Your business page is public. Share it from Overview.':'Private profile saved. Publish when you are ready.',()=>{element.querySelectorAll<HTMLInputElement>('input[type=file]').forEach(input=>input.value='');element.querySelectorAll<HTMLInputElement>('input[name=logoRemove],input[name=coverRemove]').forEach(input=>input.checked=false);});
   }
 
   function submitItem(event: FormEvent<HTMLFormElement>) {
@@ -317,14 +319,14 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         <h2 className={heading}>Public profile</h2>
         {publicPage && <Link href={profilePath} className={plain}>View your page</Link>}
       </div>
-      <form ref={profileForm} key={JSON.stringify([supplier.businessLogo,supplier.businessCover])} onSubmit={submitProfile} className="grid gap-4 md:grid-cols-2">
+      <form ref={profileForm} key={JSON.stringify([supplier.makerHandle,supplier.businessLogo,supplier.businessCover])} onSubmit={submitProfile} className="grid gap-4 md:grid-cols-2">
         <label className={label}>Business type<select name="businessType" className={fields} defaultValue={supplier.businessType||"maker"}>{(supplier.businessType==='gift_creator'?[...selectableBusinessTypes,'gift_creator' as const]:selectableBusinessTypes).map(t=><option value={t} key={t}>{businessTypeLabels[t]}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose your main activity. All types can list food gifts and products.</span><details className="text-xs font-normal"><summary className="cursor-pointer">See category definitions</summary>{selectableBusinessTypes.map(t=><p key={t} className="mt-2"><strong>{businessTypeLabels[t]}:</strong> {businessTypeDetails[t].description}</p>)}</details></label>
         <div className="md:col-span-2"><SpecialtyPicker initial={supplier.businessSpecialties}/></div>
         <div className="md:col-span-2 grid gap-4 sm:grid-cols-2"><MediaField name="logo" title="Business logo" current={supplier.businessLogo} hint="Square image recommended."/><MediaField name="cover" title="Business cover photo" current={supplier.businessCover} hint="Wide landscape photograph recommended."/></div>
         <label className={label}>Public handle
-          <input name="handle" className={fields} defaultValue={supplier.makerHandle || ''} readOnly={!!supplier.makerHandle}
+          <input name="handle" className={fields} defaultValue={supplier.makerHandle || suggestHandle(businessName||'')} readOnly={!!supplier.makerHandle}
             required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" minLength={3} maxLength={50} placeholder="your-business-name" />
-          <span className="text-xs font-normal text-muted-foreground">Lowercase letters, numbers and hyphens. Your handle becomes part of your permanent URL.</span>
+          <span className="text-xs font-normal text-muted-foreground">Lowercase letters, numbers and hyphens. Check your address carefully. Your first save makes this handle permanent.</span>
         </label>
         <label className={label}>Town
           <input name="town" className={fields} defaultValue={supplier.makerTown || ''} required minLength={2} maxLength={100} />
@@ -355,8 +357,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         <label className="flex items-center gap-2 text-sm md:col-span-2">
           <input name="published" type="checkbox" defaultChecked={supplier.makerPublished} /> Make my profile, published offerings and articles public
         </label>
-        <details className="md:col-span-2 rounded-lg border p-4"><summary className="cursor-pointer font-semibold">Preview saved portfolio</summary><p className="text-xs text-muted-foreground">This private preview reflects your last saved details.</p><h3 className="mt-3 text-xl font-semibold">{businessName}</h3><p>{supplier.makerTown||'Town not set'}</p><p className="whitespace-pre-wrap">{supplier.makerBio||'No description yet'}</p><p className="text-sm">{Object.values(resolveMakerContacts(supplier)).some(Boolean)?'Public contact added':'No public contact yet'}</p></details>
-        <div><button disabled={busy} className={primary}>Save profile</button></div>
+        <PublishReview form={profileForm} name={businessName||'Your business'} live={publicPage} busy={busy}/>
       </form>
     </section>
 
