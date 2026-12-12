@@ -100,7 +100,7 @@ function ContactPageContent() {
               </select>
             </label>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
-              Previous enquiry or order reference <span className="font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
+              Previous enquiry reference (or historical purchase reference) <span className="font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
               <Input className={` ${fieldClass} mt-2`} maxLength={100} value={orderId} onChange={(event) => setOrderId(event.target.value)} />
             </label></div></details>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground md:col-span-2">
@@ -124,5 +124,5 @@ function ContactPageContent() {
 }
 
 export default function ContactPage() {
-  return <div className="fp26-shell fp-contact-page"><header className="fp-contact-hero"><div><p className="fp26-label">Contact FreshPick</p><h1>Good food starts with a conversation.</h1><p className="fp26-deck">Have a question, a food discovery to share or an idea for FreshPick? We would love to hear from you.</p></div><figure><Image src="/images/editorial/market-crates.webp" alt="Fresh produce at a food market, editorial photograph" fill priority sizes="(max-width:760px) 100vw, 36vw"/></figure></header><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading contact form…</p>}><ContactPageContent /></Suspense></div>;
+  return <div className="fp26-shell fp-contact-page"><header className="fp-contact-hero"><div><p className="fp26-label">Contact FreshPick</p><h1>Good food starts with a conversation.</h1><p className="fp26-deck">Share a food discovery, suggest an editorial correction, ask about a business profile or get help with your FreshPick account.</p></div><figure><Image src="/images/editorial/market-crates.webp" alt="Fresh produce at a food market, editorial photograph" fill priority sizes="(max-width:760px) 100vw, 36vw"/></figure></header><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading contact form…</p>}><ContactPageContent /></Suspense></div>;
 }
