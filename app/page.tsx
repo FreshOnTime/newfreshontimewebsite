@@ -7,14 +7,15 @@ import HomeNewsletter from '@/components/newsletter/HomeNewsletter';
 import NewsletterWelcome from '@/components/newsletter/NewsletterWelcome';
 import {LiveShelf} from '@/components/discovery/LiveShelf';
 import Image from 'next/image';
-import DiscoveryHeroCarousel from '@/components/discovery/DiscoveryHeroCarousel';
+import HomeCover from '@/components/discovery/HomeCover';
+import styles from '@/components/discovery/HomeCover.module.css';
 import {getPageConfig} from '@/lib/sitePages';
 import {GuideShelfFromCms} from '@/components/discovery/DiscoveryGuides';
 import Link from 'next/link';
 import {ArrowUpRight} from 'lucide-react';
 import {HubPaths,AtlasShelf,ReturnShelf,CultureShelf} from '@/components/discovery/Hub';
 import StartHere,{QuickDiscoveryLinks} from '@/components/discovery/StartHere';
-import ExploreSearch from '@/components/discovery/ExploreSearch';
+
 import {DiscoveryChapters,SectionHeading} from '@/components/discovery/Editorial';
 import {EditorialPicks,OccasionShelf,GiftCollectionLink,ConnectShelf} from '@/components/discovery/Curated';
 import {ProspectCard} from '@/components/discovery/Directory';
@@ -35,15 +36,20 @@ export default async function Home(){
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
  return <div className="fp26-home fp-discovery-home fp2-home"><NewsletterWelcome/><div className="fp26-shell">
- <div className="fp-home-hero"><section className="fp-explore-intro" aria-labelledby="home-headline"><p className="fp26-label">{config.eyebrow}</p><h1 id="home-headline">{config.title}</h1><p className="fp26-deck">{config.description}</p><div className="mt-3"><Link href="/countries" className="fp26-textlink">Country: Sri Lanka · Explore countries <ArrowUpRight size={14}/></Link></div><ExploreSearch/>
- <nav aria-label="Choose your FreshPick journey" className="mt-5 flex flex-wrap items-center gap-3">
-  <Link href="/discover" className="fp26-action inline-flex min-h-11 items-center gap-2">Explore food <ArrowUpRight size={18} aria-hidden="true"/></Link>
-  <Link href="/join" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#56714e] px-4 py-2 font-semibold text-[#243d24] hover:bg-[#edf2e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">List your business <ArrowUpRight size={16} aria-hidden="true"/></Link>
- </nav>
- <p className="mt-2 text-sm leading-6 text-muted-foreground">Explore without an account. Food businesses can apply for free.</p>
- <QuickDiscoveryLinks/></section><DiscoveryHeroCarousel/></div>
- <DiscoveryPreferences/>
- <section className="my-8 rounded-3xl bg-[#191c19] p-5 text-[#f5f8f0] sm:p-8" aria-labelledby="freshpick-discovery-title"><p className="text-xs font-semibold uppercase tracking-widest text-[#a9db76]">Start here · Explore your way</p><h2 id="freshpick-discovery-title" className="mt-2 font-heading text-3xl font-semibold sm:text-4xl">What is FreshPick?</h2><p className="mt-3 max-w-3xl text-[#c7d3c2] leading-7">FreshPick is Sri Lanka’s independent food discovery platform. Find where to eat, learn what to try, discover local makers and contact businesses directly. FreshPick does not take orders or deliver food.</p><details className="mt-5 border-t border-white/15 pt-4"><summary className="cursor-pointer py-2 font-semibold text-[#a9db76] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Explore all FreshPick experiences</summary><StartHere/></details><div className="mt-5 flex flex-wrap items-center gap-4 border-t border-white/15 pt-4"><Link href="/how-it-works" className="inline-flex min-h-11 items-center gap-2 text-[#a9db76] font-semibold underline">See how FreshPick works <ArrowUpRight size={16} aria-hidden="true"/></Link><Link href="/for-businesses" className="inline-flex min-h-11 items-center gap-2 text-[#a9db76] font-semibold underline">Grow your food business <ArrowUpRight size={16} aria-hidden="true"/></Link><Link href="/trade" className="inline-flex min-h-11 items-center gap-2 text-[#a9db76] font-semibold underline">Wholesale trade <ArrowUpRight size={16} aria-hidden="true"/></Link></div></section>
+ <HomeCover title={config.title} eyebrow={config.eyebrow} description={config.description}>
+   <QuickDiscoveryLinks/>
+ </HomeCover>
+ <div className={styles.tools}>
+   <details>
+     <summary>Personalise discovery</summary>
+     <DiscoveryPreferences/>
+   </details>
+   <nav aria-label="Discovery options">
+     <Link href="/discover">Explore food</Link>
+     <Link href="/countries">Explore countries</Link>
+     <Link href="/join">List your business <ArrowUpRight size={16}/></Link>
+   </nav>
+ </div>
  <section aria-labelledby="home-seasonal-picks" className="my-6 border-y border-border py-5">
  <h2 id="home-seasonal-picks" className="fp26-label">Editor’s picks</h2>
  <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
@@ -76,5 +82,6 @@ export default async function Home(){
  case 'business': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<section className="fp26-business-band fp-home-business"><div className="fp-home-business-copy"><p className="fp26-label">For restaurants &amp; food businesses</p><h2>{section.title}</h2><p>Introduce your food to people who are looking for something new. FreshPick gives independent food businesses a place to showcase their craft and connect directly with customers.</p><ul><li>Build your own public business profile.</li><li>Publish menus, products and original stories.</li><li>Keep customers informed about your latest offerings.</li></ul><div className="fp-business-actions"><Link className="fp26-action" href="/join">List your business <ArrowUpRight size={18}/></Link><Link className="fp26-textlink" href="/for-businesses">See how it works <ArrowUpRight size={16}/></Link></div><p className="fp-home-business-note">Free to apply. No checkout or delivery obligation.</p></div><figure className="fp-home-business-photo"><Image src="/images/editorial/restaurant-kitchen.webp" alt="Chefs preparing food in a restaurant kitchen" fill sizes="(max-width:760px) 100vw, 40vw"/></figure></section></div>;
  case 'guides': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<GuideShelfFromCms title={section.title}/></div>;
  }})}
+ <section className="my-8 rounded-3xl bg-[#191c19] p-5 text-[#f5f8f0] sm:p-8" aria-labelledby="freshpick-discovery-title"><p className="text-xs font-semibold uppercase tracking-widest text-[#a9db76]">Start here · Explore your way</p><h2 id="freshpick-discovery-title" className="mt-2 font-heading text-3xl font-semibold sm:text-4xl">What is FreshPick?</h2><p className="mt-3 max-w-3xl text-[#c7d3c2] leading-7">FreshPick is Sri Lanka’s independent food discovery platform. Find where to eat, learn what to try, discover local makers and contact businesses directly. FreshPick does not take orders or deliver food.</p><details className="mt-5 border-t border-white/15 pt-4"><summary className="cursor-pointer py-2 font-semibold text-[#a9db76] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Explore all FreshPick experiences</summary><StartHere/></details><div className="mt-5 flex flex-wrap items-center gap-4 border-t border-white/15 pt-4"><Link href="/how-it-works" className="inline-flex min-h-11 items-center gap-2 text-[#a9db76] font-semibold underline">See how FreshPick works <ArrowUpRight size={16} aria-hidden="true"/></Link><Link href="/for-businesses" className="inline-flex min-h-11 items-center gap-2 text-[#a9db76] font-semibold underline">Grow your food business <ArrowUpRight size={16} aria-hidden="true"/></Link><Link href="/trade" className="inline-flex min-h-11 items-center gap-2 text-[#a9db76] font-semibold underline">Wholesale trade <ArrowUpRight size={16} aria-hidden="true"/></Link></div></section>
  </div></div>;
 }
