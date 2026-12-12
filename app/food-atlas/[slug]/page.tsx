@@ -1,3 +1,4 @@
+import {FoodTip} from '@/components/discovery/DiscoveryLinks';
 import {cache} from 'react';
 import Link from 'next/link';
 import {editorialArticle} from '@/lib/editorialSearch';
@@ -29,4 +30,4 @@ export default async function DishPage({params}:Props){const {slug}=await params
     <p>{g.summary}</p>
   </div>)}
  </section>}
- <h2>Where to look</h2><p>Search FreshPick&apos;s published dining listings and menu items. These are search results, not confirmed availability or a ranking.</p><Link className="fp26-action" href={'/eat-drink?q='+encodeURIComponent(d.search)}>Find related dining discoveries</Link>{traditions.length>0&&<><h2>Related traditions</h2><ul>{traditions.map(t=><li key={t.slug}><Link href={contentPath(t.kind,t.slug)}>{t.title}</Link></li>)}</ul></>}<h2>Read more</h2><p><a href={d.source} target="_blank" rel="noopener noreferrer">{d.sourceName}</a> · Reference for this editorial note.</p></div></article><section className="fp26-guide-section mt-8"><SectionHeading title="Explore more dishes" href="/food-atlas" label="All dishes"/><DishCards entries={dishes.filter(x=>x.slug!==slug).slice(0,6)}/></section></div>}
+ <h2>Where to look</h2><p>Search FreshPick&apos;s published dining listings and menu items. These are search results, not confirmed availability or a ranking.</p><Link className="fp26-action" href={'/eat-drink?q='+encodeURIComponent(d.search)}>Find related dining discoveries</Link>{traditions.length>0&&<><h2>Related traditions</h2><ul>{traditions.map(t=><li key={t.slug}><Link href={contentPath(t.kind,t.slug)}>{t.title}</Link></li>)}</ul></>}<div className="my-4 flex flex-wrap gap-x-5 items-center"><Link className="underline" href="/food-passport">View food trails</Link><FoodTip path={dishPath(d)}/></div><h2>Read more</h2><p><a href={d.source} target="_blank" rel="noopener noreferrer">{d.sourceName}</a> · Reference for this editorial note.</p></div></article><section className="fp26-guide-section mt-8"><SectionHeading title="Explore more dishes" href="/food-atlas" label="All dishes"/><DishCards entries={dishes.filter(x=>x.slug!==slug).slice(0,6)}/></section></div>}

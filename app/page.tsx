@@ -1,3 +1,5 @@
+import DishPicker from '@/components/discovery/DishPicker';
+import {publishedDishChoices} from '@/lib/discoveryContent';
 import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
 import TrailSpotlight from '@/components/discovery/TrailSpotlight';
 import {weeklyLinks} from '@/components/discovery/WeeklyDiscovery';
@@ -25,11 +27,12 @@ import {pageMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';
 export async function generateMetadata(){const config=await getPageConfig('home');return pageMetadata({path:'/',title:config.seoTitle,description:config.seoDescription});}
 export default async function Home(){
- const [config,venues,prospects,stories]=await Promise.all([
+ const [config,venues,prospects,stories,choices]=await Promise.all([
  getPageConfig('home'),
  prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:[...diningBusinessTypes]}},take:4,orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage venues',e);return []}),
  prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,category:{in:diningCategories}},select:publicProspectSelect,take:4,orderBy:[{reviewedAt:'desc'},{id:'asc'}]}).catch(e=>{console.error('Homepage profiles',e);return []}),
- prisma.blog.findMany({where:{published:true,isDeleted:false,supplier:publicMakerWhere},take:3,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:{id:true,title:true,slug:true,excerpt:true,supplier:{select:{name:true,makerHandle:true}}}}).catch(e=>{console.error('Homepage articles',e);return []})
+ prisma.blog.findMany({where:{published:true,isDeleted:false,supplier:publicMakerWhere},take:3,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:{id:true,title:true,slug:true,excerpt:true,supplier:{select:{name:true,makerHandle:true}}}}).catch(e=>{console.error('Homepage articles',e);return []}),
+ publishedDishChoices().catch(()=>[]),
  ]);
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
@@ -42,6 +45,7 @@ export default async function Home(){
      <summary>Personalise discovery</summary>
      <DiscoveryPreferences/>
    </details>
+   <DishPicker dishes={choices}/>
    <nav aria-label="Discovery options">
      <Link href="/discover">Advanced search <ArrowUpRight size={16} aria-hidden="true"/></Link>
    </nav>

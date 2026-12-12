@@ -1,3 +1,6 @@
+import {Directions,FoodTip} from '@/components/discovery/DiscoveryLinks';
+import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
+import {formatMakerPrice} from '@/lib/makers';
 import {ShareDiscovery} from '@/components/discovery/ShareDiscovery';
 import {absoluteUrl} from '@/lib/config/site';
 import {TriedButton} from '@/components/discovery/FoodPassport';
@@ -48,6 +51,8 @@ export default async function MakerPage({ params }: Props) {
   const links = makerContactLinks(maker, maker.name, `/makers/${handle}`);
   const venue=isVenueOnly(maker.businessType);
   const presentation=businessPresentation(maker.businessType);
+  const prices=items.flatMap(item=>item.price==null?[]:[Number(item.price)]).sort((a,b)=>a-b);
+  const labels=dietaryTags.filter(tag=>items.some(item=>item.dietaryTags.includes(tag)));
   const leadItem = items.find(item => item.image);
   return <div className="fp-maker-profile fp2-storefront editorial-wrap space-y-10 py-10 md:py-16" data-business-type={maker.businessType}><DiscoveryView supplierId={maker.id}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(businessJsonLd(maker))}}/>
@@ -66,6 +71,16 @@ export default async function MakerPage({ params }: Props) {
     </header>
     <nav className="fp-portfolio-nav" aria-label="Business portfolio sections"><a href="#portfolio-about">About</a>{items.length>0&&<a href="#maker-items">{presentation.navigation} ({items.length})</a>}{stories.length>0&&<a href="#maker-stories">Stories ({stories.length})</a>}<a href="#connect-business">Contact</a></nav>
     <section id="portfolio-about" className="fp-portfolio-about"><div><p className="fp26-label">Meet the business</p><h2 className="font-heading text-3xl">About {maker.name}</h2><p>{maker.makerBio||"Explore this business’s public contact information and ask about its offerings directly."}</p></div><div><p className="fp26-label">Based in</p><p>{maker.makerTown||"Sri Lanka"}</p><p className="fp26-label mt-4">Offerings published</p><p>{items.length}</p></div></section>
+    <section className="rounded-2xl bg-[#e7efdb] p-5 text-[#163929] sm:p-7 space-y-3">
+      <h2 className="font-serif text-3xl">{venue?'Plan your visit':'Before you order'}</h2>
+      {!!prices.length&&<p>Listed prices · <strong>{formatMakerPrice(prices[0])}{prices[0]!==prices[prices.length-1]?' – '+formatMakerPrice(prices[prices.length-1]):''}</strong> across {prices.length} priced {prices.length===1?'item':'items'}</p>}
+      {!!labels.length&&<p>Options labelled by the business · {labels.map(tag=>dietaryLabels[tag]).join(' · ')}</p>}
+      <p className="text-sm">Confirm hours, availability and any dietary needs directly with the business.</p>
+      <div className="flex flex-wrap items-center gap-x-5 text-sm font-semibold">
+        <Directions lat={maker.publicMapLatitude} lon={maker.publicMapLongitude}/>
+        <FoodTip path={'/makers/'+handle}/>
+      </div>
+    </section>
     {items.length>0&&<section className="fp2-menu-band rounded-2xl bg-[#191c19] p-5 text-[#f5f8f0] sm:p-7"><p className="text-xs font-semibold uppercase tracking-widest text-[#a9db76]">FreshPick storefront</p><h2 className="mt-2 text-2xl font-semibold">Explore the menu &amp; offerings</h2><p className="mt-2 text-sm text-[#c7d3c2]">Browse a clean, shareable and printable view of this business’s published offerings.</p><Link className="mt-4 inline-flex min-h-12 items-center rounded-full bg-[#a9db76] px-5 font-semibold text-[#202e28]" href={`/makers/${handle}/menu`}>Open digital menu</Link></section>}
     <section id="connect-business" className="fp26-panel"><h2>{presentation.contact}</h2><p className="fp26-meta mb-4">{presentation.hint}</p><ContactLinks links={links} supplierId={maker.id}/></section>
     {items.length===0&&<section className="fp-portfolio-empty"><h2 className="font-heading text-2xl">Offerings are coming soon.</h2><p>No products or menu items have been published yet. Use the public contact options to ask the business directly.</p></section>}

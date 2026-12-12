@@ -1,5 +1,7 @@
 'use client';
 
+import {useEffect,useRef} from 'react';
+import {trackAcquisition} from '@/lib/acquisitionAnalytics';
 import Link from 'next/link';
 import { ArrowUpRight, Check, MapPinned } from 'lucide-react';
 import { breakfastProgress, breakfastStopHref, breakfastStops, breakfastTrailPath, breakfastTrailTitle } from '@/lib/breakfastTrail';
@@ -8,6 +10,12 @@ import styles from './HomeCover.module.css';
 
 export default function TrailSpotlight() {
   const { entries, ready } = usePassport();
+  const reported=useRef(false);
+  useEffect(()=>{
+    if(!ready||reported.current||!entries.some(e=>Date.now()-Date.parse(e.date)>=86400000))return;
+    reported.current=true;
+    trackAcquisition('passport_return');
+  },[entries,ready]);
   const count = breakfastProgress(entries);
   const tried = (id: string) => entries.some(entry => entry.href === breakfastStopHref(id));
   const next = breakfastStops.find(stop => !tried(stop.id));

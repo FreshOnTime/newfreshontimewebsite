@@ -1,3 +1,4 @@
+import {townName} from './foodDiscovery';
 import type {BusinessType} from './businessTypes';
 import type {DiscoveryMode} from './discovery';
 export type FoodDepartment={slug:string;title:string;description:string;image:string;mode:DiscoveryMode;type?:BusinessType;kind?:string;note:string};
@@ -17,4 +18,4 @@ export const foodDepartments:readonly FoodDepartment[]=[
 ];
 export const departmentPath=(slug:string)=>'/explore/'+slug;
 export const getDepartment=(slug:string)=>foodDepartments.find(d=>d.slug===slug);
-export function nationwideArea(value:unknown){const area=typeof value==='string'?value.trim().slice(0,100):'';return /^(?:all of )?sri lanka$/i.test(area)?'':area;}
+export function nationwideArea(value:unknown){const area=typeof value==='string'?value.trim().slice(0,100):'';return /^(?:all of )?sri lanka$/i.test(area)?'':townName(area);}
