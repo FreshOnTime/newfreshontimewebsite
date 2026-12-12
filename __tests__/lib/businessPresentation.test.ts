@@ -19,10 +19,13 @@ it('emits truthful public profile data without fake ratings, addresses or unsafe
  expect(schema.mainEntity).not.toHaveProperty('address');
  expect(serializeJsonLd(schema)).not.toMatch(/[<>&]/);
 });
-it('does not count draft offerings or stories as completed publishing steps',()=>{
- const initial=businessSetup({makerHandle:'example',makerTown:'Colombo',makerWhatsApp:'+94123456789',makerPublished:false},0,0);
+it('tracks the cover photo and published offerings independently of optional articles',()=>{
+ const initial=businessSetup({makerHandle:'example',makerTown:'Colombo',makerWhatsApp:'+94123456789',makerPublished:false},0);
+ expect(initial.find(s=>s.key==='photo')?.complete).toBe(false);
+ expect(initial.find(s=>s.key==='offerings')?.complete).toBe(false);
+ expect(businessSetup({makerPublished:true,makerHandle:'example'},1).find(s=>s.key==='visibility')?.complete).toBe(false);
  expect(initial.filter(s=>s.complete).map(s=>s.key)).toEqual(['identity','contact']);
- expect(businessSetup({makerHandle:'example',makerBio:'Our story',makerTown:'Colombo',makerWhatsApp:'+94123456789',businessSpecialties:['food-hampers'],makerPublished:true},1,1).every(s=>s.complete)).toBe(true);
+ expect(businessSetup({makerHandle:'example',makerBio:'Our story',makerTown:'Colombo',makerWhatsApp:'+94123456789',businessCover:'/uploads/food.webp',makerPublished:true},1).every(s=>s.complete)).toBe(true);
 });
 
-it('accepts non-WhatsApp public contact for setup',()=>{expect(businessSetup({makerTown:'Colombo',businessPublicEmail:'hello@example.com'},0,0).find(s=>s.key==='contact')?.complete).toBe(true);});
+it('accepts non-WhatsApp public contact for setup',()=>{expect(businessSetup({makerTown:'Colombo',businessPublicEmail:'hello@example.com'},0).find(s=>s.key==='contact')?.complete).toBe(true);});

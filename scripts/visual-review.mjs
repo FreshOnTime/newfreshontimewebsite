@@ -511,7 +511,10 @@ async function main(){
             localStorage.setItem('freshpick:saved-maker-picks', JSON.stringify([{href:'/food-atlas/kottu',title:'Saved Kottu',kind:'Dish'}]));
           });
           await ready(member, new URL('/dashboard',base).href);
-          await member.getByRole('heading', { name: 'Your food discovery space', exact: true }).waitFor();
+          await member.getByRole('heading', { name: 'What would you like to try?', exact: true }).waitFor();
+          const shortcuts = member.getByRole('navigation',{name:'Your food shortcuts'});
+          assert.equal(await shortcuts.getByRole('link',{name:/Food Passport/}).getAttribute('href'),'/food-passport');
+          assert.equal(await shortcuts.getByRole('link',{name:/Colombo Breakfast Trail/}).getAttribute('href'),'/food-map/colombo-breakfast-trail');
           await ready(member,new URL('/saved',base).href);
           await member.getByRole('button',{name:'Import browser picks',exact:true}).click();
           await member.getByRole('link',{name:/Saved Kottu/}).waitFor();
