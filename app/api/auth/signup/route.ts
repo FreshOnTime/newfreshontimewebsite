@@ -3,16 +3,25 @@ import { authService } from '@/lib/services/authService';
 import { signupSchema, validateInput } from '@/lib/utils/validation';
 import { setAuthCookies } from '@/lib/utils/cookies';
 import crypto from 'crypto';
+import { businessNameSchema } from '@/lib/businessOnboarding';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
 import { sendVerificationEmail } from '@/lib/services/mailService';
+import { managedSignupSchema, startManagedSignup, managedError, supabaseAuthEnabled } from '@/lib/supabaseAuth';
 import { withRateLimit } from '@/lib/utils/rateLimit';
 
 async function handleSignup(request: NextRequest) {
   try {
     const body = await request.json();
-    console.log('Signup request body:', JSON.stringify(body, null, 2));
 
+    if (supabaseAuthEnabled()) {
+      const managed = managedSignupSchema.safeParse(body);
+      if (!managed.success) return NextResponse.json({ error: managed.error.issues[0]?.message || 'Invalid registration' }, { status: 400 });
+      try {
+        await startManagedSignup(managed.data);
+        return NextResponse.json({ verificationRequired: true, message: 'Check your email to verify your account.' }, { status: 201, headers: { 'Cache-Control': 'no-store' } });
+      } catch (error) { return managedError(error); }
+    }
     // Validate input
     const validation = validateInput(signupSchema, body);
     if (!validation.isValid) {
@@ -26,7 +35,9 @@ async function handleSignup(request: NextRequest) {
     }
 
     // Create user
-    const result = await authService.signup(validation.data!);
+    const businessName = businessNameSchema.optional().safeParse(body.businessName);
+    if (!businessName.success) return NextResponse.json({error:'Enter a valid business name'}, {status:400});
+    const result = await authService.signup({...validation.data!, ...(businessName.data?{businessName:businessName.data}:{})});
 
     // Create response
     const response = NextResponse.json(
@@ -57,7 +68,7 @@ async function handleSignup(request: NextRequest) {
 
       // send verification email (non-blocking)
       if (result.user.email) {
-        sendVerificationEmail(result.user.email, rawToken).catch((e) => console.error('sendVerificationEmail error', e));
+        await sendVerificationEmail(result.user.email, rawToken, result.user.resumeBusinessOnboarding === true ? 'business' : 'member').catch((e) => console.error('sendVerificationEmail error', e));
       }
     } catch (e) {
       console.error('Failed to create/send verification token', e);
@@ -66,6 +77,9 @@ async function handleSignup(request: NextRequest) {
     return response;
   } catch (error) {
     console.error('Signup error:', error);
+
+    if (error instanceof SyntaxError) return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') return NextResponse.json({ error: 'An account with these details already exists' }, { status: 409 });
 
     if (error instanceof Error) {
       if (error.message.includes('already exists')) {

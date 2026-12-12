@@ -1,27 +1,67 @@
+import { pageMetadata } from '@/lib/seo';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { cache } from 'react';
+import { normalizeBlogImage } from '@/lib/blogImages';
 import { BlogPost } from '@/components/blog/BlogPost';
 import prisma from '@/lib/prisma';
+import { publishedJournalWhere } from '@/lib/journalService';
 
 interface BlogPageProps {
   params: Promise<{ slug: string }>;
 }
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 // ISR: revalidate every 60 seconds so blog content stays fresh without
 // re-rendering on every request. `force-dynamic` was removed because it
 // contradicts and overrides the `revalidate` directive.
 export const revalidate = 60;
 
-// Helper function to get blog data (shared between metadata and page)
-async function getBlogData(slug: string) {
+const emptyOptionalMetadata = {
+  authorName: null as string | null,
+  metaTitle: null as string | null,
+  metaDescription: null as string | null,
+  metaKeywords: [] as string[],
+  tags: [] as string[],
+};
+
+async function getOptionalBlogMetadata(id: string) {
+  try {
+    const metadata = await prisma.blog.findUnique({
+      where: { id },
+      select: {
+        authorName: true,
+        metaTitle: true,
+        metaDescription: true,
+        metaKeywords: true,
+        tags: true,
+      },
+    });
+
+    if (!metadata) return emptyOptionalMetadata;
+
+    return {
+      authorName: metadata.authorName ?? null,
+      metaTitle: metadata.metaTitle ?? null,
+      metaDescription: metadata.metaDescription ?? null,
+      metaKeywords: Array.isArray(metadata.metaKeywords) ? metadata.metaKeywords : [],
+      tags: Array.isArray(metadata.tags) ? metadata.tags : [],
+    };
+  } catch (error) {
+    // Existing deployments can briefly have the core blog table before newer
+    // editorial/SEO columns are reconciled. The article itself should still render.
+    console.error('[Blog article] Optional metadata query failed; rendering core article data:', error);
+    return emptyOptionalMetadata;
+  }
+}
+
+// Helper function to get blog data (shared between metadata and page).
+// Keep the first query limited to long-standing article fields so an optional
+// editorial metadata schema mismatch cannot take the whole route down.
+const getBlogData = cache(async (slug: string) => {
   const blog = await prisma.blog.findFirst({
     where: {
       slug,
-      isDeleted: false,
-      published: true,
+      ...publishedJournalWhere,
     },
     select: {
       id: true,
@@ -31,108 +71,80 @@ async function getBlogData(slug: string) {
       content: true,
       featuredImage: true,
       category: true,
-      tags: true,
       publishedAt: true,
-      views: true,
-      authorName: true,
-      metaTitle: true,
-      metaDescription: true,
-      metaKeywords: true,
       createdAt: true,
       updatedAt: true,
     },
   });
 
   if (!blog) return null;
-  return { ...blog, _id: blog.id } as any;
-}
+
+  const optionalMetadata = await getOptionalBlogMetadata(blog.id);
+
+  return {
+    ...blog,
+    ...optionalMetadata,
+    views: 0,
+    featuredImage: normalizeBlogImage(blog.featuredImage),
+    _id: blog.id,
+  };
+});
 
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
   const { slug } = await params;
-  
-  try {
-    const blogData = await getBlogData(slug);
-    
-    if (!blogData) {
-      return {
-        title: 'Blog Post Not Found',
-      };
-    }
-    
+
+  const blogData = await getBlogData(slug);
+
+  if (!blogData) {
     return {
-      title: blogData.metaTitle || blogData.title,
-      description: blogData.metaDescription || blogData.excerpt,
-      keywords: blogData.metaKeywords,
-      openGraph: {
-        title: blogData.title,
-        description: blogData.excerpt,
-        type: 'article',
-        publishedTime: blogData.publishedAt?.toISOString?.() || blogData.publishedAt,
-        images: blogData.featuredImage ? [blogData.featuredImage.url] : [],
-      },
-    };
-  } catch (error) {
-    console.error('Error fetching blog metadata:', error);
-    return {
-      title: 'Blog Post',
+      title: 'Blog Post Not Found',
+      robots: { index: false, follow: false },
     };
   }
-}
 
-// Loading fallback component
-function BlogSkeleton() {
-  return (
-    <div className="min-h-screen bg-gray-50 animate-pulse">
-      <div className="bg-white border-b">
-        <div className="container mx-auto px-4 py-4">
-          <div className="h-10 w-32 bg-gray-200 rounded" />
-        </div>
-      </div>
-      <div className="bg-white">
-        <div className="container mx-auto px-4 py-12">
-          <div className="max-w-4xl mx-auto space-y-4">
-            <div className="h-8 bg-gray-200 rounded w-3/4" />
-            <div className="h-12 bg-gray-200 rounded" />
-            <div className="h-64 bg-gray-200 rounded" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  const baseMetadata = pageMetadata({
+    title: blogData.metaTitle || blogData.title,
+    description: blogData.metaDescription || blogData.excerpt,
+    path: `/blog/${encodeURIComponent(blogData.slug)}`,
+    image: blogData.featuredImage?.url,
+    type: 'article',
+  });
+  const authorName = blogData.authorName || 'FreshPick Sri Lanka';
+  const tags = Array.from(new Set([...(blogData.tags || []), ...(blogData.metaKeywords || [])]));
+
+  return {
+    ...baseMetadata,
+    authors: [{ name: authorName }],
+    creator: authorName,
+    publisher: 'FreshPick Sri Lanka',
+    category: blogData.category || 'Grocery guides',
+    keywords: tags,
+    openGraph: {
+      ...baseMetadata.openGraph,
+      type: 'article',
+      publishedTime: blogData.publishedAt?.toISOString(),
+      modifiedTime: blogData.updatedAt?.toISOString(),
+      authors: [authorName],
+      section: blogData.category || 'Grocery guides',
+      tags,
+    },
+  };
 }
 
 export default async function BlogPostPage({ params }: BlogPageProps) {
   const { slug } = await params;
-  
-  try {
-    const blogData = await getBlogData(slug);
-    
-    if (!blogData) {
-      notFound();
-    }
+  const blogData = await getBlogData(slug);
+  if (!blogData) notFound();
 
-    // Increment view count in background (non-blocking)
-    prisma.blog.update({
-      where: { id: blogData.id },
-      data: { views: { increment: 1 } },
-    }).catch(() => {});
+  // Rendering and ISR must not count as reader views or write to the database.
+  const serializedBlog = {
+    ...blogData,
+    category: blogData.category ?? undefined,
+    authorName: blogData.authorName ?? undefined,
+    createdAt: blogData.createdAt?.toISOString(),
+    updatedAt: blogData.updatedAt?.toISOString(),
+    publishedAt: blogData.publishedAt?.toISOString(),
+  };
 
-    // Convert to plain object and serialize dates
-    const serializedBlog = {
-      ...blogData,
-      _id: blogData._id || blogData.id,
-      createdAt: blogData.createdAt?.toISOString?.() || blogData.createdAt,
-      updatedAt: blogData.updatedAt?.toISOString?.() || blogData.updatedAt,
-      publishedAt: blogData.publishedAt?.toISOString?.() || blogData.publishedAt,
-    };
-    
-    return (
-      <Suspense fallback={<BlogSkeleton />}>
-        <BlogPost blog={serializedBlog} />
-      </Suspense>
-    );
-  } catch (error) {
-    console.error('Error fetching blog:', error);
-    notFound();
-  }
+  return <BlogPost blog={serializedBlog} />;
 }

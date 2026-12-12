@@ -7,6 +7,47 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 describe('Smoke Tests - Critical API Endpoints', () => {
   const timeout = 10000; // 10 seconds
 
+  describe('MCP endpoint', () => {
+    it('returns a protocol error instead of a generic HTML 500 for unsupported GET', async () => {
+      const response = await fetch(`${BASE_URL}/api/mcp`);
+      expect(response.status).toBe(405);
+      expect(response.headers.get('Content-Type')).toContain('application/json');
+    }, timeout);
+
+    it('lists public catalog and subscription tools using Streamable HTTP', async () => {
+      const response = await fetch(`${BASE_URL}/api/mcp`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+          'MCP-Protocol-Version': '2025-11-25',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'tools/list', params: {} }),
+      });
+      expect(response.status).toBe(200);
+      const body = await response.json();
+      expect(body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(
+        expect.arrayContaining(['search_products', 'get_product', 'list_categories', 'list_subscription_plans']),
+      );
+    }, timeout);
+
+    it.each([
+      '/.well-known/oauth-protected-resource',
+      '/.well-known/oauth-protected-resource/api/mcp',
+    ])('serves OAuth discovery at %s without relying on dot-prefixed bundles', async (path) => {
+      const response = await fetch(`${BASE_URL}${path}`);
+      // 404 = not configured; 503 = malformed settings; 200 = correctly configured.
+      expect([200, 404]).toContain(response.status);
+      const body = await response.json();
+      if (response.status === 200) {
+        expect(body.resource).toContain('/api/mcp');
+        expect(body.authorization_servers).toHaveLength(1);
+      } else {
+        expect(body.code).toBe('OAUTH_NOT_CONFIGURED');
+      }
+    }, timeout);
+  });
+
   describe('User API', () => {
     it('should handle user registration endpoint', async () => {
       const response = await fetch(`${BASE_URL}/api/users/register`, {
@@ -14,26 +55,11 @@ describe('Smoke Tests - Critical API Endpoints', () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          userId: `smoke-test-${Date.now()}`,
-          firstName: 'Test',
-          phoneNumber: '+1234567890',
-          registrationAddress: {
-            recipientName: 'Test User',
-            streetAddress: '123 Test St',
-            city: 'Test City',
-            state: 'Test State',
-            postalCode: '12345',
-            countryCode: 'US',
-            phoneNumber: '+1234567890',
-            type: 'Home'
-          }
-        }),
+        // Intentionally invalid input: smoke checks must never create accounts
+        // when BASE_URL points at a deployed site.
+        body: JSON.stringify({}),
       });
-
-      // Should either succeed (201) or fail with validation error (400)
-      // But should not return 500 (server error)
-      expect([200, 201, 400, 409]).toContain(response.status);
+      expect(response.status).toBe(400);
     }, timeout);
   });
 
@@ -58,12 +84,11 @@ describe('Smoke Tests - Critical API Endpoints', () => {
     }, timeout);
   });
 
-  describe('Health Check', () => {
-    it('should respond to basic health check', async () => {
-      const response = await fetch(`${BASE_URL}/api/health`);
+  describe('Order authentication', () => {
+    it('should reject anonymous order history', async () => {
+      const response = await fetch(`${BASE_URL}/api/orders`);
       
-      // Health endpoint might not exist yet, but should not return 500
-      expect([200, 404]).toContain(response.status);
+      expect(response.status).toBe(401);
     }, timeout);
   });
 

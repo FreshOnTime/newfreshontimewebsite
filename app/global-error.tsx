@@ -10,26 +10,23 @@ export default function GlobalError({
 }) {
   return (
     <html>
-      <body className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="text-center space-y-6 max-w-md">
-          <div className="space-y-2">
-            <h1 className="text-4xl font-bold text-red-600">Oops!</h1>
-            <h2 className="text-2xl font-semibold text-gray-700">
-              Something went wrong!
-            </h2>
-            <p className="text-gray-500">
-              We apologize for the inconvenience. Please try again.
-            </p>
-          </div>
-          <button
-            onClick={() => reset()}
-            className="px-6 py-3 bg-red-600 text-white rounded-lg font-medium 
-                     hover:bg-red-700 transition-colors duration-200 
-                     focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-          >
-            Try again
-          </button>
-        </div>
+      <body className="flex min-h-screen items-center justify-center bg-background p-5 font-sans text-foreground">
+        <main className="w-full max-w-2xl overflow-hidden rounded-lg border border-border bg-background">
+          <section className="bg-background p-8 text-foreground md:p-12">
+            <span className="text-xs font-bold normal-case text-brand-green">FreshPick recovery</span>
+            <h1 className="mt-4 font-serif text-4xl font-normal leading-tight">Something slipped.</h1>
+            <p className="mt-5 max-w-lg text-sm font-normal leading-7 text-muted-foreground">The page hit an unexpected error before it could finish. Your next step is simply to try the request again.</p>
+          </section>
+          <section className="p-7 md:p-9">
+            <p className="text-sm font-normal leading-7 text-muted-foreground">If the same problem keeps appearing, return to FreshPick and try the action again from the relevant page.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button onClick={() => reset()} className="rounded-full bg-brand-leaf px-6 py-3 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-leaf/85">Try again</button>
+              {/* A full reload recovers failures in the root layout. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/" className="rounded-md border border-border px-6 py-3 text-xs font-semibold text-foreground">FreshPick home</a>
+            </div>
+          </section>
+        </main>
       </body>
     </html>
   );

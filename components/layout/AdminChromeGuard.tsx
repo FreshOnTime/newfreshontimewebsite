@@ -1,68 +1,35 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import Wordmark from '@/components/brand/Wordmark';
+import { SavedPicksProvider } from '@/components/makers/SavedPicks';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { BagProvider } from '@/contexts/BagContext';
 import { WishlistProvider } from '@/contexts/WishlistContext';
 import { Navbar } from '@/components/layout/Navbar';
-import { scheduleIdleTask } from '@/lib/utils/idleCallback';
+import { ModernMotion } from '@/components/makers/ModernMotion';
+import AuthFrame from '@/components/layout/AuthFrame';
 
-const BottomNav = dynamic(() => import('@/components/layout/BottomNav'), { loading: () => null, ssr: false });
-const FloatingCustomerWidgets = dynamic(() => import('@/components/layout/FloatingCustomerWidgets'), { loading: () => null, ssr: false });
-
-export default function AdminChromeGuard({
-  children,
-  footer,
-}: {
-  children: React.ReactNode;
-  footer: React.ReactNode;
-}) {
+export default function AdminChromeGuard({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const pathname = usePathname() || '';
-  const isAdmin = pathname.startsWith('/admin');
-  // The customer/supplier dashboard renders its own sidebar + header chrome,
-  // so suppress the public Navbar/Footer there (same as admin). Scoped to the
-  // exact path — the orphaned /dashboard/* sub-pages keep the public chrome.
-  const isDashboard = pathname === '/dashboard';
-  const [showDeferredWidgets, setShowDeferredWidgets] = useState(false);
-
-  useEffect(() => {
-    if (isAdmin || isDashboard) return;
-
-    const deferredTask = scheduleIdleTask(() => setShowDeferredWidgets(true), {
-      timeout: 3000,
-      fallbackDelayMs: 3000,
-    });
-
-    return () => deferredTask.cancel();
-  }, [isAdmin, isDashboard]);
-
-  if (isAdmin || isDashboard) {
-    // On admin/dashboard routes, do NOT render website Navbar/Footer
-    return (
-      <AuthProvider>
-        <div className="min-h-screen flex flex-col">
-          <main className="flex-1">{children}</main>
-        </div>
-      </AuthProvider>
-    );
+  const workspace = pathname === '/admin' || pathname.startsWith('/admin/');
+  const authentication = pathname.startsWith('/auth/');
+  const checkout = pathname === '/checkout';
+  const publication = !authentication && !checkout && !/^\/(dashboard|profile|orders|bags|wishlist|subscriptions)(\/|$)/.test(pathname);
+  const personalWorkspace = pathname === '/dashboard' || pathname === '/profile' || pathname.startsWith('/profile/');
+  if (workspace || personalWorkspace) {
+    return <AuthProvider><SavedPicksProvider><main id="main-content" className={workspace ? 'ws-root fp-admin' : 'ws-root'}>{children}</main></SavedPicksProvider></AuthProvider>;
   }
-
-  // Public site chrome
   return (
-    <AuthProvider>
-      <BagProvider>
-        <WishlistProvider>
-          <div className="min-h-screen flex flex-col">
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            {footer}
-          </div>
-          <BottomNav />
-          {showDeferredWidgets && <FloatingCustomerWidgets />}
-        </WishlistProvider>
-      </BagProvider>
-    </AuthProvider>
+    <AuthProvider><SavedPicksProvider><BagProvider><WishlistProvider>
+      <div className="freshpick-market flex min-h-screen flex-col" data-fp-theme={publication||authentication?"tasting-room":undefined}>
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-2 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">Skip to content</a>
+        <Navbar />
+        <main id="main-content" className="flex-1 studio-content" data-publication={publication ? "true" : undefined}><ModernMotion/>{authentication ? <AuthFrame>{children}</AuthFrame> : children}</main>
+        {checkout || authentication ? <footer className="editorial-wrap flex flex-wrap justify-between gap-4 border-t border-border py-6 text-xs text-muted-foreground"><span className="inline-flex items-center gap-2"><Wordmark /> · Colombo</span><nav aria-label="Checkout and account help" className="flex flex-wrap gap-5"><Link href="/contact">Need a hand?</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav></footer> : footer}
+      </div>
+    </WishlistProvider></BagProvider></SavedPicksProvider></AuthProvider>
   );
 }

@@ -1,0 +1,53 @@
+import prisma from '@/lib/prisma';
+import {publicMakerWhere} from '@/lib/makers';
+import {requireAdminSimple,validateOrigin} from '@/lib/middleware/adminAuth';
+import {adminAction} from '@/lib/growthPlatform';
+import {growthReply as reply} from '@/lib/growthAccess';
+import {adminGrowthPage,adminGrowthWindow,adminGrowthSlice} from '@/lib/adminGrowthPagination';
+export const dynamic='force-dynamic';
+export const GET=requireAdminSimple(async req=>{
+ try{
+  const query=req.nextUrl.searchParams;
+  const paginated=query.has('claimsPage')||query.has('plansPage')||query.has('tradePage');
+  const pages={claims:adminGrowthPage(query.get('claimsPage')),plans:adminGrowthPage(query.get('plansPage')),trade:adminGrowthPage(query.get('tradePage'))};
+  const window=(page:number)=>paginated?adminGrowthWindow(page):{take:100};
+  const since=new Date(Date.now()-30*86400000);
+  const [claims,plans,trade,requests,activity,requestKinds,publicBusinesses,publicItems]=await Promise.all([
+   prisma.businessClaim.findMany({where:{status:'pending'},include:{prospect:{select:{name:true,sourceUrl:true}},user:{select:{email:true,firstName:true}}},orderBy:[{createdAt:'asc'},{id:'asc'}],...window(pages.claims)}),
+   prisma.supplier.findMany({where:{status:'active',applicationStatus:'approved'},select:{id:true,name:true,growthPlan:true},orderBy:[{name:'asc'},{id:'asc'}],...window(pages.plans)}),
+   prisma.wholesaleListing.findMany({include:{item:{select:{name:true,supplier:{select:{name:true}}}}},orderBy:[{updatedAt:'desc'},{itemId:'asc'}],...window(pages.trade)}),
+   prisma.foodRequest.groupBy({by:['status'],_count:{_all:true}}),
+   prisma.discoveryEvent.groupBy({by:['kind'],where:{createdAt:{gte:since}},_count:{_all:true}}),
+   prisma.foodRequest.groupBy({by:['kind'],where:{createdAt:{gte:since}},_count:{_all:true}}),
+   prisma.supplier.count({where:publicMakerWhere}),
+   prisma.makerItem.count({where:{published:true,moderationBlocked:false,supplier:publicMakerWhere}}),
+  ]);
+  const intelligence={periodDays:30,publicBusinesses,publicItems,activity:activity.map(a=>({kind:a.kind,count:a._count._all})),requestKinds:requestKinds.map(a=>({kind:a.kind,count:a._count._all}))};
+  if(!paginated)return reply({claims,plans,trade,requests,intelligence});
+  const c=adminGrowthSlice(claims,pages.claims),p=adminGrowthSlice(plans,pages.plans),t=adminGrowthSlice(trade,pages.trade);
+  return reply({claims:c.rows,plans:p.rows,trade:t.rows,requests,intelligence,pagination:{claims:{page:c.page,more:c.more},plans:{page:p.page,more:p.more},trade:{page:t.page,more:t.more}}});
+ }catch{return reply({error:'Growth operations unavailable.'},503);}
+});
+export const POST=requireAdminSimple(async req=>{
+ if(!validateOrigin(req))return reply({error:'Invalid request origin.'},403);
+ const parsed=adminAction.safeParse(await req.json().catch(()=>null));if(!parsed.success)return reply({error:'Invalid review.'},400);
+ const d=parsed.data;
+ try{
+  const changed=await prisma.$transaction(async tx=>{
+   if(d.action==='claim'){
+    if(d.decision==='verified'&&!d.confirmed)return false;
+    const changed=await tx.businessClaim.updateMany({where:{id:d.id,status:'pending',updatedAt:new Date(d.version)},data:{status:d.decision,reviewNotes:d.notes}});
+    if(!changed.count)return false;
+   }else if(d.action==='plan'){
+    if(d.tier!=='free'&&(!d.expiresAt||new Date(d.expiresAt)<=new Date()))return false;
+    if(!await tx.supplier.findFirst({where:{id:d.supplierId,status:'active',applicationStatus:'approved'},select:{id:true}}))return false;
+    const fields={tier:d.tier,expiresAt:d.tier==='free'?null:new Date(d.expiresAt!)};
+    await tx.growthPlan.upsert({where:{supplierId:d.supplierId},create:{supplierId:d.supplierId,...fields},update:fields});
+   }else{
+    const result=await tx.wholesaleListing.updateMany({where:{itemId:d.itemId},data:{blocked:d.blocked,published:false}});if(!result.count)return false;
+   }
+   await tx.auditLog.create({data:{userId:req.user!.userId,action:'growth_'+d.action,resourceType:'growth_platform',resourceId:d.action==='claim'?d.id:d.action==='plan'?d.supplierId:d.itemId,after:d}});return true;
+  });
+  return changed?reply({ok:true}):reply({error:'Review conflict or missing confirmation.'},409);
+ }catch{return reply({error:'Unable to complete review; another claim may already be verified.'},409);}
+});

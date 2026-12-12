@@ -1,369 +1,127 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import {
-  Search,
-  Menu,
-  X,
-  ShoppingBag,
-  ChevronDown,
-} from "lucide-react";
-import { useRouter, usePathname } from "next/navigation";
+import { Menu, Search, UserRound, X, Heart, ChevronDown } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { useBag } from "@/contexts/BagContext";
-import { scheduleIdleTask } from "@/lib/utils/idleCallback";
+import { MARKET_NAVIGATION,isMarketRouteActive,isJournalRoute } from "@/lib/navigation";
+import Wordmark from "@/components/brand/Wordmark";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-interface NavCategory {
-  name: string;
-  slug: string;
-}
-
-const NAV_CATEGORIES_CACHE_KEY = "freshpick_nav_categories_v2";
-const NAV_CATEGORIES_CACHE_TTL = 60 * 60 * 1000;
-
-function readCachedCategories(): NavCategory[] | null {
-  try {
-    const raw = localStorage.getItem(NAV_CATEGORIES_CACHE_KEY);
-    if (!raw) return null;
-    const cached = JSON.parse(raw) as { timestamp?: unknown; categories?: unknown };
-    if (
-      typeof cached.timestamp !== "number" ||
-      Date.now() - cached.timestamp > NAV_CATEGORIES_CACHE_TTL ||
-      !Array.isArray(cached.categories)
-    ) {
-      localStorage.removeItem(NAV_CATEGORIES_CACHE_KEY);
-      return null;
-    }
-    return cached.categories.filter(
-      (category): category is NavCategory =>
-        Boolean(category) &&
-        typeof category.name === "string" &&
-        typeof category.slug === "string"
-    );
-  } catch {
-    return null;
-  }
-}
+const contactLink = {label:"Contact",href:"/contact"};
+const cultureLinks=[{label:'Food guides & comparisons',href:'/guides'},{label:'Food Atlas',href:'/food-atlas'},{label:'Food traditions',href:'/traditions'},{label:'Food events & experiences',href:'/experiences'}];
+type HeaderDropdown = "journal" | "account";
+const headerDropdownClass = "z-[60] max-h-[min(var(--radix-dropdown-menu-content-available-height),calc(100dvh-90px))] max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-xl border-[#d5d6c7] bg-[#F8F5EE] p-2 text-[#191c19] shadow-lg";
+const headerItemClass = "min-h-11 cursor-pointer rounded-lg px-3 py-2 text-[#191c19] focus:bg-[#e8eadf] focus:text-[#173e2b]";
+const iconButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-green transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green";
 
 export function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isAccountOpen, setIsAccountOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [scrolled, setScrolled] = useState(false);
-  const [navCategories, setNavCategories] = useState<NavCategory[]>([]);
-  const [hasRequestedCategories, setHasRequestedCategories] = useState(false);
-  const { user, logout } = useAuth();
-  const { bags } = useBag();
-  const bagCount = bags?.length || 0;
-  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [openDropdown, setOpenDropdown] = useState<HeaderDropdown | null>(null);
+  const navigatingDropdown = useRef<HeaderDropdown | null>(null);
   const pathname = usePathname();
-  const prefetchedRoutes = useRef(new Set<string>());
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const maker = user?.role === "supplier";
+  const account = (user?.role === "admin"||user?.secondaryRoles?.includes("admin")) ? "/admin" : "/dashboard";
+  const accountLabel = account === "/admin" ? "Admin dashboard" : maker ? "Business studio" : "Your account";
+  const accountLinks = [{ label: accountLabel, href: account }, { label: "Profile", href: "/profile" }, { label: "Messages", href: "/profile/messages" }, { label: "Notifications", href: "/profile/notifications" }];
+  const links = [...MARKET_NAVIGATION, {label:maker ? "Business studio" : "For businesses", href:maker ? "/dashboard" : "/for-businesses"}, contactLink];
 
-  // Do not prefetch every visible link on initial load. Instead, begin loading
-  // the route when a visitor signals intent by hovering or focusing it.
-  const prefetchRoute = useCallback((href: string) => {
-    if (prefetchedRoutes.current.has(href)) return;
-    prefetchedRoutes.current.add(href);
-    router.prefetch(href);
-  }, [router]);
-
-  // Preload the routes people use most after the first screen has had a
-  // chance to render. This makes both desktop and compact-menu navigation
-  // feel immediate without the original first-paint prefetch storm.
+  useEffect(() => { setMenuOpen(false); setSearchOpen(false); setOpenDropdown(null); }, [pathname]);
   useEffect(() => {
-    const task = scheduleIdleTask(() => {
-      ["/products", "/meals", "/homemade", "/categories"].forEach(prefetchRoute);
-    }, { timeout: 2500, fallbackDelayMs: 1800 });
-
-    return () => task.cancel();
-  }, [prefetchRoute]);
-
-  // Handle scroll effect for glassmorphism
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const closeMenus = () => { setMenuOpen(false); setSearchOpen(false); setOpenDropdown(null); };
+    desktop.addEventListener("change", closeMenus);
+    return () => desktop.removeEventListener("change", closeMenus);
   }, []);
+  useEffect(() => {
+    if (!menuOpen && !searchOpen) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") { setMenuOpen(false); setSearchOpen(false); setOpenDropdown(null); } };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [menuOpen, searchOpen]);
 
-  // The collection menu is hidden until a visitor opens it. Fetching its data
-  // on every landing-page visit was competing with the hero image and auth
-  // requests, even though most visitors never use this menu.
-  const loadCategories = async () => {
-    if (hasRequestedCategories) return;
-    setHasRequestedCategories(true);
-
-    const cached = readCachedCategories();
-    if (cached) {
-      setNavCategories(cached);
-      return;
+  function changeDropdown(name: HeaderDropdown, open: boolean) {
+    if (open) {
+      navigatingDropdown.current = null;
+      setMenuOpen(false);
+      setSearchOpen(false);
     }
-
-    try {
-      const res = await fetch("/api/categories");
-      if (!res.ok) return;
-      const json = await res.json();
-      const items: unknown[] = Array.isArray(json?.data) ? json.data : [];
-      const categories = items
-        .map((c) => {
-          if (typeof c === "object" && c && "name" in c && "slug" in c) {
-            const cc = c as { name?: unknown; slug?: unknown };
-            return {
-              name: String(cc.name ?? ""),
-              slug: String(cc.slug ?? ""),
-            };
-          }
-          return { name: "", slug: "" };
-        })
-        .filter((c) => Boolean(c.name) && Boolean(c.slug));
-      setNavCategories(categories);
-      localStorage.setItem(
-        NAV_CATEGORIES_CACHE_KEY,
-        JSON.stringify({ timestamp: Date.now(), categories })
-      );
-    } catch {
-      // A navigation menu failure should never affect the page itself.
+    setOpenDropdown(current => open ? name : current === name ? null : current);
+  }
+  function closeForNavigation(name: HeaderDropdown) {
+    navigatingDropdown.current = name;
+    setOpenDropdown(current => current === name ? null : current);
+  }
+  function restoreFocus(name: HeaderDropdown, event: Event) {
+    // Do not focus a sticky trigger while Next is changing routes. Escape still restores focus.
+    if (navigatingDropdown.current === name) {
+      event.preventDefault();
+      navigatingDropdown.current = null;
     }
-  };
+  }
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      setIsAccountOpen(false);
-      await logout();
-      router.push("/");
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
-  };
-
-  const isHome = pathname === "/";
-  const textColor = isHome && !scrolled ? "text-white" : "text-zinc-900";
-  const hoverColor = isHome && !scrolled ? "hover:text-emerald-200" : "hover:text-emerald-700";
-  const iconColor = isHome && !scrolled ? "text-white" : "text-zinc-600";
+  function search(event: FormEvent) {
+    event.preventDefault();
+    setSearchOpen(false); router.push(query.trim() ? `/discover?q=${encodeURIComponent(query.trim().slice(0,100))}` : "/discover");
+  }
+  async function signOut() {
+    try { await logout(); router.push("/"); }
+    catch (error) { console.error("Sign out failed:", error); }
+  }
 
   return (
-    <>
-      {/* Spacer for fixed header (only on non-home pages) */}
-      {!isHome && <div className="h-20" />}
-
-      <div className="fixed top-0 left-0 right-0 z-50 flex flex-col items-center">
-
-
-        <header
-          className={`w-full transition-all duration-500 ease-in-out ${scrolled || !isHome
-            ? "bg-white/95 backdrop-blur-xl shadow-sm border-b border-gray-100 py-3"
-            : "bg-transparent py-6"
-            }`}
-        >
-          <div className="container mx-auto max-w-[1800px] px-5 md:px-8 xl:px-12">
-            <div className="flex min-w-0 items-center justify-between gap-3 xl:gap-6">
-              {/* Logo area */}
-              <div className="flex min-w-0 items-center gap-4 xl:gap-8 2xl:gap-12">
-                <Link href="/" className="relative z-50 group">
-                  <div className="flex flex-col">
-                    <span className={`font-serif text-2xl md:text-3xl font-bold tracking-tight transition-colors duration-300 ${isHome && !scrolled ? "text-white" : "text-emerald-950"}`}>
-                      Fresh<span className="italic text-emerald-500">Pick</span>
-                    </span>
-                    <span className={`text-[10px] uppercase tracking-[0.3em] font-medium transition-colors duration-300 ${isHome && !scrolled ? "text-white/70" : "text-emerald-900/60"}`}>
-                      Colombo
-                    </span>
-                  </div>
-                </Link>
-
-                {/* Desktop Navigation - Minimal & Elegant */}
-                <nav className="hidden lg:flex items-center gap-3 xl:gap-4 2xl:gap-5 whitespace-nowrap">
-                  <Link prefetch={false} href="/products" onMouseEnter={() => prefetchRoute("/products")} onFocus={() => prefetchRoute("/products")} className={`whitespace-nowrap text-sm font-medium tracking-wide transition-all duration-300 relative group py-2 ${textColor} ${hoverColor}`}>
-                    Shop
-                    <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-current transition-all duration-300 group-hover:w-full opacity-50" />
-                  </Link>
-                  <Link prefetch={false} href="/homemade" onMouseEnter={() => prefetchRoute("/homemade")} onFocus={() => prefetchRoute("/homemade")} className={`whitespace-nowrap text-sm font-medium tracking-wide transition-all duration-300 relative group py-2 ${textColor} ${hoverColor}`}>
-                    Homemade
-                    <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-current transition-all duration-300 group-hover:w-full opacity-50" />
-                  </Link>
-                  <Link prefetch={false} href="/meals" onMouseEnter={() => prefetchRoute("/meals")} onFocus={() => prefetchRoute("/meals")} className={`whitespace-nowrap text-sm font-medium tracking-wide transition-all duration-300 relative group py-2 ${textColor} ${hoverColor}`}>
-                    Meals on Deals
-                    <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-current transition-all duration-300 group-hover:w-full opacity-50" />
-                  </Link>
-                  <div
-                    className="relative group"
-                    onMouseEnter={() => {
-                      loadCategories();
-                      prefetchRoute("/categories");
-                    }}
-                    onFocus={() => {
-                      loadCategories();
-                      prefetchRoute("/categories");
-                    }}
-                  >
-                    <button className={`flex whitespace-nowrap items-center gap-1 text-sm font-medium tracking-wide transition-all duration-300 py-2 ${textColor} ${hoverColor}`}>
-                      Collections
-                      <ChevronDown className="w-3 h-3 opacity-50" />
-                    </button>
-                    {/* Mega Menu / Dropdown */}
-                    <div className="absolute top-full left-0 w-64 pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
-                      <div className="bg-white/95 backdrop-blur-xl rounded-xl shadow-premium p-4 border border-gray-100">
-                        <div className="flex flex-col gap-1">
-                          {(navCategories || []).slice(0, 6).map((cat) => (
-                            <Link
-                              key={cat.slug}
-                              href={`/categories/${cat.slug}`}
-                              prefetch={false}
-                              className="text-sm text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/50 px-3 py-2 rounded-lg transition-colors"
-                            >
-                              {cat.name}
-                            </Link>
-                          ))}
-                          <Link prefetch={false} href="/categories" className="text-xs font-bold uppercase tracking-wider text-emerald-600 mt-2 px-3 py-2 border-t border-gray-100 pt-3">
-                            View All Collections
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <Link prefetch={false} href="/subscriptions" onMouseEnter={() => prefetchRoute("/subscriptions")} onFocus={() => prefetchRoute("/subscriptions")} className={`whitespace-nowrap text-sm font-medium tracking-wide transition-all duration-300 py-2 ${textColor} ${hoverColor}`}>
-                    Subscriptions
-                  </Link>
-                  <Link prefetch={false} href="/contact" onMouseEnter={() => prefetchRoute("/contact")} onFocus={() => prefetchRoute("/contact")} className={`whitespace-nowrap text-sm font-medium tracking-wide transition-all duration-300 py-2 ${textColor} ${hoverColor}`}>
-                    Contact
-                  </Link>
-                  <Link prefetch={false} href="/b2b" onMouseEnter={() => prefetchRoute("/b2b")} onFocus={() => prefetchRoute("/b2b")} className={`hidden whitespace-nowrap text-sm font-medium tracking-wide transition-all duration-300 py-2 xl:block ${textColor} ${hoverColor}`}>
-                    Business
-                  </Link>
-                  <Link prefetch={false} href="/blog" onMouseEnter={() => prefetchRoute("/blog")} onFocus={() => prefetchRoute("/blog")} className={`hidden whitespace-nowrap text-sm font-medium tracking-wide transition-all duration-300 py-2 2xl:block ${textColor} ${hoverColor}`}>
-                    Blog
-                  </Link>
-                  <Link prefetch={false} href="/about" onMouseEnter={() => prefetchRoute("/about")} onFocus={() => prefetchRoute("/about")} className={`hidden whitespace-nowrap text-sm font-medium tracking-wide transition-all duration-300 py-2 2xl:block ${textColor} ${hoverColor}`}>
-                    Our Story
-                  </Link>
-                </nav>
-              </div>
-
-              {/* Right Actions */}
-              <div className="flex shrink-0 items-center gap-3 xl:gap-5">
-                {/* Expandable Search */}
-                <div className="hidden md:flex items-center">
-                  <div className={`relative flex items-center rounded-full px-4 py-2.5 transition-all duration-300 focus-within:ring-1 lg:w-[165px] xl:w-[200px] 2xl:w-[250px] xl:focus-within:w-[260px] 2xl:focus-within:w-[320px] ${scrolled || !isHome
-                    ? "bg-zinc-100 focus-within:bg-white focus-within:ring-zinc-200"
-                    : "bg-white/10 backdrop-blur-md border border-white/20 focus-within:bg-white/20 focus-within:border-white/40 focus-within:ring-white/0"
-                    }`}>
-                    <Search className={`w-4 h-4 flex-shrink-0 transition-colors ${scrolled || !isHome ? "text-zinc-400" : "text-white/80"
-                      }`} />
-                    <input
-                      type="text"
-                      placeholder="Search for perfection..."
-                      className={`bg-transparent border-none outline-none text-sm ml-3 w-full font-light transition-colors ${scrolled || !isHome
-                        ? "text-zinc-900 placeholder:text-zinc-400"
-                        : "text-white placeholder:text-white/70"
-                        }`}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && handleSearch(e)}
-                    />
-                  </div>
-                </div>
-
-                {/* Account */}
-                <div className="relative hidden lg:block">
-                  <button
-                    type="button"
-                    aria-expanded={isAccountOpen}
-                    aria-haspopup="menu"
-                    onClick={() => setIsAccountOpen((open) => !open)}
-                    className={`flex items-center gap-2 text-sm font-medium transition-colors hover:opacity-80 ${textColor}`}
-                  >
-                    {user ? <span className="max-w-[100px] truncate tracking-wide">{user.firstName}</span> : "Sign In"}
-                  </button>
-                  {isAccountOpen && (
-                    <div role="menu" className="absolute right-0 mt-4 w-56 rounded-2xl border border-zinc-100 bg-white/95 p-2 shadow-2xl backdrop-blur-xl">
-                      {!user ? (
-                        <>
-                          <Link prefetch={false} href="/auth/login" onClick={() => setIsAccountOpen(false)} className="block rounded-xl px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-50">Access Account</Link>
-                          <Link prefetch={false} href="/auth/signup" onClick={() => setIsAccountOpen(false)} className="block rounded-xl px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-50">Create Account</Link>
-                        </>
-                      ) : (
-                        <>
-                          <Link prefetch={false} href="/profile" onClick={() => setIsAccountOpen(false)} className="block rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-50">My Profile</Link>
-                          <Link prefetch={false} href="/dashboard" onClick={() => setIsAccountOpen(false)} className="block rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-50">Dashboard</Link>
-                          <Link prefetch={false} href="/orders" onClick={() => setIsAccountOpen(false)} className="block rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-50">Orders</Link>
-                          <div className="my-2 border-t border-zinc-100" />
-                          <button type="button" onClick={handleLogout} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-red-500 hover:bg-red-50 hover:text-red-600">Sign Out</button>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Cart */}
-                <Link prefetch={false} href="/bags" className="relative group">
-                  <div className={`p-2.5 rounded-full transition-all duration-300 ${isHome && !scrolled
-                    ? "bg-white/10 hover:bg-white/20 text-white"
-                    : "bg-zinc-100 hover:bg-emerald-50 text-zinc-900 hover:text-emerald-700"
-                    }`}>
-                    <ShoppingBag className="w-5 h-5" />
-                    {bagCount > 0 && (
-                      <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
-                        {bagCount}
-                      </span>
-                    )}
-                  </div>
-                </Link>
-
-                {/* Mobile Menu Toggle */}
-                <button
-                  className={`lg:hidden p-2 ${iconColor}`}
-                  onClick={() => setIsMenuOpen(!isMenuOpen)}
-                >
-                  {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-                </button>
-              </div>
-            </div>
-          </div>
-        </header>
-      </div>
-
-      {/* Luxury Mobile Menu Overlay */}
-      {isMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-white/95 backdrop-blur-xl pt-24 px-6 animate-in fade-in slide-in-from-top-10 duration-300">
-          <nav className="flex flex-col gap-6 text-center">
-            <Link href="/products" className="text-2xl font-serif font-medium text-gray-900" onClick={() => setIsMenuOpen(false)}>Shop</Link>
-            <Link href="/homemade" className="text-2xl font-serif font-medium text-gray-900" onClick={() => setIsMenuOpen(false)}>Homemade</Link>
-            <Link href="/meals" className="text-2xl font-serif font-medium text-gray-900" onClick={() => setIsMenuOpen(false)}>Meals on Deals</Link>
-            <Link href="/categories" className="text-2xl font-serif font-medium text-gray-900" onClick={() => setIsMenuOpen(false)}>Collections</Link>
-            <Link href="/subscriptions" className="text-2xl font-serif font-medium text-gray-900" onClick={() => setIsMenuOpen(false)}>Subscriptions</Link>
-            <Link href="/contact" className="text-2xl font-serif font-medium text-gray-900" onClick={() => setIsMenuOpen(false)}>Contact</Link>
-            <Link href="/b2b" className="text-2xl font-serif font-medium text-gray-900" onClick={() => setIsMenuOpen(false)}>Business</Link>
-            <Link href="/blog" className="text-2xl font-serif font-medium text-gray-900" onClick={() => setIsMenuOpen(false)}>Blog</Link>
-            <div className="h-px bg-gray-100 w-24 mx-auto my-2" />
-            {user ? (
-              <>
-                <Link href="/profile" className="text-lg text-gray-600" onClick={() => setIsMenuOpen(false)}>My Profile</Link>
-                <Link href="/dashboard" className="text-lg text-gray-600" onClick={() => setIsMenuOpen(false)}>Dashboard</Link>
-                <Link href="/orders" className="text-lg text-gray-600" onClick={() => setIsMenuOpen(false)}>My Orders</Link>
-                <button
-                  className="text-lg text-red-600 font-medium"
-                  onClick={() => {
-                    handleLogout();
-                    setIsMenuOpen(false);
-                  }}
-                >
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <Link href="/auth/login" className="text-lg text-gray-600" onClick={() => setIsMenuOpen(false)}>Sign In</Link>
-            )}
+    <header className="heritage-header sticky top-0 z-50 border-b border-brand-green/10 bg-[#F8F5EE]">
+      <div className="fp-header-inner editorial-wrap flex h-[72px] items-center justify-between gap-2 sm:gap-5 lg:h-[76px]">
+        <Link href="/" aria-label="FreshPick home" className="shrink-0"><Wordmark className="text-[26px] sm:text-[30px] lg:text-[30px]" /></Link>
+          <nav aria-label="Discover FreshPick" className="hidden h-full items-center gap-3 2xl:gap-5 xl:flex">
+            {links.map((link) => { if(link.href==="/stories")return <DropdownMenu key={link.href} modal={false} open={openDropdown === "journal"} onOpenChange={open => changeDropdown("journal", open)}><DropdownMenuTrigger asChild><button type="button" className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap border-b text-[13px] font-medium ${isJournalRoute(pathname)?"border-brand-green text-brand-green":"border-transparent text-foreground hover:border-brand-green"}`} aria-label="Journal and food culture">Journal <ChevronDown aria-hidden="true" size={14} className={`shrink-0 transition-transform ${openDropdown === "journal" ? "rotate-180" : ""}`}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("journal", event)} className={`${headerDropdownClass} w-64`}>{[{label:"Journal",href:"/stories"},...cultureLinks].map(item=><DropdownMenuItem key={item.href} asChild onSelect={() => closeForNavigation("journal")}><Link href={item.href} onClick={() => closeForNavigation("journal")} className={headerItemClass} aria-current={pathname === item.href || pathname.startsWith(item.href + "/") ? "page" : undefined}>{item.label}</Link></DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>; const active = isMarketRouteActive(pathname,link.href); return <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap border-b text-[13px] font-medium tracking-normal transition-colors ${active ? "border-brand-green text-brand-green" : "border-transparent text-foreground hover:border-brand-green"}`}>{link.label}</Link>; })}
           </nav>
-        </div>
-      )}
-    </>
+          <div className="flex shrink-0 items-center gap-0 sm:gap-1">
+            <button type="button" aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} aria-controls="header-search" onClick={() => { setSearchOpen((open) => !open); setMenuOpen(false); setOpenDropdown(null); }} className={iconButton}><Search strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" /></button>
+            <DropdownMenu modal={false} open={openDropdown === "account"} onOpenChange={open => changeDropdown("account", open)}>
+              <DropdownMenuTrigger asChild><button type="button" aria-label="Open account menu" className={`${iconButton} ${user?"fp-signed-in-account":""}`}>{user?<span aria-hidden="true" className="text-sm font-bold">{(user.firstName?.trim().slice(0,1)||"A").toUpperCase()}</span>:<UserRound strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" />}</button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("account", event)} className={`${headerDropdownClass} w-56`}>
+                {user ? <>
+                  <div className="fp-account-menu-heading mb-2"><p className="text-xs font-medium">Signed in</p><p className="font-semibold text-sm">{user.firstName||'Your account'}</p><p className="text-xs mt-1">{account==='/admin'?'Administrator':maker?'Business account':'Member account'}</p></div>
+                  {[...accountLinks, { label: "Saved picks", href: "/saved" }].map(({label,href}) => <DropdownMenuItem key={href} asChild onSelect={() => closeForNavigation("account")}><Link href={href} className={headerItemClass}>{label}</Link></DropdownMenuItem>)}
+                  <DropdownMenuSeparator /><DropdownMenuItem onSelect={() => { closeForNavigation("account"); void signOut(); }} className="min-h-11 cursor-pointer text-destructive">Sign out</DropdownMenuItem>
+                </> : <><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/login" className={headerItemClass}>Sign in</Link></DropdownMenuItem><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/signup" className={headerItemClass}>Create account</Link></DropdownMenuItem></>}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Link href="/saved" aria-label="Saved picks" aria-current={pathname === '/saved' ? 'page' : undefined} className={`${iconButton} fp-header-saved`}><Heart strokeWidth={1.5} aria-hidden="true" className={`h-5 w-5 ${pathname === '/saved' ? 'fill-brand-green/15' : ''}`} /></Link>
+            <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="heritage-mobile-menu" onClick={() => { setMenuOpen((open) => !open); setSearchOpen(false); setOpenDropdown(null); }} className={`${iconButton} xl:hidden`}>{menuOpen ? <X strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" /> : <Menu strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" />}</button>
+          </div>
+      </div>
+      {searchOpen && <div id="header-search" className="border-t border-border"><form onSubmit={search} role="search" className="fp-header-search-form editorial-wrap flex items-center gap-4 py-5"><label htmlFor="nav-search" className="sr-only">Search FreshPick</label><input id="nav-search" type="search" maxLength={100} autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search places, products or articles" className="h-12 min-w-0 flex-1 rounded-xl border border-border bg-white px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-green" /><button type="submit" className="fp26-action">Search</button></form></div>}
+      {menuOpen && <div id="heritage-mobile-menu" className="absolute inset-x-0 top-full max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain border-t border-brand-green/10 bg-brand-cream/95 shadow-xl backdrop-blur-xl xl:hidden">
+        <nav aria-label="Mobile discovery navigation" className="editorial-wrap grid gap-4 py-4">
+          <div className="grid grid-cols-2 gap-2">
+            <Link href="/discover" onClick={()=>setMenuOpen(false)} className="fp26-action flex min-h-12 items-center justify-center text-center">Discover food</Link>
+            <Link href={maker?"/dashboard":"/join"} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center justify-center rounded-md border border-brand-green px-2 text-center text-sm font-semibold text-brand-green">{maker?"Business studio":"List your business"}</Link>
+            <Link href="/discover" onClick={()=>setMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-md border border-border text-sm font-medium">Find food</Link>
+            <Link href="/saved" onClick={()=>setMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-md border border-border text-sm font-medium">My picks</Link>
+          </div>
+          {[
+            { title: "Discover", items: [...links.filter(link => link.href !== "/stories" && link.href !== "/contact" && link.href !== "/for-businesses" && link.href !== "/dashboard"), {label:"Food departments",href:"/explore"},{label:"Explore by country",href:"/countries"},{label:"Food in Colombo",href:"/locations/colombo"},{label:"Products",href:"/food-products"},{label:"Food gifts",href:"/gifting"},{label:"Food passport",href:"/food-passport"},{label:"Ask FreshPick",href:"/ask-freshpick"},{label:"FreshPick Live",href:"/live"},{label:"Food drops",href:"/drops"}] },
+            { title: "Journal & food culture", items: [{label:"Journal",href:"/stories"},...cultureLinks,{label:"Editorial archive",href:"/blog"}] },
+            { title: "Business & support", items: [{label:"For businesses",href:"/for-businesses"},{label:"List your business",href:"/join"},...(maker?[{label:"Business studio",href:"/dashboard"}]:[]),{label:"About FreshPick",href:"/about"},{label:"How it works",href:"/how-it-works"},{label:"Help",href:"/help"},contactLink] },
+            { title: "Your account", items: [{label:"Saved picks",href:"/saved"},...(user ? accountLinks :[{label:"Sign in",href:"/auth/login"},{label:"Create account",href:"/auth/signup"}])] }
+          ].map(group => (
+            <details key={group.title}  className="group rounded-xl border border-border bg-background">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold text-brand-green focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-green [&::-webkit-details-marker]:hidden">{group.title}<ChevronDown aria-hidden="true" size={18} className="shrink-0 transition-transform group-open:rotate-180"/></summary>
+              <div className="grid gap-1 border-t border-border px-3 py-2 sm:grid-cols-2">
+                {group.items.map(link => <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} aria-current={pathname === link.href ? "page" : undefined} className={`flex min-h-12 items-center rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-green ${pathname === link.href ? "bg-secondary text-brand-green" : "text-foreground hover:bg-secondary"}`}>{link.label}</Link>)}
+              </div>
+            </details>
+          ))}
+          {user && <button type="button" onClick={() => { setMenuOpen(false); void signOut(); }} className="min-h-12 rounded-xl border border-border text-sm font-semibold text-destructive">Sign out</button>}
+        </nav>
+      </div>}
+    </header>
   );
 }

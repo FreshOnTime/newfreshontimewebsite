@@ -1,88 +1,66 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { getCategoryImage } from "@/lib/categoryImage";
 
-interface Category {
-    name: string;
-    slug: string;
-    imageUrl?: string;
-    description?: string;
-}
+interface Category { name: string; slug: string; imageUrl?: string; description?: string; }
 
-interface CategoryBentoProps {
-    categories: Category[];
-}
+// If an administrator has not activated categories yet, these lead to real catalogue searches.
+const fallbackCategories = [
+  { name: "Fresh produce", href: "/products?search=vegetables", image: "/images/editorial/market-crates.webp" },
+  { name: "Bakery", href: "/products?search=bread", image: "/images/categories/bakery.webp" },
+  { name: "Pantry", href: "/products?search=pantry", image: "/images/categories/pantry-staples.webp" },
+  { name: "Ready meals", href: "/products?search=cooked", image: "/images/categories/cooked-food.webp" },
+  { name: "Dairy & eggs", href: "/products?search=dairy", image: "/images/categories/dairy-eggs.webp" },
+  { name: "Beverages", href: "/products?search=beverages", image: "/images/categories/beverages.webp" },
+];
 
-export default function CategoryBento({ categories }: CategoryBentoProps) {
-    // Take top 5 for the bento grid
-    const featured = categories.slice(0, 5);
+export default function CategoryBento({ categories }: { categories: Category[] }) {
+  const produce = categories.find(category => category.slug === "fresh-produce");
+  const ordered = produce ? [produce, ...categories.filter(category => category !== produce)] : categories;
+  const tiles = ordered.length
+    ? ordered.slice(0, 6).map(category => ({
+        name: category.name,
+        href: "/categories/" + encodeURIComponent(category.slug),
+        image: getCategoryImage(category.slug, category.imageUrl),
+      }))
+    : fallbackCategories;
 
-    return (
-        <section className="py-32 bg-white container mx-auto px-4 md:px-8">
-            <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-6">
-                <div className="max-w-2xl">
-                    <span className="text-emerald-900 font-bold tracking-[0.2em] text-xs uppercase mb-6 block">
-                        The Collection
-                    </span>
-                    <h2 className="text-5xl md:text-7xl font-serif font-medium text-zinc-900 mb-6 leading-[0.9]">
-                        Curated Harvests
-                    </h2>
-                    <p className="text-zinc-500 text-lg font-light leading-relaxed max-w-lg">
-                        Hand-selected categories representing the pinnacle of freshness and quality.
-                    </p>
-                </div>
-                <Link
-                    href="/categories"
-                    className="group flex items-center gap-2 text-zinc-900 border-b border-black pb-1 hover:text-emerald-800 hover:border-emerald-800 transition-all font-bold tracking-widest text-xs uppercase"
-                >
-                    View All Categories <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
+  return (
+    <section aria-labelledby="categories-title" className="editorial-wrap py-14 md:py-20">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-brand-green-deep/20 pb-6 md:mb-10">
+        <div>
+          <p className="mb-4 text-[10px] font-bold uppercase tracking-[.22em] text-brand-green">Shop your way</p>
+          <h2 id="categories-title" className="font-heading text-[clamp(2.15rem,4vw,4.2rem)] font-semibold uppercase leading-none tracking-[-.06em] text-brand-green-deep">
+            The whole market.
+          </h2>
+          <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground">Explore the different foods and everyday essentials currently offered.</p>
+        </div>
+        <Link href="/categories" className="inline-flex min-h-11 items-center gap-2 border-b border-brand-green-deep text-xs font-semibold uppercase tracking-[.1em] text-brand-green-deep">
+          All categories <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+      <nav aria-label="Featured food categories" className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-6">
+        {tiles.map(tile => (
+          <Link key={tile.href} href={tile.href} className="group min-w-0">
+            <div className="relative aspect-[4/5] overflow-hidden bg-secondary">
+              <Image
+                src={tile.image}
+                alt=""
+                fill
+                sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 17vw"
+                className={tile.image.split("?")[0].endsWith(".svg")
+                  ? "object-contain p-6"
+                  : "object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"}
+              />
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-4 grid-rows-2 gap-6 h-[900px] md:h-[700px]">
-                {featured.map((category, index) => {
-                    let gridClass = "";
-                    if (index === 0) gridClass = "md:col-span-2 md:row-span-2";
-                    else if (index === 1) gridClass = "md:col-span-1 md:row-span-2";
-                    else gridClass = "md:col-span-1 md:row-span-1";
-
-                    return (
-                        <div
-                            key={category.slug}
-                            className={`relative group overflow-hidden ${gridClass} cursor-pointer bg-zinc-100`}
-                        >
-                            <Link href={`/categories/${category.slug}`} className="block h-full w-full">
-                                {category.imageUrl ? (
-                                    <Image
-                                        src={category.imageUrl}
-                                        alt={category.name}
-                                        fill
-                                        sizes={index === 0 ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 100vw, 25vw"}
-                                        className="object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105 opacity-90 group-hover:opacity-100"
-                                    />
-                                ) : (
-                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(217,249,157,0.35),transparent_28%),radial-gradient(circle_at_85%_85%,rgba(251,191,36,0.25),transparent_30%),linear-gradient(135deg,#065f46,#022c22)]" />
-                                )}
-
-                                {/* Cinematic Gradient Overlay */}
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-700" />
-
-                                <div className="absolute inset-0 p-8 flex flex-col justify-end text-white">
-                                    <span className="text-[10px] font-bold tracking-[0.3em] uppercase mb-4 text-white/70 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-100">
-                                        Collection
-                                    </span>
-                                    <h3 className={`font-serif font-light text-white mb-2 leading-none ${index === 0 ? 'text-5xl md:text-6xl' : 'text-3xl md:text-4xl'}`}>
-                                        {category.name}
-                                    </h3>
-                                    <p className="text-zinc-300 font-light text-sm line-clamp-2 max-w-[90%] opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-500 delay-75">
-                                        {category.description || `Discover our premium selection of ${category.name}.`}
-                                    </p>
-                                </div>
-                            </Link>
-                        </div>
-                    );
-                })}
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-brand-green-deep/25 pt-3">
+              <h3 className="text-sm font-semibold uppercase leading-5 tracking-[-.015em] text-brand-green-deep">{tile.name}</h3>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-brand-green transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </div>
-        </section>
-    );
+          </Link>
+        ))}
+      </nav>
+    </section>
+  );
 }

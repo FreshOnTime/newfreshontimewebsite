@@ -1,18 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import Link from 'next/link';
+import { PasswordInput } from '@/components/auth/PasswordInput';
+import { accountDestination, accountLink } from '@/lib/authNavigation';
 
 export function LoginForm() {
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login, error } = useAuth();
+  const [rememberMe, setRememberMe] = useState(false);
+  const { login, error, clearError } = useAuth();
+  const searchParams = useSearchParams();
+
+  const requestedDestination = searchParams.get('redirect') || searchParams.get('callbackUrl');
+  useEffect(() => clearError(), [clearError]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,121 +28,59 @@ export function LoginForm() {
 
     try {
       setIsLoading(true);
-      const loggedInUser = await login(identifier, password);
-      if (loggedInUser?.role === "admin") {
-        window.location.href = "/admin";
-      } else {
-        window.location.href = "/dashboard";
-      }
-    } catch (error) {
-      console.error("Login error:", error);
+      const loggedInUser = await login(identifier.trim(), password, rememberMe);
+      window.location.href = accountDestination(loggedInUser.role, requestedDestination, loggedInUser.resumeBusinessOnboarding, loggedInUser.secondaryRoles);
+    } catch (loginError) {
+      console.error('Login error:', loginError);
     } finally {
       setIsLoading(false);
     }
   };
 
-  return (
-    <div className="w-full min-h-screen grid lg:grid-cols-2">
-      {/* Left Side - Visual */}
-      <div className="relative hidden lg:block h-full bg-zinc-900">
-        <div className="absolute inset-0">
-          <img
-            src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=1587&auto=format&fit=crop"
-            alt="Luxury Interior"
-            className="w-full h-full object-cover opacity-60 mix-blend-overlay"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-        <div className="relative h-full flex flex-col justify-end p-16 text-white">
-          <h2 className="text-5xl font-serif font-bold mb-6">
-            Welcome back to <span className="text-emerald-400">Fresh</span>
-          </h2>
-          <p className="text-zinc-300 text-xl leading-relaxed max-w-md">
-            Experience the finest selection of premium groceries, delivered
-            straight to your doorstep with care and precision.
-          </p>
-        </div>
-      </div>
 
-      {/* Right Side - Form */}
-      <div className="flex items-center justify-center p-8 md:p-12 lg:p-16 bg-white">
-        <div className="w-full max-w-md space-y-8">
-          <div className="text-center lg:text-left">
-            <h1 className="text-4xl font-serif font-bold text-zinc-900 mb-2">
-              Sign In
-            </h1>
-            <p className="text-zinc-500 font-light">
-              Enter your details to access your account
-            </p>
+  return (
+    <div className="bg-background">
+
+      <section className="flex items-start justify-center px-0 py-4 sm:px-4 lg:px-2 xl:py-8">
+        <div className="w-full max-w-[460px]">
+
+          <div className="mt-0">
+            <span className="text-xs font-bold normal-case text-brand-green">Your account</span>
+            <h1 className="mt-4 font-serif text-4xl font-normal leading-tight text-foreground">Sign in</h1>
+            <p className="mt-4 text-sm font-normal leading-6 text-muted-foreground">Use your email or phone number to continue.</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="mt-9 space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="identifier" className="text-zinc-700 font-medium tracking-wide">
-                Email or Phone Number
-              </Label>
-              <Input
-                id="identifier"
-                type="text"
-                placeholder="name@example.com"
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                required
-                className="h-12 bg-zinc-50 border-zinc-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 rounded-xl transition-all"
-              />
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-zinc-700 font-medium tracking-wide">
-                  Password
-                </Label>
-                <Link
-                  href="/auth/forgot"
-                  className="text-sm text-emerald-600 hover:text-emerald-700 font-medium transition-colors"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="h-12 bg-zinc-50 border-zinc-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 rounded-xl transition-all"
-              />
+              <Label htmlFor="identifier" className="text-sm font-medium text-foreground">Email or phone</Label>
+              <Input id="identifier" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} type="text" placeholder="name@example.com" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required className="h-12 rounded-lg border-border bg-background px-4 shadow-none focus-visible:ring-primary/20" />
             </div>
 
-            {error && (
-              <div className="p-4 rounded-xl bg-red-50 text-red-600 text-sm border border-red-100 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-600 mb-0.5"></span>
-                {error}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-4">
+                <Label htmlFor="password" className="text-sm font-medium text-foreground">Password</Label>
+                <Link href="/auth/forgot" className="text-xs font-medium text-brand-green transition-colors hover:text-brand-green">Forgot password?</Link>
               </div>
-            )}
+              <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} required className="h-12 rounded-lg border-border bg-background px-4 shadow-none focus-visible:ring-primary/20" />
+            </div>
 
-            <Button
-              type="submit"
-              className="w-full h-12 text-lg font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-lg shadow-emerald-600/25 transition-all duration-300 hover:-translate-y-0.5"
-              disabled={isLoading || !identifier || !password}
-            >
-              {isLoading ? "Signing in..." : "Sign In"}
+            <label className="flex cursor-pointer items-start gap-3 text-sm text-foreground">
+              <input type="checkbox" name="rememberMe" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-border accent-brand-green focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
+              <span>Remember me for 7 days<span className="mt-1 block text-xs text-muted-foreground">Only use this on a device you trust.</span></span>
+            </label>
+            {searchParams.get('expired') === '1' && <p role="status" className="text-sm text-muted-foreground">Your session has expired. Please sign in again.</p>}
+            {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
+
+            <Button type="submit" className="h-12 w-full rounded-lg bg-brand-leaf text-sm font-semibold normal-case text-brand-ink shadow-none transition-colors hover:bg-brand-leaf/85" disabled={isLoading || !identifier || !password}>
+              {isLoading ? 'Signing in…' : <span className="inline-flex items-center gap-2">Continue <ArrowRight className="h-4 w-4" /></span>}
             </Button>
 
-            <div className="text-center mt-8">
-              <p className="text-zinc-500 text-sm">
-                Don&apos;t have an account?{" "}
-                <Link
-                  href="/auth/signup"
-                  className="text-emerald-700 font-bold hover:underline"
-                >
-                  Create Account
-                </Link>
-              </p>
-            </div>
           </form>
+
+          <p className="mt-5 text-xs leading-6 text-muted-foreground">Previously signed in with Google? <Link href="/auth/forgot" className="font-semibold text-brand-green underline underline-offset-4">Set a password using your account email.</Link></p>
+          <p className="mt-8 text-sm text-muted-foreground">New to FreshPick? <Link href={accountLink('/auth/signup', requestedDestination)} className="font-semibold text-brand-green hover:text-brand-green">Create an account</Link></p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

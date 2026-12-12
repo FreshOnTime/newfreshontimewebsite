@@ -1,3 +1,4 @@
+import { adminDataError } from '@/lib/adminApiErrors';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { Prisma, PaymentTerms, Supplier } from '@prisma/client';
@@ -10,10 +11,10 @@ const supplierSchema = z.object({
   email: z.string().email(),
   phone: z.string().min(3),
   address: z.object({
-    street: z.string().min(1),
+    street: z.string().max(200),
     city: z.string().min(1),
-    state: z.string().min(1),
-    zipCode: z.string().min(1),
+    state: z.string().max(100),
+    zipCode: z.string().max(30),
     country: z.string().min(1),
   }),
   paymentTerms: z.enum(['net-15', 'net-30', 'net-60', 'net-90', 'cod', 'prepaid']).default('net-30'),
@@ -22,8 +23,8 @@ const supplierSchema = z.object({
 });
 
 const querySchema = z.object({
-  page: z.string().optional().transform((v) => (v ? parseInt(v) : 1)),
-  limit: z.string().optional().transform((v) => (v ? Math.min(parseInt(v), 100) : 20)),
+  page: z.coerce.number().int().min(1).max(100000).default(1),
+  limit: z.coerce.number().int().min(1).default(20).transform(value => Math.min(value, 100)),
   search: z.string().optional(),
   status: z.enum(['active', 'inactive']).optional(),
 });
@@ -55,6 +56,7 @@ function serializeSupplier(s: Supplier) {
     paymentTerms: termsToApi(s.paymentTerms),
     notes: s.notes ?? undefined,
     status: s.status,
+    applicationStatus: s.applicationStatus, reviewVersion:s.reviewVersion, makerPublished:s.makerPublished,reviewedAt:s.reviewedAt,
     createdAt: s.createdAt,
     updatedAt: s.updatedAt,
   };
@@ -86,10 +88,10 @@ export const GET = requireAdminSimple(async (request) => {
     return NextResponse.json({
       suppliers: suppliers.map(serializeSupplier),
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
-    });
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
-    console.error('Get suppliers error:', error);
-    return NextResponse.json({ error: 'Failed to fetch suppliers' }, { status: 500 });
+    if (error instanceof z.ZodError) return NextResponse.json({ error: 'Invalid supplier filters' }, { status: 400 });
+    return adminDataError(error, 'Failed to fetch suppliers. Please try again.');
   }
 });
 
@@ -116,7 +118,7 @@ export const POST = requireAdminSimple(async (request) => {
         country: data.address.country,
         paymentTerms: termsToDb(data.paymentTerms),
         notes: data.notes ?? null,
-        status: data.status,
+        status: 'inactive', applicationStatus:'pending',
       },
     });
 
@@ -135,7 +137,6 @@ export const POST = requireAdminSimple(async (request) => {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: 'Invalid input', details: error.errors }, { status: 400 });
     }
-    console.error('Create supplier error:', error);
-    return NextResponse.json({ error: 'Failed to create supplier' }, { status: 500 });
+    return adminDataError(error, 'Failed to create supplier');
   }
 });

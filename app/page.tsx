@@ -1,202 +1,80 @@
-import { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ProductCard } from "@/components/products/ProductCard";
-import { ProductErrorBoundary } from "@/components/products/ProductErrorBoundary";
-import { Product } from "@/models/product";
-
-// Client Islands
-import HeroSection from "@/components/home/HeroSection";
-import { AnimatedSection, AnimatedProductItem } from "@/components/home/AnimatedSection";
-import BannerGrid from "@/components/home/BannerGrid";
-import LuxuryManifesto from "@/components/home/LuxuryManifesto";
-import CategoryBento from "@/components/home/CategoryBento";
-import TrustBadges from "@/components/home/TrustBadges";
-import FreshPickPathways from "@/components/home/FreshPickPathways";
-
-import prisma from "@/lib/prisma";
-import { productCardSelect, serializeProductCardForUi } from "@/lib/productSerializer";
-
-// Keep the landing page at the CDN. Product changes do not need to force a
-// database-backed render for every visitor, and Netlify can regenerate this
-// page in the background when its cache expires.
-export const dynamic = "force-static";
-export const revalidate = 300;
-
-export const metadata: Metadata = {
-  title: "Fresh Groceries, Ready Meals & Recurring Delivery in Colombo",
-  description: "FreshPick brings fresh groceries, homemade favourites, cooked meals, and flexible recurring deliveries to homes and businesses across Colombo, Sri Lanka.",
-  keywords: [
-    "fresh grocery delivery Colombo",
-    "cooked food delivery Colombo",
-    "recurring grocery delivery Sri Lanka",
-    "homemade food Colombo",
-    "online groceries Sri Lanka",
-  ],
-  openGraph: {
-    title: "FreshPick | Groceries, Ready Meals & Recurring Delivery in Colombo",
-    description: "Fresh groceries, homemade favourites, cooked meals, and flexible recurring delivery from one FreshPick basket.",
-    type: "website",
-    locale: "en_LK",
-    url: "https://freshpick.lk",
-    siteName: "Fresh Pick Sri Lanka",
-  },
-  alternates: {
-    canonical: "https://freshpick.lk",
-  },
-};
-
-type CategoryDisplay = { _id: string; name: string; slug: string; imageUrl?: string; description?: string };
-
-interface HomeData {
-  products: Product[];
-  categories: CategoryDisplay[];
-}
-
-const HOME_DATA_TIMEOUT_MS = 1200;
-
-// Single consolidated data fetch: one dbConnect, two parallel queries, no redundant round-trips
-async function getHomeData(): Promise<HomeData> {
-  try {
-    const homeDataPromise = (async (): Promise<HomeData> => {
-      // Fetch products and categories in parallel to minimise latency
-      const [rawProducts, allCategories] = await Promise.all([
-        prisma.product.findMany({
-          where: { archived: false },
-          orderBy: { createdAt: 'desc' },
-          // Two rows on wide screens is enough for the home page and keeps the
-          // server payload, hydration work, and below-the-fold image queue small.
-          take: 12,
-          select: productCardSelect,
-        }),
-        prisma.category.findMany({
-          where: { isActive: true },
-          orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-          select: { id: true, name: true, slug: true, description: true, imageUrl: true },
-        }),
-      ]);
-
-      const products = rawProducts.map(serializeProductCardForUi);
-      const categories = allCategories.map((c) => ({
-        _id: c.id,
-        name: c.name,
-        slug: c.slug,
-        description: c.description ?? undefined,
-        imageUrl: c.imageUrl ?? undefined,
-      }));
-
-      return {
-        products: JSON.parse(JSON.stringify(products)),
-        categories: JSON.parse(JSON.stringify(categories)),
-      };
-    })();
-
-    const safeHomeDataPromise = homeDataPromise.catch((error) => {
-      console.error("[Homepage] Failed to fetch home data:", error);
-      return { products: [], categories: [] };
-    });
-
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
-    const timeoutPromise = new Promise<HomeData>((resolve) => {
-      timeoutId = setTimeout(() => {
-        console.warn(`[Homepage] Data fetch exceeded ${HOME_DATA_TIMEOUT_MS}ms. Rendering fast fallback.`);
-        resolve({ products: [], categories: [] });
-      }, HOME_DATA_TIMEOUT_MS);
-    });
-
-    try {
-      return await Promise.race([safeHomeDataPromise, timeoutPromise]);
-    } finally {
-      if (timeoutId) clearTimeout(timeoutId);
-    }
-  } catch (error) {
-    console.error("[Homepage] Failed to fetch home data:", error);
-    return { products: [], categories: [] };
-  }
-}
-
-export default async function Home() {
-  const { products, categories } = await getHomeData();
-
-  return (
-    <div className="bg-transparent">
-      {/* Hero Section - Client Island */}
-      <HeroSection />
-
-      {/* Editorial brand statement */}
-      <LuxuryManifesto />
-
-      {/* Trust Badges */}
-      <TrustBadges />
-
-      {/* FreshPick's four core shopping paths */}
-      <FreshPickPathways />
-
-
-
-      {/* Lifestyle Banners */}
-      <BannerGrid />
-
-      {/* Categories Section */}
-      <CategoryBento categories={categories} />
-
-      {/* Featured Products Section */}
-      <section className="bg-[#ffffff] py-24 md:py-36">
-        <div className="container mx-auto px-4 md:px-8">
-          <AnimatedSection className="flex flex-col md:flex-row md:items-end justify-between mb-16 md:mb-20">
-            <div>
-              <span className="mb-6 block text-[10px] font-bold uppercase tracking-[0.34em] text-black">
-                Fresh Today
-              </span>
-              <h2 className="mb-5 font-serif text-5xl font-normal leading-[0.98] tracking-tight text-black md:text-7xl">
-                Today&apos;s <span className="italic text-black">fresh picks.</span>
-              </h2>
-              <p className="max-w-xl text-lg font-light leading-relaxed text-zinc-700 md:text-xl">
-                The latest FreshPick arrivals, selected for your next kitchen, table, or delivery day.
-              </p>
-            </div>
-            <Button
-              asChild
-              variant="outline"
-              className="mt-6 md:mt-0 border-zinc-200 text-zinc-900 hover:bg-zinc-900 hover:text-white rounded-full px-8 py-6 text-sm font-medium tracking-wide transition-all"
-            >
-              <Link href="/products">
-                View All Products
-                <ArrowRight className="ml-2 w-4 h-4" />
-              </Link>
-            </Button>
-          </AnimatedSection>
-
-          <ProductErrorBoundary>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6">
-              {products.map((product, index) => (
-                <AnimatedProductItem key={product.sku} index={index}>
-                  <ProductCard
-                    id={product._id?.toString() || ""}
-                    sku={product.sku}
-                    name={product.name}
-                    image={product.image?.url || ""}
-                    discountPercentage={product.discountPercentage || 0}
-                    baseMeasurementQuantity={product.baseMeasurementQuantity}
-                    pricePerBaseQuantity={product.pricePerBaseQuantity}
-                    measurementType={
-                      product.measurementUnit as
-                      | "g"
-                      | "kg"
-                      | "ml"
-                      | "l"
-                      | "ea"
-                      | "lb"
-                    }
-                    isDiscreteItem={product.isSoldAsUnit}
-                  />
-                </AnimatedProductItem>
-              ))}
-            </div>
-          </ProductErrorBoundary>
-        </div>
-      </section>
-    </div>
-  );
+import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
+import {WeeklyBusinessCard,WeeklyDiscoveryLinks} from '@/components/discovery/WeeklyDiscovery';
+import {SeasonalHomepage} from '@/components/discovery/SeasonalDiscovery';
+import {TrendingShelf} from '@/components/discovery/TrendingShelf';
+import {FreshProductShelf,WeekendDropShelf,NewBusinessShelf} from '@/components/discovery/FreshShelves';
+import HomeNewsletter from '@/components/newsletter/HomeNewsletter';
+import NewsletterWelcome from '@/components/newsletter/NewsletterWelcome';
+import {LiveShelf} from '@/components/discovery/LiveShelf';
+import Image from 'next/image';
+import DiscoveryHeroCarousel from '@/components/discovery/DiscoveryHeroCarousel';
+import {getPageConfig} from '@/lib/sitePages';
+import {GuideShelfFromCms} from '@/components/discovery/DiscoveryGuides';
+import Link from 'next/link';
+import {ArrowUpRight} from 'lucide-react';
+import {HubPaths,AtlasShelf,ReturnShelf,CultureShelf} from '@/components/discovery/Hub';
+import StartHere,{QuickDiscoveryLinks} from '@/components/discovery/StartHere';
+import ExploreSearch from '@/components/discovery/ExploreSearch';
+import {DiscoveryChapters,SectionHeading} from '@/components/discovery/Editorial';
+import {EditorialPicks,OccasionShelf,GiftCollectionLink,ConnectShelf} from '@/components/discovery/Curated';
+import {ProspectCard} from '@/components/discovery/Directory';
+import {publicMakerWhere} from '@/lib/makers';
+import {directoryProspectWhere,publicProspectSelect,diningCategories} from '@/lib/discovery';
+import {diningBusinessTypes,businessTypeLabel} from '@/lib/businessTypes';
+import prisma from '@/lib/prisma';
+import {pageMetadata} from '@/lib/seo';
+export const dynamic='force-dynamic';
+export async function generateMetadata(){const config=await getPageConfig('home');return pageMetadata({path:'/',title:config.seoTitle,description:config.seoDescription});}
+export default async function Home(){
+ const [config,venues,prospects,stories]=await Promise.all([
+ getPageConfig('home'),
+ prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:[...diningBusinessTypes]}},take:4,orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage venues',e);return []}),
+ prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,category:{in:diningCategories}},select:publicProspectSelect,take:4,orderBy:[{reviewedAt:'desc'},{id:'asc'}]}).catch(e=>{console.error('Homepage profiles',e);return []}),
+ prisma.blog.findMany({where:{published:true,isDeleted:false,supplier:publicMakerWhere},take:3,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:{id:true,title:true,slug:true,excerpt:true,supplier:{select:{name:true,makerHandle:true}}}}).catch(e=>{console.error('Homepage articles',e);return []})
+ ]);
+ const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
+ const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
+ return <div className="fp26-home fp-discovery-home fp2-home"><NewsletterWelcome/><div className="fp26-shell">
+ <div className="fp-home-hero"><section className="fp-explore-intro" aria-labelledby="home-headline"><p className="fp26-label">{config.eyebrow}</p><h1 id="home-headline">{config.title}</h1><p className="fp26-deck">{config.description}</p><div className="mt-3"><Link href="/countries" className="fp26-textlink">Country: Sri Lanka · Explore countries <ArrowUpRight size={14}/></Link></div><ExploreSearch/>
+ <nav aria-label="Choose your FreshPick journey" className="mt-5 flex flex-wrap items-center gap-3">
+  <Link href="/discover" className="fp26-action inline-flex min-h-11 items-center gap-2">Explore food <ArrowUpRight size={18} aria-hidden="true"/></Link>
+  <Link href="/join" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#56714e] px-4 py-2 font-semibold text-[#243d24] hover:bg-[#edf2e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">List your business <ArrowUpRight size={16} aria-hidden="true"/></Link>
+ </nav>
+ <p className="mt-2 text-sm leading-6 text-muted-foreground">Explore without an account. Food businesses can apply for free.</p>
+ <QuickDiscoveryLinks/></section><DiscoveryHeroCarousel/></div>
+ <DiscoveryPreferences/>
+ <section className="my-8 rounded-3xl bg-[#191c19] p-5 text-[#f5f8f0] sm:p-8" aria-labelledby="freshpick-discovery-title"><p className="text-xs font-semibold uppercase tracking-widest text-[#a9db76]">Start here · Explore your way</p><h2 id="freshpick-discovery-title" className="mt-2 font-heading text-3xl font-semibold sm:text-4xl">What is FreshPick?</h2><p className="mt-3 max-w-3xl text-[#c7d3c2] leading-7">FreshPick is Sri Lanka’s independent food discovery platform. Find where to eat, learn what to try, discover local makers and contact businesses directly. FreshPick does not take orders or deliver food.</p><details className="mt-5 border-t border-white/15 pt-4"><summary className="cursor-pointer py-2 font-semibold text-[#a9db76] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Explore all FreshPick experiences</summary><StartHere/></details><div className="mt-5 flex flex-wrap items-center gap-4 border-t border-white/15 pt-4"><Link href="/how-it-works" className="inline-flex min-h-11 items-center gap-2 text-[#a9db76] font-semibold underline">See how FreshPick works <ArrowUpRight size={16} aria-hidden="true"/></Link><Link href="/for-businesses" className="inline-flex min-h-11 items-center gap-2 text-[#a9db76] font-semibold underline">Grow your food business <ArrowUpRight size={16} aria-hidden="true"/></Link><Link href="/trade" className="inline-flex min-h-11 items-center gap-2 text-[#a9db76] font-semibold underline">Wholesale trade <ArrowUpRight size={16} aria-hidden="true"/></Link></div></section>
+ <section aria-labelledby="home-seasonal-picks" className="my-6 border-y border-border py-5">
+ <h2 id="home-seasonal-picks" className="fp26-label">Editor’s picks</h2>
+ <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+  <Link href="/seasonal/christmas-hampers#compare-hampers" className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">Compare Christmas Hampers <ArrowUpRight size={16} aria-hidden="true"/></Link>
+  <Link href="/food-map/colombo-breakfast-trail" className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">Try the Colombo Breakfast Trail <ArrowUpRight size={16} aria-hidden="true"/></Link>
+ </div>
+ </section>
+ <SeasonalHomepage/>
+ <WeeklyDiscoveryLinks/>
+ <WeeklyBusinessCard/>
+ {config.sections.filter(section=>section.enabled).map(section=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
+ case 'trending': return <TrendingShelf key={section.id} title={section.title} intro={section.intro}/>;
+ case 'freshProducts': return <FreshProductShelf key={section.id} title={section.title} intro={section.intro}/>;
+ case 'weekendDrops': return <WeekendDropShelf key={section.id} title={section.title} intro={section.intro}/>;
+ case 'newBusinesses': return <NewBusinessShelf key={section.id} title={section.title} intro={section.intro}/>;
+ case 'live': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<LiveShelf title={section.title}/></div>;
+ case 'paths': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<HubPaths title={section.title}/></div>;
+ case 'dining': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<EditorialPicks group="dining" feature={!journalEnabled} heading={section.title}/></div>;
+ case 'profiles': if(!venues.length&&!prospects.length)return null; return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}{(venues.length>0||prospects.length>0)&&<section className="fp26-guide-section"><SectionHeading title={section.title} href="/eat-drink" label="All dining profiles"/><div className="fp26-resultgrid">{venues.map(v=><article className="fp26-index" key={v.id}><p className="fp26-label">{businessTypeLabel(v.businessType)}{v.makerTown?' / '+v.makerTown:''}</p><h3><Link href={'/makers/'+v.makerHandle}>{v.name}<ArrowUpRight size={18}/></Link></h3>{v.makerBio&&<p className="line-clamp-3">{v.makerBio}</p>}</article>)}{prospects.map(p=><ProspectCard key={p.id} business={p}/>)}</div></section>}</div>;
+ case 'atlas': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<AtlasShelf title={section.title}/></div>;
+ case 'culture': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<CultureShelf title={section.title}/></div>;
+ case 'connections': if(pathsEnabled)return null; return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<ConnectShelf title={section.title}/></div>;
+ case 'occasions': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<OccasionShelf title={section.title}/></div>;
+ case 'brands': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<EditorialPicks group="makers" limit={3} heading={section.title}/></div>;
+ case 'journal': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<DiscoveryChapters title={section.title}/></div>;
+ case 'newsletter': return <HomeNewsletter key={section.id} title={section.title} intro={section.intro}/>;
+ case 'saved': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<ReturnShelf title={section.title}/></div>;
+ case 'gifts': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<GiftCollectionLink title={section.title}/></div>;
+ case 'businessStories': if(!stories.length)return null; return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}{stories.length>0&&<section className="fp26-guide-section"><SectionHeading title={section.title} href="/stories" label="Read the journal"/><div className="fp26-resultgrid">{stories.map(story=><article className="fp26-index" key={story.id}><p className="fp26-label">{story.supplier?.name}</p><h3><Link href={'/makers/'+story.supplier?.makerHandle+'/stories/'+story.slug}>{story.title}</Link></h3><p>{story.excerpt}</p></article>)}</div></section>}</div>;
+ case 'business': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<section className="fp26-business-band fp-home-business"><div className="fp-home-business-copy"><p className="fp26-label">For restaurants &amp; food businesses</p><h2>{section.title}</h2><p>Introduce your food to people who are looking for something new. FreshPick gives independent food businesses a place to showcase their craft and connect directly with customers.</p><ul><li>Build your own public business profile.</li><li>Publish menus, products and original stories.</li><li>Keep customers informed about your latest offerings.</li></ul><div className="fp-business-actions"><Link className="fp26-action" href="/join">List your business <ArrowUpRight size={18}/></Link><Link className="fp26-textlink" href="/for-businesses">See how it works <ArrowUpRight size={16}/></Link></div><p className="fp-home-business-note">Free to apply. No checkout or delivery obligation.</p></div><figure className="fp-home-business-photo"><Image src="/images/editorial/restaurant-kitchen.webp" alt="Chefs preparing food in a restaurant kitchen" fill sizes="(max-width:760px) 100vw, 40vw"/></figure></section></div>;
+ case 'guides': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<GuideShelfFromCms title={section.title}/></div>;
+ }})}
+ </div></div>;
 }

@@ -10,12 +10,27 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  { ignores: [".next/**", "out/**", "build/**", "coverage/**", "dist/**", "lib/vendor/qrcode-generator/qrcode.js"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-unused-vars": "warn",
       "@next/next/no-img-element": "warn",
+    },
+  },
+  {
+    files: ["**/*.js"],
+    rules: {
+      // Repository utility scripts and Jest setup are intentionally CommonJS.
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
+  {
+    files: ["lib/services/recurringOrderService.ts"],
+    rules: {
+      // RRULE is intentionally loaded lazily on the optional RRULE path.
+      "@typescript-eslint/no-require-imports": "off",
     },
   },
 ];

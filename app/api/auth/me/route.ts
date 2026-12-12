@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/jwt';
 import prisma from '@/lib/prisma';
+import { readRefreshSession } from '@/lib/sessionPolicy';
 
 export async function GET(req: NextRequest) {
-  const canRefresh = Boolean(req.cookies.get('refreshToken')?.value);
+  const session = readRefreshSession(req.cookies.get('refreshToken')?.value);
+  const canRefresh = Boolean(session);
   const unauthenticated = () => NextResponse.json(
     { error: 'User not authenticated', canRefresh },
     { status: 401 }
@@ -11,7 +13,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const accessToken = req.cookies.get('accessToken')?.value;
-    if (!accessToken) {
+    if (!accessToken || !session) {
       return unauthenticated();
     }
 
@@ -42,6 +44,7 @@ export async function GET(req: NextRequest) {
     // client AuthContext keeps working unchanged.
     const user = {
       _id: dbUser.id,
+      sessionExpiresAt: session.expiresAt,
       userId: dbUser.id,
       firstName: dbUser.firstName,
       lastName: dbUser.lastName,
@@ -50,6 +53,7 @@ export async function GET(req: NextRequest) {
       role: dbUser.role,
       secondaryRoles: dbUser.secondaryRoles,
       supplierId: dbUser.supplierId,
+      managedAuth: Boolean(dbUser.supabaseAuthId),
       isEmailVerified: dbUser.isEmailVerified,
       isPhoneVerified: dbUser.isPhoneVerified,
       giftCardBalance: Number(dbUser.giftCardBalance),
@@ -76,7 +80,7 @@ export async function GET(req: NextRequest) {
         message: 'User retrieved successfully',
         user,
       },
-      { status: 200 }
+      { status: 200, headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (error) {
     console.error('Get current user error:', error);

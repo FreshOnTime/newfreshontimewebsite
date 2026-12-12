@@ -2,6 +2,8 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
+import { apiFetch } from '@/lib/api/client';
+import { refreshSession } from '@/lib/api/authenticated-fetch';
 import { scheduleIdleTask } from '@/lib/utils/idleCallback';
 
 interface User {
@@ -11,6 +13,10 @@ interface User {
   email?: string;
   phoneNumber: string;
   role: string;
+  managedAuth?: boolean;
+  sessionExpiresAt?: number;
+  resumeBusinessOnboarding?: boolean;
+  secondaryRoles?: string[];
   _id: string;
   registrationAddress?: {
     recipientName: string;
@@ -30,8 +36,10 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   error: string | null;
-  login: (identifier: string, password: string) => Promise<User>;
-  signup: (data: SignupData) => Promise<void>;
+  clearError: () => void;
+  login: (identifier: string, password: string, rememberMe?: boolean) => Promise<User>;
+  loginWithGoogle: () => Promise<User>;
+  signup: (data: SignupData) => Promise<{ verificationRequired: boolean }>;
   logout: () => Promise<void>;
   refreshAuth: () => Promise<void>;
 }
@@ -41,12 +49,13 @@ export interface ServerError extends Error {
 }
 
 interface SignupData {
+  businessName?: string;
   firstName: string;
   lastName?: string;
   email?: string;
-  phoneNumber: string;
+  phoneNumber?: string;
   password: string;
-  registrationAddress: {
+  registrationAddress?: {
     addressLine1: string;
     addressLine2?: string;
     city: string;
@@ -62,45 +71,48 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+async function loadFirebaseAuth() {
+  const [firebaseAuth, firebaseConfig] = await Promise.all([
+    import('firebase/auth'),
+    import('@/config/firebase'),
+  ]);
+
+  return { firebaseAuth, auth: firebaseConfig.auth };
+}
+
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const pathname = usePathname();
 
-  const clearError = () => setError(null);
+  const clearError = useCallback(() => setError(null), []);
 
   const refreshAuth = useCallback(async () => {
     try {
-      const response = await fetch('/api/auth/refresh', {
-        method: 'POST',
-        credentials: 'include'
-      });
+      const response = await refreshSession();
 
       if (response.ok) {
-        // Retry getting user info
-        const userResponse = await fetch('/api/auth/me', {
-          credentials: 'include'
-        });
-
+        const userResponse = await apiFetch('/api/auth/me');
         if (userResponse.ok) {
           const data = await userResponse.json();
           setUser(data.user);
+        } else {
+          setUser(null);
         }
-      } else {
+      } else if ([400, 401, 403].includes(response.status)) {
         setUser(null);
+        if (/^\/(admin|dashboard|profile|orders|checkout|bags|wishlist)(\/|$)/.test(window.location.pathname)) {
+          const redirect = window.location.pathname + window.location.search;
+          window.location.replace('/auth/login?expired=1&redirect=' + encodeURIComponent(redirect));
+        }
       }
     } catch (error) {
       console.error('Token refresh failed:', error);
-      setUser(null);
     }
   }, []);
 
-  // Check if user is authenticated on mount
   useEffect(() => {
-    // The session is already known during client-side navigation. Rechecking
-    // `/api/auth/me` on every route change made protected pages wait for an
-    // unnecessary database round trip before they could load their own data.
     if (user) {
       setLoading(false);
       return;
@@ -109,17 +121,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const checkAuth = async () => {
       try {
         setLoading(true);
-        const response = await fetch('/api/auth/me', {
-          credentials: 'include'
-        });
+        const response = await apiFetch('/api/auth/me');
 
         if (response.ok) {
           const data = await response.json();
           setUser(data.user);
         } else if (response.status === 401) {
-          // Public visitors normally have no session at all. Avoid making a
-          // second serverless request to /api/auth/refresh unless the server
-          // confirms that an expired session can actually be refreshed.
           const data = await response.json().catch(() => null) as { canRefresh?: boolean } | null;
           if (data?.canRefresh) {
             await refreshAuth();
@@ -139,10 +146,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       pathname.startsWith('/profile') ||
       pathname.startsWith('/orders') ||
       pathname.startsWith('/dashboard') ||
+      pathname === '/join' ||
       pathname.startsWith('/bags') ||
       pathname.startsWith('/wishlist') ||
-      pathname.startsWith('/checkout') ||
-      pathname.startsWith('/wishlist');
+      pathname.startsWith('/checkout');
 
     if (shouldCheckImmediately) {
       checkAuth();
@@ -150,120 +157,139 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     const deferredTask = scheduleIdleTask(checkAuth, {
-      // Public page navigation should win over checking an existing session.
-      // Protected routes still check immediately above.
       timeout: 4000,
       fallbackDelayMs: 2500,
     });
 
-    return () => {
-      deferredTask.cancel();
-    };
+    return () => deferredTask.cancel();
   }, [pathname, refreshAuth, user]);
 
-  const login = async (identifier: string, password: string) => {
+  useEffect(() => {
+    if (!user?.userId) return;
+    const check = () => { void refreshAuth(); };
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+    const interval = window.setInterval(check, 5 * 60 * 1000);
+    const deadline = user.sessionExpiresAt
+      ? window.setTimeout(check, Math.max(0, user.sessionExpiresAt * 1000 - Date.now()) + 50)
+      : undefined;
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(interval);
+      if (deadline !== undefined) window.clearTimeout(deadline);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [user?.userId, user?.sessionExpiresAt, refreshAuth]);
+
+  const login = useCallback(async (identifier: string, password: string, rememberMe = false) => {
     try {
       clearError();
       setLoading(true);
-      console.log('AuthContext: Starting login request...');
 
-      const response = await fetch('/api/auth/signin', {
+      const response = await apiFetch('/api/auth/signin', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include',
-        body: JSON.stringify({ identifier, password })
+        body: JSON.stringify({ identifier, password, rememberMe }),
       });
 
       const data = await response.json();
-      console.log('AuthContext: Login response data:', data);
-
       if (response.ok) {
-        console.log('AuthContext: Setting user data:', data.user);
         setUser(data.user);
-        return data.user; // Return user data for immediate use
-      } else {
-        setError(data.error || 'Login failed');
-        throw new Error(data.error || 'Login failed');
+        return data.user;
       }
+
+      setError(data.error || 'Login failed');
+      throw new Error(data.error || 'Login failed');
     } catch (error) {
-      console.error('AuthContext: Login error:', error);
-      if (error instanceof Error) {
-        setError(error.message);
-      }
+      if (error instanceof Error) setError(error.message);
       throw error;
     } finally {
       setLoading(false);
     }
-  };
+  }, [clearError]);
 
-  const signup = async (data: SignupData) => {
+  const loginWithGoogle = useCallback(async () => {
     try {
       clearError();
       setLoading(true);
 
-      const response = await fetch('/api/auth/signup', {
+      const { firebaseAuth, auth } = await loadFirebaseAuth();
+      const credential = await firebaseAuth.signInWithPopup(auth, new firebaseAuth.GoogleAuthProvider());
+      const idToken = await credential.user.getIdToken();
+      const response = await apiFetch('/api/auth/google', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include',
-        body: JSON.stringify(data)
+        body: JSON.stringify({ idToken }),
       });
+      const data = await response.json();
 
-      const responseData = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Google sign-in failed');
 
-      if (response.ok) {
-        setUser(responseData.user);
-      } else {
-        // If backend returned validation details, include them on the thrown error
-        const err = new Error(responseData.error || 'Signup failed') as ServerError;
-        if (responseData.details) {
-          err.fieldErrors = responseData.details;
-        }
-        // Sometimes backend returns nested errors or arrays
-        if (responseData.errors) {
-          err.fieldErrors = { ...(err.fieldErrors || {}), ...responseData.errors };
-        }
-        setError(responseData.error || 'Signup failed');
-        throw err;
-      }
+      setUser(data.user);
+      return data.user;
     } catch (error) {
-      console.error('Signup error:', error);
-      if (error instanceof Error) {
-        setError(error.message);
-      }
+      const message = error instanceof Error ? error.message : 'Google sign-in failed';
+      setError(message);
       throw error;
     } finally {
       setLoading(false);
     }
-  };
+  }, [clearError]);
 
-  const logout = async () => {
+  const signup = useCallback(async (data: SignupData) => {
+    try {
+      clearError();
+      setLoading(true);
+
+      const response = await apiFetch('/api/auth/signup', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+      const responseData = await response.json();
+
+      if (response.ok) {
+        if (responseData.verificationRequired) return { verificationRequired: true };
+        setUser(responseData.user);
+        return { verificationRequired: false };
+      }
+
+      const err = new Error(responseData.error || 'Signup failed') as ServerError;
+      if (responseData.details) err.fieldErrors = responseData.details;
+      if (responseData.errors) err.fieldErrors = { ...(err.fieldErrors || {}), ...responseData.errors };
+      setError(responseData.error || 'Signup failed');
+      throw err;
+    } catch (error) {
+      if (error instanceof Error) setError(error.message);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  }, [clearError]);
+
+  const logout = useCallback(async () => {
     try {
       setLoading(true);
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include'
-      });
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+      if (!user?.managedAuth) {
+        const { firebaseAuth, auth } = await loadFirebaseAuth();
+        await firebaseAuth.signOut(auth);
+      }
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
       setUser(null);
       setLoading(false);
     }
-  };
+  }, [user?.managedAuth]);
 
   const value = React.useMemo(() => ({
     user,
     loading,
     error,
+    clearError,
     login,
+    loginWithGoogle,
     signup,
     logout,
-    refreshAuth
-  }), [user, loading, error, refreshAuth]);
+    refreshAuth,
+  }), [user, loading, error, clearError, refreshAuth, login, loginWithGoogle, signup, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

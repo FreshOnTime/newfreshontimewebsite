@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (keep the documented template)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,6 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# test artifacts
+/playwright-report/
+/test-results/
+/visual-review/
+/dist/
 
 # uploads (keep directory structure with .gitkeep)
 /public/uploads/**/*

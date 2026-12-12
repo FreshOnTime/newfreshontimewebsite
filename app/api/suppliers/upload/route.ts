@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
@@ -12,6 +13,8 @@ import path from 'path';
 export const maxDuration = 60; // 60 seconds timeout
 export const dynamic = 'force-dynamic';
 
+const MAX_CATALOGUE_BYTES = 5 * 1024 * 1024;
+
 // Note: Next API routes with multipart parsing require custom handling.
 // Here we rely on a simple stream-based save for small files from the client.
 
@@ -24,45 +27,14 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
     const uid = authUser.mongoId || authUser.userId;
     const userDoc = uid ? await prisma.user.findUnique({ where: { id: uid } }) : null;
 
-    let resolvedSupplierId = userDoc?.supplierId || null;
-
-    // Fallback: if the User record doesn't have supplierId, try to auto-link by email or phone
-    if (!resolvedSupplierId && userDoc) {
-      try {
-        const maybeEmail = userDoc.email || undefined;
-        const maybePhone = userDoc.phoneNumber || undefined;
-        const orConds: Prisma.SupplierWhereInput[] = [];
-        if (maybeEmail) orConds.push({ email: maybeEmail });
-        if (maybePhone) orConds.push({ phone: maybePhone });
-
-        const foundSupplier = orConds.length
-          ? await prisma.supplier.findFirst({ where: { OR: orConds } })
-          : null;
-
-        if (foundSupplier) {
-          resolvedSupplierId = foundSupplier.id;
-          // Persist the link on the user record for future requests. Only promote a
-          // plain customer to 'supplier' — never downgrade an elevated role.
-          try {
-            await prisma.user.update({
-              where: { id: userDoc.id },
-              data: {
-                supplierId: foundSupplier.id,
-                ...(userDoc.role === 'customer' ? { role: 'supplier' as const } : {}),
-              },
-            });
-          } catch (linkErr) {
-            console.warn('[WARN] /api/suppliers/upload - failed to persist auto-link on user:', linkErr);
-          }
-        }
-      } catch (e) {
-        console.warn('[WARN] /api/suppliers/upload - fallback link attempt failed', e);
-      }
-    }
+    const resolvedSupplierId = userDoc?.supplierId || null;
 
     if (!resolvedSupplierId) {
       return NextResponse.json({ error: 'User is not linked to a supplier account' }, { status: 403 });
     }
+
+    const approved = await prisma.supplier.findUnique({ where: { id: resolvedSupplierId }, select: { applicationStatus: true, status: true } });
+    if (!approved || approved.applicationStatus !== 'approved' || approved.status !== 'active') return NextResponse.json({ error: 'Your supplier application needs approval before catalogue upload' }, { status: 403 });
 
     // Support two upload modes:
     // 1) JSON body containing { fileName, fileData } where fileData is base64 (recommended for all runtimes)
@@ -128,9 +100,10 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
     console.log('[DEBUG] /api/suppliers/upload - File object type check:', typeof file);
 
     // Determine upload directory based on environment
-    // In serverless environments (Netlify, Vercel), use /tmp directory which is writable
-    // In containerized environments, use public/uploads
-    const isServerless = process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME;
+    // In hosted production environments (including Kubernetes), /tmp is temporary;
+    // the database is the durable copy. Only local development uses public/uploads.
+    // Pods are ephemeral too: keep the full supplier file in PostgreSQL, not a pod filesystem.
+    const isServerless = process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NODE_ENV === 'production';
     let uploadsDir: string;
     let shouldStoreInDB = false;
 
@@ -202,14 +175,21 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
       : `upload-${Date.now()}`;
     const originalName = path.basename(rawOriginalName);
     const safeOriginalName = originalName.replace(/[^a-zA-Z0-9.\-]+/g, '_');
+    const lowerName = safeOriginalName.toLowerCase();
     const mimeType = typeof fileLike?.type === 'string' && fileLike.type.trim()
       ? fileLike.type
       : '';
 
+    if (!lowerName.endsWith('.csv') && !lowerName.endsWith('.xlsx') && !lowerName.endsWith('.xls')) {
+      return NextResponse.json({ error: 'Upload a CSV or Excel catalogue (.csv, .xlsx or .xls).' }, { status: 400 });
+    }
+    if (buffer.length > MAX_CATALOGUE_BYTES) {
+      return NextResponse.json({ error: 'Catalogue files must be 5 MB or smaller.' }, { status: 413 });
+    }
+
     // Detect MIME type from extension if not provided
     let detectedMimeType = mimeType;
     if (!detectedMimeType) {
-      const lowerName = safeOriginalName.toLowerCase();
       if (lowerName.endsWith('.csv')) {
         detectedMimeType = 'text/csv';
       } else if (lowerName.endsWith('.xlsx')) {
@@ -226,18 +206,21 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
     const filename = `${uniqueSuffix}-${safeOriginalName}`;
     const destPath = path.join(uploadsDir, filename);
 
-    try {
-      await fs.promises.writeFile(destPath, buffer);
-      console.log('[DEBUG] /api/suppliers/upload - File written to:', destPath);
-    } catch (writeErr) {
-      console.error('[ERROR] /api/suppliers/upload - Failed to write file:', writeErr);
-      throw new Error('Failed to write file to disk: ' + (writeErr instanceof Error ? writeErr.message : String(writeErr)));
+    // Hosted deployments persist the buffer directly in PostgreSQL. Avoid
+    // leaving redundant copies in /tmp for every supplier upload.
+    if (!shouldStoreInDB) {
+      try {
+        await fs.promises.writeFile(destPath, buffer);
+        console.log('[DEBUG] /api/suppliers/upload - File written to:', destPath);
+      } catch (writeErr) {
+        console.error('[ERROR] /api/suppliers/upload - Failed to write file:', writeErr);
+        throw new Error('Failed to write file to disk: ' + (writeErr instanceof Error ? writeErr.message : String(writeErr)));
+      }
     }
 
     // parse preview depending on file type
     let previewRows: unknown[] = [];
     try {
-      const lowerName = safeOriginalName.toLowerCase();
       const isCsv = detectedMimeType === 'text/csv' || lowerName.endsWith('.csv');
       const isExcel = detectedMimeType.includes('spreadsheet') || detectedMimeType.includes('excel') || lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls');
 
@@ -245,7 +228,7 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
 
       if (isCsv) {
         const text = buffer.toString('utf8');
-        const parsed = Papa.parse(text, { header: true, skipEmptyLines: true });
+        const parsed = Papa.parse(text, { header: true, skipEmptyLines: 'greedy', comments: '#', transformHeader: header => header.trim() });
         previewRows = parsed.data as unknown[];
         console.log('[INFO] /api/suppliers/upload - CSV parsed, rows:', previewRows.length);
       } else if (isExcel) {
@@ -264,7 +247,20 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
       }
     } catch (e) {
       console.error('[ERROR] /api/suppliers/upload - Failed to parse preview:', e);
-      previewRows = [];
+      return NextResponse.json({ error: 'The catalogue could not be read. Use the FreshPick CSV template or a valid Excel workbook.' }, { status: 400 });
+    }
+
+    if (previewRows.length === 0) {
+      return NextResponse.json({ error: 'The catalogue has no product rows. Add at least one product before uploading.' }, { status: 400 });
+    }
+
+    const firstRow = previewRows[0] as Record<string, unknown>;
+    const normalizedHeaders = new Set(Object.keys(firstRow).map(header => header.trim().toLowerCase()));
+    const missingHeaders = ['sku', 'name', 'price'].filter(header => !normalizedHeaders.has(header));
+    if (missingHeaders.length) {
+      return NextResponse.json({
+        error: `Catalogue columns are incorrect. Missing required column(s): ${missingHeaders.join(', ')}. Download the FreshPick template and keep the header row unchanged.`,
+      }, { status: 400 });
     }
 
     // attempt to include supplier's business name for easier admin display
@@ -315,7 +311,46 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
       };
 
       const created = await prisma.supplierUpload.create({ data: uploadData });
-      uploadDoc = { ...created, _id: created.id };
+      // Do not echo the inline base64 fileData back to the browser. On serverless
+      // deployments that can be several megabytes and is only needed by protected
+      // admin download/import endpoints.
+      uploadDoc = {
+        id: created.id,
+        _id: created.id,
+        supplierId: created.supplierId,
+        originalName: created.originalName,
+        filename: created.filename,
+        mimeType: created.mimeType,
+        size: created.size,
+        preview: created.preview,
+        createdAt: created.createdAt,
+      };
+
+      // In-app admin notifications are the reliable primary alert. Email remains
+      // an optional secondary channel controlled by ADMIN_NOTIFICATION_EMAIL.
+      try {
+        const admins = await prisma.user.findMany({
+          where: {
+            isBanned: false,
+            OR: [{ role: 'admin' }, { secondaryRoles: { has: 'admin' } }],
+          },
+          select: { id: true },
+        });
+        if (admins.length) {
+          await prisma.notification.createMany({
+            data: admins.map(admin => ({
+              id: randomUUID(),
+              title: 'Supplier catalogue uploaded',
+              message: `${supplierName || 'A supplier'} uploaded ${originalName} for review and import.`,
+              type: 'info' as const,
+              targetUserId: admin.id,
+              link: '/admin/supplier-uploads',
+            })),
+          });
+        }
+      } catch (notificationError) {
+        console.error('Supplier upload admin notification failed', notificationError);
+      }
     } catch (dbErr) {
       console.error('[ERROR] /api/suppliers/upload - Failed to create DB record:', dbErr);
       const msg = dbErr instanceof Error ? dbErr.message : String(dbErr);
@@ -329,7 +364,7 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
         const html = `<p>Supplier uploaded product file: <strong>${originalName}</strong></p><p>Preview rows: ${JSON.stringify(
           previewRows.slice(0, 3)
         )}</p><p><a href="${process.env.FRONTEND_URL}/admin">Open admin dashboard</a></p>`;
-        sendEmail(adminEmail, 'Supplier Product Upload', html).catch(err => console.error('admin notification error', err));
+        await sendEmail(adminEmail, 'Supplier Product Upload', html).catch(err => console.error('admin notification error', err));
       }
     } catch (e) {
       console.warn('Notify admin error', e);
