@@ -19,7 +19,7 @@ export default function Businesses() {
           <p className="fp26-label">FreshPick for Business</p>
           <h1>List your food business in Sri Lanka</h1>
           <p className="fp26-deck">
-            Help people find your menu, prices and location. They can contact you directly through WhatsApp,
+            Give customers one page for your menu, prices and location. They can reach you directly on WhatsApp,
             Instagram or your website.
           </p>
           <div className="flex flex-wrap gap-4 mt-6">
@@ -34,8 +34,8 @@ export default function Businesses() {
         </div>
         <figure>
           <Image
-            src="/images/editorial/restaurant-kitchen.webp"
-            alt="A restaurant team at work"
+            src="/images/editorial/fish-buns.webp"
+            alt="Tray of golden Sri Lankan fish buns with one split open"
             fill
             priority
             sizes="(max-width:760px) 100vw,48vw"
@@ -80,15 +80,15 @@ export default function Businesses() {
             {
               title: 'Restaurants & cafés',
               desc: 'Browse places to eat and drink.',
-              image: '/images/editorial/restaurant-kitchen.webp',
-              alt: 'Chefs working in a kitchen',
+              image: '/images/editorial/kottu.webp',
+              alt: 'Chicken kottu with lime and a side of curry gravy',
               href: '/eat-drink',
             },
             {
               title: 'Bakers & independent makers',
-              desc: 'Find bakeries and independent bakers.',
-              image: '/images/categories/bakery.webp',
-              alt: 'Assorted bread',
+              desc: 'Find bakers and small-batch sweet makers.',
+              image: '/images/editorial/sweet-plate.webp',
+              alt: 'Kokis, kalu dodol and kavum with tea',
               href: '/explore/bakeries',
             },
             {

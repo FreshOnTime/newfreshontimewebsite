@@ -1,6 +1,17 @@
-# Editorial page photography
+# Editorial images
 
-Real, free Unsplash photographs, downloaded October 2, 2026. License for every photo below: https://unsplash.com/license (not Unsplash+).
+## Food illustrations, December 2026
+
+FreshPick uses nine original AI-generated editorial images of Sri Lankan food, encoded as WebP.
+
+- egg-hopper.webp, fish-buns.webp, rice-and-curry.webp and kottu.webp
+- sweet-plate.webp, tea.webp, fruit.webp, pantry.webp and mackerel.webp
+
+These illustrate dishes and food categories. Keep actual venue, menu, product and supplier photos separate. Never use these as evidence of what a named business sells.
+
+## Original Unsplash collection
+
+Free Unsplash photographs, downloaded October 2, 2026. License for every photo below: https://unsplash.com/license (not Unsplash+).
 
 These illustrate the market, ingredients, growing and food preparation. They are not portraits of FreshPick staff or suppliers, photographs of a specific FreshPick farm, product listing photos, or promises about the contents of a recurring plan. Product, recipe, journal article and creator records retain their own uploaded images.
 

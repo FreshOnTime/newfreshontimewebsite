@@ -40,8 +40,8 @@ export const wellbeingFieldNotes:FieldNote[] = [
     "title": "Christmas office catering in Sri Lanka: a balanced festive menu",
     "category": "Healthy festive edit",
     "excerpt": "A practical menu and ordering checklist for teams planning a Christmas celebration.",
-    "image": "/images/editorial/restaurant-kitchen.webp",
-    "alt": "A restaurant kitchen at work",
+    "image": "/images/editorial/rice-and-curry.webp",
+    "alt": "Rice, chicken curry, dhal, greens and sambol on a banana leaf",
     "kind": "Other",
     "destination": "/explore/caterers",
     "sources": [
@@ -210,8 +210,8 @@ export const wellbeingFieldNotes:FieldNote[] = [
     "title": "How food businesses can design a better festive menu",
     "category": "Business insights",
     "excerpt": "Create clear, appealing seasonal menus that help customers choose and help kitchens fulfil orders.",
-    "image": "/images/editorial/restaurant-kitchen.webp",
-    "alt": "A restaurant kitchen at work",
+    "image": "/images/editorial/rice-and-curry.webp",
+    "alt": "Rice, chicken curry, dhal, greens and sambol on a banana leaf",
     "kind": "Other",
     "destination": "/for-businesses",
     "sources": [
@@ -244,8 +244,8 @@ export const wellbeingFieldNotes:FieldNote[] = [
     "title": "An allergen communication checklist for small food businesses",
     "category": "Business insights",
     "excerpt": "Help customers make informed enquiries by keeping ingredients, recipes and kitchen processes documented.",
-    "image": "/images/editorial/restaurant-kitchen.webp",
-    "alt": "A restaurant kitchen at work",
+    "image": "/images/editorial/rice-and-curry.webp",
+    "alt": "Rice, chicken curry, dhal, greens and sambol on a banana leaf",
     "kind": "Other",
     "destination": "/for-businesses",
     "sources": [

@@ -47,7 +47,7 @@ export function LoginForm() {
           <div className="mt-0">
             <span className="text-xs font-bold normal-case text-brand-green">Your account</span>
             <h1 className="mt-4 font-serif text-4xl font-normal leading-tight text-foreground">Sign in</h1>
-            <p className="mt-4 text-sm font-normal leading-6 text-muted-foreground">Use your email or phone number to continue.</p>
+            <p className="mt-4 text-sm font-normal leading-6 text-muted-foreground">Use your email or phone to open your saved picks or manage your business page.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="mt-9 space-y-5">

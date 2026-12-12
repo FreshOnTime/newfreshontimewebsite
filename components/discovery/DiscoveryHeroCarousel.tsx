@@ -7,9 +7,9 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import styles from './HomeCover.module.css';
 
 const slides = [
-  { image: '/images/categories/cooked-food.webp', label: 'Discover dining', href: '/eat-drink', alt: 'Rice with dried chillies and colourful side dishes' },
-  { image: '/images/editorial/hands-at-work.webp', label: 'Meet the makers', href: '/makers', alt: 'A baker kneading dough' },
-  { image: '/images/editorial/recipe-ingredients.webp', label: 'Explore the Food Atlas', href: '/food-atlas', alt: 'Bowls of spices and ingredients' },
+  { image: '/images/editorial/egg-hopper.webp', label: 'Discover dining', href: '/eat-drink', alt: 'Egg hopper with lunu miris and a glass of tea' },
+  { image: '/images/editorial/fish-buns.webp', label: 'Meet the makers', href: '/makers', alt: 'Golden Sri Lankan fish buns, one split open' },
+  { image: '/images/editorial/rice-and-curry.webp', label: 'Explore the Food Atlas', href: '/food-atlas', alt: 'Rice, chicken curry, dhal, greens and sambol on a banana leaf' },
 ];
 
 export default function DiscoveryHeroCarousel({ children }: { children: ReactNode }) {
@@ -20,7 +20,7 @@ export default function DiscoveryHeroCarousel({ children }: { children: ReactNod
   return (
     <section className={styles.cover} aria-labelledby="home-headline">
       <div className={styles.art}>
-        <Image src={slide.image} alt={slide.alt} fill priority={index === 0} sizes="(max-width: 720px) 100vw, 66vw" />
+        <Image src={slide.image} alt={slide.alt} fill priority={index === 0} sizes="(max-width: 720px) 100vw, 60vw" />
       </div>
       <div className={styles.copy}>{children}</div>
       <div className={styles.controls} role="group" aria-label="Featured food discoveries" aria-roledescription="carousel">
