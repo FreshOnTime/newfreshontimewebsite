@@ -30,7 +30,7 @@ export default function BusinessWorkspaceGate() {
     return () => controller.abort();
   }, [version]);
 
-  if (!loading && !error && data?.state === 'approved') return <div className="ws-stack"><div className="flex flex-wrap gap-3"><Link className="ws-button ws-button-primary" href="/profile/growth">Growth &amp; trade studio</Link><Link className="ws-button ws-button-outline" href="/profile/growth#customer-requests">Customer requests</Link></div><MakerStudio businessName={data.name} /></div>;
+  if (!loading && !error && data?.state === 'approved') return <MakerStudio businessName={data.name} />;
 
   const state = data && data.state !== 'approved' ? reviewStates[data.state] : null;
   const Icon = state?.icon ?? Clock3;
@@ -65,7 +65,7 @@ export default function BusinessWorkspaceGate() {
         <section className="ws-panel" aria-labelledby="business-next">
           <h2 id="business-next" className="ws-panel-title">Application next steps</h2>
           <p className="ws-note flex items-center gap-2"><CircleCheck className="shrink-0" size={17} aria-hidden="true" /> FreshPick account created</p>
-          <p className="ws-note mt-2">Check Notifications for updates from the review team.</p>
+          <p className="ws-note mt-2">Check Notifications for updates. While you wait, prepare a photo of your food, prices and the contact details you want customers to see.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/profile/notifications" className="ws-button ws-button-outline">View notifications</Link>
             <Link href="/contact" className="ws-button ws-button-outline">Contact FreshPick</Link>

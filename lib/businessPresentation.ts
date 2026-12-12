@@ -21,7 +21,24 @@ export function businessJsonLd(b:PublicBusiness){
  // Town alone is not a verified street address; do not assert location-based rich-result eligibility.
  return {'@context':'https://schema.org','@type':'ProfilePage','@id':absoluteUrl(path)+'#profile',url:absoluteUrl(path),name:b.name,inLanguage:'en-LK',mainEntity:{'@type':'Organization','@id':absoluteUrl(path)+'#business',name:b.name,url:absoluteUrl(path),description:businessDescription(b),...(b.makerTown?{location:{'@type':'Place',name:b.makerTown}}:{}),...(sameAs.length?{sameAs}:{}),...(b.businessSpecialties?.length?{knowsAbout:b.businessSpecialties.map(specialtyLabel)}:{})}};
 }
-type SetupProfile=Parameters<typeof resolveMakerContacts>[0]&{makerHandle?:string|null;makerBio?:string|null;makerTown?:string|null;makerWhatsApp?:string|null;businessSpecialties?:string[];makerPublished?:boolean};
-export function businessSetup(p:SetupProfile,publicItems:number,publicStories:number){
- return [{key:'identity',label:'Set a public page address',complete:!!p.makerHandle},{key:'description',label:'Introduce your business',complete:!!p.makerBio?.trim()},{key:'classification',label:'Choose business specialities',complete:!!p.businessSpecialties?.length},{key:'contact',label:'Add town and public contact',complete:!!(p.makerTown?.trim()&&Object.values(resolveMakerContacts(p)).some(Boolean))},{key:'offerings',label:'Publish an offering',complete:publicItems>0},{key:'stories',label:'Publish an article',complete:publicStories>0},{key:'visibility',label:'Make your page public',complete:!!p.makerPublished}] as const;
+type SetupProfile = Parameters<typeof resolveMakerContacts>[0] & {
+  makerHandle?: string | null;
+  makerBio?: string | null;
+  makerTown?: string | null;
+  makerPublished?: boolean;
+  businessCover?: string | null;
+  businessSpecialties?: string[];
+};
+
+// Recommendations only. The profile form and API enforce publication requirements.
+export function businessSetup(p: SetupProfile, publicItems: number) {
+  const contact = Object.values(resolveMakerContacts(p)).some(Boolean);
+  return [
+    { key: 'identity', label: 'Choose a page address', complete: !!p.makerHandle },
+    { key: 'description', label: 'Introduce your business', complete: !!p.makerBio?.trim() },
+    { key: 'contact', label: 'Add your town and a public contact', complete: !!p.makerTown?.trim() && contact },
+    { key: 'photo', label: 'Add a cover photo of your food', complete: !!p.businessCover },
+    { key: 'offerings', label: 'Publish a menu item or product', complete: publicItems > 0 },
+    { key: 'visibility', label: 'Make your page public', complete: !!p.makerPublished && !!p.makerHandle && contact },
+  ] as const;
 }

@@ -67,8 +67,8 @@
 .ws-hero .ws-button-outline { border-color: #657664; color: #f8fcf3; background: transparent; }
 .ws-hero .ws-button-outline:hover { background: #354237; }
 .ws-hero-photo { display: grid; grid-template-columns: minmax(0, 1fr); }
-.ws-hero-media { display: none; position: relative; min-height: 100%; }
-.ws-hero-media img { object-fit: cover; }
+.ws-hero-media { display: block; position: relative; min-height: clamp(7rem, 32vw, 10rem); }
+.ws-hero-media img { object-fit: cover; object-position: 50% 63%; }
 .ws-stack { display: grid; gap: clamp(1rem, 2.35vw, 1.7rem); }
 .ws-columns { display: grid; align-items: start; gap: clamp(1rem, 2.35vw, 1.7rem); min-width: 0; }
 .ws-panel { min-width: 0; padding: clamp(1rem, 2.2vw, 1.5rem); border: 1px solid var(--ws-border); border-radius: var(--ws-radius); background: var(--ws-paper); }
@@ -105,7 +105,7 @@ a.ws-metric:hover, .ws-row:hover { background: #f4f8ef; border-color: #bfd3b8; }
 @media (min-width: 640px) {
   .ws-site-action { display: inline-flex; }
   .ws-hero-photo { grid-template-columns: minmax(0, 1fr) minmax(0, .6fr); }
-  .ws-hero-media { display: block; }
+  .ws-hero-media { min-height: 100%; }
   .ws-metrics { gap: .8rem; }
 }
 
