@@ -98,7 +98,7 @@ export function CustomerSignupForm({ requestedDestination, managed = false }: { 
           <div className="mt-6 border-b border-border pb-8">
             <span className="text-xs font-bold normal-case text-brand-green">{businessSignup?"FreshPick for Business · Step 1 of 3":"Create your FreshPick"}</span>
             <h1 className="mt-4 font-serif text-4xl font-normal leading-tight text-foreground md:text-4xl">{businessSignup ? "Create your business account" : "Join FreshPick"}</h1>
-            <p className="mt-5 max-w-2xl text-sm font-normal leading-7 text-muted-foreground">{businessSignup ? "Step 1 of 3. Create your free secure login first, choose your business type, then add your business details. No credit card required." : "Create an account to discover restaurants and food businesses and save your favourites."}</p>
+            <p className="mt-5 max-w-2xl text-sm font-normal leading-7 text-muted-foreground">{businessSignup ? "Create your login, then choose your business type and send your details for review. No credit card required." : "Save your favourite places, follow local businesses and sync your Food Passport across devices."}</p>
           </div>
 
           <form onSubmit={handleSubmit} className={businessSignup?"mt-9 space-y-8 fp-onboard-card":"mt-9 space-y-10"}>

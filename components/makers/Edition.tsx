@@ -8,7 +8,7 @@ import { EditorialHeader,GuideShelf } from '@/components/discovery/Editorial';
 const crafts = [
   ['Bakery', 'Bakery', '/images/categories/bakery.webp'],
   ['Home kitchens', 'Prepared food', '/images/categories/cooked-food.webp'],
-  ['Pantry', 'Pantry', '/images/categories/pantry-staples.webp'],
+  ['Pantry', 'Pantry', '/images/editorial/pantry.webp'],
   ['Growers', 'Produce', '/images/editorial/kitchen-basket.webp'],
   ['Dairy & eggs', 'Dairy & eggs', '/images/categories/dairy-eggs.webp'],
   ['Drinks', 'Drinks', '/images/categories/beverages.webp'],

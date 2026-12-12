@@ -6,7 +6,7 @@ import { ReadingShelf } from './Edition';
 const collections = [
   { title: 'From the oven.', kind: 'Bakery', image: '/images/categories/bakery.webp', description: 'Bread, bakes and the craft of slow mornings.' },
   { title: 'From the kitchen.', kind: 'Prepared food', image: '/images/categories/cooked-food.webp', description: 'Home cooking and food made in small batches.' },
-  { title: 'From the pantry.', kind: 'Pantry', image: '/images/categories/pantry-staples.webp', description: 'Ingredients and preserves with a story.' },
+  { title: 'From the pantry.', kind: 'Pantry', image: '/images/editorial/pantry.webp', description: 'Ingredients and preserves with a story.' },
 ];
 
 export function DirectoryDiscovery() {
@@ -30,7 +30,7 @@ export function DirectoryDiscovery() {
         <p>We’re opening the directory to independent food makers. Create your own page, share what you make, and connect with people directly.</p>
         <Link className="modern-primary" href="/join">Start a maker page <ArrowRight size={17} aria-hidden="true"/></Link>
       </div>
-      <div className="directory-launch-image" data-studio-parallax><Image src="/images/editorial/hands-at-work.webp" alt="Hands kneading dough" fill sizes="(max-width:767px) 100vw, 50vw"/></div>
+      <div className="directory-launch-image" data-studio-parallax><Image src="/images/editorial/fish-buns.webp" alt="Tray of golden Sri Lankan fish buns with one split open" fill sizes="(max-width:767px) 100vw, 50vw"/></div>
     </div>
     <div className="modern-journal"><ReadingShelf/></div>
   </>;

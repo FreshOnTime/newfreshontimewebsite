@@ -23,7 +23,7 @@ export const metadata = pageMetadata({
   title: guideTitle,
   description: guideDescription,
   path: guidePath,
-  image: '/images/editorial/restaurant-kitchen.webp',
+  image: '/images/editorial/rice-and-curry.webp',
 });
 const collections = [
   {

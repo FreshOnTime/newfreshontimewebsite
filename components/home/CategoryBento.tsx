@@ -9,7 +9,7 @@ interface Category { name: string; slug: string; imageUrl?: string; description?
 const fallbackCategories = [
   { name: "Fresh produce", href: "/products?search=vegetables", image: "/images/editorial/market-crates.webp" },
   { name: "Bakery", href: "/products?search=bread", image: "/images/categories/bakery.webp" },
-  { name: "Pantry", href: "/products?search=pantry", image: "/images/categories/pantry-staples.webp" },
+  { name: "Pantry", href: "/products?search=pantry", image: "/images/editorial/pantry.webp" },
   { name: "Ready meals", href: "/products?search=cooked", image: "/images/categories/cooked-food.webp" },
   { name: "Dairy & eggs", href: "/products?search=dairy", image: "/images/categories/dairy-eggs.webp" },
   { name: "Beverages", href: "/products?search=beverages", image: "/images/categories/beverages.webp" },

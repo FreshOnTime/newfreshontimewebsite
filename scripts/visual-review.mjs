@@ -193,7 +193,15 @@ async function main(){
               if(await page.locator('[data-home-section="guides"]').count())assert.equal(await page.locator('.fp-home-panel[data-home-section="guides"] .fp-guide-feature-photo img').count(),1);
               assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
               const carousel=page.locator('[aria-roledescription="carousel"]');
+              const heroImage = page.getByRole('img',{name:/Egg hopper with lunu miris/}).first();
+              await heroImage.evaluate(image=>image.decode());
+              if (width<=760) {
+                const art=await heroImage.boundingBox();
+                const form=await page.locator('form[role="search"][action="/discover"]').boundingBox();
+                assert(art && form && art.y >= form.y + form.height && art.x + art.width <= width + 1, 'Mobile food image must fit below search');
+              }
               await carousel.getByRole('button',{name:'Next discovery'}).click();
+              await page.getByRole('img',{name:/Golden Sri Lankan fish buns/}).first().evaluate(image=>image.decode());
               await carousel.getByRole('link',{name:'Meet the makers',exact:true}).waitFor();
               assert.equal(await carousel.getByRole('link',{name:'Meet the makers',exact:true}).getAttribute('href'),'/makers');
               await carousel.getByRole('button',{name:'Previous discovery'}).click();

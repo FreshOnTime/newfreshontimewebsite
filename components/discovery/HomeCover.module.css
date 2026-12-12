@@ -9,7 +9,7 @@
 }
 .art {
   position: absolute;
-  inset: 0 0 0 33%;
+  inset: 0 0 0 37%;
   z-index: -1;
 }
 .art img, .grid img { object-fit: cover; }
@@ -149,21 +149,22 @@
   .art::after { background: linear-gradient(90deg,#102e25,#102e25a6 45%,transparent),linear-gradient(0deg,#071c16aa,transparent 45%); }
 }
 @media (max-width: 760px) {
-  .cover { margin: 0; border-radius: 16px; }
-  .cover .copy { width: 100%; padding: 32px 6% 90px; }
-  .art { inset: 0; }
-  .art::after { background: linear-gradient(115deg,#08271ff5,#09261b99 66%,#081c1680),linear-gradient(0deg,#071c16a6,transparent 32%); }
+  .cover { margin: 0; border-radius: 16px; display: flex; flex-direction: column; }
+  .cover .copy { width: 100%; padding: 22px 5% 12px; }
+  .art { position: relative; inset: auto; order: 1; height: clamp(185px, 51vw, 285px); }
+  .art img { object-position: 52% 53%; }
+  .art::after { background: linear-gradient(0deg, #061c15f2, transparent 44%); }
   .copy .kicker { font-size: 10px; letter-spacing: .1em; }
   .kicker::before { width: 18px; }
-  .cover .copy h1 { font-size: clamp(38px,11.7vw,66px); margin: 18px 0 14px; }
+  .cover .copy h1 { font-size: clamp(38px,11.7vw,66px); margin: 12px 0; }
   .copy .deck { font-size: 15px; line-height: 1.5; }
   .copy .search { display: grid; grid-template-columns: 20px minmax(0,1fr); padding: 6px 12px 12px; gap: 0 8px; border-radius: 16px; margin-top: 20px; }
   .search .area { grid-column: 1/3; padding: 0; border: 0; border-top: 1px solid #d0d7ce; }
   .copy .search button { grid-column: 1/-1; border-radius: 10px; margin-top: 4px; }
   .copy .search button span { display: inline; font-weight: 600; }
-  .shortcuts { gap: 0 10px; justify-content: space-between; }
+  .shortcuts { gap: 0 8px; justify-content: space-between; }
   .cover .shortcuts a { font-size: 12px; gap: 4px; }
-  .controls { left: 6%; right: 6%; bottom: 18px; border-top: 1px solid #ffffff45; padding-top: 12px; }
+  .controls { left: 5%; right: 5%; bottom: 9px; }
   .controls a { margin-right: auto; }
   .controls span { margin: 0; }
 
@@ -173,7 +174,8 @@
   .explore .heading h2 { font-size: clamp(24px,7vw,36px); }
   .heading { margin-bottom: 12px; }
   .heading a { font-size: 13px; gap: 4px; }
-  .tools nav { gap: 0 14px; font-size: 13px; }
+  .tools nav { width: 100%; justify-content: space-between; gap: 0 14px; font-size: 13px; }
+  .tools { font-size: 13px; }
 }
 @media (max-width: 400px) {
   .shortcuts svg, .controls span, .grid svg { display: none; }

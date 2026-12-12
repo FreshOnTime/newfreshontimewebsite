@@ -47,7 +47,8 @@ export default async function Home(){
    </details>
    <DishPicker dishes={choices}/>
    <nav aria-label="Discovery options">
-     <Link href="/discover">Advanced search <ArrowUpRight size={16} aria-hidden="true"/></Link>
+     <Link href="/for-businesses">List your business <ArrowUpRight size={16} aria-hidden="true"/></Link>
+     <Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link>
    </nav>
  </div>
  <TrailSpotlight/>
@@ -71,7 +72,7 @@ export default async function Home(){
  case 'gifts': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<GiftCollectionLink title={section.title}/></div>;
  case 'businessStories': if(!stories.length)return null; return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}{stories.length>0&&<section className="fp26-guide-section"><SectionHeading title={section.title} href="/stories" label="Read the journal"/><div className="fp26-resultgrid">{stories.map(story=><article className="fp26-index" key={story.id}><p className="fp26-label">{story.supplier?.name}</p><h3><Link href={'/makers/'+story.supplier?.makerHandle+'/stories/'+story.slug}>{story.title}</Link></h3><p>{story.excerpt}</p></article>)}</div></section>}</div>;
  case 'business': return <section key={section.id} className={styles.business} data-home-section={section.id}>
-    <div>{intro}<h2>{section.title}</h2><p>Run a café, bake at home or make a local favourite? Share it with FreshPick.</p></div>
+    <div>{intro}<h2>{section.title}</h2><p>Publish your menu or products and let customers contact you directly.</p></div>
     <Link className="fp26-action" href="/join">List your business <ArrowUpRight size={16} aria-hidden="true"/></Link>
     <Link className="fp26-textlink" href="/for-businesses">How it works</Link>
  </section>;
