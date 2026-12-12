@@ -13,3 +13,12 @@ export const getContent=async(kind:ContentKind,slug:string)=>prisma.discoveryCon
 export const getUpcomingEvents=async()=>prisma.discoveryContent.findMany({where:{...publishedContentWhere,kind:'event',startsAt:{not:null},endsAt:{gte:new Date()}},select:publicContentSelect,orderBy:[{startsAt:'asc'},{slug:'asc'}],take:100});
 export const formatEventDate=(date:Date)=>new Intl.DateTimeFormat('en-LK',{timeZone:'Asia/Colombo',dateStyle:'medium',timeStyle:'short'}).format(date);
 export function contentPath(kind:string,slug:string){return (kind==='dish'?'/food-atlas/':kind==='tradition'?'/traditions/':kind==='guide'?'/guides/':'/experiences/events/')+slug;}
+
+// Only surface relationships that editors have explicitly attached to a dish.
+export function relatedDishReading(slug: string) {
+  return prisma.discoveryContent.findMany({
+    where: { ...publishedContentWhere, kind: { in: ['guide', 'tradition'] }, relatedDishes: { has: slug } },
+    select: { kind: true, slug: true, title: true, summary: true },
+    orderBy: [{ publishedAt: 'desc' }, { slug: 'asc' }],
+  });
+}

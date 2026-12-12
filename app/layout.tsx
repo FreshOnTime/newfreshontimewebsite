@@ -13,7 +13,7 @@ import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import AdminChromeGuard from "../components/layout/AdminChromeGuard";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
 import { Footer } from "@/components/layout/Footer";
-import { SITE_URL, SOCIAL_LINKS, DISCOVERY_TITLE, DISCOVERY_DESCRIPTION } from "@/lib/config/site";
+import { SITE_URL, SOCIAL_LINKS, SUPPORT_EMAIL, DISCOVERY_TITLE, DISCOVERY_DESCRIPTION } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL), applicationName: 'FreshPick',
@@ -36,6 +36,7 @@ const organizationJsonLd = {
       "name": "FreshPick",
       "alternateName": "FreshPick Sri Lanka",
       "url": SITE_URL,
+      "email": SUPPORT_EMAIL,
       "logo": `${SITE_URL}/brand/freshpick-wordmark.svg`,
       "description": DISCOVERY_DESCRIPTION,
       "sameAs": Object.values(SOCIAL_LINKS).filter(Boolean),
