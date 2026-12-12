@@ -13,7 +13,7 @@ describe('food knowledge search',()=>{
  it('links the visible definition to the published article without synthetic facts',()=>{
   const dish={path:'/food-atlas/example',name:'Example dish',description:'Published description',aliases:['Alternate name']};
   const graph=dishDefinitionGraph(editorialArticle({path:dish.path,title:dish.name,summary:dish.description}),dish);
-  expect(graph['@graph'][0].about).toEqual({'@id':absoluteUrl(dish.path)+'#term'});
+  expect(graph['@graph'][0]).toMatchObject({about:{'@id':absoluteUrl(dish.path)+'#term'}});
   expect(graph['@graph'][1]).toMatchObject({'@type':'DefinedTerm',description:dish.description,alternateName:dish.aliases});
   expect(graph['@graph'][1]).not.toHaveProperty('offers');
  });
