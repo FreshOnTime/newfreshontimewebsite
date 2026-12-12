@@ -80,6 +80,7 @@ export default async function Home(){
  <section className={styles.more} aria-labelledby="freshpick-discovery-title">
    <h2 id="freshpick-discovery-title">What is FreshPick?</h2>
    <p>FreshPick is Sri Lanka’s independent food discovery platform. Contact businesses directly for orders and availability.</p>
+   <Link className="underline underline-offset-4" href="/food-guide">What to eat in Sri Lanka</Link>
    <details>
      <summary>Explore all FreshPick experiences</summary>
      <StartHere/>

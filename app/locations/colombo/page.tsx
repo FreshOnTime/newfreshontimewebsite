@@ -15,6 +15,7 @@ const links = [
   { name: breakfastTrailTitle, path: breakfastTrailPath },
   { name: 'Colombo restaurants and cafés', path: '/eat-drink?area=Colombo' },
   { name: 'Colombo food businesses', path: '/makers?area=Colombo' },
+  { name: 'Sri Lanka food guide', path: '/food-guide' },
   { name: 'Sri Lankan Food Atlas', path: '/food-atlas' },
   { name: 'Food guides and comparisons', path: '/guides' },
 ];
