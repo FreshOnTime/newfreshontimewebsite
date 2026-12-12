@@ -46,7 +46,7 @@ export default async function Resources() {
       <div className="fp26-reading">
         <Worksheet prices={prices} />
         <Link href="/food-prices">Check dated price sources</Link>
-        <h2>Upcoming food calendar</h2>
+        <Link href="/research">Read FreshPick research</Link><h2>Upcoming food calendar</h2>
         {events.length ? (
           events.map((e) => (
             <p key={e.slug}>
