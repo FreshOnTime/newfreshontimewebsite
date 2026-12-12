@@ -28,7 +28,7 @@ export default async function Report(p: Props) {
     additionalSourceUrls: r.sources,
   });
   return (
-    <main className="fp26-shell">
+    <div className="fp26-shell">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(article) }}
@@ -71,6 +71,6 @@ export default async function Report(p: Props) {
           </p>
         )}
       </article>
-    </main>
+    </div>
   );
 }

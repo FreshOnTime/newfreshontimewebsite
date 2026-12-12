@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { authenticatedApiFetch } from "@/lib/api/authenticated-fetch";
-import { columns, parseSheet, indexes } from "@/lib/marketImport";
+import { columns, parseSheet, indexes, reviewFlags } from "@/lib/marketImport";
 import type { PriceReportInput } from "@/lib/marketPrices";
 type Summary = {
   id: string;
@@ -72,7 +72,7 @@ export default function Desk() {
     setActive((await request("?id=" + id)).report);
   }
   return (
-    <main className="space-y-6 p-6 [&_button]:rounded [&_button]:border [&_button]:px-3 [&_button]:py-2 [&_input]:border [&_input]:p-2">
+    <div className="space-y-6 p-6 [&_button]:rounded [&_button]:border [&_button]:px-3 [&_button]:py-2 [&_input]:border [&_input]:p-2">
       <h1 className="text-2xl font-semibold">Market intelligence</h1>
       <p>
         Find the original report{" "}
@@ -175,6 +175,11 @@ export default function Desk() {
             Imported by {active.importedBy} · Reviewer{" "}
             {active.reviewedBy || "pending"}
           </p>
+          {reviewFlags(active.observations).map((flag) => (
+            <p className="text-amber-900" key={flag}>
+              Verify change of at least 50% within this report · {flag}
+            </p>
+          ))}
           <div className="overflow-auto">
             <table className="w-full text-left">
               <thead>
@@ -247,6 +252,6 @@ export default function Desk() {
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 }

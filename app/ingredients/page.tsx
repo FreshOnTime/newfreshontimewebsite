@@ -20,7 +20,7 @@ export async function generateMetadata() {
 export default async function Index() {
   const items = await load();
   return (
-    <main className="fp26-shell">
+    <div className="fp26-shell">
       <header className="fp26-article-title">
         <Link href="/food-atlas">Food Atlas</Link>
         <h1>Sri Lankan ingredients</h1>
@@ -42,6 +42,6 @@ export default async function Index() {
           </section>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

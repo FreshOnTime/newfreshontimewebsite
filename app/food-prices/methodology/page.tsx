@@ -8,7 +8,7 @@ export const metadata = pageMetadata({
 });
 export default function Method() {
   return (
-    <main className="fp26-shell">
+    <div className="fp26-shell">
       <Link href="/food-prices">Food prices</Link>
       <h1>How are food prices compared?</h1>
       <div className="fp26-reading">
@@ -35,6 +35,6 @@ export default function Method() {
         </p>
         <Link href="/editorial-policy">Editorial policy and corrections</Link>
       </div>
-    </main>
+    </div>
   );
 }

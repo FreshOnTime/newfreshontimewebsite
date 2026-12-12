@@ -12,7 +12,7 @@ export const metadata = {
 };
 export default function Research() {
   return (
-    <main className="fp26-shell">
+    <div className="fp26-shell">
       <header className="fp26-article-title">
         <Link href="/food-resources">Food resources</Link>
         <h1>Food research in Sri Lanka</h1>
@@ -34,6 +34,6 @@ export default function Research() {
         ))}
         <Link href="/food-prices/methodology">How market comparisons work</Link>
       </div>
-    </main>
+    </div>
   );
 }

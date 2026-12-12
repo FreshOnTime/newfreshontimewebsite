@@ -26,3 +26,36 @@ export const indexes = {
   HARTI: "https://www.harti.gov.lk/weekly-price.php",
   DCS: "https://www.statistics.gov.lk/InflationAndPrices/StaticalInformation/RetailPrices",
 };
+
+import type { PriceReportInput } from "./marketPrices";
+// A triage prompt, never an automatic rejection or a correction.
+export function reviewFlags(rows: PriceReportInput["observations"]) {
+  const last = new Map<string, number>(),
+    warnings: string[] = [];
+  for (const r of [...rows].sort((a, b) =>
+    a.observedOn.localeCompare(b.observedOn),
+  )) {
+    const key = JSON.stringify([
+      r.commodity,
+      r.market,
+      r.variety,
+      r.basis,
+      r.unit,
+    ]);
+    const previous = last.get(key),
+      current = Number(r.priceLkr);
+    if (previous && Math.abs(current / previous - 1) >= 0.5)
+      warnings.push(
+        [
+          r.observedOn.slice(0, 10),
+          r.commodity,
+          r.variety,
+          r.market,
+          r.unit,
+          r.basis,
+        ].join(" · "),
+      );
+    last.set(key, current);
+  }
+  return warnings;
+}
