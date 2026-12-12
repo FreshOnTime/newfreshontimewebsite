@@ -4,14 +4,13 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {ArrowUpRight} from 'lucide-react';
 import {trackAcquisition} from '@/lib/acquisitionAnalytics';
-import {defaultDiscoveryPreference,normalizeDiscoveryPreference,discoveryPreferencePath,type DiscoveryPreference} from '@/lib/discoveryPreferences';
-const key='freshpick:discovery-preferences:v1';
+import {discoveryPreferenceKey as key,defaultDiscoveryPreference,normalizeDiscoveryPreference,discoveryPreferencePath,type DiscoveryPreference} from '@/lib/discoveryPreferences';
 const options=[['','Everything'],['dining','Restaurants & cafés'],['makers','Food businesses'],['products','Food products'],['gifting','Food gifts'],['guides','Food guides'],['live','Live vendors']] as const;
 export default function DiscoveryPreferences(){
  const [value,setValue]=useState<DiscoveryPreference>(defaultDiscoveryPreference),[remember,setRemember]=useState(false),[notice,setNotice]=useState('');
  const router=useRouter();
  useEffect(()=>{try{const raw=localStorage.getItem(key);if(raw){setValue(normalizeDiscoveryPreference(JSON.parse(raw)));setRemember(true);}}catch{}},[]);
- function clear(){setValue(defaultDiscoveryPreference);setRemember(false);try{localStorage.removeItem(key);setNotice('Preferences cleared from this browser.');}catch{setNotice('Browser storage is unavailable.');}}
+ function clear(){setValue(defaultDiscoveryPreference);setRemember(false);try{localStorage.removeItem(key);window.dispatchEvent(new Event('freshpick:preferences-cleared'));setNotice('Preferences cleared from this browser.');}catch{setNotice('Browser storage is unavailable.');}}
  function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const next=normalizeDiscoveryPreference(value);try{if(remember)localStorage.setItem(key,JSON.stringify(next));else localStorage.removeItem(key);}catch{}trackAcquisition('discovery_search');router.push(discoveryPreferencePath(next));}
  return <section className="fp2-preferences my-8 border-y border-border py-6 sm:py-8" aria-labelledby="home-personal-discovery">
  <div className="grid gap-5 lg:grid-cols-[1fr_1.5fr] lg:items-end">

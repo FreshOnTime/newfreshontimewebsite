@@ -64,8 +64,19 @@ try{
    await page.screenshot({path:out+'/breakfast-trail-'+width+'.png',fullPage:true,animations:'disabled'});
    await page.goto(base+'/saved');await page.getByRole('link',{name:/Upali/}).waitFor();
    await page.goto(base+'/food-passport');await page.getByRole('link',{name:/Upali/}).waitFor();
-   await page.goto(base+path+'#stop-dept-coffee');
+   await page.goto(base+'/');
+   const progress=page.getByRole('region',{name:'The Colombo Breakfast Trail'});
+   await progress.getByText(/2 of 3 tried/).waitFor();
+   const resume=progress.getByRole('link',{name:'Continue trail'});
+   assert.equal(await resume.getAttribute('href'),path+'#stop-dept-coffee');
+   await resume.click();
+   await page.waitForURL(base+path+'#stop-dept-coffee');
    await page.waitForFunction(()=>document.querySelector('button[aria-label^="Stop 3:"]')?.getAttribute('aria-pressed')==='true');
+   await stops.last().getByRole('button',{name:'Mark as tried'}).click();
+   await page.getByText('3 of 3 tried',{exact:true}).waitFor();
+   await page.goto(base+'/');
+   await progress.getByRole('link',{name:'Revisit trail'}).waitFor();
+   assert.equal(await progress.locator('[data-tried="true"]').count(),3);
    console.log('Breakfast trail guest flow passed at '+width+'px');
   }finally{await context.close();}
  }
