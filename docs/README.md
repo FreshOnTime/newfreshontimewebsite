@@ -12,6 +12,7 @@ This is the documentation for the application implemented in this repository. Re
 | Store administrator | [Admin panel handbook](ADMIN_GUIDE.md) | Every main and secondary admin page, controls, workflows and troubleshooting |
 | Basket operator or developer | [Subscriptions](SUBSCRIPTIONS.md) | Plans, recurring baskets, stock, scheduling, delivery queue and separate recurring orders |
 | Developer | [Developer guide](DEVELOPER_GUIDE.md) | Local setup, configuration, scripts, testing and first administrator |
+| Developer | [Testing guide](TESTING.md) | Suite matrix, test database, fixtures, CI jobs and troubleshooting |
 | Developer | [Architecture](ARCHITECTURE.md) | Data model, transactions, authentication and integration boundaries |
 | Integration developer | [API reference](API_REFERENCE.md) | Route and HTTP method inventory, request examples and access rules |
 | Maintainer | [Function reference](FUNCTION_REFERENCE.md) | All domain-service methods, critical helpers and admin action implementation map |

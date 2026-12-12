@@ -17,6 +17,7 @@
   ],
   "setupFilesAfterEnv": ["<rootDir>/jest.setup.js"],
   "modulePathIgnorePatterns": ["<rootDir>/.next/"],
+  "testPathIgnorePatterns": ["/node_modules/", "<rootDir>/e2e/"],
   "moduleNameMapper": {
     "^@/(.*)$": "<rootDir>/$1"
   },

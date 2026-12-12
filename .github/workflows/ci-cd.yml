@@ -2,17 +2,61 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: ['**']
   pull_request:
-    branches: [ main, feat/discovery-hub-foundation ]
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-jobs:
-  test:
-    runs-on: ubuntu-latest
 
+env:
+  NODE_VERSION: '20.17.0'
+
+jobs:
+  static:
+    name: Lint, types and static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:static
+      - name: Audit production dependencies (report only)
+        continue-on-error: true
+        run: npm run test:audit
+
+  unit:
+    name: Unit, API and component tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:components
+      - run: npm run test:coverage
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jest-coverage
+          path: coverage/
+          if-no-files-found: ignore
+
+  database:
+    name: Database migrations and constraints
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:16
@@ -27,121 +71,109 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-
     env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
       JWT_SECRET: test_jwt_secret_that_is_long_enough_for_tests
-      NODE_ENV: test
-      DELIVERY_FEE_LKR: "5"
-      DELIVERY_FREE_ABOVE_LKR: "50"
-
+      DELIVERY_FEE_LKR: '5'
+      DELIVERY_FREE_ABOVE_LKR: '50'
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:db
+      - run: npm run test:checkout-db
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20.17.0'
-        cache: 'npm'
+  build-smoke:
+    name: Production build and HTTP smoke checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: freshpick_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d freshpick_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      JWT_SECRET: test_jwt_secret_that_is_long_enough_for_tests
+      DELIVERY_FEE_LKR: '5'
+      DELIVERY_FREE_ABOVE_LKR: '50'
+      TEST_APP_PORT: '3000'
+      MCP_ALLOWED_ORIGINS: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:build
+      - run: npm run test:smoke
+      - run: npm run test:http
 
-    - name: Install dependencies
-      run: npm ci
+  e2e:
+    name: Playwright browser journeys
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: freshpick_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d freshpick_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      JWT_SECRET: test_jwt_secret_that_is_long_enough_for_tests
+      DELIVERY_FEE_LKR: '5'
+      DELIVERY_FREE_ABOVE_LKR: '50'
+      FRESHPICK_E2E_FIXTURES: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        timeout-minutes: 15
+      - run: npm run test:e2e
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
-    - name: Test discovery release probes and route integrity
-      run: |
-        npm run test:release
-        node scripts/check-app-route-conflicts.cjs
-
-    # Surface existing vulnerabilities without silently upgrading the lockfile.
-    # High/critical findings remain a manual release gate in this hardening PR.
-    - name: Audit production dependencies
-      continue-on-error: true
-      run: |
-        npm audit --omit=dev --audit-level=high --json > production-audit.json || audit_status=$?
-        node -e 'const a=require("./production-audit.json");if(!a.metadata?.vulnerabilities)throw Error("Audit report unavailable");console.log(JSON.stringify(a.metadata.vulnerabilities,null,2));'
-        exit ${audit_status:-0}
-
-    - name: Upload production dependency audit
-      if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: production-dependency-audit
-        path: production-audit.json
-        if-no-files-found: ignore
-
-    - name: Bundle OpenChoreo scheduled tasks
-      run: |
-        node scripts/jobs/build.cjs
-        node --check dist/jobs/run.cjs
-
-    - name: Apply database migrations
-      run: npx prisma migrate deploy
-
-    - name: Verify critical schema and migration history
-      run: npm run check:production -- --schema-only
-
-    - name: Verify review-only discovery seed
-      run: |
-        psql 'postgresql://postgres:postgres@localhost:5432/freshpick_test' -v ON_ERROR_STOP=1 -f prisma/seeds/freshpick-discovery.sql
-        psql 'postgresql://postgres:postgres@localhost:5432/freshpick_test' -v ON_ERROR_STOP=1 -f prisma/seeds/freshpick-discovery.sql
-        node scripts/verify-discovery-seed.mjs
-
-    - name: Verify live vendor database constraints
-      run: node scripts/verify-live-vendors.mjs
-
-    - name: Verify data and community database constraints
-      run: node scripts/verify-data-community-growth.mjs
-
-    - name: Run linter
-      run: npm run lint
-
-    - name: Type check
-      run: npx tsc --noEmit
-
-    - name: Run unit and API tests
-      run: npm run test:unit -- --runInBand
-      env:
-        FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-        FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
-        FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
-
-    - name: Verify checkout transactions against isolated PostgreSQL
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=checkout_test_ci
-        CHECKOUT_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=checkout_test_ci
-      run: |
-        npx prisma migrate deploy
-        npm run test:checkout-db
-
-    - name: Build application
-      run: npm run build
-      env:
-        NODE_ENV: production
-
-    - name: Verify HTTP endpoints against the built app
-      env:
-        NODE_ENV: production
-        BASE_URL: http://localhost:3000
-        # Only the isolated CI server may accept localhost MCP Host headers.
-        # Production retains the explicit public-domain allowlist.
-        MCP_ALLOWED_ORIGINS: http://localhost:3000
-      run: |
-        npm start > /tmp/freshpick-server.log 2>&1 &
-        server_pid=$!
-        trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-        ready=false
-        for attempt in $(seq 1 60); do
-          status=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/orders || true)
-          if [ "$status" = "401" ]; then
-            ready=true
-            break
-          fi
-          sleep 1
-        done
-        if [ "$ready" != "true" ]; then
-          cat /tmp/freshpick-server.log
-          exit 1
-        fi
-        npm run test:smoke -- --runInBand
-        npm run check:http -- http://localhost:3000
+  all-green:
+    name: All required suites passed
+    runs-on: ubuntu-latest
+    needs: [static, unit, database, build-smoke, e2e]
+    steps:
+      - run: echo "All required test suites passed."

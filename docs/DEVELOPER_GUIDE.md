@@ -16,15 +16,24 @@ cd newfreshontimewebsite
 cp .env.example .env
 ```
 
-Edit `.env` before proceeding: set `DATABASE_URL`, a long random `JWT_SECRET`, local site/frontend URLs and an approved development `DELIVERY_FEE_LKR`. Do not commit populated environment files. Prisma CLI normally reads `.env`; putting all configuration only in `.env.local` can leave CLI migrations without a database URL even when Next.js finds it.
+Edit `.env` before proceeding: set a long random `JWT_SECRET`, local site/frontend URLs and an approved development `DELIVERY_FEE_LKR`. For a hosted PostgreSQL/Supabase project, also replace `DATABASE_URL` with the provider URL. Do not commit populated environment files. Prisma CLI normally reads `.env`; putting all configuration only in `.env.local` can leave CLI migrations without a database URL even when Next.js finds it.
+
+By default, `.env.example` points `DATABASE_URL` at the local PostgreSQL 16 container defined in `docker-compose.yml`, which matches the database service CI runs. The container publishes port **5433** because 5432 is commonly occupied by a host PostgreSQL, and the default template value already matches:
 
 ```bash
+DATABASE_URL="postgresql://postgres:postgres@localhost:5433/freshpick_dev?schema=public"
+```
+
+```bash
+npm run db:up   # or: docker compose up -d --wait postgres; skip for a hosted database
 npm ci
 npm run db:migrate
 npm run dev
 ```
 
 Open `http://localhost:3000`. `npm ci` generates Prisma client through postinstall. `db:migrate` applies committed migrations; `db:migrate:dev` is for developing a new schema change locally. Do not run development migrations or a database reset against production.
+
+`npm run db:down` (or `docker compose down`) stops the local container and keeps its data volume; `docker compose down -v` deletes the local database. The container credentials are development-only and must never be reused outside a local machine.
 
 An empty database is a valid starting state. It will not contain a live product catalog or basket offering. Add real categories/suppliers/products through authorized administration or review a development seed before running it. There are multiple legacy seed scripts (`seed`, `db:seed` and a standalone JS file); inspect their records and side effects first. Public API seed routes intentionally return 404 and are not an admin bootstrap shortcut.
 
@@ -68,20 +77,31 @@ Do not add a public self-promotion route or enable seed endpoints to bootstrap a
 | `npm run build:netlify` | Netlify-only deployment command: production migrates before build; previews only check migration status. Requires database URL in build scope |
 | `npm start` | Initialize uploads and serve the built production application |
 | `npm run lint` | ESLint across repository |
-| `npm test` | Jest suites; inspect environment requirements |
-| `npm run test:unit -- --runInBand` | Unit/API tests excluding smoke suite |
-| `npm run test:smoke -- --runInBand` | HTTP checks against running application (`BASE_URL`) |
+| `npm test` | Unit, API and component Jest suites (`test:unit`) |
+| `npm run test:unit` | Unit/API/component tests excluding smoke |
+| `npm run test:smoke` | HTTP checks against a built app (starts it automatically) |
 | `npm run test:checkout-db` | Real PostgreSQL checkout/stock/scheduling integrity checks; isolated schema required |
 | `npm run db:migrate` | Apply existing committed migrations |
 | `npm run db:migrate:dev` | Develop migrations locally |
 | `npm run db:studio` | Inspect/edit target database; check which database is selected |
+| `npm run db:up` | Start the local PostgreSQL 16 container from `docker-compose.yml` |
+| `npm run db:down` | Stop the local container; data is kept (use `docker compose down -v` to delete it) |
 | `npm run check:production -- --config-only` | Read-only configuration readiness check |
 | `npm run check:production` | Read-only config plus migration-state checks |
 | `npm run build-skip-types` | Retained emergency script bypassing type checks; not a release-validation substitute |
+| `npm run test:all` | Full orchestrated suite: static, Jest, database, build, HTTP, E2E and visual |
+| `npm run test:all:fast` | Static, release probes and Jest suites only |
 
 ## Testing and CI
 
-CI checks out the branch, installs dependencies, applies migrations, runs lint and unit/API tests, checks commerce integrity in an isolated schema, builds, starts the built app and runs HTTP smoke tests. Read the workflow for current values instead of copying credentials to another environment.
+```bash
+npm run test:all:fast   # static, release probes and Jest suites
+npm run test:all        # adds database, build, smoke, HTTP, E2E and visual suites
+```
+
+Every suite is individually addressable (`test:api`, `test:lib`, `test:components`, `test:db`, `test:checkout-db`, `test:build`, `test:smoke`, `test:http`, `test:e2e`, `test:visual`, `test:audit`). `test:all` is implemented by `scripts/run-tests.mjs`, which creates/migrates the disposable `freshpick_test` database, starts and stops the built app, and prints a pass/fail summary. See the [testing guide](TESTING.md) for the full matrix, fixtures and troubleshooting. The orchestrator never edits `.env`; database suites refuse non-local or non-test databases.
+
+CI checks out the branch, installs dependencies, applies migrations, runs lint, unit/API/component tests, database integrity checks, builds, starts the built app, runs HTTP smoke probes and Playwright journeys. It triggers on every push to every branch and every pull request, with an `all-green` aggregate job suitable for branch protection. CI sets `DATABASE_URL`, `JWT_SECRET` and delivery values as job-level environment variables; it does not create a `.env` file, and none is needed because Next.js and Prisma read the environment directly. Read the workflow for current values instead of copying credentials to another environment.
 
 Before changing checkout, stock, idempotency or scheduling, run the relevant unit/API cases and isolated database integrity checks. These operations need failure and competing-write verification, not just a successful UI click. Before a pure documentation change, validate source references, routes, HTTP methods, links and Markdown structure; rerunning commerce suites locally is not necessary without application changes.
 

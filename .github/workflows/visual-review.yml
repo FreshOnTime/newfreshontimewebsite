@@ -1,7 +1,8 @@
 name: FreshPick visual review
 on:
+  push:
+    branches: ['**']
   pull_request:
-    branches: [main, feat/discovery-hub-foundation]
 permissions:
   contents: read
 concurrency:
