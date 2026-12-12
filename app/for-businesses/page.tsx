@@ -1,3 +1,5 @@
+import BusinessGuideNav from '@/components/discovery/BusinessGuideNav';
+import {ListingLookup} from '@/components/discovery/BusinessAcquisition';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
@@ -43,6 +45,8 @@ export default function Businesses() {
         </figure>
       </section>
 
+      <BusinessGuideNav />
+      <ListingLookup />
       <section className="fp26-guide-section" aria-labelledby="business-ready-title">
         <h2 id="business-ready-title" className="font-heading text-3xl">
           What you need to get listed
