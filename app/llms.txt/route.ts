@@ -47,6 +47,7 @@ export function GET() {
     `- [Editorial policy](${absoluteUrl('/editorial-policy')}): source standards and corrections`,
     `- [Editorial RSS feed](${absoluteUrl('/feed.xml')}): recent published food and culture entries`,
     `- [XML sitemap](${absoluteUrl('/sitemap.xml')}): public canonical pages`,
+    `- [Vertical sitemap index](${absoluteUrl('/sitemap-index.xml')}): food atlas, guides, locations, businesses and other public pages`,
     `- [Crawler rules](${absoluteUrl('/robots.txt')}): crawl preferences`,
     '',
   ].join('\n');
