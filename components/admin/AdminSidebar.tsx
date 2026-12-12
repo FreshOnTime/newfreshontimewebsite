@@ -22,6 +22,7 @@ const groups = [
   { name: 'Platform management', items: [
     { name: 'User accounts & messages', href: '/admin/users', icon: Users },
     { name: 'Growth & intelligence', href: '/admin/growth', icon: Building2 },
+    { name: 'Market intelligence', href: '/admin/market-prices', icon: BookOpen },
     { name: 'Support inbox & email', href: '/admin/enquiries', icon: MessageSquare },
     { name: 'Audit trail', href: '/admin/audit-logs', icon: ShieldCheck },
   ] },

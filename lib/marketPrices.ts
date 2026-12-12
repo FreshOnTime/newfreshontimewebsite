@@ -4,7 +4,7 @@ export const priceProviders=['CBSL','HARTI','DCS'] as const;
 const hosts={CBSL:'cbsl.gov.lk',HARTI:'harti.gov.lk',DCS:'statistics.gov.lk'} as const;
 const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>{const d=new Date(s+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s&&s>='1900-01-01';},'Invalid calendar date');
 const label=z.string().trim().min(1).max(100).transform(s=>s.normalize('NFKC').replace(/\s+/g,' ').toLowerCase()).refine(s=>!/[\x00-\x1f\x7f]/.test(s),'Invalid label');
-export const priceObservationSchema=z.object({observedOn:date,market:label,commodity:label,variety:label,unit:label,basis:z.enum(['retail','wholesale']),priceLkr:z.string().regex(/^\d{1,10}(?:\.\d{1,2})?$/).refine(v=>Number(v)>0,'Positive price required').transform(v=>Number(v).toFixed(2))}).strict();
+export const priceObservationSchema=z.object({observedOn:date,market:label,commodity:label,variety:label,unit:label.transform(u=>({kilogram:'kg',kilograms:'kg',litre:'l',litres:'l',gram:'g',grams:'g'} as Record<string,string>)[u]??u),basis:z.enum(['retail','wholesale']),priceLkr:z.string().regex(/^\d{1,10}(?:\.\d{1,2})?$/).refine(v=>Number(v)>0,'Positive price required').transform(v=>Number(v).toFixed(2))}).strict();
 export function seriesKey(r:{market:string;commodity:string;variety:string;unit:string;basis:string}){return JSON.stringify([r.market,r.commodity,r.variety,r.unit,r.basis]);}
 export const priceReportSchema=z.object({provider:z.enum(priceProviders),sourceUrl:z.string().url().max(2000),reportDate:date,observations:z.array(priceObservationSchema).min(1).max(1000)}).strict().superRefine((r,ctx)=>{
  let url:URL;try{url=new URL(r.sourceUrl);}catch{return;}
