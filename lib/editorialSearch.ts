@@ -32,3 +32,14 @@ export function editorialEvent(path: string, row: EventFacts, now = new Date()) 
     ...(row.sourceUrl ? {subjectOf: { '@type': 'WebPage', url: row.sourceUrl }} : {}),
   };
 }
+
+/** Connect the visible dish definition to the existing editorial article and site graph. */
+export function dishDefinitionGraph(article: ReturnType<typeof editorialArticle>, dish: {path:string;name:string;description:string;aliases:readonly string[]}) {
+ const {'@context': context,...articleNode}=article;
+ const termId=absoluteUrl(dish.path)+'#term', setId=absoluteUrl('/food-atlas')+'#termset';
+ return {'@context':context,'@graph':[
+  {...articleNode,about:{'@id':termId}},
+  {'@type':'DefinedTerm','@id':termId,name:dish.name,description:dish.description,url:absoluteUrl(dish.path),...(dish.aliases.length?{alternateName:[...dish.aliases]}:{}),inDefinedTermSet:{'@id':setId}},
+  {'@type':'DefinedTermSet','@id':setId,name:'FreshPick Sri Lankan Food Atlas',url:absoluteUrl('/food-atlas')},
+ ]};
+}
