@@ -156,14 +156,25 @@ async function main(){
             if(name==='account-choice'){assert(await page.getByRole('heading',{name:'Member account',exact:true}).isVisible());assert(await page.getByRole('heading',{name:'Business page',exact:true}).isVisible());}
             if(name==='seasonal')assert.equal(await page.getByRole('link',{name:'Compare Christmas Hampers',exact:true}).getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
             if(name==='homepage'){
-              assert.equal(await page.getByRole('link',{name:'Compare Christmas Hampers',exact:true}).first().getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
+              const journeys=page.getByText('Explore all FreshPick experiences',{exact:true});
+              await journeys.click();
+              assert.equal(await page.getByRole('link',{name:'Compare Christmas Hampers',exact:true}).getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
+              await journeys.click();
+              assert.equal(await page.locator('input[type=email]').count(),1,'Only one homepage newsletter form');
+              assert.equal(await page.locator('[aria-label="Breakfast trail stops"] a').count(),3);
+              assert.equal(await page.locator('#trail-title').textContent(),'The Colombo Breakfast Trail');
+              if(width<1280) {
+                const quick=page.getByRole('navigation',{name:'Quick navigation'});
+                assert.equal(await quick.getByRole('link').count(),5);
+                assert.equal(await quick.getByRole('link',{name:'Trail map'}).getAttribute('href'),'/food-map/colombo-breakfast-trail#trail-map');
+              }
               assert((await page.locator('#home-headline').textContent())?.trim(),'Missing homepage headline');
               assert.equal(await page.locator('.fp-hub-path[href="/experiences"]').count(),1);
               await page.locator('main[data-studio-motion="active"]').waitFor({timeout:15000});
               await page.locator('.fp26-storytile').first().scrollIntoViewIfNeeded();
               const family=await page.locator('main h1').evaluate(node=>getComputedStyle(node).fontFamily);
               assert(family.includes('Instrument Serif'),'Unexpected homepage font: '+family);
-              const finish=await page.evaluate(()=>({paper:getComputedStyle(document.querySelector('main')).backgroundColor,search:parseFloat(getComputedStyle(document.querySelector('form[role="search"][action="/discover"]')).borderTopLeftRadius),image:parseFloat(getComputedStyle(document.querySelector('section[aria-labelledby="home-headline"]')).borderTopLeftRadius),button:parseFloat(getComputedStyle(document.querySelector('.fp-home-business .fp26-action')).borderTopLeftRadius)}));
+              const finish=await page.evaluate(()=>({paper:getComputedStyle(document.querySelector('main')).backgroundColor,search:parseFloat(getComputedStyle(document.querySelector('form[role="search"][action="/discover"]')).borderTopLeftRadius),image:parseFloat(getComputedStyle(document.querySelector('section[aria-labelledby="home-headline"]')).borderTopLeftRadius),button:parseFloat(getComputedStyle(document.querySelector('[data-home-section="business"] .fp26-action')).borderTopLeftRadius)}));
               assert.equal(finish.paper,'rgb(248, 245, 238)');
               assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');
               for(const selector of ['.fp-gift-collection','.fp-return-shelf']){if(!await page.locator(selector).count())continue;const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert(['rgb(185, 233, 140)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
@@ -180,7 +191,7 @@ async function main(){
               assert.equal(await page.locator('.fp-hub-path').count(),6);
               if(await page.locator('[data-home-section="occasions"]').count())assert.equal(await page.locator('.fp-occasion-photo img').count(),4);
               if(await page.locator('[data-home-section="guides"]').count())assert.equal(await page.locator('.fp-home-panel[data-home-section="guides"] .fp-guide-feature-photo img').count(),1);
-              assert.equal(await page.locator('.fp-home-business .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
+              assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
               const carousel=page.locator('[aria-roledescription="carousel"]');
               await carousel.getByRole('button',{name:'Next discovery'}).click();
               await carousel.getByRole('link',{name:'Meet the makers',exact:true}).waitFor();
@@ -191,15 +202,18 @@ async function main(){
               assert.equal(await page.locator('form[role="search"][action="/discover"] button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
               if(await page.locator('[data-home-section="gifts"]').count())assert.equal(await page.getByRole('link',{name:'Browse gift suppliers',exact:true}).getAttribute('href'),'/gifting');
               assert.equal(await page.locator('.fp-department-card').count(),0,'Homepage should not duplicate discovery paths with the department grid');
-              assert.equal(await page.locator('#home-area').inputValue(),'Sri Lanka');
+              assert.equal(await page.locator('#home-area').inputValue(),'');
               assert(await page.locator('[data-home-section="culture"]').count()<=1);
               if(!phone&&width>=1440){const journal=page.getByRole('button',{name:'Journal and food culture'});await journal.click();await page.getByRole('menuitem',{name:'Food guides & comparisons'}).waitFor();await page.keyboard.press('Escape');}
 
               assert(await page.locator('.fp-dish-black-card').count()>0);assert.equal(await page.locator('.fp-dish-black-card img').count(),0);
               await page.locator('section[aria-labelledby="home-headline"]').screenshot({path:out+'/explore-intro-'+width+'.png'});
+              await page.getByRole('link',{name:'Choose town',exact:true}).click();
+              assert(await page.locator('#home-area').evaluate(el=>document.activeElement===el));
+              await page.locator('#home-area').fill('Galle');
               await page.locator('#home-discover').fill('visual-no-match-000');
               await page.locator('form[role="search"][action="/discover"] button').click();
-              await page.waitForURL(url=>url.pathname==='/discover'&&url.searchParams.get('q')==='visual-no-match-000');
+              await page.waitForURL(url=>url.pathname==='/discover'&&url.searchParams.get('q')==='visual-no-match-000'&&url.searchParams.get('area')==='Galle');
               await page.locator('#main-content .fp26-resultbar[data-query="visual-no-match-000"]').waitFor();
               await page.locator('#main-content').getByRole('heading',{name:'No matching FreshPick profiles yet.',exact:true}).waitFor();
             }

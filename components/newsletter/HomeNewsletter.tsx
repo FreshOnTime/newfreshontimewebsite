@@ -7,7 +7,7 @@ export default function HomeNewsletter({title,intro}:{title:string;intro?:string
   <div className="min-w-0">
    <p className="fp-newsletter-kicker">The Good Food Edit / Weekly newsletter</p>
    <h2 id="home-newsletter-title">{title}</h2>
-   <p className="fp-newsletter-copy">{intro||'Discover Sri Lankan food, independent businesses, local flavours and stories worth reading. A little more to explore, delivered to your inbox each week.'}</p>
+   <p className="fp-newsletter-copy">{intro||'Get a fresh pick of places, dishes and stories in your inbox each week.'}</p>
    <Link href="/newsletter" className="fp-newsletter-detail">About the newsletter <ArrowUpRight size={15} aria-hidden="true"/></Link>
   </div>
   <div className="fp-newsletter-form">

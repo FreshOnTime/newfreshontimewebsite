@@ -23,7 +23,7 @@ function Empty({children}:{children:string}){
 }
 export async function FreshProductShelf({title,intro,full=false,page=1}:ShelfProps){
   const items=await freshProducts(new Date(),full?FRESH_PAGE_SIZE+1:8,full?(page-1)*FRESH_PAGE_SIZE:0).catch(error=>{console.error('Fresh product shelf unavailable',error);return null;});
-  if(items===null&&!full)return null;
+  if(!items?.length&&!full)return null;
   return <section className="fp-home-panel fp26-guide-section" data-home-section="freshProducts">
     <SectionHeading title={title} href={full?undefined:'/fresh'} label="See what's new"/>
     <p className="fp26-meta mb-4">{intro||'Food products added in the past seven days by approved businesses. Contact makers directly to confirm availability.'}</p>

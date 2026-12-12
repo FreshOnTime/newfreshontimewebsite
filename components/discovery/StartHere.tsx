@@ -10,7 +10,7 @@ const journeys=[
  {title:'Not sure where to start?',description:'Use a guided search or get inspiration for your next meal or occasion.',icon:Search,links:[['Ask FreshPick','/ask-freshpick'],['Explore the food guide','/food-guide'],['Request food or a quote','/requests']]}
 ] as const;
 export function QuickDiscoveryLinks(){return <nav className={styles.shortcuts} aria-label="Quick discovery shortcuts">
-          <Link href="/discover"><MapPin size={16} />Near you</Link>
+          <a href="#home-area"><MapPin size={16} aria-hidden="true" />Choose town</a>
           <Link href="/food-feed"><Rss size={16} />What’s new</Link>
           <Link href="/ask-freshpick"><Sparkles size={16} />Ask FreshPick</Link>
         </nav>}
