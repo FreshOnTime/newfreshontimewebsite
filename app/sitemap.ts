@@ -46,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...journal.map(j=>`/blog/${encodeURIComponent(j.slug)}`), ...editorialGuides.filter(g=>!managed.has(g.slug)).map(g => guidePath(g.slug))];
   paths.push('/food-resources','/food-prices/methodology');for(const {name,count} of await commodities().catch(()=>[])){const path=pricePath(name);if(path&&count>=2)paths.push(path)}
   if(await hasPublishedPrices().catch(()=>false))paths.push('/food-prices');
+  if(content.some(c=>c.kind==="ingredient"))paths.push("/ingredients");
   const dates=new Map<string,Date>();
   const date=(path:string,value:Date|undefined)=>{if(value instanceof Date&&!Number.isNaN(value.getTime()))dates.set(path,value);};
   fieldNotes.forEach(n=>{if(n.reviewed)date(notePath(n),new Date(n.reviewed+'T00:00:00+05:30'))});

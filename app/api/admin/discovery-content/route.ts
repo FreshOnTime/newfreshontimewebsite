@@ -11,7 +11,7 @@ function payload(v:ContentInput,userId:string,publishedAt:Date|null){
  return {kind:v.kind,slug:v.slug,title:v.title,category:v.category,summary:v.summary,body:v.body,aliases:v.aliases,variations:v.variations,relatedDishes:v.relatedDishes,searchTerm:v.searchTerm,sourceUrl:v.sourceUrl,sourceName:v.sourceName,location:v.location,startsAt:v.startsAt?new Date(v.startsAt):null,endsAt:v.endsAt?new Date(v.endsAt):null,published:v.published,publishedAt:v.published?(publishedAt||new Date()):null,updatedBy:userId};
 }
 export const GET=requireAdminSimple(async request=>{
- const query=z.object({page:z.coerce.number().int().min(1).max(100000).default(1),kind:z.enum(['dish','tradition','event','guide']).optional()}).safeParse(Object.fromEntries(new URL(request.url).searchParams));
+ const query=z.object({page:z.coerce.number().int().min(1).max(100000).default(1),kind:z.enum(['dish','tradition','event','guide','ingredient']).optional()}).safeParse(Object.fromEntries(new URL(request.url).searchParams));
  if(!query.success)return respond({error:'Invalid content filters'},400);
  const {page,kind}=query.data,where=kind?{kind}:{};
  const [records,total]=await prisma.$transaction([prisma.discoveryContent.findMany({where,orderBy:[{updatedAt:'desc'},{id:'asc'}],skip:(page-1)*20,take:20}),prisma.discoveryContent.count({where})]);
