@@ -1355,3 +1355,36 @@ model CollectionVote {
   @@index([userId])
   @@map("collection_votes")
 }
+
+model MarketPriceReport {
+  id           String @id @default(uuid())
+  provider     String
+  sourceUrl    String
+  reportDate   DateTime @db.Date
+  fingerprint  String @unique
+  importedBy   String
+  createdAt    DateTime @default(now())
+  publishedAt  DateTime?
+  reviewedBy   String?
+  withdrawnAt  DateTime?
+  withdrawalReason String?
+  observations MarketPriceObservation[]
+  @@index([publishedAt, withdrawnAt, reportDate])
+  @@map("market_price_reports")
+}
+
+model MarketPriceObservation {
+  id          String @id @default(uuid())
+  reportId    String
+  report      MarketPriceReport @relation(fields:[reportId], references:[id], onDelete:Restrict)
+  observedOn  DateTime @db.Date
+  market      String
+  commodity   String
+  variety     String
+  unit        String
+  basis       String
+  priceLkr    Decimal @db.Decimal(12,2)
+  @@unique([reportId, observedOn, market, commodity, variety, unit, basis], map:"market_price_observation_identity")
+  @@index([commodity, observedOn])
+  @@map("market_price_observations")
+}
