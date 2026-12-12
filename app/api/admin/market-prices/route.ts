@@ -6,8 +6,9 @@ import {priceReportSchema,reportFingerprint,toDate} from '@/lib/marketPrices';
 const noStore={'Cache-Control':'private, no-store'};
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:noStore});
 export const GET=requireAdminSimple(async req=>{
- const query=z.object({page:z.coerce.number().int().min(1).max(10000).default(1)}).safeParse(Object.fromEntries(new URL(req.url).searchParams));
+ const query=z.object({id:z.string().uuid().optional(),page:z.coerce.number().int().min(1).max(10000).default(1)}).safeParse(Object.fromEntries(new URL(req.url).searchParams));
  if(!query.success)return reply({error:'Invalid page'},400);
+ if(query.data.id){const report=await prisma.marketPriceReport.findUnique({where:{id:query.data.id},include:{observations:{orderBy:[{observedOn:'desc'},{id:'asc'}]}}});return report?reply({report}):reply({error:'Report not found'},404);}
  const reports=await prisma.marketPriceReport.findMany({orderBy:[{createdAt:'desc'},{id:'desc'}],skip:(query.data.page-1)*20,take:20,include:{_count:{select:{observations:true}}}});
  return reply({reports,page:query.data.page});
 });
@@ -37,6 +38,7 @@ export const PATCH=requireAdminSimple(async req=>{
  if(!r.success)return reply({error:'Invalid review action'},400);
  const a=r.data;
  // Atomic guarded transition; importing a report cannot publish it.
- const result=a.action==='publish'?await prisma.marketPriceReport.updateMany({where:{id:a.id,publishedAt:null,withdrawnAt:null},data:{publishedAt:new Date(),reviewedBy:req.user!.userId}}):await prisma.marketPriceReport.updateMany({where:{id:a.id,publishedAt:{not:null},withdrawnAt:null},data:{withdrawnAt:new Date(),withdrawalReason:a.reason}});
+ try{const result=a.action==='publish'?await prisma.marketPriceReport.updateMany({where:{id:a.id,publishedAt:null,withdrawnAt:null},data:{publishedAt:new Date(),reviewedBy:req.user!.userId}}):await prisma.marketPriceReport.updateMany({where:{id:a.id,publishedAt:{not:null},withdrawnAt:null},data:{withdrawnAt:new Date(),withdrawalReason:a.reason}});
  return result.count===1?reply({ok:true}):reply({error:'Report not found or review state changed'},409);
+ }catch(error){if(error&&typeof error==='object'&&'code' in error&&error.code==='P2002')return reply({error:'Withdraw the existing published snapshot for this source and date before publishing a correction'},409);throw error;}
 });
