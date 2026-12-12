@@ -20,7 +20,7 @@ it('uses a common publication shell, editorial typography and compact sparse sta
  expect(read('components/makers/Edition.tsx')).toContain('<EditorialHeader');
  expect(read('components/discovery/Directory.tsx')).toContain('Promise.allSettled');
  expect(read('app/stories/page.tsx')).toContain('Journal topics');
- expect(read('app/for-businesses/page.tsx')).toContain('<BusinessExplorer/>');
+ expect(read('app/for-businesses/page.tsx')).toMatch(/<BusinessExplorer\s*\/>/);
 });
 
 it('keeps products separate from businesses and restaurants in the new discovery experience',()=>{
