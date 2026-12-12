@@ -10,7 +10,7 @@ it('classifies reset and verification expiration at the exact lifetime boundary'
 it('limits cleanup to pending or expired-lease auth messages and uses distinct cutoffs',()=>{
  expect(expiredAuthEmailWhere(now)).toEqual({AND:[
   {OR:[{status:'pending'},{status:'processing',leaseUntil:{lt:now}}]},
-  {OR:[{subject:'Reset your password',createdAt:{lte:new Date(now.getTime()-3600_000)}},{subject:'Verify your account',createdAt:{lte:new Date(now.getTime()-86400_000)}}]}
+  {OR:[{subject:'FreshPick guest quote code',createdAt:{lte:new Date(now.getTime()-600000)}},{subject:'Reset your password',createdAt:{lte:new Date(now.getTime()-3600_000)}},{subject:'Verify your account',createdAt:{lte:new Date(now.getTime()-86400_000)}}]}
  ]});
  expect(overdueEmailWhere(now)).toEqual({status:'pending',nextAttemptAt:{lte:new Date(now.getTime()-900_000)}});
  expect(expiredLeaseWhere(now)).toEqual({status:'processing',leaseUntil:{lt:now}});

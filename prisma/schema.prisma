@@ -1251,10 +1251,28 @@ model DiscoveryEvent {
   @@index([itemId, createdAt])
   @@map("discovery_events")
 }
+model QuoteInbox {
+  id String @id @default(uuid())
+  email String @unique @db.VarChar(254)
+  challenge String? @unique
+  verifier String?
+  expiresAt DateTime?
+  attempts Int @default(0)
+  issuedAt DateTime @default(now())
+  sessionHash String? @unique
+  sessionUntil DateTime?
+  requests FoodRequest[]
+  @@index([issuedAt])
+  @@map("quote_inboxes")
+}
+
 model FoodRequest {
   id String @id @default(uuid())
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inboxId String?
+  inbox QuoteInbox? @relation(fields:[inboxId],references:[id],onDelete:Restrict)
+  batchId String?
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
   supplierId String
   supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
   title String
@@ -1272,6 +1290,8 @@ model FoodRequest {
   updatedAt DateTime @updatedAt
   @@index([userId, createdAt])
   @@index([supplierId, status, createdAt])
+  @@unique([inboxId,batchId,supplierId])
+  @@index([inboxId,createdAt])
   @@map("food_requests")
 }
 model BusinessClaim {

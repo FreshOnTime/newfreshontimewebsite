@@ -102,6 +102,7 @@ jobs:
     - name: Run unit and API tests
       run: npm run test:unit -- --runInBand
       env:
+        GUEST_QUOTE_DB_TEST: "1"
         FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
         FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
         FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}

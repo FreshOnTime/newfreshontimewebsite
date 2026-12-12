@@ -1,3 +1,5 @@
+import {processEmailOutbox} from '@/lib/services/emailOutboxService';
+import {quoteAlert} from '@/lib/guestQuoteService';
 import {Prisma} from '@prisma/client';
 import prisma from '@/lib/prisma';
 import {requireAuth} from '@/lib/auth';
@@ -52,7 +54,11 @@ export const POST=requireAuth(async req=>{
    return outcome?reply({ok:true}):reply({error:'Lead changed or unavailable. Refresh before saving.'},409);
   }
   if(d.action==='quote'){
-   const changed=await prisma.foodRequest.updateMany({where:{id:d.requestId,supplierId,status:{in:['open','quoted']},neededBy:{gt:new Date()},updatedAt:new Date(d.version)},data:{status:'quoted',quoteAmount:d.amount,quoteTerms:d.terms,quotedAt:new Date()}});
+   const changed=await prisma.$transaction(async tx=>{const updated=await tx.foodRequest.updateMany({where:{id:d.requestId,supplierId,status:{in:['open','quoted']},neededBy:{gt:new Date()},updatedAt:new Date(d.version)},data:{status:'quoted',quoteAmount:d.amount,quoteTerms:d.terms,quotedAt:new Date()}});
+   const mail=updated.count?await quoteAlert(tx,d.requestId):null;
+   return {count:updated.count,mailId:mail?.status==='pending'?mail.id:null};
+   });
+   if(changed.mailId)await processEmailOutbox(1,changed.mailId).catch(()=>null);
    return changed.count?reply({ok:true}):reply({error:'Request expired or changed. Refresh before sending a quotation.'},409);
   }
   const outcome=await prisma.$transaction(async tx=>{
