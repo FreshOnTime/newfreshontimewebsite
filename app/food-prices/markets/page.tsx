@@ -14,7 +14,7 @@ export const metadata = {
 export default async function Markets() {
   const rows = await publishedPrices();
   return (
-    <main className="fp26-shell">
+    <div className="fp26-shell">
       <Link href="/food-prices">Food prices</Link>
       <h1>Markets in the latest 200 observations</h1>
       <div className="fp26-reading">
@@ -36,6 +36,6 @@ export default async function Markets() {
           </section>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

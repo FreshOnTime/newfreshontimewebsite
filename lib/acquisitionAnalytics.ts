@@ -1,4 +1,6 @@
 export type AcquisitionEvent =
+  | 'calculator_used'
+  | 'price_csv_click'
   | 'trail_complete'
   | 'passport_return'
   | 'pick_saved'

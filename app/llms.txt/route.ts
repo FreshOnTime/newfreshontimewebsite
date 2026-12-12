@@ -44,6 +44,8 @@ export function GET() {
     `- [How FreshPick works](${absoluteUrl('/how-it-works')}): direct answers about discovering food and publishing business profiles`,
     '',
     '## Discovery resources',
+    `- [Grocery and recipe calculators](${absoluteUrl('/food-resources')})`,
+    `- [Food price methodology](${absoluteUrl('/food-prices/methodology')})`,
     `- [Editorial policy](${absoluteUrl('/editorial-policy')}): source standards and corrections`,
     `- [Editorial RSS feed](${absoluteUrl('/feed.xml')}): recent published food and culture entries`,
     `- [XML sitemap](${absoluteUrl('/sitemap.xml')}): public canonical pages`,

@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { trackAcquisition } from "@/lib/acquisitionAnalytics";
 import { perUnit, sellingPrice, type Unit } from "@/lib/foodMath";
 const money = (n: number) =>
   Number.isFinite(n)
@@ -22,6 +23,7 @@ export default function Worksheet({
     overhead: "0",
     margin: "0",
   });
+  const tracked = useRef(false);
   const values = rows.map((r) =>
     r.cost && +r.cost >= 0 && +r.size > 0 && +r.used > 0
       ? (+r.cost * +r.used) / +r.size
@@ -35,7 +37,15 @@ export default function Worksheet({
   const cost = total + Number(settings.packaging) + Number(settings.overhead);
   const price = valid ? sellingPrice(cost, +settings.margin) : null;
   return (
-    <div className="space-y-5 [&_input]:w-full [&_select]:w-full [&_input]:border [&_select]:border [&_input]:rounded-lg [&_input]:p-2 [&_select]:p-2 [&_button]:underline">
+    <div
+      onChangeCapture={() => {
+        if (!tracked.current) {
+          tracked.current = true;
+          trackAcquisition("calculator_used");
+        }
+      }}
+      className="space-y-5 [&_input]:w-full [&_select]:w-full [&_input]:border [&_select]:border [&_input]:rounded-lg [&_input]:p-2 [&_select]:p-2 [&_button]:underline"
+    >
       <h2>Compare packs and cost a recipe</h2>
       <p>
         Enter each pack’s full price and size, then the amount used in the same

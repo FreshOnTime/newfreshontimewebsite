@@ -1,3 +1,4 @@
+import prisma from '@/lib/prisma';import {publicMakerWhere} from '@/lib/makers';import {directoryProspectWhere} from '@/lib/discovery';
 import Link from 'next/link';
 import GroceryGuideLinks from '@/components/discovery/GroceryGuideLinks';
 import { EditorialHeader } from '@/components/discovery/Editorial';
@@ -21,7 +22,9 @@ const links = [
 ];
 
 export const dynamic = 'force-dynamic';
-export default function Colombo() {
+export default async function Colombo() {
+  const area={equals:'Colombo',mode:'insensitive' as const};
+  const [makers,places]=await Promise.all([prisma.supplier.findMany({where:{...publicMakerWhere,makerTown:area},select:{name:true,makerHandle:true},orderBy:{name:'asc'},take:8}),prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,area},select:{id:true,name:true,category:true},orderBy:{name:'asc'},take:8})]);
   const references = editorialMatches('dining', '', 'Colombo');
   const collection = collectionJsonLd(path, title, description,
     references.map(b => ({ name: b.name, path: b.url })));
@@ -38,6 +41,8 @@ export default function Colombo() {
       <h2 id="seafood">Where can I find crab in Colombo Fort?</h2>
       <p>Ministry of Crab is in the Old Dutch Hospital complex in Colombo Fort.
         Check the restaurant’s menu below and confirm crab sizes, current prices and reservations directly before visiting.</p>
+      {makers.length>0&&<><h2>Published business profiles</h2>{makers.map(m=><p key={m.makerHandle}><Link href={"/makers/"+m.makerHandle}>{m.name}</Link></p>)}</>}
+      {places.length>0&&<><h2>Independently reviewed listings</h2>{places.map(p=><p key={p.id}><Link href={"/places/"+encodeURIComponent(p.id)}>{p.name}</Link> · {p.category}</p>)}</>}
       <h2>Independent editorial references</h2>
       <p>These official links are editorial selections. Inclusion does not imply a ranking, paid recommendation or FreshPick membership.</p>
     </div>
