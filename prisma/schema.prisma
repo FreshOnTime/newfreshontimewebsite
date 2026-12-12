@@ -170,6 +170,8 @@ model User {
   wishlist         WishlistItem[]
   savedDiscoveries SavedDiscovery[]
   discoveryCollections DiscoveryCollection[]
+  foodPassport FoodPassport?
+  collectionVotes CollectionVote[]
   businessFollows BusinessFollow[]
   discoveryNotificationPreference DiscoveryNotificationPreference?
   foodRequests FoodRequest[]
@@ -1321,6 +1323,7 @@ model BusinessRequestLead {
   @@map("business_request_leads")
 }
 model DiscoveryCollection {
+  votes CollectionVote[]
   id String @id @default(uuid())
   userId String
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
@@ -1331,4 +1334,24 @@ model DiscoveryCollection {
   updatedAt DateTime @updatedAt
   @@index([userId, createdAt])
   @@map("discovery_collections")
+}
+
+model FoodPassport {
+  userId String @id
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  entries Json
+  version String @default(uuid())
+  updatedAt DateTime @updatedAt
+  @@map("food_passports")
+}
+
+model CollectionVote {
+  collectionId String
+  collection DiscoveryCollection @relation(fields:[collectionId],references:[id],onDelete:Cascade)
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  href String
+  @@id([collectionId,userId])
+  @@index([userId])
+  @@map("collection_votes")
 }

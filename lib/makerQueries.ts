@@ -4,7 +4,7 @@ import { makerSummarySelect, publicMakerWhere } from '@/lib/makers';
 
 export const findPublicMaker = cache((handle: string) => prisma.supplier.findFirst({
   where: { ...publicMakerWhere, makerHandle: handle },
-  select: makerSummarySelect,
+  select: { ...makerSummarySelect, publicMapLatitude:true, publicMapLongitude:true },
 }));
 
 export const publicItemSelect = {

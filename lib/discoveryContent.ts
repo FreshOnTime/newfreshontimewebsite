@@ -22,3 +22,11 @@ export function relatedDishReading(slug: string) {
     orderBy: [{ publishedAt: 'desc' }, { slug: 'asc' }],
   });
 }
+
+export async function publishedDishChoices(){
+ const rows=await prisma.discoveryContent.findMany({
+  where:{...publishedContentWhere,kind:'dish'},
+  select:{slug:true,title:true,searchTerm:true}
+ });
+ return rows.map(({slug,title,searchTerm})=>({slug,name:title,search:searchTerm||title}));
+}

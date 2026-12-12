@@ -4,7 +4,7 @@ export function foodIntent(raw:unknown){
  let q=original, maxPrice='',area='';
  const budget=q.match(/\b(?:under|below|up to|less than)\s*(?:rs\.?|lkr)?\s*(\d[\d,]{0,8})(?![\d,])/i);
  if(budget){const n=Number(budget[1].replace(/,/g,''));if(Number.isInteger(n)&&n>0&&n<=100000000){maxPrice=String(n);q=q.replace(budget[0],' ');}}
- const location=q.match(/\s+in\s+([\p{L}][\p{L} .'-]{1,40})$/u);
+ const location=q.match(/\s+in\s+([\p{L}][\p{L}\p{M} .'-]{1,40})$/u);
  if(location){area=location[1].trim();q=q.slice(0,location.index).trim();}
  q=q.replace(/\s+/g,' ').trim();
  return {q,area,maxPrice};

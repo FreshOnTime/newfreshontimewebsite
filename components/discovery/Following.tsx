@@ -1,4 +1,5 @@
 'use client';
+import FollowAlerts from './FollowAlerts';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {accountLink} from '@/lib/authNavigation';
@@ -38,7 +39,7 @@ export function FollowBusiness({supplierId}:{supplierId:string}){
   catch(e){if(active.current===key)setState(s=>({...s,error:e instanceof Error?e.message:'Unable to update follow.'}));}
   finally{inFlight.current=false;setBusy(false);}
  }
- return <span><button type="button" disabled={busy||!current||!state.ready} aria-pressed={current&&state.following} onClick={()=>void toggle()} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold disabled:opacity-60"><Heart size={16} fill={current&&state.following?'currentColor':'none'}/>{current&&state.following?'Following':'Follow business'}</button>{current&&state.error&&<span role="alert" className="block text-xs">{state.error} <button type="button" onClick={()=>retry(n=>n+1)} className="underline">Retry</button></span>}</span>;
+ return <span><button type="button" disabled={busy||!current||!state.ready} aria-pressed={current&&state.following} onClick={()=>void toggle()} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold disabled:opacity-60"><Heart size={16} fill={current&&state.following?'currentColor':'none'}/>{current&&state.following?'Following':'Follow business'}</button>{current&&state.following&&<Link className="ml-2 inline-flex min-h-11 items-center text-sm underline" href="/following">Feed &amp; alerts</Link>}{current&&state.error&&<span role="alert" className="block text-xs">{state.error} <button type="button" onClick={()=>retry(n=>n+1)} className="underline">Retry</button></span>}</span>;
 }
 type Business={id:string;business:{name:string;makerHandle:string;makerTown:string|null}|null};
 type Data={accountId:string;businesses:Business[];feed:FeedEntry[];recommendations?:{id:string;name:string;makerHandle:string|null;makerTown:string|null;reason:string}[]};
@@ -66,7 +67,7 @@ export function FollowingFeed(){
  {error&&<p role="alert">{error} <button className="underline" onClick={()=>retry(n=>n+1)} disabled={busy}>Retry</button></p>}
  {!current&&!error&&<p role="status">Loading your following feed…</p>}
  {current&&<>
- <div className="flex flex-wrap gap-4"><Link className="fp26-textlink" href="/profile/notifications">Manage discovery alerts</Link></div>
+ <FollowAlerts key={owner} owner={owner}/>
  <section aria-labelledby="following-businesses"><h2 id="following-businesses" className="font-serif text-2xl text-brand-green">Businesses you follow ({current.businesses.length})</h2>
  {current.businesses.length===0?<p className="mt-3">You haven&apos;t followed any businesses yet. <Link className="underline" href="/makers">Find a business</Link></p>:<div className="grid gap-3 mt-4 sm:grid-cols-2 lg:grid-cols-3">{current.businesses.map(b=><article key={b.id} className="border border-border rounded-lg p-4"><h3 className="font-semibold break-words">{b.business?<Link href={'/makers/'+b.business.makerHandle}>{b.business.name}</Link>:'Business currently unavailable'}</h3>{b.business?.makerTown&&<p className="text-sm text-muted-foreground">{b.business.makerTown}</p>}<button disabled={busy} type="button" className="min-h-11 underline text-sm" onClick={()=>void unfollow(b.id)}>Unfollow</button></article>)}</div>}
  </section>

@@ -34,6 +34,12 @@ function ContactPageContent() {
     if (requestedType === "suggest") { setType("suggestion"); }
     else if (enquiryTypes.includes(requestedType as EnquiryType)) setType(requestedType as EnquiryType);
     if (searchParams.get("topic") === "country-expansion") { const country=(searchParams.get("country") || "").slice(0,100); setSubject(current => current || "FreshPick country suggestion"); setMessage(current => current || `Country: ${country}\nCity or region:\nI am interested as a visitor or business owner:\nSuggested businesses or food experiences:`); }
+    if (searchParams.get("topic") === "food-tip") {
+      const path=searchParams.get("page")||"";
+      const page=/^\/(?:makers|places|food-atlas)\/[a-z0-9_-]{1,120}$/i.test(path)?path:"";
+      setSubject(current=>current||"Food tip or listing correction");
+      setMessage(current=>current||`FreshPick page: ${page}\nDish or business and town:\nWhat should we add or correct?\nPublic source for review:\n`);
+    }
     if (searchParams.get("topic") === "food-event") { setSubject(current => current || "Food event submission"); setMessage(current => current || "Event name:\nOrganizer:\nStart and end date/time:\nVenue and town:\nPrice (if applicable):\nOfficial registration or contact link:\nDescription:"); }
     if (source === "producers") setSubject((current) => current || "My maker page");
   }, [searchParams, source]);
@@ -66,7 +72,7 @@ function ContactPageContent() {
   return (
 
       <section className="fp-contact-grid">
-          <aside className="fp-contact-aside"><p className="fp26-label">How can we help?</p><h2>Let’s talk.</h2><div className="fp-contact-options"><div><MessageSquare size={22} aria-hidden="true"/><h3>Platform help &amp; feedback</h3><p>Ask about your account, a listing, or suggest an improvement. Your enquiry goes to the FreshPick team.</p><a href={`mailto:${SUPPORT_EMAIL}`} className="break-all underline underline-offset-4">{SUPPORT_EMAIL}</a></div><div><ArrowUpRight size={22} aria-hidden="true"/><h3>For food businesses</h3><p>Discover how to publish your profile, menus, products and stories.</p><Link href="/for-businesses">Explore business features</Link></div><div><MapPin size={22} aria-hidden="true"/><h3>Contact a food business</h3><p>For availability, bookings and fulfilment, contact the relevant business directly using its public profile.</p><Link href="/discover">Find a business</Link></div></div><p className="fp-contact-region">Independent food discovery · Starting in Sri Lanka</p></aside>
+          <aside className="fp-contact-aside">{searchParams.get("topic")==="food-tip"&&<p className="mb-4">Our team reviews suggestions before publication. Include a public source and leave out private contact details.</p>}<p className="fp26-label">How can we help?</p><h2>Let’s talk.</h2><div className="fp-contact-options"><div><MessageSquare size={22} aria-hidden="true"/><h3>Platform help &amp; feedback</h3><p>Ask about your account, a listing, or suggest an improvement. Your enquiry goes to the FreshPick team.</p><a href={`mailto:${SUPPORT_EMAIL}`} className="break-all underline underline-offset-4">{SUPPORT_EMAIL}</a></div><div><ArrowUpRight size={22} aria-hidden="true"/><h3>For food businesses</h3><p>Discover how to publish your profile, menus, products and stories.</p><Link href="/for-businesses">Explore business features</Link></div><div><MapPin size={22} aria-hidden="true"/><h3>Contact a food business</h3><p>For availability, bookings and fulfilment, contact the relevant business directly using its public profile.</p><Link href="/discover">Find a business</Link></div></div><p className="fp-contact-region">Independent food discovery · Starting in Sri Lanka</p></aside>
           <form onSubmit={handleSubmit}><fieldset disabled={status === "sending"} className="fp-contact-form grid min-w-0 grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2"><legend className="sr-only">Send an enquiry to FreshPick</legend><div className="md:col-span-2"><h2>Send us a message</h2><p className="fp-contact-form-hint">Your message goes directly to the FreshPick team. Include your email so we can get back to you.</p></div>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
               Name
