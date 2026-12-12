@@ -1,0 +1,41 @@
+import { publishedPrices } from "@/lib/marketPriceQueries";
+import { pageMetadata } from "@/lib/seo";
+import Link from "next/link";
+export const dynamic = "force-dynamic";
+export const metadata = {
+  ...pageMetadata({
+    path: "/food-prices/markets",
+    title: "Sri Lankan market observations",
+    description:
+      "Browse source reports by market for the most recent reviewed food price records.",
+  }),
+  robots: { index: false, follow: true },
+};
+export default async function Markets() {
+  const rows = await publishedPrices();
+  return (
+    <main className="fp26-shell">
+      <Link href="/food-prices">Food prices</Link>
+      <h1>Markets in the latest 200 observations</h1>
+      <div className="fp26-reading">
+        {!rows.length && <p>No reviewed markets yet.</p>}
+        {[...new Set(rows.map((r) => r.market))].sort().map((m) => (
+          <section key={m}>
+            <h2>{m}</h2>
+            {rows
+              .filter((r) => r.market === m)
+              .map((r, i) => (
+                <p key={i}>
+                  <a href={r.report.sourceUrl}>
+                    {r.observedOn.toISOString().slice(0, 10)}
+                  </a>{" "}
+                  · {r.commodity} · {r.variety} · {r.basis} · LKR{" "}
+                  {r.priceLkr.toFixed(2)}/{r.unit}
+                </p>
+              ))}
+          </section>
+        ))}
+      </div>
+    </main>
+  );
+}
