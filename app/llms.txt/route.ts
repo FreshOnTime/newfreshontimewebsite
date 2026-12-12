@@ -28,7 +28,7 @@ export function GET() {
     '## Food knowledge and market references',
     `- [Sri Lankan Food Atlas](${absoluteUrl('/food-atlas')}): dish definitions, aliases and source-linked culinary notes`,
     `- [Sri Lankan food prices](${absoluteUrl('/guides/food-prices-sri-lanka')}): dated market observations and links to official reports; not a live price feed`,
-    `- [Online grocery shopping](${absoluteUrl('/guides/online-grocery-shopping')}): editorial comparison and buying guidance`,
+    `- [Online grocery shopping](${absoluteUrl('/guides/online-grocery-shopping-sri-lanka')}): editorial comparison and buying guidance`,
     '',
     '## Grocery and produce discovery',
     `- [Fresh groceries and grocery shops](${absoluteUrl('/explore/groceries')})`,
