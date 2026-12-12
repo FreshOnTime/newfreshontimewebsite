@@ -1,3 +1,5 @@
+BEGIN;
+
 -- CreateTable
 CREATE TABLE "food_passports" (
     "userId" TEXT NOT NULL,
@@ -28,3 +30,15 @@ ALTER TABLE "collection_votes" ADD CONSTRAINT "collection_votes_collectionId_fke
 
 -- AddForeignKey
 ALTER TABLE "collection_votes" ADD CONSTRAINT "collection_votes_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- As with discovery_collections, only server-side queries may access these rows.
+ALTER TABLE "food_passports" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "collection_votes" ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON "food_passports", "collection_votes" FROM PUBLIC;
+DO $$ DECLARE r TEXT; BEGIN
+ FOR r IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role') LOOP
+  EXECUTE format('REVOKE ALL ON TABLE %I.food_passports, %I.collection_votes FROM %I',current_schema(),current_schema(),r);
+ END LOOP;
+END $$;
+
+COMMIT;
