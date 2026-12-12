@@ -54,6 +54,7 @@ export default async function Home(){
  <h2 id="home-seasonal-picks" className="fp26-label">Editor’s picks</h2>
  <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
   <Link href="/seasonal/christmas-hampers#compare-hampers" className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">Compare Christmas Hampers <ArrowUpRight size={16} aria-hidden="true"/></Link>
+  <Link href="/locations/colombo" className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">Where to eat in Colombo <ArrowUpRight size={16} aria-hidden="true"/></Link>
   <Link href="/food-map/colombo-breakfast-trail" className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">Try the Colombo Breakfast Trail <ArrowUpRight size={16} aria-hidden="true"/></Link>
  </div>
  </section>

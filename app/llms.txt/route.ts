@@ -1,3 +1,4 @@
+import {breakfastTrailPath, breakfastTrailTitle} from '@/lib/breakfastTrail';
 import { departmentLinks,locationGuides } from '@/lib/searchDiscovery';
 import { makerDestinations } from '@/lib/makerDestinations';
 import { absoluteUrl } from '@/lib/config/site';
@@ -21,6 +22,7 @@ export function GET() {
     '',
     '## Food departments and location guides',
     ...departmentLinks.map(d=>`- [${d.name}](${absoluteUrl(d.path)})`),
+    `- [${breakfastTrailTitle}](${absoluteUrl(breakfastTrailPath)}): three editorial stops in Colombo 7 with venue menus and directions`,
     ...locationGuides.map(d=>`- [Food in ${d.name}](${absoluteUrl(d.path)})`),
     '',
     '## Grocery and produce discovery',

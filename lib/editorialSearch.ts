@@ -10,3 +10,25 @@ export function editorialFeed(entries:readonly EditorialFacts[]){
  const text=xmlText;
  return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>'+text(SITE_NAME_LONG+' editorial')+'</title><link>'+text(absoluteUrl('/stories'))+'</link><description>Published Sri Lankan food, culture and comparison guides from FreshPick.</description><language>en-lk</language><atom:link href="'+text(absoluteUrl('/feed.xml'))+'" rel="self" type="application/rss+xml"/>'+entries.map(e=>{const url=text(absoluteUrl(e.path));return '<item><title>'+text(e.title)+'</title><link>'+url+'</link><guid isPermaLink="true">'+url+'</guid><description>'+text(e.summary)+'</description>'+(validDate(e.publishedAt)?'<pubDate>'+e.publishedAt!.toUTCString()+'</pubDate>':'')+(e.category?'<category>'+text(e.category)+'</category>':'')+'</item>';}).join('')+'</channel></rss>';
 }
+
+type EventFacts = {
+  title: string; summary: string; startsAt: Date | null; endsAt: Date | null;
+  location: string; sourceUrl: string;
+};
+
+export function editorialEvent(path: string, row: EventFacts, now = new Date()) {
+  const startDate = validDate(row.startsAt), endDate = validDate(row.endsAt);
+  const address = row.location.trim();
+  const [venue, ...area] = address.split(',').map(part => part.trim());
+  // The CMS holds one free-text location. Only describe a physical venue
+  // when both a name and an area are present. Never infer tickets or prices.
+  if (!startDate || !endDate || endDate <= startDate || endDate <= now.toISOString()
+    || !venue || !area.some(Boolean) || /^(?:online|virtual|tba|tbc|unknown|https?:)/i.test(venue)) return null;
+  return {
+    '@context': 'https://schema.org', '@type': 'Event',
+    '@id': absoluteUrl(path) + '#event', url: absoluteUrl(path),
+    name: row.title, description: row.summary, startDate, endDate,
+    location: { '@type': 'Place', name: venue, address },
+    ...(row.sourceUrl ? {subjectOf: { '@type': 'WebPage', url: row.sourceUrl }} : {}),
+  };
+}

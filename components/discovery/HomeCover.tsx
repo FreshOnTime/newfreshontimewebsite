@@ -1,3 +1,5 @@
+import { collectionJsonLd } from '@/lib/searchDiscovery';
+import { serializeJsonLd } from '@/lib/seo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
@@ -17,6 +19,10 @@ type CoverProps = { children: React.ReactNode; title: string; eyebrow: string; d
 export default function HomeCover({ children, title, eyebrow, description }: CoverProps) {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: serializeJsonLd(collectionJsonLd('/', title, description,
+          features.map(([name, path]) => ({ name, path })))),
+      }} />
       <DiscoveryHeroCarousel>
         <p className={styles.kicker}>{eyebrow}</p>
         <h1 id="home-headline">
