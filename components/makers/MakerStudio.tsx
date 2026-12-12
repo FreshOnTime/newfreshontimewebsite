@@ -12,6 +12,7 @@ import MediaField from './MediaField';
 import ProductCSV from './ProductCSV';
 import MenuTextImport from './MenuTextImport';
 import PublishReview from './PublishReview';
+import ProfileAssistant from './ProfileAssistant';
 import {suggestHandle} from '@/lib/businessPreview';
 import BusinessMarketingKit from './BusinessMarketingKit';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
@@ -43,7 +44,7 @@ type Story = {
   id: string; slug: string; title: string; excerpt: string; content: string; category?:string|null; featuredImage?:unknown;
   published: boolean; updatedAt:string; makerItems: { itemId: string }[];
 };
-type Studio = { supplier: Profile; items: Item[]; stories: Story[] };
+type Studio = { profileAiEnabled?:boolean; supplier: Profile; items: Item[]; stories: Story[] };
 const fields = 'block min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-normal';
 const label = 'grid gap-1.5 text-sm font-semibold';
 const primary = 'inline-flex min-h-11 items-center rounded-lg bg-brand-action px-4 text-sm font-semibold text-brand-action-ink hover:bg-brand-action-hover disabled:opacity-50';
@@ -351,6 +352,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           <label className={label}>Facebook page<input type="url" name="facebook" className={fields} maxLength={2048} defaultValue={supplier.businessFacebook||''} placeholder="https://www.facebook.com/…"/></label>
           <label className={label}>TikTok profile<input type="url" name="tiktok" className={fields} maxLength={2048} defaultValue={supplier.businessTikTok||''} placeholder="https://www.tiktok.com/@…"/></label>
         </fieldset>
+        <ProfileAssistant form={profileForm} aiEnabled={!!studio.profileAiEnabled}/>
         <label className={`${label} md:col-span-2`}>About your business
           <textarea name="bio" className={fields} rows={3} defaultValue={supplier.makerBio || ''} maxLength={1200} />
         </label>
