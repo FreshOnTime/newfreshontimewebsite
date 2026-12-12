@@ -279,7 +279,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
             <h2 id="public-page-status" className="ws-panel-title !mb-0">Business page</h2>
             <span className={`ws-pill ${publicPage ? '' : 'ws-pill-quiet'}`}>{publicPage ? 'Public' : 'Private'}</span>
           </div>
-          <p className="ws-note">{publicPage ? 'Customers can find your page and published listings.' : 'Save your page address and a public contact first. You can add your food before making the page public.'}</p>
+          <p className="ws-note">{publicPage ? 'Customers can find your published listings and request quotes. Check Customer requests to reply.' : 'Your business cannot receive guest requests while private. Choose an address, add a public contact and publish when ready.'}</p>
           <button type="button" onClick={() => setTab('Profile')} className="ws-button ws-button-dark mt-4">Edit public profile</button>
           {publicPage && <Link className="ws-button ws-button-outline mt-4 ml-2" href="/profile/growth#customer-requests">Customer requests</Link>}
           {!supplier.businessCover && <p className="ws-note mt-4">Choose a photo of your own food so customers can see what you offer.</p>}

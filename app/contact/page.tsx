@@ -34,6 +34,10 @@ function ContactPageContent() {
     if (requestedType === "suggest") { setType("suggestion"); }
     else if (enquiryTypes.includes(requestedType as EnquiryType)) setType(requestedType as EnquiryType);
     if (searchParams.get("topic") === "country-expansion") { const country=(searchParams.get("country") || "").slice(0,100); setSubject(current => current || "FreshPick country suggestion"); setMessage(current => current || `Country: ${country}\nCity or region:\nI am interested as a visitor or business owner:\nSuggested businesses or food experiences:`); }
+    if (searchParams.get("topic") === "quote-help") {
+      setSubject(current=>current||"Help finding a food business");
+      setMessage(current=>current||"I need help finding a business for the following request.\nFood or service needed\nTown or area\nQuantity or guest count\nDate needed\n");
+    }
     if (searchParams.get("topic") === "food-tip") {
       const path=searchParams.get("page")||"";
       const page=/^\/(?:makers|places|food-atlas)\/[a-z0-9_-]{1,120}$/i.test(path)?path:"";

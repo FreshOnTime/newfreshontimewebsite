@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 // These windows match the legacy authentication token lifetimes.
-export const authEmailLifetimes = {'Reset your password':3600_000,'Verify your account':24*3600_000} as const;
+export const authEmailLifetimes = {'FreshPick guest quote code':600000,'Reset your password':3600_000,'Verify your account':24*3600_000} as const;
 export function expiredAuthEmailWhere(now:Date):Prisma.EmailOutboxWhereInput {
  return {AND:[
   {OR:[{status:'pending'},{status:'processing',leaseUntil:{lt:now}}]},
