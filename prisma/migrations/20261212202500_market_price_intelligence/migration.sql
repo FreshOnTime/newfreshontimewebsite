@@ -21,3 +21,6 @@ DO $$ BEGIN
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN EXECUTE 'REVOKE ALL ON TABLE "market_price_reports","market_price_observations" FROM anon'; END IF;
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN EXECUTE 'REVOKE ALL ON TABLE "market_price_reports","market_price_observations" FROM authenticated'; END IF;
 END $$;
+
+-- Only one active published snapshot of a given source report; corrected drafts remain auditable.
+CREATE UNIQUE INDEX market_price_active_report_identity ON "market_price_reports" ("provider","sourceUrl","reportDate") WHERE "publishedAt" IS NOT NULL AND "withdrawnAt" IS NULL;
