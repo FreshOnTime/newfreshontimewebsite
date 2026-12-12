@@ -217,12 +217,6 @@
 .business { background: #191c19; color: #fff; }
 .business h2, .business p, .business a:last-child { color: #fff; }
 .business > div { margin-right: auto; }
-.business[data-home-section] a[href="/join"] {
-  background: var(--fp-action-light);
-  color: #163929;
-  border-radius: 8px;
-}
-.business[data-home-section] a[href="/join"]:hover { background: #99cf64; }
 .more { background: transparent; padding-inline: 0; }
 .more h2 { font-size: 28px; }
 .more summary { padding-block: 14px; cursor: pointer; font-weight: 600; }
