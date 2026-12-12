@@ -1,41 +1,354 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {Bookmark,Check,Share2} from 'lucide-react';
-import FoodMap from './FoodMap';
-import {usePassport} from './FoodPassport';
-import {useSavedPicksStatus} from '@/components/makers/SavedPicks';
-import {breakfastStops,breakfastTrailPath,breakfastTrailTitle,breakfastStopHref,breakfastProgress,breakfastShareText,breakfastDirections} from '@/lib/breakfastTrail';
+import { Bookmark, Check, Share2, ArrowUpRight, MapPin, Navigation, ChevronDown } from 'lucide-react';
 
-function track(event:string,stop?:string){try{window.gtag?.('event',event,{trail:'colombo-breakfast-trail',...(stop?{stop}: {})});}catch{/* analytics must not interrupt discovery */}}
-export default function BreakfastTrail(){
- const passport=usePassport(),saved=useSavedPicksStatus();
- const [selected,setSelected]=useState<string>(breakfastStops[0].id),[includeProgress,setIncludeProgress]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
- const opened=useRef(false),pendingSave=useRef<string|null>(null);
- const count=breakfastProgress(passport.entries);
- useEffect(()=>{if(opened.current)return;opened.current=true;track('trail_opened');if(new URLSearchParams(window.location.search).get('from')==='share')track('trail_shared_link_visit');},[]);
- useEffect(()=>{const sync=()=>{const stop=breakfastStops.find(s=>'#stop-'+s.id===window.location.hash);if(stop)setSelected(stop.id);};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);},[]);
- useEffect(()=>{if(pendingSave.current&&saved.picks.some(p=>p.href===breakfastStopHref(pendingSave.current!))){track('trail_stop_saved',pendingSave.current);pendingSave.current=null;}else if(saved.error){pendingSave.current=null;}},[saved.picks,saved.error]);
- function select(id:string){setSelected(id);document.getElementById('stop-'+id)?.scrollIntoView({block:'nearest',behavior:'auto'});}
- async function toggle(stop:typeof breakfastStops[number]){setError('');const href=breakfastStopHref(stop.id);const exists=saved.picks.some(p=>p.href===href);pendingSave.current=exists?null:stop.id;try{await saved.toggle({href,title:stop.name,kind:'Breakfast trail stop'});}catch(e){pendingSave.current=null;setError(e instanceof Error?e.message:'Unable to save this stop.');}}
- function stamp(stop:typeof breakfastStops[number]){if(passport.markTried(breakfastStopHref(stop.id),stop.name))track('trail_stop_tried',stop.id);}
- const shareUrl=()=>new URL(breakfastTrailPath+'?from=share',window.location.origin).href;
- async function copy(){try{const text=breakfastShareText(count,includeProgress);await navigator.clipboard.writeText(text?text+' '+shareUrl():shareUrl());setNotice('Copied.');}catch{setNotice('Copy the public trail address from your browser.');}}
- async function share(){setNotice('');track('trail_share_initiated');const text=breakfastShareText(count,includeProgress);if(navigator.share){try{await navigator.share({title:breakfastTrailTitle,url:shareUrl(),...(text?{text}: {})});setNotice('Share sheet closed.');return;}catch(e){if(e instanceof Error&&e.name==='AbortError')return;}}await copy();}
- return <div className="fp26-shell py-8 space-y-8">
- <nav aria-label="Related locations" className="flex flex-wrap gap-5 text-sm underline">
-   <Link href="/food-map">← Food Map</Link>
-   <Link href="/locations/colombo">More places to eat in Colombo</Link>
- </nav>
- <header className="overflow-hidden rounded-3xl bg-[#191c19] text-[#f5f8f0] grid sm:grid-cols-[3fr_2fr]"><div className="p-6 sm:p-10"><p className="text-xs font-semibold uppercase tracking-widest text-[#a9db76]">FreshPick editorial trail · Colombo 7</p><h1 className="mt-4 font-heading text-4xl sm:text-6xl">{breakfastTrailTitle}</h1><p className="mt-4 text-[#c7d3c2] leading-7">Hoppers by the park, a leafy café, and a specialty coffee house. Make a morning of it with a friend, or try one stop at a time.</p><p className="mt-4 text-sm text-[#c7d3c2]">Three independent editorial picks. Confirm menus and visiting details directly; no partnership or availability implied.</p></div><div className="relative min-h-48"><Image src="/images/categories/cooked-food.webp" alt="Illustrative prepared food, not a photograph of a trail venue" fill sizes="(max-width: 640px) 100vw, 40vw" className="object-cover"/><span className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-1 text-xs">Editorial illustration</span></div></header>
- <section aria-label="Your trail progress" className="rounded-2xl border border-border p-5"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Your breakfast passport</h2><p role="status" aria-live="polite" className="font-semibold">{passport.ready?count+' of 3 tried':'Loading progress…'}</p></div><div className="mt-3 grid grid-cols-3 gap-2" aria-hidden="true">{breakfastStops.map(s=><span key={s.id} className={'h-3 rounded-full '+(passport.entries.some(e=>e.href===breakfastStopHref(s.id))?'bg-[#79b747]':'bg-muted')}/>)}</div><p className="mt-3 text-sm text-muted-foreground">Self-reported stamps are private and stored in this browser for your current guest or account. Signed-in members can sync stamps and notes from their Passport.</p><Link href="/food-passport" className="inline-flex min-h-11 items-center underline">My Food Passport</Link></section>
- <section aria-labelledby="trail-map"><h2 id="trail-map" className="scroll-mt-32 mb-3 text-2xl font-semibold">Three stops, one morning</h2><FoodMap pins={breakfastStops.map(s=>({id:s.id,name:s.name,handle:'',area:'Colombo 7',location:s.address,lat:s.lat,lon:s.lon,category:'Editorial pick'}))} trail={{selectedId:selected,onSelect:select}}/></section>
- <section aria-label="Breakfast stops" className="grid gap-4 lg:grid-cols-3">{breakfastStops.map((stop,i)=>{const href=breakfastStopHref(stop.id),tried=passport.entries.some(e=>e.href===href),isSaved=saved.picks.some(p=>p.href===href);return <article key={stop.id} id={'stop-'+stop.id} className={'scroll-mt-24 rounded-2xl border p-5 space-y-3 '+(selected===stop.id?'border-[#79b747] ring-1 ring-[#79b747]':'border-border')}><p className="text-xs font-semibold uppercase tracking-widest text-brand-green">Stop 0{i+1} · Editorial pick</p><h3 className="text-2xl font-semibold">{stop.name}</h3><p className="text-sm text-muted-foreground">{stop.address}</p><p><strong>Try:</strong> {stop.dish}</p><p>{stop.reason}</p><div className="flex flex-wrap gap-4"><a href={breakfastDirections(stop)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">Directions</a><a href={stop.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">Venue menu</a>
- <a href={stop.locationSource} rel="noopener noreferrer" target="_blank" className="inline-flex min-h-11 items-center underline">Address source</a>
- {'dishSource' in stop && <a href={stop.dishSource} rel="noopener noreferrer" target="_blank" className="inline-flex min-h-11 items-center underline">Dish source</a>}</div><div className="flex flex-wrap gap-3 border-t border-border pt-3"><button type="button" disabled={!saved.ready||saved.busy} aria-pressed={isSaved} onClick={()=>void toggle(stop)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 font-semibold disabled:opacity-60"><Bookmark size={16} fill={isSaved?'currentColor':'none'}/>{isSaved?'Saved · remove':'Save stop'}</button><button type="button" disabled={!passport.ready||tried} aria-pressed={tried} onClick={()=>stamp(stop)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#191c19] px-4 font-semibold text-[#c6ee76] disabled:opacity-70">{tried&&<Check size={16}/>} {tried?'Tried':'Mark as tried'}</button></div></article>;})}</section>
- {(error||saved.error||passport.error)&&<p role="alert">{error||saved.error||passport.error}</p>}
- <p className="text-sm text-muted-foreground">{saved.account?'Saved stops sync with your account.':'Saved stops stay in this browser. Sign in to sync and import your browser picks from My Saved Picks.'} <Link href="/saved" className="underline">My Saved Picks</Link></p>
- <section aria-labelledby="share-trail" className="rounded-3xl bg-[#191c19] p-6 text-[#f5f8f0] sm:p-8"><div className="max-w-md rounded-2xl border border-white/20 p-5"><p className="text-xs font-semibold uppercase tracking-widest text-[#a9db76]">FreshPick / 01</p><h2 id="share-trail" className="mt-3 font-heading text-3xl">A morning in Colombo.</h2><p className="mt-2 text-[#c7d3c2]">3 stops · 1 breakfast trail</p><ol className="mt-4 space-y-2">{breakfastStops.map((s,i)=><li key={s.id} className="flex gap-3"><span className="text-[#a9db76] font-bold">0{i+1}</span>{s.name}</li>)}</ol>{includeProgress&&<p className="mt-3 text-[#a9db76]">{breakfastShareText(count,true)}</p>}</div><label className="mt-4 flex min-h-11 items-center gap-2"><input type="checkbox" checked={includeProgress} onChange={e=>setIncludeProgress(e.target.checked)}/> Include my progress in the message</label><div className="mt-3 flex flex-wrap gap-3"><button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#c6ee76] px-5 font-semibold text-[#191c19]" onClick={()=>void share()}><Share2 size={18}/>Share trail</button><button type="button" className="min-h-11 underline" onClick={()=>{track('trail_share_initiated');void copy();}}>Copy link</button></div><p className="mt-2 text-sm text-[#c7d3c2]">Only the public trail link and title are shared by default.</p><p role="status" className="mt-2 text-sm">{notice}</p></section>
- </div>;
+import { usePassport } from './FoodPassport';
+import { useSavedPicksStatus } from '@/components/makers/SavedPicks';
+import {
+  breakfastStops,
+  breakfastTrailPath,
+  breakfastTrailTitle,
+  breakfastStopHref,
+  breakfastProgress,
+  breakfastShareText,
+  breakfastDirections,
+} from '@/lib/breakfastTrail';
+
+function track(event: string, stop?: string) {
+  try {
+    window.gtag?.('event', event, { trail: 'colombo-breakfast-trail', ...(stop ? { stop } : {}) });
+  } catch {
+    /* analytics must not interrupt discovery */
+  }
+}
+export default function BreakfastTrail() {
+  const passport = usePassport(),
+    saved = useSavedPicksStatus();
+  const [mapFailed, setMapFailed] = useState(false);
+  const [selected, setSelected] = useState<string>(breakfastStops[0].id),
+    [includeProgress, setIncludeProgress] = useState(false),
+    [notice, setNotice] = useState(''),
+    [error, setError] = useState('');
+  const opened = useRef(false),
+    pendingSave = useRef<string | null>(null);
+  const count = breakfastProgress(passport.entries);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    track('trail_opened');
+    if (new URLSearchParams(window.location.search).get('from') === 'share') track('trail_shared_link_visit');
+  }, []);
+  useEffect(() => {
+    const sync = () => {
+      const stop = breakfastStops.find((s) => '#stop-' + s.id === window.location.hash);
+      if (stop) setSelected(stop.id);
+    };
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+  useEffect(() => {
+    if (pendingSave.current && saved.picks.some((p) => p.href === breakfastStopHref(pendingSave.current!))) {
+      track('trail_stop_saved', pendingSave.current);
+      pendingSave.current = null;
+    } else if (saved.error) {
+      pendingSave.current = null;
+    }
+  }, [saved.picks, saved.error]);
+  function select(id: string) {
+    setSelected(id);
+    window.history.replaceState(null, '', '#stop-' + id);
+  }
+  async function toggle(stop: (typeof breakfastStops)[number]) {
+    setError('');
+    const href = breakfastStopHref(stop.id);
+    const exists = saved.picks.some((p) => p.href === href);
+    pendingSave.current = exists ? null : stop.id;
+    try {
+      await saved.toggle({ href, title: stop.name, kind: 'Breakfast trail stop' });
+    } catch (e) {
+      pendingSave.current = null;
+      setError(e instanceof Error ? e.message : 'Unable to save this stop.');
+    }
+  }
+  function stamp(stop: (typeof breakfastStops)[number]) {
+    if (passport.markTried(breakfastStopHref(stop.id), stop.name)) track('trail_stop_tried', stop.id);
+  }
+  const shareUrl = () => new URL(breakfastTrailPath + '?from=share', window.location.origin).href;
+  async function copy() {
+    try {
+      const text = breakfastShareText(count, includeProgress);
+      await navigator.clipboard.writeText(text ? text + ' ' + shareUrl() : shareUrl());
+      setNotice('Copied.');
+    } catch {
+      setNotice('Copy the public trail address from your browser.');
+    }
+  }
+  async function share() {
+    setNotice('');
+    track('trail_share_initiated');
+    const text = breakfastShareText(count, includeProgress);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: breakfastTrailTitle, url: shareUrl(), ...(text ? { text } : {}) });
+        setNotice('Share sheet closed.');
+        return;
+      } catch (e) {
+        if (e instanceof Error && e.name === 'AbortError') return;
+      }
+    }
+    await copy();
+  }
+  const current = breakfastStops.find((stop) => stop.id === selected)!;
+  return (
+    <div className="fp26-shell py-6 sm:py-9">
+      <header id="trail-map" className="scroll-mt-32 mb-5">
+        <Link href="/locations/colombo" className="inline-flex gap-1 items-center text-sm underline">
+          <MapPin size={15} /> Colombo 7, Sri Lanka
+        </Link>
+        <h1 className="mt-2 font-heading text-4xl sm:text-6xl">{breakfastTrailTitle}</h1>
+        <p className="mt-2">Pick a pin for breakfast ideas and directions. Visit the three stops in any order.</p>
+      </header>
+      <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr] lg:gap-7">
+        <section aria-label="Trail map" className="min-w-0">
+          {!mapFailed ? (
+            <div className="relative overflow-hidden rounded-2xl border border-border aspect-[640/460]">
+              <Image
+                src="/images/colombo-breakfast.svg"
+                alt="Street map of Colombo 7 around Viharamahadevi Park and Independence Avenue"
+                unoptimized
+                priority
+                fill
+                onError={() => setMapFailed(true)}
+              />
+              {breakfastStops.map((stop, i) => {
+                // Fixed projection of the local street map. Keep the origin independent of the stop list.
+                const x = 320 + (stop.lon - 79.864245) * 46603.37778,
+                  y = 230 - (stop.lat - 6.909435) * 46944.3;
+                return (
+                  <button
+                    key={stop.id}
+                    type="button"
+                    aria-label={`Stop ${i + 1}: ${stop.name}`}
+                    aria-pressed={selected === stop.id}
+                    aria-controls={'stop-' + stop.id}
+                    onClick={() => select(stop.id)}
+                    style={{ left: (x / 640) * 100 + '%', top: (y / 460) * 100 + '%' }}
+                    className={
+                      'absolute -translate-x-1/2 -translate-y-1/2 rounded-full size-11 border-[3px] border-white text-lg font-bold shadow-md ' +
+                      (selected === stop.id
+                        ? 'bg-[#c6ee76] text-[#163929] ring-4 ring-[#163929]/40'
+                        : 'bg-[#163929] text-white')
+                    }
+                  >
+                    {i + 1}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p role="status">Map unavailable. Select a stop below for directions.</p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 text-xs underline">
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+              © OpenStreetMap contributors
+            </a>
+            <a
+              href={`https://www.openstreetmap.org/?mlat=${current.lat}&mlon=${current.lon}#map=17/${current.lat}/${current.lon}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 min-h-8"
+            >
+              Open full map <ArrowUpRight size={14} />
+            </a>
+          </div>
+        </section>
+        <section aria-label="Breakfast stops" className="space-y-2">
+          <p role="status" className="sr-only">
+            Selected {current.name}
+          </p>
+          {breakfastStops.map((stop, i) => {
+            const href = breakfastStopHref(stop.id),
+              tried = passport.entries.some((e) => e.href === href),
+              isSaved = saved.picks.some((p) => p.href === href),
+              active = selected === stop.id;
+            return (
+              <article
+                key={stop.id}
+                id={'stop-' + stop.id}
+                className={
+                  'scroll-mt-32 rounded-2xl border ' +
+                  (active ? 'bg-[#f5f8ed] text-[#163929] border-[#86a378]' : 'border-border')
+                }
+              >
+                <h2>
+                  <button
+                    onClick={() => select(stop.id)}
+                    aria-expanded={active}
+                    aria-disabled={active}
+                    disabled={active}
+                    aria-controls={'detail-' + stop.id}
+                    className="flex w-full items-center gap-3 disabled:opacity-100 text-left px-4 py-3 font-sans text-base font-semibold sm:text-lg"
+                  >
+                    <span
+                      className={
+                        'grid shrink-0 place-items-center rounded-full size-8 text-sm ' +
+                        (active ? 'bg-[#c6ee76] text-[#163929]' : 'bg-[#163929] text-white')
+                      }
+                    >
+                      {i + 1}
+                    </span>
+                    {stop.name}
+                    {tried && <Check aria-label="Tried" size={17} />}
+                    <ChevronDown className={'ml-auto shrink-0 ' + (active ? 'rotate-180' : '')} size={17} />
+                  </button>
+                </h2>
+                <div id={'detail-' + stop.id} hidden={!active} className="px-4 pb-4">
+                  <p className="text-sm">{stop.address}</p>
+                  <p className="font-heading text-2xl mt-3">{stop.dish}</p>
+                  <p className="text-sm my-1">{stop.reason}</p>
+                  <div className="flex flex-wrap items-center gap-x-5 text-sm">
+                    <a
+                      href={breakfastDirections(stop)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex gap-2 min-h-11 items-center font-bold underline"
+                    >
+                      <Navigation size={16} />
+                      Directions
+                    </a>
+                    <a
+                      href={stop.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center underline"
+                    >
+                      Venue menu <ArrowUpRight size={15} />
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-2 text-sm">
+                    <button
+                      type="button"
+                      disabled={!saved.ready || saved.busy}
+                      aria-pressed={isSaved}
+                      onClick={() => void toggle(stop)}
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-[#839684] px-3 font-semibold disabled:opacity-60"
+                    >
+                      <Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} />
+                      {isSaved ? 'Saved · remove' : 'Save stop'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!passport.ready || tried}
+                      aria-pressed={tried}
+                      onClick={() => stamp(stop)}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#163929] px-4 font-semibold text-[#c6ee76] disabled:opacity-80"
+                    >
+                      {tried && <Check size={16} />} {tried ? 'Tried' : 'Mark as tried'}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+          {(error || saved.error || passport.error) && (
+            <p role="alert">{error || saved.error || passport.error}</p>
+          )}
+        </section>
+      </div>
+      <section
+        aria-label="Your trail progress"
+        className="my-5 rounded-2xl bg-[#163929] text-white p-5 sm:p-6 flex flex-wrap gap-5 items-center justify-between"
+      >
+        <div>
+          <div className="flex items-center flex-wrap gap-3">
+            <Link href="/food-passport" className="font-heading text-3xl underline underline-offset-4">
+              My Food Passport
+            </Link>
+            <p role="status" className="font-semibold text-[#c6ee76]">
+              {passport.ready ? count + ' of 3 tried' : 'Loading progress…'}
+            </p>
+          </div>
+          <p className="text-sm mt-2">
+            Mark a stop as tried to add a private stamp. Save it to{' '}
+            <Link href="/saved" className="underline">
+              My Saved Picks
+            </Link>{' '}
+            to visit later.
+          </p>
+        </div>
+        <div className="flex gap-2" aria-hidden>
+          {breakfastStops.map((s, i) => (
+            <span
+              key={s.id}
+              className={
+                'grid place-items-center size-11 rounded-full border-2 ' +
+                (passport.entries.some((e) => e.href === breakfastStopHref(s.id))
+                  ? 'bg-[#c6ee76] border-[#c6ee76] text-[#163929]'
+                  : 'border-dashed border-white/50')
+              }
+            >
+              {passport.entries.some((e) => e.href === breakfastStopHref(s.id)) ? <Check /> : i + 1}
+            </span>
+          ))}
+        </div>
+      </section>
+      <section aria-label="Share this trail" className="flex flex-wrap items-center gap-x-5 text-sm">
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#c6ee76] px-5 font-semibold text-[#191c19]"
+          onClick={() => void share()}
+        >
+          <Share2 size={18} />
+          Share trail
+        </button>
+        <button
+          type="button"
+          className="min-h-11 underline"
+          onClick={() => {
+            track('trail_share_initiated');
+            void copy();
+          }}
+        >
+          Copy link
+        </button>
+        <label className="flex min-h-11 items-center gap-2">
+          <input
+            type="checkbox"
+            checked={includeProgress}
+            onChange={(e) => setIncludeProgress(e.target.checked)}
+          />{' '}
+          Include my progress in the message
+        </label>
+        {includeProgress && <p>{breakfastShareText(count, true)}</p>}
+        <p role="status">{notice}</p>
+      </section>
+      <details className="mt-4 text-sm">
+        <summary className="cursor-pointer py-3">About these picks and map locations</summary>
+        <p>
+          FreshPick selected these places independently. Check the menu, location and opening hours with each venue
+          before you go.
+        </p>
+        {breakfastStops.map((stop) => (
+          <p key={stop.id} className="mt-2">
+            {stop.name} ·{' '}
+            <a href={stop.locationSource} rel="noopener noreferrer" target="_blank" className="underline">
+              Address source
+            </a>
+            {'dishSource' in stop && (
+              <>
+                {' '}
+                ·{' '}
+                <a href={stop.dishSource} rel="noopener noreferrer" target="_blank" className="underline">
+                  Dish source
+                </a>
+              </>
+            )}
+          </p>
+        ))}
+      </details>
+    </div>
+  );
 }

@@ -332,7 +332,7 @@ async function main(){
               await ready(page,new URL('/join',base).href);
             }
             if(name==='businesses'){
-              assert(await page.getByRole('heading',{name:'Good food deserves to be discovered.',exact:true}).isVisible());
+              assert(await page.getByRole('heading',{name:'List your food business in Sri Lanka',exact:true}).isVisible());
               assert(await page.getByRole('link',{name:'Get started for free',exact:true}).isVisible());
               assert.equal(await page.locator('.fp-business-type-card img').count(),3);
               await page.getByRole('button',{name:'Café',exact:true}).click();

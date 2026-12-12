@@ -17,7 +17,7 @@ export default function PassportSync() {
     <AccountSync key={owner} owner={owner} />
   ) : (
     <p>
-      Guest stamps stay on this browser.{' '}
+      Guest stamps and notes stay in this browser.{' '}
       <Link href="/auth/login?redirect=/food-passport" className="underline">
         Sign in
       </Link>{' '}

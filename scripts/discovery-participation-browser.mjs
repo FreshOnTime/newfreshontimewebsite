@@ -77,6 +77,18 @@ try {
   await button(home, '✓ Tried').waitFor();
   await home.goto(base + '/food-passport');
   await home.locator('#breakfast').getByText('1 / 5').waitFor();
+  assert.equal(await home.locator('input[type=email]').count(), 0);
+  await button(home, 'Remove').click();
+  await home.getByRole('heading', { name: 'Add your first stamp' }).waitFor();
+  await button(home, 'Mark as tried · Kottu').click();
+  await home.getByLabel('Your private tasting note').fill('Extra chilli');
+  await button(home, 'Save note').click();
+  await home.getByText('Note saved on this device.').waitFor();
+  await home.reload();
+  await home.getByLabel('Your private tasting note').waitFor();
+  assert.equal(await home.getByLabel('Your private tasting note').inputValue(), 'Extra chilli');
+  await home.getByRole('link', { name: /Open trail map/ }).click();
+  await home.getByRole('img', { name: /Street map of Colombo 7/ }).waitFor();
   console.log('Guest picker, languages, mobile layout and stamp passed');
   const directory = await open(guest, '/discover?q=visual');
   await directory.getByText(/Map of business results/).click();
