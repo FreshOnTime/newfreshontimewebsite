@@ -192,19 +192,41 @@ async function main(){
               if(await page.locator('[data-home-section="occasions"]').count())assert.equal(await page.locator('.fp-occasion-photo img').count(),4);
               if(await page.locator('[data-home-section="guides"]').count())assert.equal(await page.locator('.fp-home-panel[data-home-section="guides"] .fp-guide-feature-photo img').count(),1);
               assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
-              const carousel=page.locator('[aria-roledescription="carousel"]');
-              const heroImage = page.getByRole('img',{name:/Egg hopper with lunu miris/}).first();
-              await heroImage.evaluate(image=>image.decode());
+              const hero=page.locator('section[aria-labelledby="home-headline"]');
+              const carousel=hero.locator('[aria-roledescription="carousel"]');
+              const heroPhotos=hero.locator('[data-hero-images] img');
+              assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(229, 242, 215)');
+              async function checkTriptych(expected){
+                assert.equal(await heroPhotos.count(),3,'Every hero slide must have three food photographs');
+                await heroPhotos.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+                const sources=await heroPhotos.evaluateAll(images=>images.map(image=>image.getAttribute('alt')));
+                assert.equal(new Set(sources).size,3,'Each panel must depict different food');
+                assert(await hero.getByRole('img',{name:expected}).isVisible());
+                for(const image of await heroPhotos.all()){
+                  const box=await image.boundingBox();
+                  assert(box&&box.width>0&&box.height>0&&box.x>=-1&&box.x+box.width<=width+1,'Hero photo must fit the viewport');
+                }
+              }
+              await checkTriptych(/Egg hopper with lunu miris/);
               if (width<=760) {
-                const art=await heroImage.boundingBox();
+                const art=await heroPhotos.first().boundingBox();
                 const form=await page.locator('form[role="search"][action="/discover"]').boundingBox();
                 assert(art && form && art.y >= form.y + form.height && art.x + art.width <= width + 1, 'Mobile food image must fit below search');
               }
               await carousel.getByRole('button',{name:'Next discovery'}).click();
-              await page.getByRole('img',{name:/Golden Sri Lankan fish buns/}).first().evaluate(image=>image.decode());
               await carousel.getByRole('link',{name:'Meet the makers',exact:true}).waitFor();
               assert.equal(await carousel.getByRole('link',{name:'Meet the makers',exact:true}).getAttribute('href'),'/makers');
+              await checkTriptych(/Golden Sri Lankan fish buns/);
+              await carousel.getByRole('button',{name:'Next discovery'}).click();
+              await carousel.getByRole('link',{name:'Explore the Food Atlas',exact:true}).waitFor();
+              assert.equal(await carousel.getByRole('link',{name:'Explore the Food Atlas',exact:true}).getAttribute('href'),'/food-atlas');
+              await checkTriptych(/Rice, chicken curry/);
+              await carousel.getByRole('button',{name:'Next discovery'}).click();
+              await carousel.getByRole('link',{name:'Discover dining',exact:true}).waitFor();
+              await checkTriptych(/Egg hopper with lunu miris/);
               await carousel.getByRole('button',{name:'Previous discovery'}).click();
+              await carousel.getByRole('link',{name:'Explore the Food Atlas',exact:true}).waitFor();
+              await carousel.getByRole('button',{name:'Next discovery'}).click();
               await carousel.getByRole('link',{name:'Discover dining',exact:true}).waitFor();
               assert.equal(await page.locator('.fp-hub-path[href="/food-atlas"]').count(),1);
               assert.equal(await page.locator('form[role="search"][action="/discover"] button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
