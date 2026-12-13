@@ -94,10 +94,10 @@
   place-items: center;
   color: white;
   border-radius: 50%;
-  background: #11271c66;
-  border: 1px solid #ffffff90;
+  background: #11271cd9;
+  border: 1px solid #ffffffb3;
 }
-.controls button:hover { color: #102e25; background: white; }
+.controls button:hover, .controls button:focus-visible { color: #102e25; background: white; }
 .shortcuts a:hover, .controls a:hover, .heading a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .cover :focus-visible { outline: 3px solid #396a32; outline-offset: 2px; }
 .controls :focus-visible, .grid a:focus-visible { outline: 3px solid #d3efa8; outline-offset: 2px; }
