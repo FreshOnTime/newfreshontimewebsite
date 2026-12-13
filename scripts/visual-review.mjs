@@ -319,24 +319,25 @@ async function main(){
               assert(heroBox&&heroBox.x>=0&&heroBox.x+heroBox.width<=width+1,'Join hero must fit viewport');
               assert(Math.abs(heroBox.x-(width-heroBox.x-heroBox.width))<=2,'Join hero must be horizontally centered');
               assert.equal(await joinHero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(37, 40, 37)','Join hero should use the intended charcoal background');
-              assert(await page.getByRole('heading',{name:'A website for your craft.',exact:true}).isVisible());
+              assert.equal(await page.locator('.fp-join-preview').count(),0);
               const signupLink=page.getByRole('link',{name:'Create a free business account',exact:true});
               assert(await signupLink.isVisible());
               await assertAction(page,signupLink,'Join signup '+width);
               assert(await page.getByText('Free to get started.',{exact:true}).isVisible());
-              assert.equal(await page.getByRole('combobox',{name:'Business type',exact:true}).count(),1);
+              assert.equal(await joinHero.getByRole('combobox',{name:'Business type',exact:true}).count(),0);
+              assert.equal(await joinHero.getByText('Preview your page before signing up',{exact:true}).count(),0);
               const target=new URL(await signupLink.getAttribute('href'),base);
               assert.equal(target.pathname,'/auth/signup/customer');
               assert.equal(target.searchParams.get('redirect'),'/dashboard/business-onboarding');
               await ready(page,new URL('/join?type=bakery&specialty=food-hampers',base).href);
-              assert(await page.getByText('Showcase cakes, breads, pastries and custom bakes so customers can discover your creations.',{exact:true}).isVisible());
+              assert(await joinHero.getByText('Show customers what you make, where to find you and how to get in touch. Start with your business name, town and phone number.',{exact:true}).isVisible());
               const typedTarget=new URL(await page.getByRole('link',{name:'Create a free business account',exact:true}).getAttribute('href'),base);
               const next=new URL(typedTarget.searchParams.get('redirect'),base);
               assert.equal(next.pathname,'/dashboard/business-onboarding');
               assert.equal(next.searchParams.get('type'),'bakery');
               assert.equal(next.searchParams.get('specialty'),'food-hampers');
               await ready(page,new URL('/join?type=restaurant',base).href);
-              assert(await page.getByText('Help diners discover your restaurant, menu, signature dishes and location.',{exact:true}).isVisible());
+              assert(await joinHero.getByText('Show customers what you make, where to find you and how to get in touch. Start with your business name, town and phone number.',{exact:true}).isVisible());
               await ready(page,new URL('/join',base).href);
             }
             if(name==='businesses'){
