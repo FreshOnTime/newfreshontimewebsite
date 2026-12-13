@@ -15,8 +15,14 @@ it('keeps guest discovery and merchant acquisition accessible from the homepage'
 });
 it('keeps the business application private and preserves secure draft submission',()=>{
  const join=read('components/auth/SupplierSignupForm.tsx');
- expect(join).toContain('join-business-type');
- expect(join).toContain('setSpecialties([])');
+ const landing=join.split('if(!onboarding)return')[1].split('if(loading||!user)')[0];
+ expect(landing).not.toContain('join-business-type');
+ expect(landing).not.toContain('<BusinessPreview');
+ expect(landing).toContain('/auth/signup/customer?redirect=');
+ expect(landing).toContain('Create a free business account');
+ expect(landing).toContain('defaultCopy.description');
+ expect(read('app/join/page.tsx')).not.toContain('fp-join-preview');
+ expect(join).toContain('Choose your business type.');
  expect(join).toContain('Private application preview');
  expect(join).toContain('/api/suppliers/onboarding-draft');
  expect(join).toContain('/api/suppliers/register');
