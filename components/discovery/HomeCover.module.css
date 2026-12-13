@@ -1,28 +1,44 @@
 .cover {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
   overflow: hidden;
+  border: 1px solid #d9e8ce;
   border-radius: 22px;
-  background: #102e25;
-  color: #fffaf0;
+  background: #e5f2d7;
+  color: #202b23;
   margin-top: 10px;
 }
 .art {
-  position: absolute;
-  inset: 0 0 0 37%;
-  z-index: -1;
+  position: relative;
+  min-width: 0;
+  min-height: 100%;
+  overflow: hidden;
+  background: #294132;
 }
-.art img, .grid img { object-fit: cover; }
+.triptych {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 3px;
+}
+.panel { position: relative; min-width: 0; overflow: hidden; }
+.panel img { object-fit: cover; object-position: center; }
+.grid img { object-fit: cover; }
 .art::after, .grid a::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg,#102e25 0%,rgba(16,46,37,.87) 12%,transparent 54%),
-              linear-gradient(0deg,rgba(8,21,16,.84),transparent 35%);
+  pointer-events: none;
 }
+.art::after { background: linear-gradient(0deg, rgba(15,25,18,.86), transparent 38%); }
 .cover .copy {
-  padding: clamp(42px,4.3vw,72px) 5%;
-  width: min(68%,830px);
+  position: relative;
+  align-self: center;
+  min-width: 0;
+  padding: clamp(32px,4.5vw,76px) clamp(24px,4vw,68px);
 }
 .copy .kicker {
   display: flex;
@@ -31,7 +47,7 @@
   font: 600 11px/1.5 var(--font-sans);
   text-transform: uppercase;
   letter-spacing: .16em;
-  color: #d3efa8;
+  color: #41613a;
 }
 .kicker::before { content: ''; width: 32px; height: 1px; background: currentColor; }
 .cover .copy h1, .explore .heading h2, .grid a span {
@@ -44,11 +60,11 @@
 }
 .cover .copy h1 {
   margin: 22px 0 18px;
-  font-size: clamp(60px,6.45vw,104px);
+  font-size: clamp(48px,5.7vw,96px);
 }
-.copy h1 em { color: #d3efa8; font-style: italic; }
+.copy h1 em { color: #396a32; font-style: italic; }
 .copy .deck {
-  color: #f4f4e9;
+  color: #3d5142;
   max-width: 49ch;
   font-size: clamp(16px,1.21vw,19px);
   line-height: 1.55;
@@ -65,12 +81,15 @@
   min-height: 44px;
   color: inherit;
 }
-.shortcuts svg { color: #d3efa8; }
-.controls { position: absolute; bottom: 26px; right: 3%; color: white; }
-.controls span { margin: 0 10px; font: 500 12px/1.4 var(--font-sans); letter-spacing: .12em; }
+.shortcuts svg { color: #41703a; }
+.controls { position: absolute; z-index: 1; bottom: 20px; left: 16px; right: 16px; color: white; gap: 8px; }
+.controls a { margin-right: auto; min-width: 0; }
+.controls a svg { flex-shrink: 0; }
+.controls span { margin: 0 2px; white-space: nowrap; font: 500 12px/1.4 var(--font-sans); letter-spacing: .12em; }
 .controls button {
   width: 44px;
   height: 44px;
+  flex: 0 0 44px;
   display: grid;
   place-items: center;
   color: white;
@@ -80,7 +99,8 @@
 }
 .controls button:hover { color: #102e25; background: white; }
 .shortcuts a:hover, .controls a:hover, .heading a:hover { text-decoration: underline; text-underline-offset: 5px; }
-.cover :focus-visible, .grid a:focus-visible { outline: 3px solid #d3efa8; outline-offset: 2px; }
+.cover :focus-visible { outline: 3px solid #396a32; outline-offset: 2px; }
+.controls :focus-visible, .grid a:focus-visible { outline: 3px solid #d3efa8; outline-offset: 2px; }
 .explore { margin: 0; color: #173b30; }
 .heading { justify-content: space-between; margin-bottom: 22px; }
 .explore .heading h2 { font-size: clamp(32px,3.2vw,54px); }
@@ -100,6 +120,8 @@
 .grid svg { flex-shrink: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .grid img { transition: transform .45s ease; }
+  .triptych { animation: revealFood .35s ease-out; }
+  @keyframes revealFood { from { opacity: .65; } to { opacity: 1; } }
   .grid a:hover img { transform: scale(1.05); }
 }
 .search, .area, .search button, .tools, .tools nav, .tools a {
@@ -114,7 +136,8 @@
   border-radius: 50px;
   background: #fffef9;
   color: #173b30;
-  box-shadow: 0 6px 28px #061d1626;
+  border: 1px solid #cbdcc2;
+  box-shadow: 0 6px 24px #34532c14;
 }
 .search input {
   min-width: 0;
@@ -145,14 +168,21 @@
 .tools a { min-height: 44px; }
 .tools a:hover, .tools summary:hover { text-decoration: underline; }
 @media (max-width: 1050px) {
-  .cover .copy { width: 80%; padding-bottom: 76px; }
-  .art::after { background: linear-gradient(90deg,#102e25,#102e25a6 45%,transparent),linear-gradient(0deg,#071c16aa,transparent 45%); }
+  .cover { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
+  .cover .copy { padding: 32px 24px; }
+  .cover .copy h1 { font-size: clamp(43px,5.7vw,63px); }
+  .copy .search { padding-left: 12px; gap: 7px; }
+  .search .area { padding-left: 8px; flex-basis: 34%; }
+  .controls { left: 10px; right: 10px; gap: 5px; flex-wrap: wrap; }
+  .controls a { flex: 1 1 100%; }
+  .controls span { margin-right: auto; }
 }
 @media (max-width: 760px) {
   .cover { margin: 0; border-radius: 16px; display: flex; flex-direction: column; }
-  .cover .copy { width: 100%; padding: 22px 5% 12px; }
-  .art { position: relative; inset: auto; order: 1; height: clamp(185px, 51vw, 285px); }
-  .art img { object-position: 52% 53%; }
+  .cover .copy { width: 100%; padding: 26px 5% 14px; }
+  .art { position: relative; order: 1; min-height: 0; height: clamp(220px, 59vw, 320px); }
+  .triptych { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr); }
+  .panel img { object-position: center; }
   .art::after { background: linear-gradient(0deg, #061c15f2, transparent 44%); }
   .copy .kicker { font-size: 10px; letter-spacing: .1em; }
   .kicker::before { width: 18px; }
@@ -164,8 +194,8 @@
   .copy .search button span { display: inline; font-weight: 600; }
   .shortcuts { gap: 0 8px; justify-content: space-between; }
   .cover .shortcuts a { font-size: 12px; gap: 4px; }
-  .controls { left: 5%; right: 5%; bottom: 9px; }
-  .controls a { margin-right: auto; }
+  .controls { left: 4%; right: 4%; bottom: 10px; flex-wrap: nowrap; }
+  .controls a { flex: 1 1 auto; margin-right: auto; font-size: 13px; }
   .controls span { margin: 0; }
 
   .grid a { aspect-ratio: 1.45; border-radius: 12px; }
@@ -178,7 +208,10 @@
   .tools { font-size: 13px; }
 }
 @media (max-width: 400px) {
-  .shortcuts svg, .controls span, .grid svg { display: none; }
+  .shortcuts svg, .grid svg { display: none; }
+  .controls { flex-wrap: wrap; }
+  .controls a { flex: 1 1 100%; }
+  .controls span { margin-right: auto; }
 }
 
 .search input { scroll-margin-top: 160px; }
