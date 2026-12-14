@@ -203,7 +203,7 @@ test.describe('admin growth operations', () => {
     await expect(page.getByRole('heading', { name: 'Growth operations' })).toBeVisible();
     const entitlements = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Manual business entitlements' }) });
     await entitlements.locator('select[name="supplier"]').selectOption(FIXTURES.planBusiness.id);
-    await entitlements.getByLabel('Tier', { exact: true }).selectOption('growth');
+    await entitlements.locator('select[name="tier"]').selectOption('growth');
     await entitlements.getByLabel('Expiry for paid tiers', { exact: true }).fill(futureDateInput(30));
     await entitlements
       .getByLabel('Reason / verified payment reference (no card data)', { exact: true })
