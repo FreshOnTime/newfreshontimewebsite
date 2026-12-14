@@ -4,7 +4,7 @@ const CUSTOMER_EMAIL = 'e2e-customer@example.invalid';
 const FIXTURE_PASSWORD = process.env.E2E_FIXTURE_PASSWORD || 'E2eFixtureOnly123!';
 
 function loginForm(page: import('@playwright/test').Page) {
-  return page.getByRole('main').locator('form');
+  return page.locator('form').filter({ has: page.getByLabel('Email or phone') });
 }
 
 async function fillCredentials(page: import('@playwright/test').Page, email: string, password: string) {

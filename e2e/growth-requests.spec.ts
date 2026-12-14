@@ -73,7 +73,7 @@ test.describe('customer request journeys', () => {
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
 
-    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
+    await page.locator('select[name="supplier"]').selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Request type').selectOption('custom');
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional browser-test requirement for a single business.');
@@ -94,7 +94,7 @@ test.describe('customer request journeys', () => {
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
 
-    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
+    await page.locator('select[name="supplier"]').selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional request with a deliberately past date.');
     await page.getByLabel('Quantity').fill('2');
@@ -129,8 +129,8 @@ test.describe('customer request journeys', () => {
     await page.goto('/requests');
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
     await page.getByRole('checkbox', { name: /Request quotations from multiple businesses/ }).check();
-    await page.getByRole('checkbox', { name: /E2E growth bakery/ }).check();
-    await page.getByRole('checkbox', { name: /E2E growth caterer/ }).check();
+    await page.getByRole('checkbox', { name: 'E2E growth bakery · Test town', exact: true }).check();
+    await page.getByRole('checkbox', { name: 'E2E growth caterer · Test town', exact: true }).check();
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional multi-business requirement sent to two isolated fixtures.');
     await page.getByLabel('Quantity').fill('8');
@@ -281,7 +281,7 @@ test.describe('quota rules', () => {
     const title = uniqueTitle('Quota request');
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
-    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
+    await page.locator('select[name="supplier"]').selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional request that must hit the active-request cap.');
     await page.getByLabel('Quantity').fill('1');
@@ -302,7 +302,7 @@ test.describe('expiry rules', () => {
     const title = uniqueTitle('After expiry request');
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
-    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
+    await page.locator('select[name="supplier"]').selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional request sent after twenty earlier requests expired.');
     await page.getByLabel('Quantity').fill('1');
@@ -373,7 +373,7 @@ test.describe('business request workspace', () => {
     const title = uniqueTitle('Self request');
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
-    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
+    await page.locator('select[name="supplier"]').selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional self-request that must be rejected by the server.');
     await page.getByLabel('Quantity').fill('2');
