@@ -1,6 +1,7 @@
 import { serializeJsonLd } from '@/lib/seo';
 import { Suspense } from 'react';
 import type { Metadata } from "next";
+import { Geist, Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
 import "./discovery.css";
 import "./discovery-polish.css";
@@ -8,12 +9,18 @@ import "./discovery-mobile.css";
 import "./discovery-hub.css";
 import "./discovery-experience.css";
 import "./workspaces.css";
+import "./premium-experience.css";
 import { Toaster } from "@/components/ui/sonner";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import AdminChromeGuard from "../components/layout/AdminChromeGuard";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
 import { Footer } from "@/components/layout/Footer";
 import { SITE_URL, SOCIAL_LINKS, SUPPORT_EMAIL, DISCOVERY_TITLE, DISCOVERY_DESCRIPTION } from "@/lib/config/site";
+
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist-loaded', display: 'swap' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter-loaded', display: 'swap' });
+const sinhala = Noto_Sans_Sinhala({ subsets: ['sinhala'], weight: ['400','600'], variable: '--font-sinhala-loaded', display: 'swap', preload: false });
+const tamil = Noto_Sans_Tamil({ subsets: ['tamil'], weight: ['400','600'], variable: '--font-tamil-loaded', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL), applicationName: 'FreshPick',
@@ -70,7 +77,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-LK">
+    <html lang="en-LK" className={[geist.variable, inter.variable, sinhala.variable, tamil.variable].join(" ")}>
       <body className="min-h-screen bg-background font-sans antialiased">
         <AdminChromeGuard footer={<Footer />}>{children}</AdminChromeGuard>
         <Toaster />
