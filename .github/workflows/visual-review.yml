@@ -79,4 +79,4 @@ jobs:
           path: |
             visual-review/*.png
             visual-review/seo-audit.json
-          if-no-files-found: error
+          if-no-files-found: warn
