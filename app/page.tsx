@@ -10,6 +10,8 @@ import {LiveShelf} from '@/components/discovery/LiveShelf';
 import HomeCover from '@/components/discovery/HomeCover';
 import styles from '@/components/discovery/HomeCover.module.css';
 import {getPageConfig} from '@/lib/sitePages';
+import type {PageConfig} from '@/lib/sitePageConfig';
+import {homeDiscoverySections} from '@/lib/homeDiscoverySections';
 import {GuideShelfFromCms} from '@/components/discovery/DiscoveryGuides';
 import Link from 'next/link';
 import {ArrowUpRight} from 'lucide-react';
@@ -27,32 +29,18 @@ import {pageMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';
 export async function generateMetadata(){const config=await getPageConfig('home');return pageMetadata({path:'/',title:config.seoTitle,description:config.seoDescription});}
 export default async function Home(){
- const [config,venues,prospects,stories,choices]=await Promise.all([
+ const [config,venues,prospects,stories,choices,brands]=await Promise.all([
  getPageConfig('home'),
  prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:[...diningBusinessTypes]}},take:4,orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage venues',e);return []}),
  prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,category:{in:diningCategories}},select:publicProspectSelect,take:4,orderBy:[{reviewedAt:'desc'},{id:'asc'}]}).catch(e=>{console.error('Homepage profiles',e);return []}),
  prisma.blog.findMany({where:{published:true,isDeleted:false,supplier:publicMakerWhere},take:3,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:{id:true,title:true,slug:true,excerpt:true,supplier:{select:{name:true,makerHandle:true}}}}).catch(e=>{console.error('Homepage articles',e);return []}),
  publishedDishChoices().catch(()=>[]),
+ prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:['food_brand','maker']}},take:3,orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage independent brands',e);return []}),
  ]);
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
- return <div className="fp26-home fp-discovery-home fp2-home"><div className="fp26-shell">
- <HomeCover pathsEnabled={pathsEnabled} title={config.title} eyebrow={config.eyebrow} description={config.description}>
-   <QuickDiscoveryLinks/>
- </HomeCover>
- <div className={styles.tools}>
-   <details>
-     <summary>Personalise discovery</summary>
-     <DiscoveryPreferences/>
-   </details>
-   <DishPicker dishes={choices}/>
-   <nav aria-label="Discovery options">
-     <Link href="/for-businesses">List your business <ArrowUpRight size={16} aria-hidden="true"/></Link>
-     <Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link>
-   </nav>
- </div>
- <TrailSpotlight/>
- {config.sections.filter(section=>section.enabled).map(section=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
+ const {primary,secondary}=homeDiscoverySections(config.sections.filter(section=>section.enabled));
+ const renderSection=(section:PageConfig['sections'][number])=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
  case 'trending': return <TrendingShelf key={section.id} title={section.title} intro={section.intro}/>;
  case 'freshProducts': return <FreshProductShelf key={section.id} title={section.title} intro={section.intro}/>;
  case 'weekendDrops': return <WeekendDropShelf key={section.id} title={section.title} intro={section.intro}/>;
@@ -65,7 +53,7 @@ export default async function Home(){
  case 'culture': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<CultureShelf title={section.title}/></div>;
  case 'connections': if(pathsEnabled)return null; return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<ConnectShelf title={section.title}/></div>;
  case 'occasions': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<OccasionShelf title={section.title}/></div>;
- case 'brands': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<EditorialPicks group="makers" limit={3} heading={section.title}/></div>;
+ case 'brands': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}{brands.length?<section className="fp26-guide-section"><SectionHeading title={section.title} href="/makers" label="All food brands"/><div className="fp26-resultgrid">{brands.map(b=><article className="fp26-index" key={b.id}><p className="fp26-label">{businessTypeLabel(b.businessType)}{b.makerTown?' / '+b.makerTown:''}</p><h3><Link href={'/makers/'+b.makerHandle}>{b.name}<ArrowUpRight size={18} aria-hidden="true"/></Link></h3><p className="fp26-meta">Business profile</p>{b.makerBio&&<p className="line-clamp-3">{b.makerBio}</p>}</article>)}</div></section>:<EditorialPicks group="makers" limit={3} heading={section.title}/>}</div>;
  case 'journal': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<DiscoveryChapters title={section.title}/></div>;
  case 'newsletter': return <HomeNewsletter key={section.id} title={section.title} intro={section.intro}/>;
  case 'saved': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<ReturnShelf title={section.title}/></div>;
@@ -77,7 +65,25 @@ export default async function Home(){
     <Link className="fp26-textlink" href="/for-businesses">How it works</Link>
  </section>;
  case 'guides': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<GuideShelfFromCms title={section.title}/></div>;
- }})}
+ }};
+ return <div className="fp26-home fp-discovery-home fp2-home"><div className="fp26-shell">
+ <HomeCover pathsEnabled={pathsEnabled} title={config.title} eyebrow={config.eyebrow} description={config.description}>
+   <QuickDiscoveryLinks/>
+ </HomeCover>
+ {primary.map(renderSection)}
+ <div className={styles.tools}>
+   <details>
+     <summary>Personalise discovery</summary>
+     <DiscoveryPreferences/>
+   </details>
+   <DishPicker dishes={choices}/>
+   <nav aria-label="Discovery options">
+     <Link href="/for-businesses">List your business <ArrowUpRight size={16} aria-hidden="true"/></Link>
+     <Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link>
+   </nav>
+ </div>
+ <TrailSpotlight/>
+ {secondary.map(renderSection)}
  <section className={styles.more} aria-labelledby="freshpick-discovery-title">
    <h2 id="freshpick-discovery-title">What is FreshPick?</h2>
    <p>FreshPick is Sri Lanka’s independent food discovery platform. Contact businesses directly for orders and availability.</p>
