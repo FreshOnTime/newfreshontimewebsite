@@ -1,0 +1,4 @@
+# Business onboarding
+Current main includes PR #278 direct signup at /join without a pre-signup preview. /for-businesses explains the current product; do not invent pricing, commission or approval SLA. Review actual UI and APIs before changing commercial copy.
+Target: benefits → create account → essential details → submit → persistent application status → approval → Studio profile completion. Keep server authorization and approval semantics. Use food business and List your business in public copy; retain database/API supplier identifiers.
+Auth contract findings: login/signin identical; register/signup legacy behavior differs. Shared handlers retain those differences until a separately reviewed migration. Test legacy and managed flows, validation, failure recovery, cookies, token handling, approval and email using isolated test accounts. Do not claim full onboarding verification from source review.

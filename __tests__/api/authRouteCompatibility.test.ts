@@ -1,4 +1,4 @@
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { POST as login } from '@/app/api/auth/login/route';
 import { POST as signin } from '@/app/api/auth/signin/route';
 import { POST as register } from '@/app/api/auth/register/route';
@@ -23,7 +23,10 @@ const registration={firstName:'Customer',phoneNumber:'0771234567',password:'Stro
 const user={_id:'new-user',email:'member@example.invalid',resumeBusinessOnboarding:true};
 const result={user,accessToken:'access',refreshToken:'refresh'};
 beforeEach(()=>{
- jest.resetAllMocks();
+ jest.clearAllMocks();
+ // The repository setup mocks NextResponse.json. Preserve the implementation
+ // and use the real Response so headers and object identity are tested.
+ (NextResponse.json as jest.Mock).mockImplementation((data, init) => jest.requireActual('next/server').NextResponse.json(data, init));
  (supabaseAuthEnabled as jest.Mock).mockReturnValue(false);
  (authService.login as jest.Mock).mockResolvedValue(result);
  (authService.signup as jest.Mock).mockResolvedValue(result);
