@@ -66,6 +66,7 @@ jobs:
             sleep 2
           done
           if [ "$ready" != true ]; then cat /tmp/visual-server.log; exit 1; fi
+          node scripts/visual-brand-baseline.mjs || { cat /tmp/visual-server.log; exit 1; }
           node scripts/breakfast-trail-browser.mjs || { cat /tmp/visual-server.log; exit 1; }
           node scripts/editorial-sync-browser.mjs || { cat /tmp/visual-server.log; exit 1; }
           node scripts/seo-browser-audit.mjs || { cat /tmp/visual-server.log; exit 1; }
@@ -78,4 +79,5 @@ jobs:
           path: |
             visual-review/*.png
             visual-review/seo-audit.json
+            visual-review/brand-baseline.json
           if-no-files-found: error
