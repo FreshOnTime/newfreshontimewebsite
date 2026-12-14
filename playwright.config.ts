@@ -24,7 +24,13 @@ export default defineConfig({
     timezoneId: 'Asia/Colombo',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    {
+      name: 'chromium',
+      testIgnore: /auth\.setup\.ts/,
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
   webServer: {
     command: `npm start -- --hostname 127.0.0.1 --port ${port}`,

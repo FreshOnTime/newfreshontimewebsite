@@ -227,6 +227,7 @@ const suites = [
       run('node scripts/verify-discovery-seed.mjs');
       run('node scripts/verify-live-vendors.mjs');
       run('node scripts/verify-data-community-growth.mjs');
+      run('node scripts/verify-growth-integrity.cjs');
       run('node scripts/check-platform-readiness.cjs --schema-only');
     },
   },

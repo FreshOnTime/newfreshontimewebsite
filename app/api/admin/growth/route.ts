@@ -36,6 +36,9 @@ export const POST=requireAdminSimple(async req=>{
   const changed=await prisma.$transaction(async tx=>{
    if(d.action==='claim'){
     if(d.decision==='verified'&&!d.confirmed)return false;
+    const pending=await tx.businessClaim.findFirst({where:{id:d.id,status:'pending',updatedAt:new Date(d.version)},select:{prospectId:true}});
+    if(!pending)return false;
+    if(d.decision==='verified'&&await tx.businessClaim.findFirst({where:{prospectId:pending.prospectId,status:'verified'},select:{id:true}}))return false;
     const changed=await tx.businessClaim.updateMany({where:{id:d.id,status:'pending',updatedAt:new Date(d.version)},data:{status:d.decision,reviewNotes:d.notes}});
     if(!changed.count)return false;
    }else if(d.action==='plan'){
@@ -49,5 +52,9 @@ export const POST=requireAdminSimple(async req=>{
    await tx.auditLog.create({data:{userId:req.user!.userId,action:'growth_'+d.action,resourceType:'growth_platform',resourceId:d.action==='claim'?d.id:d.action==='plan'?d.supplierId:d.itemId,after:d}});return true;
   });
   return changed?reply({ok:true}):reply({error:'Review conflict or missing confirmation.'},409);
- }catch{return reply({error:'Unable to complete review; another claim may already be verified.'},409);}
+ }catch(error){
+  const code=error&&typeof error==='object'&&'code' in error?String(error.code):'';
+  if(code==='P2002')return reply({error:'Review conflict or missing confirmation.'},409);
+  return reply({error:'Unable to complete review; another claim may already be verified.'},409);
+}
 });

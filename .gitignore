@@ -44,6 +44,7 @@ next-env.d.ts
 # test artifacts
 /playwright-report/
 /test-results/
+/e2e/.auth/
 /visual-review/
 /dist/
 

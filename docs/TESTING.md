@@ -129,6 +129,46 @@ probes the live public site, not a commit.
 - **Coverage thresholds** — not enabled yet; Phase 0 baseline must be measured
   before ratcheting in `jest.config.json`.
 
+## Growth browser suite (current iteration)
+
+The discovery-first growth journeys use seeded, fictional fixtures and
+pre-authenticated storage states:
+
+- `e2e/auth.setup.ts` signs in the fixture roles once and writes
+  `e2e/.auth/*.json` (ignored by git).
+- `e2e/growth-requests.spec.ts` covers request creation, multi-business
+  requests, field/date/quantity/budget boundaries, quotas and expiry,
+  self-requests, wholesale MOQ and lead-time rules, quotation selection,
+  stale-quote conflicts, quote revisions, the full private lead lifecycle,
+  comparison limits, rate limiting, closing, cross-account isolation and
+  business privacy boundaries.
+- `e2e/growth-claims-trade.spec.ts` covers claim resubmission, idempotency,
+  verified-claim and private-prospect blocking, trade filters, unpriced
+  listings, pagination, wholesale requests, free-plan publishing, the
+  free-plan listing limit and expired-plan fallback.
+- `e2e/admin-growth.spec.ts` covers admin authorization (including business
+  roles), claim review and audit logging, confirmation and stale-version
+  guards, plan entitlements, moderation, blocked-owner republishing and the
+  duplicate-claim concurrency guard.
+
+Run them through the orchestrator so the test database is migrated, seeded and
+the production server is built first:
+
+```bash
+npm run test:e2e
+```
+
+`E2E-GA-05` verifies one of two pending claims for the same prospect and
+requires the second review to fail. The admin transaction refuses a second
+`verified` row, and `business_claims_one_verified` rejects the race.
+`scripts/verify-growth-integrity.cjs` asserts that constraint under concurrent
+updates. Keep the browser assertion.
+
+`E2E-GC-15` requires consecutive `/trade` pages to show different listings.
+The page loads 25 rows and renders 24; the extra row only decides whether
+Next is offered, and the next page skips by that same 24. A repeated heading
+is a regression.
+
 ## Known follow-ups
 
 - Coverage thresholds and audit gating are intentionally not enabled in this
