@@ -12,6 +12,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 
 const trailLink = { label: "Trail map", href: breakfastTrailPath + "#trail-map" };
 const passportLink = { label: "Food Passport", href: "/food-passport" };
+const mobileShortcuts = [
+  { label: "Home", href: "/" },
+  { label: "Explore", href: "/discover" },
+  trailLink,
+  { label: "Saved", href: "/saved" },
+  { label: "You", href: passportLink.href },
+];
 const contactLink = {label:"Contact",href:"/contact"};
 const cultureLinks=[{label:'Food guides & comparisons',href:'/guides'},{label:'Food Atlas',href:'/food-atlas'},{label:'Food traditions',href:'/traditions'},{label:'Food events & experiences',href:'/experiences'}];
 type HeaderDropdown = "journal" | "account";
@@ -84,7 +91,7 @@ export function Navbar() {
   return (
     <header className="heritage-header sticky top-0 z-50 border-b border-brand-green/10 bg-brand-cream">
       <div className="fp-header-inner editorial-wrap flex h-[72px] items-center justify-between gap-2 sm:gap-5 lg:h-[76px]">
-        <Link href="/" aria-label="FreshPick home" className="shrink-0"><Wordmark className="text-[26px] sm:text-[30px] lg:text-[32px]" /></Link>
+        <Link href="/" aria-label="FreshPick home" className="shrink-0"><Wordmark className="text-[26px] sm:text-[30px] lg:text-[30px]" /></Link>
           <nav aria-label="Discover FreshPick" className="hidden h-full items-center gap-3 2xl:gap-5 xl:flex">
             {links.map((link) => { if(link.href==="/stories")return <DropdownMenu key={link.href} modal={false} open={openDropdown === "journal"} onOpenChange={open => changeDropdown("journal", open)}><DropdownMenuTrigger asChild><button type="button" className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap border-b text-[13px] font-medium ${isJournalRoute(pathname)?"border-brand-green text-brand-green":"border-transparent text-foreground hover:border-brand-green"}`} aria-label="Journal and food culture">Journal <ChevronDown aria-hidden="true" size={14} className={`shrink-0 transition-transform ${openDropdown === "journal" ? "rotate-180" : ""}`}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("journal", event)} className={`${headerDropdownClass} w-64`}>{[{label:"Journal",href:"/stories"},...cultureLinks, {label:"Kitchen",href:"/kitchen"},{label:"Garden",href:"/garden"}].map(item=><DropdownMenuItem key={item.href} asChild onSelect={() => closeForNavigation("journal")}><Link href={item.href} onClick={() => closeForNavigation("journal")} className={headerItemClass} aria-current={pathname === item.href || pathname.startsWith(item.href + "/") ? "page" : undefined}>{item.label}</Link></DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>; const active = isMarketRouteActive(pathname,link.href); return <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap border-b text-[13px] font-medium tracking-normal transition-colors ${active ? "border-brand-green text-brand-green" : "border-transparent text-foreground hover:border-brand-green"}`}>{link.label}</Link>; })}
           </nav>
@@ -100,22 +107,33 @@ export function Navbar() {
                 </> : <><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/login" className={headerItemClass}>Sign in</Link></DropdownMenuItem><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/signup" className={headerItemClass}>Create account</Link></DropdownMenuItem>{[passportLink,trailLink,contactLink].map(({label,href})=><DropdownMenuItem key={href} asChild onSelect={() => closeForNavigation("account")}><Link href={href} className={headerItemClass}>{label}</Link></DropdownMenuItem>)}</>}
               </DropdownMenuContent>
             </DropdownMenu>
-            {!maker&&<Link href="/join" className="fp-list-business hidden xl:inline-flex">List your business</Link>}
-            <Link href="/saved" aria-label="Saved picks" aria-current={pathname === '/saved' ? 'page' : undefined} className={`${iconButton} fp-header-saved hidden xl:flex`}><Heart strokeWidth={1.5} aria-hidden="true" className={`h-5 w-5 ${pathname === '/saved' ? 'fill-brand-green/15' : ''}`} /></Link>
+            <Link href="/saved" aria-label="Saved picks" aria-current={pathname === '/saved' ? 'page' : undefined} className={`${iconButton} fp-header-saved`}><Heart strokeWidth={1.5} aria-hidden="true" className={`h-5 w-5 ${pathname === '/saved' ? 'fill-brand-green/15' : ''}`} /></Link>
             <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="heritage-mobile-menu" onClick={() => { setMenuOpen((open) => !open); setSearchOpen(false); setOpenDropdown(null); }} className={`${iconButton} xl:hidden`}>{menuOpen ? <X strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" /> : <Menu strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" />}</button>
           </div>
       </div>
+      {!searchOpen && !pathname.startsWith('/auth/') && pathname !== '/checkout' &&
+        <nav aria-label="Quick navigation" className="flex justify-evenly border-t border-brand-green/10 xl:hidden">
+          {mobileShortcuts.map(({href,label}) => (
+            <Link key={href} href={href} aria-current={pathname === href.split('#')[0] ? 'page' : undefined}
+              aria-label={label === 'You' ? 'You · Food Passport' : undefined}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center border-b-2 border-transparent px-1 text-xs font-semibold text-brand-green aria-[current=page]:border-brand-green sm:px-4 sm:text-sm">
+              {label}
+            </Link>
+          ))}
+        </nav>}
       {searchOpen && <div id="header-search" className="border-t border-border"><form onSubmit={search} role="search" className="fp-header-search-form editorial-wrap flex items-center gap-4 py-5"><label htmlFor="nav-search" className="sr-only">Search FreshPick</label><input id="nav-search" type="search" maxLength={100} autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search places, products or articles" className="h-12 min-w-0 flex-1 rounded-xl border border-border bg-white px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-green" /><button type="submit" className="fp26-action">Search</button></form></div>}
-      {menuOpen && <div id="heritage-mobile-menu" className="absolute inset-x-0 top-full max-h-[calc(100dvh-56px)] overflow-y-auto overscroll-contain border-t border-brand-green/10 bg-white shadow-lg xl:hidden">
+      {menuOpen && <div id="heritage-mobile-menu" className="absolute inset-x-0 top-full max-h-[calc(100dvh-120px)] overflow-y-auto overscroll-contain border-t border-brand-green/10 bg-brand-cream/95 shadow-xl backdrop-blur-xl xl:hidden">
         <nav aria-label="Mobile discovery navigation" className="editorial-wrap grid gap-4 py-4">
-          <div className="grid grid-cols-2 gap-2" aria-label="Main destinations">
-            {links.map(link=><Link key={link.href} href={link.href} onClick={()=>setMenuOpen(false)} aria-current={pathname===link.href?'page':undefined} className="flex min-h-11 items-center justify-center rounded-lg border border-border bg-white px-2 py-2 text-center text-sm font-semibold text-brand-ink hover:bg-secondary">{link.label}</Link>)}
-            {!maker&&<Link href="/join" onClick={()=>setMenuOpen(false)} className="fp-list-business flex min-h-11 items-center justify-center text-center">List your business</Link>}
+          <div className="grid grid-cols-2 gap-2">
+            <Link href="/discover" onClick={()=>setMenuOpen(false)} className="fp26-action flex min-h-12 items-center justify-center text-center">Discover food</Link>
+            <Link href={maker?"/dashboard":"/join"} onClick={()=>setMenuOpen(false)} className="flex min-h-12 items-center justify-center rounded-md border border-brand-green px-2 text-center text-sm font-semibold text-brand-green">{maker?"Business studio":"List your business"}</Link>
+            <Link href="/eat-drink" onClick={()=>setMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-md border border-border text-sm font-medium">Find food by town</Link>
+            <Link href="/saved" onClick={()=>setMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-md border border-border text-sm font-medium">My picks</Link>
           </div>
           {[
-            { title: "Discover", items: [...MARKET_NAVIGATION.filter(link => link.href === "/food-feed"), trailLink, {label:"Food departments",href:"/explore"},{label:"Explore by country",href:"/countries"},{label:"Food in Colombo",href:"/locations/colombo"},{label:"Products",href:"/food-products"},{label:"Food gifts",href:"/gifting"},passportLink,{label:"Ask FreshPick",href:"/ask-freshpick"},{label:"FreshPick Live",href:"/live"},{label:"Food drops",href:"/drops"},{label:"Fresh this week",href:"/fresh"},{label:"Seasonal collections",href:"/seasonal"}] },
-            { title: "Journal & food culture", items: [...cultureLinks,{label:"Editorial archive",href:"/blog"},{label:"Kitchen",href:"/kitchen"},{label:"Garden",href:"/garden"}] },
-            { title: "Business & support", items: [{label:"About FreshPick",href:"/about"},{label:"How it works",href:"/how-it-works"},{label:"Help",href:"/help"},{label:"Wholesale trade",href:"/trade"},contactLink] },
+            { title: "Discover", items: [...MARKET_NAVIGATION.filter(link => link.href !== "/stories" && link.href !== "/discover" && link.href !== "/eat-drink"), trailLink, {label:"Food departments",href:"/explore"},{label:"Explore by country",href:"/countries"},{label:"Food in Colombo",href:"/locations/colombo"},{label:"Products",href:"/food-products"},{label:"Food gifts",href:"/gifting"},passportLink,{label:"Ask FreshPick",href:"/ask-freshpick"},{label:"FreshPick Live",href:"/live"},{label:"Food drops",href:"/drops"}] },
+            { title: "Journal & food culture", items: [{label:"Journal",href:"/stories"},...cultureLinks,{label:"Editorial archive",href:"/blog"}] },
+            { title: "Business & support", items: [{label:"For businesses",href:"/for-businesses"},{label:"List your business",href:"/join"},...(maker?[{label:"Business studio",href:"/dashboard"}]:[]),{label:"About FreshPick",href:"/about"},{label:"How it works",href:"/how-it-works"},{label:"Help",href:"/help"},contactLink] },
             { title: "Your account", items: [{label:"Saved picks",href:"/saved"},...(user ? accountLinks :[{label:"Sign in",href:"/auth/login"},{label:"Create account",href:"/auth/signup"}])] }
           ].map(group => (
             <details key={group.title}  className="group rounded-xl border border-border bg-background">

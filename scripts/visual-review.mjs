@@ -163,19 +163,23 @@ async function main(){
               assert.equal(await page.locator('input[type=email]').count(),1,'Only one homepage newsletter form');
               assert.equal(await page.locator('[aria-label="Breakfast trail stops"] a').count(),3);
               assert.equal(await page.locator('#trail-title').textContent(),'The Colombo Breakfast Trail');
-              if(width<1280)assert.equal(await page.getByRole('navigation',{name:'Quick navigation'}).count(),0,'Mobile header should not duplicate the drawer');
+              if(width<1280) {
+                const quick=page.getByRole('navigation',{name:'Quick navigation'});
+                assert.equal(await quick.getByRole('link').count(),5);
+                assert.equal(await quick.getByRole('link',{name:'Trail map'}).getAttribute('href'),'/food-map/colombo-breakfast-trail#trail-map');
+              }
               assert((await page.locator('#home-headline').textContent())?.trim(),'Missing homepage headline');
               assert.equal(await page.locator('.fp-hub-path[href="/experiences"]').count(),1);
               await page.locator('main[data-studio-motion="active"]').waitFor({timeout:15000});
               await page.locator('.fp26-storytile').first().scrollIntoViewIfNeeded();
               const family=await page.locator('main h1').evaluate(node=>getComputedStyle(node).fontFamily);
-              assert(family.toLowerCase().includes('geist'),'Unexpected homepage font: '+family);
+              assert(family.includes('Instrument Serif'),'Unexpected homepage font: '+family);
               const finish=await page.evaluate(()=>({paper:getComputedStyle(document.querySelector('main')).backgroundColor,search:parseFloat(getComputedStyle(document.querySelector('form[role="search"][action="/discover"]')).borderTopLeftRadius),image:parseFloat(getComputedStyle(document.querySelector('section[aria-labelledby="home-headline"]')).borderTopLeftRadius),button:parseFloat(getComputedStyle(document.querySelector('[data-home-section="business"] .fp26-action')).borderTopLeftRadius)}));
-              assert.equal(finish.paper,'rgb(255, 255, 255)');
-              assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(23, 27, 23)');
-              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){if(!await page.locator(selector).count())continue;const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(249, 250, 249)');assert.equal(styles.heading,'rgb(23, 27, 23)');assert(['rgb(185, 233, 140)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
-              assert.equal(await page.locator('.fp-footer-links nav').count(),4);assert((await page.locator('.fp-footer-links a, .heritage-footer nav[aria-label="Policies"] a').count())<=20);
-              assert(finish.search>=8&&finish.search<=12&&finish.image>=12&&finish.button>=6&&finish.button<=12,'Premium radius tokens not applied: '+JSON.stringify(finish));
+              assert.equal(finish.paper,'rgb(248, 245, 238)');
+              assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');
+              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){if(!await page.locator(selector).count())continue;const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert(['rgb(185, 233, 140)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
+              assert.equal(await page.locator('.fp-footer-explore-list').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
+              assert(finish.search>=(phone?12:16)&&finish.image>=12&&finish.button>=6&&finish.button<=12,'Premium radius tokens not applied: '+JSON.stringify(finish));
               await page.evaluate(()=>window.scrollTo(0,0));
               await page.waitForTimeout(1400);
               await capture(page,'motion-homepage-'+width);
@@ -187,23 +191,23 @@ async function main(){
               assert.equal(await page.locator('.fp-hub-path').count(),6);
               if(await page.locator('[data-home-section="occasions"]').count())assert.equal(await page.locator('.fp-occasion-photo img').count(),4);
               if(await page.locator('[data-home-section="guides"]').count())assert.equal(await page.locator('.fp-home-panel[data-home-section="guides"] .fp-guide-feature-photo img').count(),1);
-              assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(168, 223, 121)');
+              assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
               const hero=page.locator('section[aria-labelledby="home-headline"]');
               const carousel=hero.locator('[aria-roledescription="carousel"]');
               const heroPhotos=hero.locator('[data-hero-images] img');
-              assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
-              async function checkPanorama(expected){
-                assert.equal(await heroPhotos.count(),1,'Every hero slide must have one panoramic photograph');
+              assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(229, 242, 215)');
+              async function checkTriptych(expected){
+                assert.equal(await heroPhotos.count(),3,'Every hero slide must have three food photographs');
                 await heroPhotos.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
                 const sources=await heroPhotos.evaluateAll(images=>images.map(image=>image.getAttribute('alt')));
-                assert.equal(new Set(sources).size,1,'A single image with descriptive alternative text');
+                assert.equal(new Set(sources).size,3,'Each panel must depict different food');
                 assert(await hero.getByRole('img',{name:expected}).isVisible());
                 for(const image of await heroPhotos.all()){
                   const box=await image.boundingBox();
                   assert(box&&box.width>0&&box.height>0&&box.x>=-1&&box.x+box.width<=width+1,'Hero photo must fit the viewport');
                 }
               }
-              await checkPanorama(/Sri Lankan kottu with lime/);
+              await checkTriptych(/Egg hopper with lunu miris/);
               if (width<=760) {
                 const art=await heroPhotos.first().boundingBox();
                 const form=await page.locator('form[role="search"][action="/discover"]').boundingBox();
@@ -212,20 +216,20 @@ async function main(){
               await carousel.getByRole('button',{name:'Next discovery'}).click();
               await carousel.getByRole('link',{name:'Meet the makers',exact:true}).waitFor();
               assert.equal(await carousel.getByRole('link',{name:'Meet the makers',exact:true}).getAttribute('href'),'/makers');
-              await checkPanorama(/Golden Sri Lankan fish buns/);
+              await checkTriptych(/Golden Sri Lankan fish buns/);
               await carousel.getByRole('button',{name:'Next discovery'}).click();
               await carousel.getByRole('link',{name:'Explore the Food Atlas',exact:true}).waitFor();
               assert.equal(await carousel.getByRole('link',{name:'Explore the Food Atlas',exact:true}).getAttribute('href'),'/food-atlas');
-              await checkPanorama(/Rice, chicken curry/);
+              await checkTriptych(/Rice, chicken curry/);
               await carousel.getByRole('button',{name:'Next discovery'}).click();
               await carousel.getByRole('link',{name:'Discover dining',exact:true}).waitFor();
-              await checkPanorama(/Sri Lankan kottu with lime/);
+              await checkTriptych(/Egg hopper with lunu miris/);
               await carousel.getByRole('button',{name:'Previous discovery'}).click();
               await carousel.getByRole('link',{name:'Explore the Food Atlas',exact:true}).waitFor();
               await carousel.getByRole('button',{name:'Next discovery'}).click();
               await carousel.getByRole('link',{name:'Discover dining',exact:true}).waitFor();
               assert.equal(await page.locator('.fp-hub-path[href="/food-atlas"]').count(),1);
-              assert.equal(await page.locator('form[role="search"][action="/discover"] button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(168, 223, 121)');
+              assert.equal(await page.locator('form[role="search"][action="/discover"] button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(169, 219, 118)');
               if(await page.locator('[data-home-section="gifts"]').count())assert.equal(await page.getByRole('link',{name:'Browse gift suppliers',exact:true}).getAttribute('href'),'/gifting');
               assert.equal(await page.locator('.fp-department-card').count(),0,'Homepage should not duplicate discovery paths with the department grid');
               assert.equal(await page.locator('#home-area').inputValue(),'');
@@ -251,9 +255,9 @@ async function main(){
                 await Promise.allSettled(card.getAnimations().map(animation => animation.finished));
                 return getComputedStyle(card).backgroundColor;
               });
-              assert.equal(surface, 'rgb(255, 255, 255)');
+              assert.equal(surface, 'rgb(25, 28, 25)');
             }
-            if(name==='experiences'){assert(await page.getByRole('link',{name:'Find mobile vendors serving today',exact:true}).isVisible());assert.equal(await page.locator('.fp-green-highlight').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(249, 250, 249)');}
+            if(name==='experiences'){assert(await page.getByRole('link',{name:'Find mobile vendors serving today',exact:true}).isVisible());assert.equal(await page.locator('.fp-green-highlight').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 244, 223)');}
             if(name==='department-bakery'){
               assert.equal(await page.locator('[data-query][data-kind][data-type][data-specialty]').getAttribute('data-type'),'bakery');
               assert(await page.getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).isVisible());
@@ -309,7 +313,7 @@ async function main(){
             if(name==='guide-detail')await assertAction(page,page.getByRole('button',{name:'Create share image',exact:true}),'Guide share '+width);
             if(name==='contact'){
               assert.equal(await page.locator('.fp-contact-hero img').count(),1);
-              assert.equal(await page.locator('.fp-contact-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(249, 250, 249)');
+              assert.equal(await page.locator('.fp-contact-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');
               await page.getByRole('textbox',{name:'Name',exact:true}).fill('Visual fixture');
               await page.getByRole('textbox',{name:'Email',exact:true}).fill('visual@example.invalid');
               await page.getByRole('textbox',{name:'Message',exact:true}).fill('Visual review only; not submitted.');
@@ -317,7 +321,7 @@ async function main(){
               // Trial clicks move the pointer onto the control; assert the default
               // palette before that action so hover does not masquerade as a regression.
               await page.mouse.move(0,0);
-              await page.waitForFunction(()=>getComputedStyle(document.querySelector('.fp-contact-submit')).backgroundColor==='rgb(168, 223, 121)');
+              await page.waitForFunction(()=>getComputedStyle(document.querySelector('.fp-contact-submit')).backgroundColor==='rgb(169, 219, 118)');
               await assertAction(page,page.getByRole('button',{name:'Send enquiry'}),'Contact submit '+width);
             }
             if(name==='maker-profile'){
@@ -336,7 +340,7 @@ async function main(){
               const heroBox=await joinHero.boundingBox();
               assert(heroBox&&heroBox.x>=0&&heroBox.x+heroBox.width<=width+1,'Join hero must fit viewport');
               assert(Math.abs(heroBox.x-(width-heroBox.x-heroBox.width))<=2,'Join hero must be horizontally centered');
-              assert.equal(await joinHero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','Join hero should use the intended white background');
+              assert.equal(await joinHero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(37, 40, 37)','Join hero should use the intended charcoal background');
               assert.equal(await page.locator('.fp-join-preview').count(),0);
               const signupLink=page.getByRole('link',{name:'Create a free business account',exact:true});
               assert(await signupLink.isVisible());
@@ -366,7 +370,7 @@ async function main(){
               assert.equal(await page.getByRole('link',{name:'Create your business profile'}).getAttribute('href'),'/join?type=cafe');
             }
             if(name==='dining'){
-              assert.equal(await page.locator('.fp-curated-entry').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+              assert.equal(await page.locator('.fp-curated-entry').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');
               assert(await page.getByRole('heading',{name:'Useful reads',exact:true}).isVisible());
               assert.equal(await page.locator('.fp-directory-location input').getAttribute('list'),'directory-area-options');
               await page.getByRole('navigation',{name:'Business type'}).getByRole('link',{name:'Café',exact:true}).click();

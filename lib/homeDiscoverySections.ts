@@ -1,5 +1,5 @@
 import {pageDefaults,type PageConfig,type SectionId} from './sitePageConfig';
-const priorities:readonly SectionId[]=['dining','brands','paths'];
+const priorities:readonly SectionId[]=['dining','profiles','brands','paths'];
 /** Preserve CMS enable flags, titles, and order within the secondary experiences. */
 export function homeDiscoverySections(sections:PageConfig['sections']){
  const primary=priorities.flatMap(id=>sections.filter(section=>section.id===id&&section.enabled));

@@ -4,35 +4,35 @@
 
 @layer base {
   :root {
-    --fp-charcoal: #171B17;
-    --fp-charcoal-raised: #242A24;
+    --fp-charcoal: #202720;
+    --fp-charcoal-raised: #242a24;
     --fp-on-charcoal: #f5f8f0;
     --fp-on-charcoal-muted: #c7d3c2;
-    --fp-mint: #EEF6E8;
-    --fp-neutral-canvas: #FFFFFF;
+    --fp-mint: #EAF3E3;
+    --fp-neutral-canvas: #F7F8F4;
     --fp-neutral-surface: #ffffff;
-    --fp-neutral-border: #E6E8E6;
+    --fp-neutral-border: #E2E6DE;
     --fp-action-light: #A8DF79;
-    --fp-action-hover: #95D362;
+    --fp-action-hover: #96CE68;
     --fp-ink-action: var(--fp-charcoal);
     --fp-botanical: #255B2D;
-    --fp-secondary-ink: #525C52;
+    --fp-secondary-ink: #556055;
     --fp-control-border: #778375;
-    --fp-standard-border: #D2D6D2;
+    --fp-standard-border: #CDD4C7;
     --fp-radius-control: 10px;
-    --fp-radius-card: 12px;
-    --fp-shadow-card: 0 4px 14px rgba(23,27,23,.06);
+    --fp-radius-card: 14px;
+    --fp-shadow-card: 0 8px 24px -18px rgba(32,39,32,.32);
     --fp-space-unit: 4px;
     --fp-hsl-action: 92.3529 61.4458% 67.4510%;
-    --fp-hsl-ink: 120.0000 8.0000% 9.8039%;
+    --fp-hsl-ink: 120.0000 9.8592% 13.9216%;
     --fp-hsl-green: 128.8889 42.1875% 25.0980%;
-    --fp-hsl-canvas: 0.0000 0.0000% 100.0000%;
-    --fp-hsl-muted: 120.0000 5.7471% 34.1176%;
-    --fp-hsl-tint: 94.2857 43.7500% 93.7255%;
-    --fp-hsl-border: 120.0000 4.6512% 83.1373%;
+    --fp-hsl-canvas: 75.0000 22.2222% 96.4706%;
+    --fp-hsl-muted: 120.0000 6.0773% 35.4902%;
+    --fp-hsl-tint: 93.7500 40.0000% 92.1569%;
+    --fp-hsl-border: 92.3077 13.1313% 80.5882%;
     --fp-hsl-control: 111.4286 5.6452% 48.6275%;
-    --fp-heading-font: var(--font-geist-loaded), var(--font-sinhala-loaded), var(--font-tamil-loaded), sans-serif;
-    --font-sans: var(--font-inter-loaded), var(--font-sinhala-loaded), var(--font-tamil-loaded), sans-serif;
+    --fp-heading-font: "Plus Jakarta Sans", Inter, Arial, "Helvetica Neue", system-ui, sans-serif;
+    --font-sans: Inter, Arial, "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
     --font-heading: var(--fp-heading-font);
     --font-default: var(--font-sans);
     --font-accent: var(--font-heading);
@@ -343,7 +343,7 @@
 .fp-maker-profile>header { border-radius:3px; background:#dee4ce; border-left:5px solid #486347; }
 .fp-maker-profile>header h1,.fp-item-page h1,.fp-maker-story h1 { font-size:clamp(2.9rem,5.7vw,6rem); line-height:1.02; }
 .fp-maker-story>article { border-top:4px solid #994c37; padding-top:1.7rem; }
-.fp-maker-story .prose { font-family:var(--font-sans); font-size:1.14rem; line-height:1.8; }
+.fp-maker-story .prose { font-family:Georgia,serif; font-size:1.14rem; line-height:1.8; }
 .fp-item-page .space-y-4>.border { background:#e9eddf; border-radius:4px; }
 .fp-item-card { overflow:hidden; border-bottom:1px solid #a9b5a3; }
 .fp-item-card>div:last-child { padding:.85rem 0; }
@@ -481,7 +481,7 @@ html{scroll-padding-top:7rem;}
 @media(prefers-reduced-motion:reduce){.fp-image img,.journal-card-media img{transition:none!important;transform:none!important;}}
 
 /* FreshPick Atelier: only the page content changes; chrome retains its own tokens. */
-.freshpick-market>main{--lux-ink:#172b21;--lux-paper:#f8f7f2;--lux-forest:#102e1e;--lux-line:#c8cbbd;--lux-copper:#9a603d;--lux-serif:var(--fp-heading-font);--lux-ease:cubic-bezier(.2,.7,.25,1);}
+.freshpick-market>main{--lux-ink:#172b21;--lux-paper:#f8f7f2;--lux-forest:#102e1e;--lux-line:#c8cbbd;--lux-copper:#9a603d;--lux-serif:Georgia,"Times New Roman",serif;--lux-ease:cubic-bezier(.2,.7,.25,1);}
 .freshpick-market>main :is(h1,h2,h3).font-serif,.freshpick-market>main .editorial-title{font-family:var(--lux-serif);font-weight:400;letter-spacing:-.035em;}
 .freshpick-market>main .maker-button{border-radius:0;min-height:48px;padding-inline:1.5rem;transition:background .2s ease,transform .2s ease;}
 .freshpick-market>main :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #2f6b45;outline-offset:4px;}
@@ -600,7 +600,7 @@ html{scroll-padding-top:7rem;}
 
 /* Modern FreshPick: Apple-inspired hierarchy, not an Apple brand imitation.
    The typography and surfaces are scoped to page content, excluding site chrome. */
-.freshpick-market>main{--lux-serif:var(--fp-heading-font);--lux-paper:#f5f5f3;--lux-ink:#1d1d1f;--lux-line:#deded9;--modern-green:#174c35;--modern-surface:#f4f5f2;}
+.freshpick-market>main{--lux-serif:Arial,Helvetica,sans-serif;--lux-paper:#f5f5f3;--lux-ink:#1d1d1f;--lux-line:#deded9;--modern-green:#174c35;--modern-surface:#f4f5f2;}
 .freshpick-market>main :is(h1,h2,h3).font-serif,.freshpick-market>main .editorial-title{font-weight:650;letter-spacing:-.045em;}
 .freshpick-market>main .fp-section-head h2{font-weight:650;font-size:clamp(2rem,4vw,4rem);letter-spacing:-.055em;line-height:1.08;color:#1d1d1f;}
 .freshpick-market>main .maker-button,.modern-primary{border-radius:999px;min-height:48px;padding:.75rem 1.55rem;background:var(--fp-action-light);color:var(--fp-ink-action);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:fit-content;text-decoration:none;transition:background .2s ease,transform .2s ease;}
@@ -664,7 +664,7 @@ html{scroll-padding-top:7rem;}
   --studio-ink:#171b19;--studio-muted:#565f58;--studio-paper:#fff;--studio-soft:#f4f5f2;
   --studio-green:#174c35;--studio-dark:#10271d;--studio-radius:28px;--studio-gutter:clamp(1.25rem,4.5vw,4.5rem);
   --studio-title:clamp(2.5rem,5.4vw,5.6rem);--studio-section:clamp(3rem,7vw,7rem);
-  --lux-serif:var(--fp-heading-font);--lux-ink:var(--studio-ink);
+  --lux-serif:Arial,Helvetica,sans-serif;--lux-ink:var(--studio-ink);
   color:var(--studio-ink);background:var(--studio-paper);
 }
 .studio-content .editorial-wrap{max-width:1440px;padding-inline:var(--studio-gutter);}
@@ -791,7 +791,7 @@ html{scroll-padding-top:7rem;}
 @media(prefers-reduced-motion:reduce){.directory-discovery-photo img{transition:none;}}
 
 /* Resolve mixed display type and visual rhythm across all public content. */
-.freshpick-market>main.studio-content :is(.maker-headline,.fp-join-tools h3,.fp-story-list h3,.fp-saved-list h2,.fp-people-grid h3,.fp-help summary,.fp-batch h3,.fp-invite h2,.fp-article-body h2,.journal-method h2,.journal-method h3,.fp-empty h2,.fp-about h2,.fp-process h2){font-family:var(--fp-heading-font);font-weight:650;letter-spacing:-.045em;}
+.freshpick-market>main.studio-content :is(.maker-headline,.fp-join-tools h3,.fp-story-list h3,.fp-saved-list h2,.fp-people-grid h3,.fp-help summary,.fp-batch h3,.fp-invite h2,.fp-article-body h2,.journal-method h2,.journal-method h3,.fp-empty h2,.fp-about h2,.fp-process h2){font-family:Arial,Helvetica,sans-serif;font-weight:650;letter-spacing:-.045em;}
 .freshpick-market>main.studio-content .fp-join{margin-inline:var(--studio-gutter);border-radius:var(--studio-radius);overflow:hidden;max-width:1440px;margin-top:clamp(1rem,3vw,3rem);}
 .freshpick-market>main.studio-content .fp-join h1 em{font-style:normal;color:#536a57;}
 .join-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;}
