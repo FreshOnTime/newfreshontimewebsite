@@ -105,3 +105,28 @@ body{font-family:var(--font-sans);font-size:15px;line-height:1.55}
 .freshpick-market>main[data-publication=true] .fp2-home .fp-dish-black-card{background:#fff!important;border:1px solid var(--fp-neutral-border);color:var(--fp-charcoal)}
 .freshpick-market>main[data-publication=true] .fp2-home .fp-dish-black-card :is(h3,p,.fp26-textlink){color:var(--fp-charcoal)!important}
 @media(max-width:760px){.freshpick-market>main[data-publication=true] .fp2-home .fp-curated-standard .fp-curated-list{grid-template-columns:none;grid-auto-columns:minmax(0,78%)}}
+
+/* Final shared surface treatment for remaining public card families. */
+.freshpick-market>main[data-publication=true] .fp-premium-card-media{width:100%;flex-shrink:0}
+.freshpick-market>main[data-publication=true] .fp-curated-list{border:0;background:transparent;gap:16px}
+.freshpick-market>main[data-publication=true] :is(.fp-department-card,.fp-charcoal-discovery .fp-item-card,.fp-charcoal-discovery .fp-story-card,.fp-charcoal-discovery .fp26-storytile,.fp-charcoal-discovery .fp-atlas-card,.fp-charcoal-discovery .fp-occasion){
+ background:#fff!important;color:var(--fp-charcoal)!important;border:1px solid var(--fp-neutral-border)!important;border-radius:12px!important;
+}
+.freshpick-market>main[data-publication=true] :is(.fp-department-card,.fp-charcoal-discovery .fp-item-card,.fp-charcoal-discovery .fp-story-card,.fp-charcoal-discovery .fp26-storytile,.fp-charcoal-discovery .fp-atlas-card,.fp-charcoal-discovery .fp-occasion) :is(h2,h3,h3 a,p){color:var(--fp-charcoal)!important}
+.freshpick-market>main[data-publication=true] :is(.fp-department-card,.fp-charcoal-discovery .fp-item-card,.fp-charcoal-discovery .fp-story-card,.fp-charcoal-discovery .fp26-storytile,.fp-charcoal-discovery .fp-atlas-card,.fp-charcoal-discovery .fp-occasion) :is(.fp26-label,.fp26-textlink,.fp26-storylink,svg){color:var(--fp-botanical)!important}
+.freshpick-market>main[data-publication=true] :is(.fp-gift-collection,.fp-return-shelf,.fp-green-highlight,.fp-contact-hero){background:var(--fp-secondary-surface)!important;color:var(--fp-charcoal)!important;border:1px solid var(--fp-neutral-border)!important;border-radius:12px}
+.freshpick-market>main[data-publication=true] :is(.fp-gift-collection,.fp-return-shelf,.fp-green-highlight,.fp-contact-hero) :is(h1,h2,p,.fp26-label,.fp26-meta,.fp26-deck,.fp26-textlink){color:var(--fp-charcoal)!important}
+.freshpick-market>main[data-publication=true] .fp-join-premium .maker-hero-copy :is(p,legend,a:not(.fp-onboard-primary),.fp26-label){color:var(--fp-charcoal)!important}
+.freshpick-market>main[data-publication=true] .fp-join-premium .fp-join-photo-caption :is(p,span,strong){color:#fff!important}
+.freshpick-market>main[data-publication=true] .fp-join-premium .fp-onboard-primary{background:var(--fp-action-light);color:var(--fp-charcoal);border-radius:8px}
+.freshpick-market>main[data-publication=true] .fp-join-benefits article{border:1px solid var(--fp-neutral-border);border-radius:12px;padding:18px;background:#fff}
+.freshpick-market>main[data-publication=true] .fp-join-benefits article svg{color:var(--fp-botanical)}
+.freshpick-market>main[data-publication=true] .fp-feed-card{background:#fff!important;border:1px solid var(--fp-neutral-border);border-radius:12px}
+.freshpick-market>main[data-publication=true] .fp-item-card .journal-card-media{aspect-ratio:1;overflow:hidden;border-radius:10px}
+.freshpick-market>main[data-publication=true] .fp-item-card{border:1px solid var(--fp-neutral-border);border-radius:12px;overflow:hidden;background:#fff}
+.freshpick-market>main[data-publication=true] .fp-item-card .p-3{padding:12px}
+.freshpick-market>main[data-publication=true] p:not(.fp26-label):not(.fp-newsletter-kicker),.ws-root p{font-family:var(--font-sans)}
+.freshpick-market>main[data-publication=true] .fp2-home .fp26-resultgrid:has(>article:only-child){grid-template-columns:minmax(0,1fr)}
+.freshpick-market>main[data-publication=true] .fp2-home .fp26-resultgrid:has(>article:only-child) .fp-premium-card-media{max-width:420px;aspect-ratio:4/3}
+.freshpick-market .heritage-footer .editorial-wrap{max-width:1280px}
+@media(min-width:1280px){.freshpick-market .heritage-header .fp-header-inner{max-width:1340px}}

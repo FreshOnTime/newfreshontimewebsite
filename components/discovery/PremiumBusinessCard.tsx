@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowUpRight,Store,MapPin} from 'lucide-react';
+import {ArrowUpRight,Store} from 'lucide-react';
 import BusinessMedia from '@/components/makers/BusinessMedia';
 import {businessMediaSource} from '@/lib/businessMedia';
 import {businessTypeLabel} from '@/lib/businessTypes';
@@ -18,7 +18,6 @@ export default function PremiumBusinessCard({business,shape='landscape',offering
   <DiscoveryCardMedia name={business.name} cover={business.businessCover} logo={business.businessLogo} shape={shape}/>
   <p className="fp26-label">{businessTypeLabel(business.businessType)}{business.makerTown?' · '+business.makerTown:''}</p>
   <h3><Link href={href}>{business.name}<ArrowUpRight size={16} aria-hidden="true"/></Link></h3>
-  {business.makerTown&&<p className="fp26-location"><MapPin size={14} aria-hidden="true"/>{business.makerTown}</p>}
   {(offering||business.makerBio)&&<p className="line-clamp-2">{offering||business.makerBio}</p>}
   <span className="fp-source-pill" data-owner="true">Owner-managed</span>
   <Link href={href} className="fp26-textlink mt-3">View business portfolio <ArrowUpRight size={16} aria-hidden="true"/></Link>
