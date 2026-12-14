@@ -13,19 +13,17 @@ const BASE_URL = process.env.BASE_URL || `http://127.0.0.1:${process.env.TEST_AP
 test.describe('visual', () => {
   test('renders homepage and discovery pages without layout breakage', async ({ page }) => {
     await page.goto(`${BASE_URL}/`);
-    expect(page.locator('main h1').first()).toBeVisible();
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('main h1').first()).toBeVisible();
   });
 
   test('maker directory shows its published listing and story', async ({ page }) => {
     await page.goto(`${BASE_URL}/makers/e2e-review-bakery`);
-    expect(page.getByRole('heading', { name: /E2E review bakery/i }).first()).toBeVisible();
-    expect(page.getByText('E2E review loaf')).toBeVisible();
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: /E2E review bakery/i }).first()).toBeVisible();
+    await expect(page.getByText('E2E review loaf')).toBeVisible();
   });
 
   test('live map/feed shows the approved fixture stop', async ({ page }) => {
     await page.goto(`${BASE_URL}/live`);
-    expect(page.getByText(/E2E review bakery|Fictional test stop/i).first()).toBeVisible();
+    await expect(page.getByText(/E2E review bakery|Fictional test stop/i).first()).toBeVisible();
   });
 });
