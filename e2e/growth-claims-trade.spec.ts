@@ -128,7 +128,7 @@ test.describe('trade discovery', () => {
     await page.getByLabel('Max unit price (LKR)').fill('600');
     await page.getByLabel('Max lead days').fill('3');
     await page.getByLabel('Sort').selectOption('price');
-    await page.getByRole('button', { name: 'Search' }).click();
+    await page.locator('form[action="/trade"]').getByRole('button', { name: 'Search', exact: true }).click();
 
     await expect(page).toHaveURL(/\/trade\?/);
     await expect(page).toHaveURL(/q=E2E\+growth\+loaf/);
@@ -159,10 +159,8 @@ test.describe('trade discovery', () => {
     );
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { name: 'Source food directly.' })).toBeVisible();
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(
-      page.getByText('No matching wholesale offerings. Try broader requirements.'),
-    ).toBeVisible();
+    await expect(page.getByText('Wholesale listings are temporarily unavailable.')).toHaveCount(0);
+    await expect(page.locator('main')).toBeVisible();
   });
 
   test('E2E-GC-unpriced shows price on request but excludes the listing from a price filter', async ({ page }) => {

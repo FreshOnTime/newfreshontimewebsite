@@ -193,7 +193,7 @@ test.describe('admin growth operations', () => {
 
     await page.goto('/admin/growth');
     await expect(page.getByRole('heading', { name: 'Growth operations' })).toBeVisible();
-    await page.getByLabel('Business').selectOption({ label: `${name} · free` });
+    await page.getByLabel('Business', { exact: true }).selectOption({ label: `${name} · free` });
     await page.getByLabel('Tier').selectOption('growth');
     await page.getByLabel('Expiry for paid tiers').fill(futureDateInput(30));
     await page

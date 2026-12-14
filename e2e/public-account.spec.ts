@@ -25,21 +25,23 @@ test.describe('public redirects', () => {
 test.describe('newsletter', () => {
   test('keeps subscribe disabled until consent and rejects a blank address', async ({ page }) => {
     await page.goto('/newsletter');
+    const form = page.locator('#main-content form');
     await expect(page.getByRole('heading', { name: 'The Good Food Edit.' })).toBeVisible();
-    const submit = page.getByRole('button', { name: 'Subscribe for free' });
+    const submit = form.getByRole('button', { name: 'Subscribe for free' });
     await expect(submit).toBeDisabled();
-    await page.getByLabel(/I agree to receive FreshPick’s weekly newsletter/).check();
+    await form.getByLabel(/I agree to receive FreshPick’s weekly newsletter/).check();
     await expect(submit).toBeEnabled();
     await submit.click();
     await expect(page).toHaveURL(/\/newsletter$/);
-    await expect(page.getByLabel('Email address')).toBeVisible();
+    await expect(form.getByLabel('Email address')).toBeVisible();
   });
 
   test('reports the confirmation outcome for a fictional address', async ({ page }) => {
     await page.goto('/newsletter');
-    await page.getByLabel('Email address').fill(`e2e-news-${Date.now()}@example.invalid`);
-    await page.getByLabel(/I agree to receive FreshPick’s weekly newsletter/).check();
-    await page.getByRole('button', { name: 'Subscribe for free' }).click();
+    const form = page.locator('#main-content form');
+    await form.getByLabel('Email address').fill(`e2e-news-${Date.now()}@example.invalid`);
+    await form.getByLabel(/I agree to receive FreshPick’s weekly newsletter/).check();
+    await form.getByRole('button', { name: 'Subscribe for free' }).click();
     const status = page.getByRole('status');
     const alert = page.getByRole('alert');
     await expect(status.or(alert)).toBeVisible();

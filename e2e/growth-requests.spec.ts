@@ -73,7 +73,7 @@ test.describe('customer request journeys', () => {
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
 
-    await page.getByLabel('Business').selectOption(FIXTURES.businessA.id);
+    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Request type').selectOption('custom');
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional browser-test requirement for a single business.');
@@ -94,7 +94,7 @@ test.describe('customer request journeys', () => {
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
 
-    await page.getByLabel('Business').selectOption(FIXTURES.businessA.id);
+    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional request with a deliberately past date.');
     await page.getByLabel('Quantity').fill('2');
@@ -109,16 +109,17 @@ test.describe('customer request journeys', () => {
 
   test('E2E-GR-05 requires two to five businesses in multi-request mode', async ({ page }) => {
     await page.goto('/requests');
-    await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
-    await page.getByRole('checkbox', { name: /Request quotations from multiple businesses/ }).check();
-    await page.getByRole('checkbox', { name: /E2E growth bakery/ }).check();
-    await page.getByLabel('Title').fill(uniqueTitle('Invalid multi request'));
-    await page.getByLabel('Requirement').fill('Fictional multi-business validation request.');
-    await page.getByLabel('Quantity').fill('2');
-    await page.getByLabel('Needed by').fill(futureDateInput(10));
-    await page.getByRole('button', { name: 'Send separate requests', exact: true }).click();
+    const form = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Request a quotation' }) });
+    await expect(form.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
+    await form.getByRole('checkbox', { name: 'Request quotations from multiple businesses', exact: true }).check();
+    await form.getByRole('checkbox', { name: /E2E growth bakery/ }).check();
+    await form.getByLabel('Title').fill(uniqueTitle('Invalid multi request'));
+    await form.getByLabel('Requirement').fill('Fictional multi-business validation request.');
+    await form.getByLabel('Quantity').fill('2');
+    await form.getByLabel('Needed by').fill(futureDateInput(10));
+    await form.getByRole('button', { name: 'Send separate requests', exact: true }).click();
 
-    await expect(page.getByRole('alert')).toContainText(
+    await expect(form.getByRole('alert')).toContainText(
       'Check the fields, date and number of selected businesses, then try again.',
     );
   });
@@ -280,7 +281,7 @@ test.describe('quota rules', () => {
     const title = uniqueTitle('Quota request');
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
-    await page.getByLabel('Business').selectOption(FIXTURES.businessA.id);
+    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional request that must hit the active-request cap.');
     await page.getByLabel('Quantity').fill('1');
@@ -301,7 +302,7 @@ test.describe('expiry rules', () => {
     const title = uniqueTitle('After expiry request');
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
-    await page.getByLabel('Business').selectOption(FIXTURES.businessA.id);
+    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional request sent after twenty earlier requests expired.');
     await page.getByLabel('Quantity').fill('1');
@@ -372,7 +373,7 @@ test.describe('business request workspace', () => {
     const title = uniqueTitle('Self request');
     await page.goto(`/requests?supplier=${encodeURIComponent(FIXTURES.businessA.id)}`);
     await expect(page.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
-    await page.getByLabel('Business').selectOption(FIXTURES.businessA.id);
+    await page.getByLabel('Business', { exact: true }).selectOption(FIXTURES.businessA.id);
     await page.getByLabel('Title').fill(title);
     await page.getByLabel('Requirement').fill('Fictional self-request that must be rejected by the server.');
     await page.getByLabel('Quantity').fill('2');
