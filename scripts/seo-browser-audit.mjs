@@ -69,7 +69,7 @@ try{
    if(path==='/newsletter'){const form=page.locator('main form');check('newsletter consent',await form.getByRole('checkbox').count()===1);check('newsletter submit gated by consent',await form.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('newsletter signup email',await form.getByRole('textbox',{name:'Email address'}).count()===1);}
    if(path==='/how-it-works')check('clear delivery distinction',await page.getByRole('heading',{name:'Is FreshPick a grocery delivery service?',exact:true}).count()===1);
    await page.mouse.move(0,0);
-   const primary=await page.locator('main .fp26-action:visible,main .fp26-search button:visible,main .fp-contact-submit:visible').evaluateAll(els=>els.map(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})));check('primary action palette',primary.every(v=>v.bg==='rgb(169, 219, 118)'&&v.fg==='rgb(32, 46, 40)'));
+   const primary=await page.locator('main .fp26-action:visible,main .fp26-search button:visible,main .fp-contact-submit:visible').evaluateAll(els=>els.map(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})));check('primary action palette',primary.every(v=>v.bg==='rgb(168, 223, 121)'&&v.fg==='rgb(23, 27, 23)'));
    check('description',data.description?.trim());
    // The origin with or without a final slash denotes the same homepage URL.
    const expectedCanonical=canonicalBase+path;

@@ -11,7 +11,7 @@ await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
 const manifest=[];
 const failures=[];
-const samples={heading:'main h1',subheading:'main h2',body:'main p',card:'main :is(.fp26-index,.fp-curated-entry,.fp-item-card,.ws-panel,.ws-metric)',navigation:'header nav a, .ws-nav-link',button:'main button, main .fp26-action, .ws-button',label:'main label',input:'main input'};
+const samples={heading:'main h1',subheading:'main h2',body:'main p:not(.fp26-label):not([class*="kicker"])',card:'main :is(.fp26-index,.fp-curated-entry,.fp-item-card,.ws-panel,.ws-metric)',navigation:'header nav a, .ws-nav-link',button:'main button, main .fp26-action, .ws-button',label:'main label',input:'main input'};
 async function capture(page,name,path,width,expectedHeading){
  const response=await page.goto(new URL(path,base).href,{waitUntil:'domcontentloaded',timeout:60000});
  assert.equal(response?.status(),200,'Unexpected response for '+path);
@@ -42,6 +42,9 @@ async function capture(page,name,path,width,expectedHeading){
  const file='brand-'+name+'-'+width+'.png';
  await page.screenshot({path:out+'/'+file,fullPage:true,animations:'disabled'});
  manifest.push({path,width,file,head:process.env.GITHUB_SHA||null,fonts,loadedFonts});
+ const headingFonts=fonts.heading?.platformFonts||[];
+ assert(headingFonts.some(f=>f.isCustomFont&&/geist/i.test(f.familyName)),'Expected actual Geist glyphs on '+name+' '+width);
+ if(fonts.body?.platformFonts?.length)assert(fonts.body.platformFonts.some(f=>f.isCustomFont&&/inter/i.test(f.familyName)),'Expected actual Inter glyphs on body text: '+name+' '+width);
  console.log('Captured '+file+'; font samples: '+JSON.stringify(fonts));
 }
 async function signIn(page,identifier){
