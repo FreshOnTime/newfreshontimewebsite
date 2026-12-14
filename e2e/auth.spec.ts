@@ -4,14 +4,14 @@ const CUSTOMER_EMAIL = 'e2e-customer@example.invalid';
 const FIXTURE_PASSWORD = process.env.E2E_FIXTURE_PASSWORD || 'E2eFixtureOnly123!';
 
 function loginForm(page: import('@playwright/test').Page) {
-  return page.locator('form').filter({ has: page.getByLabel('Email or phone') });
+  return page.locator('form').filter({ has: page.locator('input[name="username"]') });
 }
 
 async function fillCredentials(page: import('@playwright/test').Page, email: string, password: string) {
   const form = loginForm(page);
-  await form.getByLabel('Email or phone').fill(email);
-  await form.getByLabel('Password').fill(password);
-  await form.getByRole('button', { name: /continue/i }).click();
+  await form.getByLabel('Email or phone', { exact: true }).fill(email);
+  await form.locator('input[name="password"]').fill(password);
+  await form.locator('button[type="submit"]').click();
 }
 
 test.describe('account authentication', () => {
@@ -25,10 +25,10 @@ test.describe('account authentication', () => {
   test('signs the fixture customer in and opens the account dashboard', async ({ page }) => {
     await page.goto('/auth/login');
     const form = loginForm(page);
-    await form.getByLabel('Email or phone').fill(CUSTOMER_EMAIL);
-    await form.getByLabel('Password').fill(FIXTURE_PASSWORD);
-    await form.getByRole('checkbox', { name: /remember me/i }).check();
-    await form.getByRole('button', { name: /continue/i }).click();
+    await form.getByLabel('Email or phone', { exact: true }).fill(CUSTOMER_EMAIL);
+    await form.locator('input[name="password"]').fill(FIXTURE_PASSWORD);
+    await form.getByRole('checkbox', { name: /remember me for 7 days/i }).check();
+    await form.locator('button[type="submit"]').click();
 
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 });
     await expect(page.locator('main')).toBeVisible();

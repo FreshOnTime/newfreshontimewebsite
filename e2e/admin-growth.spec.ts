@@ -193,13 +193,14 @@ test.describe('admin growth operations', () => {
 
     await page.goto('/admin/growth');
     await expect(page.getByRole('heading', { name: 'Growth operations' })).toBeVisible();
-    await page.locator('select[name="supplier"]').selectOption(FIXTURES.planBusiness.id);
-    await page.getByLabel('Tier').selectOption('growth');
-    await page.getByLabel('Expiry for paid tiers').fill(futureDateInput(30));
-    await page
-      .getByLabel('Reason / verified payment reference (no card data)')
+    const entitlements = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Manual business entitlements' }) });
+    await entitlements.locator('select[name="supplier"]').selectOption(FIXTURES.planBusiness.id);
+    await entitlements.getByLabel('Tier', { exact: true }).selectOption('growth');
+    await entitlements.getByLabel('Expiry for paid tiers', { exact: true }).fill(futureDateInput(30));
+    await entitlements
+      .getByLabel('Reason / verified payment reference (no card data)', { exact: true })
       .fill('Fictional verified payment reference for an isolated browser test.');
-    await page.getByRole('button', { name: 'Set entitlement' }).click();
+    await entitlements.getByRole('button', { name: 'Set entitlement', exact: true }).click();
 
     await expect(page.getByText('Changes saved.', { exact: true })).toBeVisible();
     const after = await getAdminGrowth(page.request);
@@ -221,9 +222,9 @@ test.describe('admin growth operations', () => {
 
     await page.goto('/admin/growth');
     await expect(page.getByRole('heading', { name: 'Growth operations' })).toBeVisible();
-    const article = page.locator('article').filter({ hasText: itemName });
+    const article = page.locator('article').filter({ has: page.getByRole('heading', { name: `${itemName} ·`, exact: false }) });
     await expect(article).toHaveCount(1);
-    await article.getByLabel('Reason').fill('Fictional moderation reason for an isolated browser test.');
+    await article.getByLabel('Reason', { exact: true }).fill('Fictional moderation reason for an isolated browser test.');
     await article.getByRole('button', { name: 'Restrict listing' }).click();
 
     await expect(page.getByText('Changes saved.', { exact: true })).toBeVisible();
@@ -255,9 +256,9 @@ test.describe('admin growth operations', () => {
 
     await page.goto('/admin/growth');
     await expect(page.getByRole('heading', { name: 'Growth operations' })).toBeVisible();
-    const restricted = page.locator('article').filter({ hasText: itemName });
+    const restricted = page.locator('article').filter({ has: page.getByRole('heading', { name: `${itemName} ·` }) });
     await expect(restricted).toContainText('Restricted');
-    await restricted.getByLabel('Reason').fill('Fictional restoration reason for an isolated browser test.');
+    await restricted.getByLabel('Reason', { exact: true }).fill('Fictional restoration reason for an isolated browser test.');
     await restricted.getByRole('button', { name: 'Restore publishing access' }).click();
 
     await expect(page.getByText('Changes saved.', { exact: true })).toBeVisible();
