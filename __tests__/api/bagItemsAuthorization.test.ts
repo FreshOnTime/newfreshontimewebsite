@@ -41,9 +41,9 @@ const bag = {
   items: [{ id: 'item1', quantity: 5, product }],
 };
 const context = { params: Promise.resolve({ id: 'bag1' }) };
-const request = (body: unknown = {}, user: object | undefined = { userId: 'owner', role: 'customer' }) => ({
+const request = (body: unknown = {}, user: object | null = { userId: 'owner', role: 'customer' }) => ({
   url: 'https://freshpick.lk/api/bags/bag1/items?productId=p1',
-  user,
+  user: user ?? undefined,
   json: async () => body,
 }) as unknown as NextRequest;
 
@@ -67,7 +67,7 @@ describe('/api/bags/[id]/items authorization and mutation edges', () => {
   });
 
   it('returns 401 when the routed request carries no verified user', async () => {
-    const response = await POST(request({ productId: 'p1', quantity: 1 }, undefined), context);
+    const response = await POST(request({ productId: 'p1', quantity: 1 }, null), context);
 
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: 'Authentication required' });

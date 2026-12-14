@@ -1,86 +1,96 @@
+jest.mock('next/server', () => jest.requireActual('next/server'));
+
 import { NextRequest } from 'next/server';
 import { verifyToken } from '@/lib/auth';
 import prisma from '@/lib/prisma';
-import { oauthProvider } from '@/lib/mcp/oauth';
+import { oauthProvider, providerDiscovery, verifyProviderToken } from '@/lib/mcp/oauth';
+import { GET } from '@/app/api/profile/mcp-oauth/callback/route';
 
 jest.mock('@/lib/prisma', () => ({
   __esModule: true,
-  default: {
-    findUnique: jest.fn(),
-    count: jest.fn().mockReturnValue(0),
-    deleteMany: jest.fn(),
-    upsert: jest.fn(),
-  },
+  default: { oAuthIdentity: { findUnique: jest.fn(), upsert: jest.fn() } },
 }));
 
-jest.mock('@/lib/auth', () => ({ verifyToken: jest.fn }));
+jest.mock('@/lib/auth', () => ({ verifyToken: jest.fn() }));
 
-const db = {
-  findUnique: jest.fn(),
-  count: jest.fn().mockReturnValue(0),
-  deleteMany: jest.fn(),
-  upsert: jest.fn(),
+jest.mock('@/lib/mcp/oauth', () => ({
+  oauthProvider: jest.fn(),
+  providerDiscovery: jest.fn(),
+  providerIdentity: jest.fn((issuer: string) => `id:${issuer}`),
+  verifyProviderToken: jest.fn(),
+}));
+
+const provider = {
+  issuer: 'https://example.invalid',
+  resource: 'https://example.invalid/api/mcp',
+  clientId: 'link-client',
+  clientSecret: 'not-a-real-secret',
 };
 
-const callbackRoute = require('../../app/api/profile/mcp-oauth/callback/route').default;
-
-function makeUser(userId: string, role: string): any {
-  return { userId, email: `user${userId}@example.invalid`, role, secondaryRoles: [] };
+function request(query: string, cookies: Record<string, string> = {}) {
+  const cookie = Object.entries(cookies).map(([name, value]) => `${name}=${value}`).join('; ');
+  return new NextRequest(`http://localhost/api/profile/mcp-oauth/callback?${query}`, {
+    headers: cookie ? { cookie } : {},
+  });
 }
+
+const saved = {
+  fp_mcp_link_state: 'state-1',
+  fp_mcp_link_nonce: 'nonce-1',
+  fp_mcp_link_verifier: 'verifier-1',
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe('profile/mcp-oauth/callback/GET', () => {
-  it('redirects to /profile/agent-access?oauth=<state> when session state changed', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/callback?state=old&error=false' });
-    const res = await callbackRoute.GET(req);
-    expect(res.status()).toBe(302);
-    expect(res.headers.get('location')).toContain('/profile/agent-access?oauth=old');
+describe('profile mcp oauth callback', () => {
+  it('rejects a callback whose state does not match the link cookie', async () => {
+    const response = await GET(request('state=other&code=abc', saved));
+    expect(response.headers.get('location')).toContain('/profile/agent-access?oauth=failed');
   });
 
-  it('redirects to /auth/login when no valid token is found', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/callback' });
-    (verifyToken as jest.Mock).mockResolvedValue(null);
-    const res = await callbackRoute.GET(req);
-    expect(res.status()).toBe(302);
-    expect(res.headers.get('location')).toContain('/auth/login');
+  it('rejects a provider error before exchanging the code', async () => {
+    const response = await GET(request('state=state-1&error=access_denied', saved));
+    expect(response.headers.get('location')).toContain('oauth=failed');
+    expect(oauthProvider).not.toHaveBeenCalled();
   });
 
-  it('redirects to 401 when the user role is not customer', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/callback' });
-    (verifyToken as jest.Mock).mockResolvedValue(makeUser('other-user', 'admin'));
-    const res = await callbackRoute.GET(req);
-    expect(res.status()).toBe(302);
-    expect(res.headers.get('location')).toContain('/auth/login');
+  it('rejects a signed-in account that is not a customer', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'staff-1', role: 'admin' });
+    const response = await GET(request('state=state-1&code=abc', saved));
+    expect(response.headers.get('location')).toContain('oauth=failed');
   });
 
-  it('returns 503 when the OAuth provider is not configured', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/callback' });
-    (verifyToken as jest.Mock).mockResolvedValue(makeUser('x', 'customer'));
-    (oauthProvider as jest.Mock).mockResolvedValue(null);
-    const res = await callbackRoute.GET(req);
-    expect(res.status()).toBe(503);
+  it('refuses to attach a provider account that belongs to someone else', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'cust-1', role: 'customer' });
+    (oauthProvider as jest.Mock).mockReturnValue(provider);
+    (providerDiscovery as jest.Mock).mockResolvedValue({ token_endpoint: 'https://example.invalid/token' });
+    (verifyProviderToken as jest.Mock).mockResolvedValue({ sub: 'provider-user', nonce: 'nonce-1' });
+    (prisma.oAuthIdentity.findUnique as jest.Mock).mockResolvedValue({ userId: 'cust-2' });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ id_token: 'header.payload.sig' }),
+    }) as unknown as typeof fetch;
+
+    const response = await GET(request('state=state-1&code=abc', saved));
+    expect(response.headers.get('location')).toContain('oauth=conflict');
+    expect(prisma.oAuthIdentity.upsert).not.toHaveBeenCalled();
   });
 
   it('links the provider account after a successful token exchange', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/callback' });
-    (verifyToken as jest.Mock).mockResolvedValue(makeUser('cust-1', 'customer'));
-    (oauthProvider as jest.Mock).mockResolvedValue({
-      issuer: 'https://freshpick.lk/api/mcp',
-      resource: '/api/mcp/oauth-provider',
-      clientId: 'link-client',
-      clientSecret: 'not-a-real-secret',
-    });
-    (db.findUnique as jest.Mock).mockResolvedValue({
-      userId: 'cust-1',
-      isBanned: false,
-      role: 'customer',
-    });
-    (db.upsert as jest.Mock).mockResolvedValue({ id: 'oauth-identity-1' });
-    const res = await callbackRoute.GET(req);
-    expect(res.status()).toBe(302);
-    expect(res.headers.get('location')).toContain('/linked');
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'cust-1', role: 'customer' });
+    (oauthProvider as jest.Mock).mockReturnValue(provider);
+    (providerDiscovery as jest.Mock).mockResolvedValue({ token_endpoint: 'https://example.invalid/token' });
+    (verifyProviderToken as jest.Mock).mockResolvedValue({ sub: 'provider-user', nonce: 'nonce-1' });
+    (prisma.oAuthIdentity.findUnique as jest.Mock).mockResolvedValue(null);
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ id_token: 'header.payload.sig' }),
+    }) as unknown as typeof fetch;
+
+    const response = await GET(request('state=state-1&code=abc', saved));
+    expect(response.headers.get('location')).toContain('oauth=linked');
+    expect(prisma.oAuthIdentity.upsert).toHaveBeenCalled();
   });
 });

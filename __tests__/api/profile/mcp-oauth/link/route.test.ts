@@ -1,84 +1,74 @@
+jest.mock('next/server', () => jest.requireActual('next/server'));
+
 import { NextRequest } from 'next/server';
 import { verifyToken } from '@/lib/auth';
-import { oauthProvider } from '@/lib/mcp/oauth';
+import { oauthProvider, providerDiscovery } from '@/lib/mcp/oauth';
+import { GET } from '@/app/api/profile/mcp-oauth/link/route';
 
-jest.mock('@/lib/prisma', () => ({
-  __esModule: true,
-  default: {
-    findUnique: jest.fn(),
-    count: jest.fn().mockReturnValue(0),
-    deleteMany: jest.fn(),
-    upsert: jest.fn(),
-  },
+jest.mock('@/lib/auth', () => ({ verifyToken: jest.fn() }));
+
+jest.mock('@/lib/mcp/oauth', () => ({
+  oauthProvider: jest.fn(),
+  providerDiscovery: jest.fn(),
 }));
 
-jest.mock('@/lib/auth', () => ({ verifyToken: jest.fn }));
-
-const db = {
-  findUnique: jest.fn(),
-  count: jest.fn().mockReturnValue(0),
-  deleteMany: jest.fn(),
-  upsert: jest.fn(),
+const provider = {
+  issuer: 'https://example.invalid',
+  resource: 'https://example.invalid/api/mcp',
+  clientId: 'link-client',
+  clientSecret: 'not-a-real-secret',
 };
 
-const linkRoute = require('../../app/api/profile/mcp-oauth/link/route').default;
-
-function makeUser(userId: string, role: string): any {
-  return { userId, email: `user${userId}@example.invalid`, role, secondaryRoles: [] };
+function request() {
+  return new NextRequest('http://localhost/api/profile/mcp-oauth/link');
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe('profile/mcp-oauth/link/GET', () => {
-  it('redirects to /auth/login when no valid token is found', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/link' });
+describe('profile mcp oauth link', () => {
+  it('sends anonymous and non-customer visitors to sign in', async () => {
     (verifyToken as jest.Mock).mockResolvedValue(null);
-    const res = await linkRoute.GET(req);
-    expect(res.status()).toBe(302);
-    expect(res.headers.get('location')).toContain('/auth/login');
+    const anonymous = await GET(request());
+    expect(anonymous.status).toBe(307);
+    expect(anonymous.headers.get('location')).toContain('/auth/login?redirect=/profile/agent-access');
+
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'staff-1', role: 'admin' });
+    const staff = await GET(request());
+    expect(staff.headers.get('location')).toContain('/auth/login');
   });
 
-  it('returns 503 when the OAuth provider is not configured', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/link' });
-    (verifyToken as jest.Mock).mockResolvedValue(makeUser('x', 'customer'));
-    (oauthProvider as jest.Mock).mockResolvedValue(null);
-    const res = await linkRoute.GET(req);
-    expect(res.status()).toBe(503);
+  it('reports when account linking is not configured', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'cust-1', role: 'customer' });
+    (oauthProvider as jest.Mock).mockReturnValue(null);
+    const response = await GET(request());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: 'ChatGPT account linking is not configured.' });
   });
 
-  it('returns 401 when the user role is not customer', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/link' });
-    (verifyToken as jest.Mock).mockResolvedValue(makeUser('other-user', 'admin'));
-    (oauthProvider as jest.Mock).mockResolvedValue({
-      issuer: 'https://freshpick.lk/api/mcp',
-      resource: '/api/mcp/oauth-provider',
-      clientId: 'link-client',
-      clientSecret: 'not-a-real-secret',
+  it('starts the authorize redirect and stores the link cookies', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'cust-1', role: 'customer' });
+    (oauthProvider as jest.Mock).mockReturnValue(provider);
+    (providerDiscovery as jest.Mock).mockResolvedValue({
+      authorization_endpoint: 'https://example.invalid/authorize',
+      token_endpoint: 'https://example.invalid/token',
+      jwks_uri: 'https://example.invalid/jwks',
     });
-    const res = await linkRoute.GET(req);
-    expect(res.status()).toBe(302);
-    expect(res.headers.get('location')).toContain('/auth/login');
+    const response = await GET(request());
+    const location = new URL(response.headers.get('location') || '');
+    expect(location.origin + location.pathname).toBe('https://example.invalid/authorize');
+    expect(location.searchParams.get('client_id')).toBe('link-client');
+    expect(location.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(response.cookies.get('fp_mcp_link_state')?.value).toBeTruthy();
+    expect(response.cookies.get('fp_mcp_link_verifier')?.value).toBeTruthy();
   });
 
-  it('links the provider account after a successful token exchange', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/link' });
-    (verifyToken as jest.Mock).mockResolvedValue(makeUser('cust-1', 'customer'));
-    (oauthProvider as jest.Mock).mockResolvedValue({
-      issuer: 'https://freshpick.lk/api/mcp',
-      resource: '/api/mcp/oauth-provider',
-      clientId: 'link-client',
-      clientSecret: 'not-a-real-secret',
-    });
-    (db.findUnique as jest.Mock).mockResolvedValue({
-      userId: 'cust-1',
-      isBanned: false,
-      role: 'customer',
-    });
-    (db.upsert as jest.Mock).mockResolvedValue({ id: 'oauth-identity-1' });
-    const res = await linkRoute.GET(req);
-    expect(res.status()).toBe(302);
-    expect(res.headers.get('location')).toContain('/linked');
+  it('returns 503 when discovery fails', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'cust-1', role: 'customer' });
+    (oauthProvider as jest.Mock).mockReturnValue(provider);
+    (providerDiscovery as jest.Mock).mockRejectedValue(new Error('discovery down'));
+    const response = await GET(request());
+    expect(response.status).toBe(503);
   });
 });

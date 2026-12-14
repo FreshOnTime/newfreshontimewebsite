@@ -36,7 +36,7 @@ const db = prisma as unknown as {
 };
 const mockValidateOrigin = validateOrigin as jest.Mock;
 const tx = {
-  businessClaim: { updateMany: jest.fn() },
+  businessClaim: { findFirst: jest.fn(), updateMany: jest.fn() },
   supplier: { findFirst: jest.fn() },
   growthPlan: { upsert: jest.fn() },
   wholesaleListing: { updateMany: jest.fn() },
@@ -75,6 +75,9 @@ beforeEach(() => {
   db.supplier.count.mockResolvedValue(12);
   db.makerItem.count.mockResolvedValue(48);
   db.$transaction.mockImplementation(async (callback: (value: typeof tx) => unknown) => callback(tx));
+  tx.businessClaim.findFirst.mockImplementation(async (query: { where?: { status?: string } }) => (
+    query.where?.status === 'pending' ? { prospectId: 'prospect-1' } : null
+  ));
   tx.businessClaim.updateMany.mockResolvedValue({ count: 1 });
   tx.supplier.findFirst.mockResolvedValue({ id: 'supplier-1' });
   tx.growthPlan.upsert.mockResolvedValue({ supplierId: 'supplier-1' });

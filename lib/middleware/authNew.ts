@@ -21,7 +21,7 @@ export function withAuth(
 
       if (!accessToken) {
         if (options.optional) {
-          return handler(req as AuthenticatedRequest, ...args);
+          return await handler(req as AuthenticatedRequest, ...args);
         }
         return NextResponse.json(
           { error: 'Access token required' },
@@ -34,7 +34,7 @@ export function withAuth(
         payload = verifyToken(accessToken);
       } catch {
         if (options.optional) {
-          return handler(req as AuthenticatedRequest, ...args);
+          return await handler(req as AuthenticatedRequest, ...args);
         }
         return NextResponse.json(
           { error: 'Invalid or expired token' },
@@ -45,7 +45,7 @@ export function withAuth(
       // Reject refresh tokens presented as access tokens.
       if (payload.type !== 'access') {
         if (options.optional) {
-          return handler(req as AuthenticatedRequest, ...args);
+          return await handler(req as AuthenticatedRequest, ...args);
         }
         return NextResponse.json(
           { error: 'Invalid or expired token' },
@@ -81,7 +81,7 @@ export function withAuth(
         _id: user.id,
       };
 
-      return handler(req as AuthenticatedRequest, ...args);
+      return await handler(req as AuthenticatedRequest, ...args);
     } catch (error) {
       console.error('Auth middleware error:', error);
       return NextResponse.json(

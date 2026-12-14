@@ -56,13 +56,17 @@ describe('/api/discovery/collections', () => {
   });
 
   it('lists only the authenticated account’s collections, bounded by the collection cap', async () => {
-    const rows = [{ id: 'collection-1', title: 'Weekend list', hrefs: [href], shareToken: null, updatedAt: new Date() }];
+    const updatedAt = new Date('2026-12-01T00:00:00.000Z');
+    const rows = [{ id: 'collection-1', title: 'Weekend list', hrefs: [href], shareToken: null, updatedAt }];
     db.discoveryCollection.findMany.mockResolvedValue(rows);
 
     const response = await GET(request());
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ accountId: 'owner', collections: rows });
+    expect(await response.json()).toEqual({
+      accountId: 'owner',
+      collections: [{ ...rows[0], updatedAt: updatedAt.toISOString() }],
+    });
     expect(db.discoveryCollection.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { userId: 'owner' },
       take: 30,

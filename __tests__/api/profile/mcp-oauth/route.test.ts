@@ -1,75 +1,96 @@
+jest.mock('next/server', () => jest.requireActual('next/server'));
+
 import { NextRequest } from 'next/server';
 import { verifyToken } from '@/lib/auth';
 import prisma from '@/lib/prisma';
-import { oauthProvider } from '@/lib/mcp/oauth';
+import { oauthProvider, providerIdentity } from '@/lib/mcp/oauth';
+import { DELETE, GET } from '@/app/api/profile/mcp-oauth/route';
 
 jest.mock('@/lib/prisma', () => ({
   __esModule: true,
-  default: {
-    findUnique: jest.fn(),
-    count: jest.fn().mockReturnValue(1),
-    deleteMany: jest.fn(),
-    upsert: jest.fn(),
-  },
+  default: { oAuthIdentity: { count: jest.fn(), deleteMany: jest.fn() } },
 }));
 
-jest.mock('@/lib/auth', () => ({ verifyToken: jest.fn }));
+jest.mock('@/lib/auth', () => ({ verifyToken: jest.fn() }));
 
-const db = {
-  findUnique: jest.fn(),
-  count: jest.fn().mockReturnValue(1),
-  deleteMany: jest.fn(),
-  upsert: jest.fn(),
+jest.mock('@/lib/mcp/oauth', () => ({
+  oauthProvider: jest.fn(),
+  providerIdentity: jest.fn((issuer: string) => `id:${issuer}`),
+}));
+
+const provider = {
+  issuer: 'https://example.invalid',
+  resource: 'https://example.invalid/api/mcp',
+  clientId: 'link-client',
+  clientSecret: 'not-a-real-secret',
 };
 
-const route = require('../../app/api/profile/mcp-oauth/route').default;
-
-function makeUser(userId: string, role: string): any {
-  return { userId, email: `user${userId}@example.invalid`, role, secondaryRoles: [] };
+function request(cookie = false) {
+  return new NextRequest('http://localhost/api/profile/mcp-oauth', {
+    headers: cookie ? { cookie: 'accessToken=token', origin: 'http://localhost' } : {},
+  });
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe('profile/mcp-oauth/route/GET', () => {
-  it('returns 401 with error JSON when no valid token is found', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/route' });
+describe('profile mcp oauth status', () => {
+  it('requires a signed-in account', async () => {
     (verifyToken as jest.Mock).mockResolvedValue(null);
-    const res = await route.GET(req);
-    expect(res.status()).toBe(401);
-    expect(res.headers.get('content-type')).toBe('application/json');
-    expect(JSON.parse(res.text()!)).toEqual({ error: 'Authentication required' });
+    const response = await GET(request());
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: 'Sign in required' });
   });
 
-  it('returns 401 when the user role is not customer', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/route' });
-    (verifyToken as jest.Mock).mockResolvedValue(makeUser('other-user', 'admin'));
-    const res = await route.GET(req);
-    expect(res.status()).toBe(302);
-    expect(res.headers.get('location')).toContain('/auth/login');
+  it('reports an unconfigured provider without looking up a link', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'cust-1', role: 'customer' });
+    (oauthProvider as jest.Mock).mockReturnValue(null);
+    const response = await GET(request());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ configured: false, linked: false });
+    expect(prisma.oAuthIdentity.count).not.toHaveBeenCalled();
   });
 
-  it('returns 200 configured true when a provider is configured and at least one user exists', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/route' });
-    (verifyToken as jest.Mock).mockResolvedValue(makeUser('cust-1', 'customer'));
-    (oauthProvider as jest.Mock).mockResolvedValue({
-      issuer: 'https://freshpick.lk/api/mcp',
-      resource: '/api/mcp/oauth-provider',
-      clientId: 'link-client',
-      clientSecret: 'not-a-real-secret',
+  it('reports whether the signed-in customer is linked', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'cust-1', role: 'customer' });
+    (oauthProvider as jest.Mock).mockReturnValue(provider);
+    (prisma.oAuthIdentity.count as jest.Mock).mockResolvedValue(1);
+    const response = await GET(request());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ configured: true, linked: true });
+    expect(providerIdentity).toHaveBeenCalledWith(provider.issuer);
+    expect(prisma.oAuthIdentity.count).toHaveBeenCalledWith({
+      where: { userId: 'cust-1', provider: 'id:https://example.invalid' },
     });
-    (db.findUnique as jest.Mock).mockResolvedValue({ userId: 'cust-1', isBanned: false, role: 'customer' });
-    const res = await route.GET(req);
-    expect(res.status()).toBe(200);
-    expect(res.json()).toEqual({ configured: true, linked: true });
+  });
+});
+
+describe('profile mcp oauth disconnect', () => {
+  it('rejects a request that did not come from the site', async () => {
+    const response = await DELETE(request());
+    expect(response.status).toBe(403);
   });
 
-  it('returns 503 when the OAuth provider is not configured', async () => {
-    const req = new NextRequest({ url: '/profile/mcp-oauth/route' });
-    (verifyToken as jest.Mock).mockResolvedValue(makeUser('x', 'customer'));
-    (oauthProvider as jest.Mock).mockResolvedValue(null);
-    const res = await route.GET(req);
-    expect(res.status()).toBe(503);
+  it('requires a signed-in account', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue(null);
+    const response = await DELETE(request(true));
+    expect(response.status).toBe(401);
+  });
+
+  it('refuses to disconnect when OAuth is not configured', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'cust-1', role: 'customer' });
+    (oauthProvider as jest.Mock).mockReturnValue(null);
+    const response = await DELETE(request(true));
+    expect(response.status).toBe(503);
+  });
+
+  it('deletes only the signed-in customer link', async () => {
+    (verifyToken as jest.Mock).mockResolvedValue({ userId: 'cust-1', role: 'customer' });
+    (oauthProvider as jest.Mock).mockReturnValue(provider);
+    (prisma.oAuthIdentity.deleteMany as jest.Mock).mockResolvedValue({ count: 1 });
+    const response = await DELETE(request(true));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ disconnected: true, count: 1 });
   });
 });
