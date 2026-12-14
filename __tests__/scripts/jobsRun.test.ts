@@ -32,6 +32,8 @@ async function runJob(job?: string) {
   process.argv = ['node', 'scripts/jobs/run', ...(job === undefined ? [] : [job])];
   jest.resetModules();
   jest.isolateModules(() => {
+    // The jobs entrypoint is CommonJS and is loaded fresh inside the isolated module.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('../../scripts/jobs/run');
   });
   // Let the fire-and-forget main().catch().finally() chain settle.

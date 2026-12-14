@@ -19,12 +19,13 @@ jest.mock('framer-motion', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   return {
     motion: {
-      div: React.forwardRef(
-        (props: Record<string, any>, ref: React.ForwardedRef<HTMLDivElement>) => {
-          const { children, initial, whileInView, viewport, transition, ...rest } = props;
-          return React.createElement('div', { ...rest, ref }, children);
-        },
-      ),
+      div: React.forwardRef(function MotionDiv(
+        props: Record<string, any>,
+        ref: React.ForwardedRef<HTMLDivElement>,
+      ) {
+        const { children, initial, whileInView, viewport, transition, ...rest } = props;
+        return React.createElement('div', { ...rest, ref }, children);
+      }),
     },
   };
 });
