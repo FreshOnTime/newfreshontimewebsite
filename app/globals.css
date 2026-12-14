@@ -4,19 +4,35 @@
 
 @layer base {
   :root {
-    --fp-charcoal: #191c19;
+    --fp-charcoal: #202720;
     --fp-charcoal-raised: #242a24;
     --fp-on-charcoal: #f5f8f0;
     --fp-on-charcoal-muted: #c7d3c2;
-    --fp-mint: #e8f4df;
-    --fp-neutral-canvas: #f4f6f0;
+    --fp-mint: #EAF3E3;
+    --fp-neutral-canvas: #F7F8F4;
     --fp-neutral-surface: #ffffff;
-    --fp-neutral-border: #dce3d7;
-    --fp-action-light: #A9DB76;
-    --fp-action-hover: #97CE62;
-    --fp-ink-action: #202E28;
-    --font-sans: Arial, "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
-    --font-heading: var(--font-sans);
+    --fp-neutral-border: #E2E6DE;
+    --fp-action-light: #A8DF79;
+    --fp-action-hover: #96CE68;
+    --fp-ink-action: var(--fp-charcoal);
+    --fp-botanical: #255B2D;
+    --fp-secondary-ink: #556055;
+    --fp-control-border: #778375;
+    --fp-standard-border: #CDD4C7;
+    --fp-radius-control: 10px;
+    --fp-radius-card: 14px;
+    --fp-shadow-card: 0 8px 24px -18px rgba(32,39,32,.32);
+    --fp-space-unit: 4px;
+    --fp-hsl-ink: 120 9.86% 13.92%;
+    --fp-hsl-green: 128.89 42.19% 25.1%;
+    --fp-hsl-canvas: 75 22.22% 96.47%;
+    --fp-hsl-muted: 120 6.08% 35.49%;
+    --fp-hsl-tint: 90 32% 92.16%;
+    --fp-hsl-border: 90 7.07% 75.29%;
+    --fp-hsl-control: 112 6.8% 48.63%;
+    --fp-heading-font: "Plus Jakarta Sans", Inter, Arial, "Helvetica Neue", system-ui, sans-serif;
+    --font-sans: Inter, Arial, "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--fp-heading-font);
     --font-default: var(--font-sans);
     --font-accent: var(--font-heading);
     /* Produce-led editorial system: the original ivory, green and amber palette. */
@@ -25,8 +41,8 @@
     --freshpick-orange: 36.0000 77.2727% 56.8627%;
     --freshpick-lime: 99.3103 12.2363% 53.5294%;
     --freshpick-cream: 50.0000 30.0000% 96.0784%;
-    --background: 50.0000 30.0000% 96.0784%;
-    --foreground: 105.0000 9.0909% 8.6275%;
+    --background: var(--fp-hsl-canvas);
+    --foreground: var(--fp-hsl-ink);
     --card: 50.0000 30.0000% 96.0784%;
     --card-foreground: 105.0000 9.0909% 8.6275%;
     --popover: 50.0000 30.0000% 96.0784%;
@@ -44,8 +60,8 @@
     --destructive: 0.0000 54.9550% 43.5294%;
     --destructive-foreground: 0.0000 0.0000% 100.0000%;
     --border: 65.4545 13.2530% 83.7255%;
-    --input: 78.4615 11.7117% 78.2353%;
-    --ring: 142.0000 38.9610% 30.1961%;
+    --input: var(--fp-hsl-control);
+    --ring: var(--fp-hsl-green);
     --radius: 0.75rem;
     --chart-1: 148 46% 17%;
     --chart-2: 99 13% 54%;
@@ -183,10 +199,10 @@
   src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
 }
 .freshpick-market, .fp-admin {
-  --font-heading: "Instrument Serif", Georgia, serif;
-  --background: 60 24% 97%; --foreground: 150 23% 12%; --card: 60 25% 99%;
-  --freshpick-green: 152 35% 21%; --freshpick-green-deep: 156 32% 13%;
-  --freshpick-cream: 57 29% 90%; --primary: 152 35% 21%; --border: 63 12% 81%; --ring: 148 47% 29%;
+  --font-heading: var(--fp-heading-font);
+  --background: var(--fp-hsl-canvas); --foreground: var(--fp-hsl-ink); --card: 0 0% 100%;
+  --freshpick-green: var(--fp-hsl-green); --freshpick-green-deep: var(--fp-hsl-ink);
+  --freshpick-cream: var(--fp-hsl-canvas); --primary: var(--fp-hsl-green); --border: var(--fp-hsl-border); --ring: var(--fp-hsl-green);
   color: hsl(var(--foreground)); background: hsl(var(--background));
 }
 .freshpick-market :is(h1,h2,h3), .fp-admin h1 { font-family: var(--font-heading); font-weight: 400; letter-spacing: -.025em; }
