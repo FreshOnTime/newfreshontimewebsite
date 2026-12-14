@@ -22,12 +22,20 @@ test.describe('public redirects', () => {
   }
 });
 
+function newsletterForm(page: import('@playwright/test').Page) {
+  return page
+    .getByRole('main')
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Good food in your inbox.' }) })
+    .locator('form');
+}
+
 test.describe('newsletter', () => {
   test('keeps subscribe disabled until consent and rejects a blank address', async ({ page }) => {
     await page.goto('/newsletter');
-    const form = page.locator('#main-content form');
+    const form = newsletterForm(page);
     await expect(page.getByRole('heading', { name: 'The Good Food Edit.' })).toBeVisible();
-    const submit = form.getByRole('button', { name: 'Subscribe for free' });
+    const submit = form.getByRole('button', { name: 'Subscribe for free', exact: true });
     await expect(submit).toBeDisabled();
     await form.getByLabel(/I agree to receive FreshPick’s weekly newsletter/).check();
     await expect(submit).toBeEnabled();
@@ -38,13 +46,11 @@ test.describe('newsletter', () => {
 
   test('reports the confirmation outcome for a fictional address', async ({ page }) => {
     await page.goto('/newsletter');
-    const form = page.locator('#main-content form');
+    const form = newsletterForm(page);
     await form.getByLabel('Email address').fill(`e2e-news-${Date.now()}@example.invalid`);
     await form.getByLabel(/I agree to receive FreshPick’s weekly newsletter/).check();
-    await form.getByRole('button', { name: 'Subscribe for free' }).click();
-    const status = page.getByRole('status');
-    const alert = page.getByRole('alert');
-    await expect(status.or(alert)).toBeVisible();
+    await form.getByRole('button', { name: 'Subscribe for free', exact: true }).click();
+    await expect(form.locator('[role="alert"], [role="status"]')).toBeVisible();
   });
 });
 

@@ -128,7 +128,7 @@ test.describe('trade discovery', () => {
     await page.getByLabel('Max unit price (LKR)').fill('600');
     await page.getByLabel('Max lead days').fill('3');
     await page.getByLabel('Sort').selectOption('price');
-    await page.locator('form[action="/trade"]').getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
 
     await expect(page).toHaveURL(/\/trade\?/);
     await expect(page).toHaveURL(/q=E2E\+growth\+loaf/);

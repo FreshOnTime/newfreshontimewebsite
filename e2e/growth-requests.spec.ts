@@ -112,7 +112,7 @@ test.describe('customer request journeys', () => {
     const form = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Request a quotation' }) });
     await expect(form.getByRole('heading', { name: 'Request a quotation' })).toBeVisible();
     await form.getByRole('checkbox', { name: 'Request quotations from multiple businesses', exact: true }).check();
-    await form.getByRole('checkbox', { name: /E2E growth bakery/ }).check();
+    await form.getByRole('checkbox', { name: 'E2E growth bakery · Test town', exact: true }).check();
     await form.getByLabel('Title').fill(uniqueTitle('Invalid multi request'));
     await form.getByLabel('Requirement').fill('Fictional multi-business validation request.');
     await form.getByLabel('Quantity').fill('2');
