@@ -238,7 +238,7 @@ test.describe('admin growth operations', () => {
     if (!current!.published || current!.blocked) {
       const republished = await withApi(AUTH_FILES.moderationBusiness, async (api) => {
         const accountId = await currentUserId(api);
-        return postBusinessAction(api, {
+        const response = await postBusinessAction(api, {
           action: 'wholesale',
           accountId,
           itemId,
@@ -249,8 +249,9 @@ test.describe('admin growth operations', () => {
           terms: 'Fictional moderation fixture terms.',
           published: true,
         });
+        return response.ok();
       });
-      expect(republished.ok()).toBeTruthy();
+      expect(republished).toBeTruthy();
     }
     const before = await getAdminGrowth(page.request);
     const listing = before.trade.find((row) => row.item.name === itemName);
@@ -273,7 +274,7 @@ test.describe('admin growth operations', () => {
 
     const blockedPublish = await withApi(AUTH_FILES.moderationBusiness, async (api) => {
       const accountId = await currentUserId(api);
-      return postBusinessAction(api, {
+      const response = await postBusinessAction(api, {
         action: 'wholesale',
         accountId,
         itemId: FIXTURES.moderationBusiness.itemId,
@@ -284,8 +285,10 @@ test.describe('admin growth operations', () => {
         terms: 'Fictional owner republish attempt while the listing is restricted.',
         published: true,
       });
+      return { status: response.status(), body: await response.json() };
     });
-    await expectApiError(blockedPublish, 409, 'Listing restricted by FreshPick.');
+    expect(blockedPublish.status).toBe(409);
+    expect(blockedPublish.body).toEqual({ error: 'Listing restricted by FreshPick.' });
 
     await page.goto(`/trade?q=${encodeURIComponent(itemName)}`);
     await expect(
@@ -307,7 +310,7 @@ test.describe('admin growth operations', () => {
 
     const restoredPublish = await withApi(AUTH_FILES.moderationBusiness, async (api) => {
       const accountId = await currentUserId(api);
-      return postBusinessAction(api, {
+      const response = await postBusinessAction(api, {
         action: 'wholesale',
         accountId,
         itemId: FIXTURES.moderationBusiness.itemId,
@@ -318,8 +321,9 @@ test.describe('admin growth operations', () => {
         terms: 'Fictional owner republish after admin restoration.',
         published: true,
       });
+      return response.status();
     });
-    expect(restoredPublish.status()).toBe(200);
+    expect(restoredPublish).toBe(200);
 
     const business = await withApi(AUTH_FILES.moderationBusiness, (api) =>
       getBusinessGrowth(api),
