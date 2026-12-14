@@ -22,8 +22,8 @@ const mobileShortcuts = [
 const contactLink = {label:"Contact",href:"/contact"};
 const cultureLinks=[{label:'Food guides & comparisons',href:'/guides'},{label:'Food Atlas',href:'/food-atlas'},{label:'Food traditions',href:'/traditions'},{label:'Food events & experiences',href:'/experiences'}];
 type HeaderDropdown = "journal" | "account";
-const headerDropdownClass = "z-[60] max-h-[min(var(--radix-dropdown-menu-content-available-height),calc(100dvh-90px))] max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-xl border-[#d5d6c7] bg-[#F8F5EE] p-2 text-[#191c19] shadow-lg";
-const headerItemClass = "min-h-11 cursor-pointer rounded-lg px-3 py-2 text-[#191c19] focus:bg-[#e8eadf] focus:text-[#173e2b]";
+const headerDropdownClass = "z-[60] max-h-[min(var(--radix-dropdown-menu-content-available-height),calc(100dvh-90px))] max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-xl border-border bg-brand-cream p-2 text-brand-ink shadow-lg";
+const headerItemClass = "min-h-11 cursor-pointer rounded-lg px-3 py-2 text-brand-ink focus:bg-brand-paper focus:text-brand-green";
 const iconButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-green transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green";
 
 export function Navbar() {
@@ -41,8 +41,9 @@ export function Navbar() {
   const accountLinks = [{ label: accountLabel, href: account }, { label: "Profile", href: "/profile" }, { label: "Messages", href: "/profile/messages" }, { label: "Notifications", href: "/profile/notifications" }];
   const links = [
     {label:"Explore",href:"/discover"},
-    trailLink, passportLink,
-    {label:"Journal",href:"/stories"}, {label:maker ? "Business studio" : "For businesses", href:maker ? "/dashboard" : "/for-businesses"}, contactLink];
+    {label:"Places to eat",href:"/eat-drink"},
+    {label:"Food & brands",href:"/makers"},
+    {label:"Journal",href:"/stories"}, {label:maker ? "Business studio" : "For businesses", href:maker ? "/dashboard" : "/for-businesses"}];
 
   useEffect(() => { setMenuOpen(false); setSearchOpen(false); setOpenDropdown(null); }, [pathname]);
   useEffect(() => {
@@ -88,11 +89,11 @@ export function Navbar() {
   }
 
   return (
-    <header className="heritage-header sticky top-0 z-50 border-b border-brand-green/10 bg-[#F8F5EE]">
+    <header className="heritage-header sticky top-0 z-50 border-b border-brand-green/10 bg-brand-cream">
       <div className="fp-header-inner editorial-wrap flex h-[72px] items-center justify-between gap-2 sm:gap-5 lg:h-[76px]">
         <Link href="/" aria-label="FreshPick home" className="shrink-0"><Wordmark className="text-[26px] sm:text-[30px] lg:text-[30px]" /></Link>
           <nav aria-label="Discover FreshPick" className="hidden h-full items-center gap-3 2xl:gap-5 xl:flex">
-            {links.map((link) => { if(link.href==="/stories")return <DropdownMenu key={link.href} modal={false} open={openDropdown === "journal"} onOpenChange={open => changeDropdown("journal", open)}><DropdownMenuTrigger asChild><button type="button" className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap border-b text-[13px] font-medium ${isJournalRoute(pathname)?"border-brand-green text-brand-green":"border-transparent text-foreground hover:border-brand-green"}`} aria-label="Journal and food culture">Journal <ChevronDown aria-hidden="true" size={14} className={`shrink-0 transition-transform ${openDropdown === "journal" ? "rotate-180" : ""}`}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("journal", event)} className={`${headerDropdownClass} w-64`}>{[{label:"Journal",href:"/stories"},...cultureLinks, ...MARKET_NAVIGATION.filter(link=>link.href!=="/stories" && link.href!=="/discover")].map(item=><DropdownMenuItem key={item.href} asChild onSelect={() => closeForNavigation("journal")}><Link href={item.href} onClick={() => closeForNavigation("journal")} className={headerItemClass} aria-current={pathname === item.href || pathname.startsWith(item.href + "/") ? "page" : undefined}>{item.label}</Link></DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>; const active = link === trailLink ? pathname === breakfastTrailPath : isMarketRouteActive(pathname,link.href); return <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap border-b text-[13px] font-medium tracking-normal transition-colors ${active ? "border-brand-green text-brand-green" : "border-transparent text-foreground hover:border-brand-green"}`}>{link.label}</Link>; })}
+            {links.map((link) => { if(link.href==="/stories")return <DropdownMenu key={link.href} modal={false} open={openDropdown === "journal"} onOpenChange={open => changeDropdown("journal", open)}><DropdownMenuTrigger asChild><button type="button" className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap border-b text-[13px] font-medium ${isJournalRoute(pathname)?"border-brand-green text-brand-green":"border-transparent text-foreground hover:border-brand-green"}`} aria-label="Journal and food culture">Journal <ChevronDown aria-hidden="true" size={14} className={`shrink-0 transition-transform ${openDropdown === "journal" ? "rotate-180" : ""}`}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("journal", event)} className={`${headerDropdownClass} w-64`}>{[{label:"Journal",href:"/stories"},...cultureLinks, {label:"Kitchen",href:"/kitchen"},{label:"Garden",href:"/garden"}].map(item=><DropdownMenuItem key={item.href} asChild onSelect={() => closeForNavigation("journal")}><Link href={item.href} onClick={() => closeForNavigation("journal")} className={headerItemClass} aria-current={pathname === item.href || pathname.startsWith(item.href + "/") ? "page" : undefined}>{item.label}</Link></DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>; const active = isMarketRouteActive(pathname,link.href); return <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap border-b text-[13px] font-medium tracking-normal transition-colors ${active ? "border-brand-green text-brand-green" : "border-transparent text-foreground hover:border-brand-green"}`}>{link.label}</Link>; })}
           </nav>
           <div className="flex shrink-0 items-center gap-0 sm:gap-1">
             <button type="button" aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} aria-controls="header-search" onClick={() => { setSearchOpen((open) => !open); setMenuOpen(false); setOpenDropdown(null); }} className={iconButton}><Search strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" /></button>
@@ -101,9 +102,9 @@ export function Navbar() {
               <DropdownMenuContent align="end" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("account", event)} className={`${headerDropdownClass} w-56`}>
                 {user ? <>
                   <div className="fp-account-menu-heading mb-2"><p className="text-xs font-medium">Signed in</p><p className="font-semibold text-sm">{user.firstName||'Your account'}</p><p className="text-xs mt-1">{account==='/admin'?'Administrator':maker?'Business account':'Member account'}</p></div>
-                  {[...accountLinks, { label: "Saved picks", href: "/saved" }].map(({label,href}) => <DropdownMenuItem key={href} asChild onSelect={() => closeForNavigation("account")}><Link href={href} className={headerItemClass}>{label}</Link></DropdownMenuItem>)}
+                  {[...accountLinks, { label: "Saved picks", href: "/saved" },passportLink,trailLink,contactLink].map(({label,href}) => <DropdownMenuItem key={href} asChild onSelect={() => closeForNavigation("account")}><Link href={href} className={headerItemClass}>{label}</Link></DropdownMenuItem>)}
                   <DropdownMenuSeparator /><DropdownMenuItem onSelect={() => { closeForNavigation("account"); void signOut(); }} className="min-h-11 cursor-pointer text-destructive">Sign out</DropdownMenuItem>
-                </> : <><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/login" className={headerItemClass}>Sign in</Link></DropdownMenuItem><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/signup" className={headerItemClass}>Create account</Link></DropdownMenuItem></>}
+                </> : <><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/login" className={headerItemClass}>Sign in</Link></DropdownMenuItem><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/signup" className={headerItemClass}>Create account</Link></DropdownMenuItem>{[passportLink,trailLink,contactLink].map(({label,href})=><DropdownMenuItem key={href} asChild onSelect={() => closeForNavigation("account")}><Link href={href} className={headerItemClass}>{label}</Link></DropdownMenuItem>)}</>}
               </DropdownMenuContent>
             </DropdownMenu>
             <Link href="/saved" aria-label="Saved picks" aria-current={pathname === '/saved' ? 'page' : undefined} className={`${iconButton} fp-header-saved`}><Heart strokeWidth={1.5} aria-hidden="true" className={`h-5 w-5 ${pathname === '/saved' ? 'fill-brand-green/15' : ''}`} /></Link>

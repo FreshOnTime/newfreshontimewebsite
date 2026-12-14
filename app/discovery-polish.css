@@ -1,14 +1,14 @@
 /* FreshPick / The Tasting Room. Public-facing finish layer, loaded after legacy styles.
    Named primitives are intentional: photos, panels, controls. No blanket radius or admin overrides. */
 .freshpick-market[data-fp-theme="tasting-room"]{
-  --background:42 42% 95%;--foreground:154 18% 15%;--card:43 100% 98%;--card-foreground:154 18% 15%;
-  --popover:43 100% 98%;--popover-foreground:154 18% 15%;--primary:158 31% 21%;--primary-foreground:0 0% 100%;
-  --secondary:99 36% 92%;--secondary-foreground:158 31% 21%;--muted:99 18% 90%;--muted-foreground:135 7% 35%;
-  --border:42 23% 83%;--input:42 15% 69%;--ring:158 31% 21%;--radius:12px;
+  --background:var(--fp-hsl-canvas);--foreground:var(--fp-hsl-ink);--card:0 0% 100%;--card-foreground:var(--fp-hsl-ink);
+  --popover:0 0% 100%;--popover-foreground:var(--fp-hsl-ink);--primary:var(--fp-hsl-green);--primary-foreground:0 0% 100%;
+  --secondary:var(--fp-hsl-tint);--secondary-foreground:var(--fp-hsl-ink);--muted:var(--fp-hsl-tint);--muted-foreground:var(--fp-hsl-muted);
+  --border:var(--fp-hsl-border);--input:var(--fp-hsl-control);--ring:var(--fp-hsl-green);--radius:12px;
   background:var(--fp-paper);color:var(--fp-ink);
 }
 .freshpick-market[data-fp-theme="tasting-room"]>main{
-  --background:42 42% 95%;--foreground:154 18% 15%;--card:43 100% 98%;
+  --background:var(--fp-hsl-canvas);--foreground:var(--fp-hsl-ink);--card:0 0% 100%;
   background:var(--fp-paper);color:var(--fp-ink);font-family:var(--fp-sans);
 }
 .freshpick-market[data-fp-theme="tasting-room"] .heritage-header{background:var(--fp-paper);border-color:var(--fp-rule)}

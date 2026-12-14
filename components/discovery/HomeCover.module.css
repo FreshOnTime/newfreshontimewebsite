@@ -4,10 +4,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
   overflow: hidden;
-  border: 1px solid #d9e8ce;
-  border-radius: 22px;
-  background: #e5f2d7;
-  color: #202b23;
+  border: 1px solid var(--fp-neutral-border);
+  border-radius: var(--fp-radius-card);
+  background: var(--fp-mint);
+  color: var(--fp-charcoal);
   margin-top: 10px;
 }
 .art {
@@ -51,8 +51,8 @@
 }
 .kicker::before { content: ''; width: 32px; height: 1px; background: currentColor; }
 .cover .copy h1, .explore .heading h2, .grid a span {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 400;
+  font-family: var(--fp-heading-font);
+  font-weight: 650;
   letter-spacing: -.045em;
   line-height: .99;
   color: inherit;
@@ -60,11 +60,11 @@
 }
 .cover .copy h1 {
   margin: 22px 0 18px;
-  font-size: clamp(48px,5.7vw,96px);
+  font-size: clamp(44px,5vw,76px);
 }
-.copy h1 em { color: #396a32; font-style: italic; }
+.copy h1 em { color: var(--fp-botanical); font-style: normal; }
 .copy .deck {
-  color: #3d5142;
+  color: var(--fp-secondary-ink);
   max-width: 49ch;
   font-size: clamp(16px,1.21vw,19px);
   line-height: 1.55;
@@ -134,9 +134,9 @@
   padding: 8px 8px 8px 22px;
   margin-top: 26px;
   border-radius: 50px;
-  background: #fffef9;
+  background: var(--fp-neutral-surface);
   color: #173b30;
-  border: 1px solid #cbdcc2;
+  border: 1px solid var(--fp-control-border);
   box-shadow: 0 6px 24px #34532c14;
 }
 .search input {
@@ -186,7 +186,7 @@
   .art::after { background: linear-gradient(0deg, #061c15f2, transparent 44%); }
   .copy .kicker { font-size: 10px; letter-spacing: .1em; }
   .kicker::before { width: 18px; }
-  .cover .copy h1 { font-size: clamp(38px,11.7vw,66px); margin: 12px 0; }
+  .cover .copy h1 { font-size: clamp(34px,9.5vw,54px); margin: 12px 0; }
   .copy .deck { font-size: 15px; line-height: 1.5; }
   .copy .search { display: grid; grid-template-columns: 20px minmax(0,1fr); padding: 6px 12px 12px; gap: 0 8px; border-radius: 16px; margin-top: 20px; }
   .search .area { grid-column: 1/3; padding: 0; border: 0; border-top: 1px solid #d0d7ce; }
@@ -221,7 +221,7 @@
   padding: clamp(20px, 3vw, 42px);
   margin-block: 20px;
   border-radius: 20px;
-  background: #e7efdb;
+  background: var(--fp-mint);
   color: #163929;
 }
 .trail, .business, .more nav, .trail ol, .trail li, .trail a {

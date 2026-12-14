@@ -1,5 +1,5 @@
 /* Editorial experience: imagery, contrast and comfortable controls. Public surfaces only. */
-.freshpick-market>main[data-publication=true]{--fp-section-sage:#E7EEE0;--fp-section-white:#FFFDF8}
+.freshpick-market>main[data-publication=true]{--fp-section-sage:var(--fp-mint);--fp-section-white:var(--fp-neutral-surface)}
 .fp-home-hero{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);align-items:center;gap:clamp(1rem,3vw,3rem);margin:1rem 0 clamp(1.5rem,4vw,3rem);padding:clamp(1rem,2.6vw,2.4rem);border:1px solid var(--fp-rule);border-radius:20px;background:var(--fp-section-white)}
 .freshpick-market>main[data-publication=true] .fp-home-hero .fp-explore-intro{margin:0;padding:0;text-align:left;max-width:none;min-width:0}
 .freshpick-market>main[data-publication=true] .fp-home-hero .fp-explore-intro h1{font-size:clamp(3rem,5vw,5.5rem);line-height:1.02}
@@ -72,7 +72,7 @@
 .fp-contact-options a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--fp-green);font-size:.85rem}
 .fp-contact-region{border-top:1px solid var(--fp-rule);margin-top:1rem;padding-top:1rem}
 .fp-contact-form label{font-size:.85rem;color:var(--fp-ink)}
-.freshpick-market>main[data-publication=true] .fp-contact-form .fp-contact-field{border:1px solid #BAC8B5;border-radius:9px;background:#fff;padding:10px 12px;font-size:16px;box-shadow:none;color:var(--fp-ink);transition:border-color .18s,background-color .18s}
+.freshpick-market>main[data-publication=true] .fp-contact-form .fp-contact-field{border:1px solid var(--fp-control-border);border-radius:9px;background:#fff;padding:10px 12px;font-size:16px;box-shadow:none;color:var(--fp-ink);transition:border-color .18s,background-color .18s}
 .freshpick-market>main[data-publication=true] .fp-contact-field:focus,.freshpick-market>main[data-publication=true] .fp-contact-field:focus-visible{outline:2px solid #698B65;outline-offset:2px;background:#F5F8F1}
 .fp-contact-form .fp-contact-submit{min-height:48px}
 @media(max-width:900px){.fp-contact-grid{grid-template-columns:minmax(0,1fr)}.fp-contact-grid>form{grid-row:1}}
@@ -147,7 +147,7 @@
 .fp-search-answer{margin-block:2rem 3rem;max-width:900px;border-top:1px solid var(--fp-rule);padding-top:1.5rem}.fp-search-answer h2{font:400 clamp(1.4rem,2.4vw,2rem)/1.2 var(--fp-serif,Georgia);color:var(--fp-green);margin-bottom:.65rem}.fp-search-answer p{max-width:75ch;line-height:1.7;color:var(--fp-muted);margin-bottom:1rem}
 
 /* Business acquisition: accessible dark ink, soft green and clean white. */
-.fp-business-page .fp-business-hero{background:#141b16;color:#f7faf5;border-color:#27362a;overflow:hidden}
+.fp-business-page .fp-business-hero{background:var(--fp-charcoal);color:var(--fp-on-charcoal);border-color:var(--fp-charcoal-raised);overflow:hidden}
 .freshpick-market>main[data-publication=true] .fp-business-page .fp-business-hero :is(h1,.fp26-label){color:#b9e98c}
 .freshpick-market>main[data-publication=true] .fp-business-page .fp-business-hero :is(.fp26-deck,.fp26-meta,.fp26-textlink){color:#e5eee0}
 .fp-business-page .fp-business-benefits,.fp-business-page .fp-business-explorer{background:#e8f4df}
@@ -183,7 +183,7 @@
 .fp-contact-page .fp-contact-receipt{padding:14px;border:1px solid #c9dbc1;background:#e8f4df;color:#19351e;border-radius:10px;overflow-wrap:anywhere}
 .fp-contact-page .fp-contact-optional{border:1px solid #d5ddd2;padding:12px;border-radius:10px}
 .fp-contact-page .fp-contact-optional summary{min-height:32px;cursor:pointer;font-size:.85rem;font-weight:600}
-.heritage-header .fp-signed-in-account{background:#191c19;color:#fff;border:1px solid #191c19;border-radius:50%}
+.heritage-header .fp-signed-in-account{background:var(--fp-charcoal);color:#fff;border:1px solid var(--fp-charcoal);border-radius:50%}
 .heritage-header .fp-signed-in-account:hover{background:#303830;color:#fff}
 .heritage-header .fp-signed-in-account:focus-visible{outline:2px solid #528c3b;outline-offset:3px}
 .fp-account-menu-heading{background:#e8f4df;color:#191c19;border-radius:8px;padding:12px;overflow-wrap:anywhere}

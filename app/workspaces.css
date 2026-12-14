@@ -1,17 +1,17 @@
 .ws-root,
 .ws-frame,
 .ws-drawer {
-  --ws-ink: #1a211b;
+  --ws-ink: var(--fp-charcoal);
   --ws-rail: var(--fp-charcoal);
   --ws-dark: var(--fp-charcoal);
-  --ws-green: #314f38;
+  --ws-green: var(--fp-botanical);
   --ws-accent: var(--fp-action-light);
   --ws-mint: var(--fp-mint);
   --ws-canvas: var(--fp-neutral-canvas);
   --ws-paper: var(--fp-neutral-surface);
-  --ws-mut: #536052;
+  --ws-mut: var(--fp-secondary-ink);
   --ws-border: var(--fp-neutral-border);
-  --ws-radius: 20px;
+  --ws-radius: var(--fp-radius-card);
 }
 
 .ws-root { min-height: 100dvh; background: var(--ws-canvas); color: var(--ws-ink); }
@@ -34,7 +34,7 @@
 .ws-nav-link { min-height: 2.75rem; display: flex; align-items: center; gap: .6rem; padding: .4rem .55rem; border-radius: .65rem; color: #edf2e8; font-size: .875rem; font-weight: 550; transition: background-color .16s, color .16s; }
 .ws-nav-link svg { flex-shrink: 0; color: #c1d1bd; }
 .ws-nav-link:hover { background: #354237; }
-.ws-nav-link[aria-current="page"] { color: #243524; background: var(--ws-accent); font-weight: 700; }
+.ws-nav-link[aria-current="page"] { color: var(--fp-charcoal); background: var(--ws-accent); font-weight: 700; }
 .ws-nav-link[aria-current="page"] svg { color: #314f38; }
 .ws-nav-extra { border-top: 1px solid #ffffff24; padding-top: .65rem; }
 .ws-nav-extra summary { cursor: pointer; min-height: 2.75rem; padding: .62rem .55rem; font-size: .8rem; font-weight: 600; }
@@ -48,9 +48,9 @@
 .ws-button { min-height: 2.75rem; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .55rem .85rem; border-radius: .65rem; border: 1px solid transparent; font-size: .84rem; line-height: 1.25; font-weight: 650; transition: background-color .16s, border-color .16s; }
 .ws-button svg { flex-shrink: 0; }
 .ws-button:disabled { cursor: not-allowed; opacity: .6; }
-.ws-button-outline { border-color: var(--ws-border); color: var(--ws-ink); background: var(--ws-paper); }
+.ws-button-outline { border-color: var(--fp-control-border); color: var(--ws-ink); background: var(--ws-paper); }
 .ws-button-outline:hover { background: var(--ws-mint); border-color: #bfd3b8; }
-.ws-button-primary { background: var(--ws-accent); color: #1b301f; }
+.ws-button-primary { background: var(--ws-accent); color: var(--fp-charcoal); }
 .ws-button-primary:hover { background: var(--fp-action-hover); }
 .ws-button-dark { background: var(--fp-action-light); color: var(--fp-ink-action); }
 .ws-button-dark:hover { background: var(--fp-action-hover); }

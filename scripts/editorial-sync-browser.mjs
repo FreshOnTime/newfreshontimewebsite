@@ -72,7 +72,8 @@ try{
  assert.equal(await page.locator('main [data-feed-entry]').count(),0);
  await page.goto(new URL('/join',base).href);
  assert(await page.getByRole('heading',{name:'Give your food business a place of its own.',exact:true}).isVisible());
- assert(await page.getByRole('heading',{name:'A website for your craft.',exact:true}).isVisible());
+ await page.getByRole('heading',{name:'Make your food easier to find.',exact:true}).waitFor();
+ assert(await page.getByRole('link',{name:'Create a free business account'}).isVisible(),'Guest business signup must be directly accessible');
  const applicant=await db.user.create({data:{firstName:'Test applicant',email:'visual-application@example.invalid',passwordHash:await bcrypt.hash('VisualFixtureOnly123!',10),role:'customer',isEmailVerified:false}});
  const session=await browser.newContext({viewport:{width:390,height:844}});
  try{
