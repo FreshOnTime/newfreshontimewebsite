@@ -42,8 +42,8 @@ export default {
         },
         brand: {
           green: "hsl(var(--fp-hsl-green) / <alpha-value>)",
-          leaf: "var(--fp-action-light)",
-          action: "var(--fp-action-light)",
+          leaf: "hsl(var(--fp-hsl-action) / <alpha-value>)",
+          action: "hsl(var(--fp-hsl-action) / <alpha-value>)",
           "action-hover": "var(--fp-action-hover)",
           "action-ink": "var(--fp-ink-action)",
           ink: "var(--fp-charcoal)",
