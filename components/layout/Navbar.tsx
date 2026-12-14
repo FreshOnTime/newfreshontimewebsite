@@ -13,11 +13,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 const trailLink = { label: "Trail map", href: breakfastTrailPath + "#trail-map" };
 const passportLink = { label: "Food Passport", href: "/food-passport" };
 const mobileShortcuts = [
-  { label: "Home", href: "/" },
   { label: "Explore", href: "/discover" },
-  trailLink,
+  { label: "Places to eat", href: "/eat-drink" },
+  { label: "Food & brands", href: "/makers" },
+  { label: "Journal", href: "/stories" },
   { label: "Saved", href: "/saved" },
-  { label: "You", href: passportLink.href },
 ];
 const contactLink = {label:"Contact",href:"/contact"};
 const cultureLinks=[{label:'Food guides & comparisons',href:'/guides'},{label:'Food Atlas',href:'/food-atlas'},{label:'Food traditions',href:'/traditions'},{label:'Food events & experiences',href:'/experiences'}];
@@ -91,7 +91,7 @@ export function Navbar() {
   return (
     <header className="heritage-header sticky top-0 z-50 border-b border-brand-green/10 bg-brand-cream">
       <div className="fp-header-inner editorial-wrap flex h-[72px] items-center justify-between gap-2 sm:gap-5 lg:h-[76px]">
-        <Link href="/" aria-label="FreshPick home" className="shrink-0"><Wordmark className="text-[26px] sm:text-[30px] lg:text-[30px]" /></Link>
+        <Link href="/" aria-label="FreshPick home" className="shrink-0"><Wordmark className="text-[26px] sm:text-[30px] lg:text-[32px]" /></Link>
           <nav aria-label="Discover FreshPick" className="hidden h-full items-center gap-3 2xl:gap-5 xl:flex">
             {links.map((link) => { if(link.href==="/stories")return <DropdownMenu key={link.href} modal={false} open={openDropdown === "journal"} onOpenChange={open => changeDropdown("journal", open)}><DropdownMenuTrigger asChild><button type="button" className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap border-b text-[13px] font-medium ${isJournalRoute(pathname)?"border-brand-green text-brand-green":"border-transparent text-foreground hover:border-brand-green"}`} aria-label="Journal and food culture">Journal <ChevronDown aria-hidden="true" size={14} className={`shrink-0 transition-transform ${openDropdown === "journal" ? "rotate-180" : ""}`}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("journal", event)} className={`${headerDropdownClass} w-64`}>{[{label:"Journal",href:"/stories"},...cultureLinks, {label:"Kitchen",href:"/kitchen"},{label:"Garden",href:"/garden"}].map(item=><DropdownMenuItem key={item.href} asChild onSelect={() => closeForNavigation("journal")}><Link href={item.href} onClick={() => closeForNavigation("journal")} className={headerItemClass} aria-current={pathname === item.href || pathname.startsWith(item.href + "/") ? "page" : undefined}>{item.label}</Link></DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>; const active = isMarketRouteActive(pathname,link.href); return <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap border-b text-[13px] font-medium tracking-normal transition-colors ${active ? "border-brand-green text-brand-green" : "border-transparent text-foreground hover:border-brand-green"}`}>{link.label}</Link>; })}
           </nav>
@@ -107,7 +107,8 @@ export function Navbar() {
                 </> : <><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/login" className={headerItemClass}>Sign in</Link></DropdownMenuItem><DropdownMenuItem asChild onSelect={() => closeForNavigation("account")}><Link href="/auth/signup" className={headerItemClass}>Create account</Link></DropdownMenuItem>{[passportLink,trailLink,contactLink].map(({label,href})=><DropdownMenuItem key={href} asChild onSelect={() => closeForNavigation("account")}><Link href={href} className={headerItemClass}>{label}</Link></DropdownMenuItem>)}</>}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Link href="/saved" aria-label="Saved picks" aria-current={pathname === '/saved' ? 'page' : undefined} className={`${iconButton} fp-header-saved`}><Heart strokeWidth={1.5} aria-hidden="true" className={`h-5 w-5 ${pathname === '/saved' ? 'fill-brand-green/15' : ''}`} /></Link>
+            {!maker&&<Link href="/join" className="fp-list-business hidden xl:inline-flex">List your business</Link>}
+            <Link href="/saved" aria-label="Saved picks" aria-current={pathname === '/saved' ? 'page' : undefined} className={`${iconButton} fp-header-saved hidden xl:flex`}><Heart strokeWidth={1.5} aria-hidden="true" className={`h-5 w-5 ${pathname === '/saved' ? 'fill-brand-green/15' : ''}`} /></Link>
             <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="heritage-mobile-menu" onClick={() => { setMenuOpen((open) => !open); setSearchOpen(false); setOpenDropdown(null); }} className={`${iconButton} xl:hidden`}>{menuOpen ? <X strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" /> : <Menu strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" />}</button>
           </div>
       </div>
@@ -131,9 +132,9 @@ export function Navbar() {
             <Link href="/saved" onClick={()=>setMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-md border border-border text-sm font-medium">My picks</Link>
           </div>
           {[
-            { title: "Discover", items: [...MARKET_NAVIGATION.filter(link => link.href !== "/stories" && link.href !== "/discover" && link.href !== "/eat-drink"), trailLink, {label:"Food departments",href:"/explore"},{label:"Explore by country",href:"/countries"},{label:"Food in Colombo",href:"/locations/colombo"},{label:"Products",href:"/food-products"},{label:"Food gifts",href:"/gifting"},passportLink,{label:"Ask FreshPick",href:"/ask-freshpick"},{label:"FreshPick Live",href:"/live"},{label:"Food drops",href:"/drops"}] },
-            { title: "Journal & food culture", items: [{label:"Journal",href:"/stories"},...cultureLinks,{label:"Editorial archive",href:"/blog"}] },
-            { title: "Business & support", items: [{label:"For businesses",href:"/for-businesses"},{label:"List your business",href:"/join"},...(maker?[{label:"Business studio",href:"/dashboard"}]:[]),{label:"About FreshPick",href:"/about"},{label:"How it works",href:"/how-it-works"},{label:"Help",href:"/help"},contactLink] },
+            { title: "Discover", items: [...MARKET_NAVIGATION.filter(link => link.href !== "/stories" && link.href !== "/discover" && link.href !== "/eat-drink"), trailLink, {label:"Food departments",href:"/explore"},{label:"Explore by country",href:"/countries"},{label:"Food in Colombo",href:"/locations/colombo"},{label:"Products",href:"/food-products"},{label:"Food gifts",href:"/gifting"},passportLink,{label:"Ask FreshPick",href:"/ask-freshpick"},{label:"FreshPick Live",href:"/live"},{label:"Food drops",href:"/drops"},{label:"Fresh this week",href:"/fresh"},{label:"Seasonal collections",href:"/seasonal"}] },
+            { title: "Journal & food culture", items: [{label:"Journal",href:"/stories"},...cultureLinks,{label:"Editorial archive",href:"/blog"},{label:"Kitchen",href:"/kitchen"},{label:"Garden",href:"/garden"}] },
+            { title: "Business & support", items: [{label:"For businesses",href:"/for-businesses"},{label:"List your business",href:"/join"},...(maker?[{label:"Business studio",href:"/dashboard"}]:[]),{label:"About FreshPick",href:"/about"},{label:"How it works",href:"/how-it-works"},{label:"Help",href:"/help"},{label:"Wholesale trade",href:"/trade"},contactLink] },
             { title: "Your account", items: [{label:"Saved picks",href:"/saved"},...(user ? accountLinks :[{label:"Sign in",href:"/auth/login"},{label:"Create account",href:"/auth/signup"}])] }
           ].map(group => (
             <details key={group.title}  className="group rounded-xl border border-border bg-background">

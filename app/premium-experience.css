@@ -92,3 +92,16 @@ body{font-family:var(--font-sans);font-size:15px;line-height:1.55}
  .freshpick-market>main[data-publication=true] .fp2-home .fp-home-newsletter{grid-template-columns:1fr;padding:18px}
 }
 @media(prefers-reduced-motion:no-preference){.fp-premium-card-media img{transition:transform .2s ease}.fp-premium-card:hover .fp-premium-card-media img{transform:scale(1.02)}}
+
+.fp-premium-card-media[data-logo="true"] img{object-fit:contain;background:#fff;padding:18px}
+.freshpick-market>main[data-publication=true] .fp-premium-card{padding:12px!important;gap:4px}
+.fp-premium-card .fp26-label{font-size:11px!important;letter-spacing:.01em!important;text-transform:none}
+.fp-premium-card .fp26-location{font-size:12px}
+.fp-premium-card .fp-source-pill{margin:6px 0}
+.fp-business-benefit-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fp-business-benefit-list li{font-size:12px;padding:6px 9px;border-radius:6px;background:var(--fp-input-fill)}
+.freshpick-market>main[data-publication=true] .fp2-home .fp26-guide-section{margin:0 0 24px}
+.freshpick-market>main[data-publication=true] .fp2-home .fp-curated-standard .fp-curated-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.freshpick-market>main[data-publication=true] .fp2-home .fp-dish-black-card{background:#fff!important;border:1px solid var(--fp-neutral-border);color:var(--fp-charcoal)}
+.freshpick-market>main[data-publication=true] .fp2-home .fp-dish-black-card :is(h3,p,.fp26-textlink){color:var(--fp-charcoal)!important}
+@media(max-width:760px){.freshpick-market>main[data-publication=true] .fp2-home .fp-curated-standard .fp-curated-list{grid-template-columns:none;grid-auto-columns:minmax(0,78%)}}

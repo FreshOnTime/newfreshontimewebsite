@@ -5,6 +5,7 @@ import {editorialMatches,type EditorialGroup} from '@/lib/editorialDiscoveries';
 import { breakfastStops, breakfastStopHref, breakfastDirections } from '@/lib/breakfastTrail';
 import {SectionHeading} from './Editorial';
 import {DepartmentMenu} from './DepartmentMenu';
+import {DiscoveryCardMedia} from './PremiumBusinessCard';
 
 export function EditorialPicks({group,q='',area='',limit,type,feature=false,heading}:{group:EditorialGroup;q?:string;area?:string;limit?:number;type?:string;feature?:boolean;heading?:string}){
  const matches=editorialMatches(group,q,area,type),entries=limit===undefined?matches:matches.slice(0,limit);
@@ -21,13 +22,14 @@ export function EditorialPicks({group,q='',area='',limit,type,feature=false,head
        {entries.map(p => {
          const stop = breakfastStops.find(item => item.id === p.id);
          const Icon = p.id === 'dept-coffee' ? Coffee : p.id === 'cafe-kumbuk' ? Croissant : p.id === 'ministry-crab' ? Fish : Gift;
-         return <article key={p.id} className="fp-curated-entry">
+         return <article key={p.id} className="fp-curated-entry fp-premium-card" data-source="editorial">
+           <DiscoveryCardMedia name={p.name} shape={group==='makers'?'square':'landscape'}/>
            <p className="fp26-label flex items-center gap-2">
              <Icon size={20} aria-hidden="true"/>{p.category}
            </p>
            <h3>{p.name}</h3>
            <p className="fp26-location"><MapPin size={14} aria-hidden="true"/>{p.area}</p>
-           <p>{p.description}</p>
+           <p className="line-clamp-2">{p.description}</p><span className="fp-source-pill">Editorial listing</span>
            {stop && <Link className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4" href={breakfastStopHref(stop.id)}>
              Try {stop.dish} on the breakfast trail
            </Link>}
