@@ -186,6 +186,14 @@ test.describe('admin growth operations', () => {
 
   test('E2E-GA-06 sets a paid entitlement and exposes the updated tier', async ({ page }) => {
     const name = FIXTURES.planBusiness.name;
+    const reset = await postAdminAction(page.request, {
+      action: 'plan',
+      supplierId: FIXTURES.planBusiness.id,
+      tier: 'free',
+      expiresAt: null,
+      notes: 'Reset the fictional entitlement before this browser check.',
+    });
+    expect(reset.ok()).toBeTruthy();
     const before = await getAdminGrowth(page.request);
     const plan = before.plans.find((row) => row.name === name);
     expect(plan, `Seeded business "${name}" was not returned`).toBeTruthy();
@@ -214,6 +222,36 @@ test.describe('admin growth operations', () => {
 
   test('E2E-GA-07 restricts and restores a wholesale listing', async ({ page }) => {
     const itemName = FIXTURES.moderationBusiness.itemName;
+    const itemId = FIXTURES.moderationBusiness.itemId;
+    const existing = await getAdminGrowth(page.request);
+    const current = existing.trade.find((row) => row.item.name === itemName);
+    expect(current, `Seeded trade listing "${itemName}" was not returned`).toBeTruthy();
+    if (current!.blocked) {
+      const restored = await postAdminAction(page.request, {
+        action: 'moderateTrade',
+        itemId,
+        blocked: false,
+        notes: 'Clear a fictional restriction left by an earlier attempt.',
+      });
+      expect(restored.ok()).toBeTruthy();
+    }
+    if (!current!.published || current!.blocked) {
+      const republished = await withApi(AUTH_FILES.moderationBusiness, async (api) => {
+        const accountId = await currentUserId(api);
+        return postBusinessAction(api, {
+          action: 'wholesale',
+          accountId,
+          itemId,
+          moq: 4,
+          unit: 'loaves',
+          unitPrice: 650,
+          leadDays: 1,
+          terms: 'Fictional moderation fixture terms.',
+          published: true,
+        });
+      });
+      expect(republished.ok()).toBeTruthy();
+    }
     const before = await getAdminGrowth(page.request);
     const listing = before.trade.find((row) => row.item.name === itemName);
     expect(listing, `Seeded trade listing "${itemName}" was not returned`).toBeTruthy();
