@@ -4,7 +4,7 @@ it('surfaces dining and independent food brands ahead of optional experiences wi
  const source=pageDefaults.home.sections.map(s=>({...s,enabled:s.id!=='profiles'}));
  const result=homeDiscoverySections(source);
  expect(result.primary.map(s=>s.id)).toEqual(['dining','brands','paths']);
- expect(result.secondary).toEqual(source.filter(s=>s.enabled&&!['dining','profiles','brands','paths'].includes(s.id)));
+ expect(result.secondary).toEqual(source.filter(s=>s.enabled&&!['dining','brands','paths'].includes(s.id)));
  expect(source.find(s=>s.id==='profiles')?.enabled).toBe(false);
  expect(result.primary.length+result.secondary.length).toBe(source.filter(s=>s.enabled).length);
 });
@@ -17,4 +17,12 @@ it('updates only the exact retired stock homepage copy',()=>{
  expect(refreshed.seoTitle).toBe(original.seoTitle);
  const custom={...original,description:'Our own description'};
  expect(refreshLegacyHomeCopy(custom)).toBe(custom);
+});
+
+it('keeps extra dining profiles after primary dining, makers and categories',()=>{
+ const source=pageDefaults.home.sections.map(s=>({...s,enabled:true}));
+ const result=homeDiscoverySections(source);
+ expect(result.primary.map(s=>s.id)).toEqual(['dining','brands','paths']);
+ expect(result.secondary.some(s=>s.id==='profiles')).toBe(true);
+ expect(result.primary.length+result.secondary.length).toBe(source.length);
 });
