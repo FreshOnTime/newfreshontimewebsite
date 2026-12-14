@@ -16,6 +16,7 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
     '\\.(css|less|scss|sass)$': '<rootDir>/jest.styleMock.js',
+    '^lucide-react$': '<rootDir>/jest.lucideMock.js',
   },
   transform: {
     '^.+\\.(ts|tsx)$': ['ts-jest', {

@@ -5,7 +5,7 @@ import '@testing-library/jest-dom';
  * keep component tests focused on behaviour instead of environment errors.
  */
 
-jest.mock('server-only', () => ({}));
+jest.mock('server-only', () => ({}), { virtual: true });
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -70,6 +70,7 @@ if (!('IntersectionObserver' in globalThis)) {
 
 if (!navigator.clipboard) {
   Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
     value: { writeText: jest.fn().mockResolvedValue(undefined) },
   });
 }

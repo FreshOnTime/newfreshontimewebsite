@@ -1,3 +1,4 @@
+import { Component, type ReactNode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
@@ -54,6 +55,18 @@ function Probe() {
       <button type="button" onClick={auth.clearError}>Clear</button>
     </div>
   );
+}
+
+class ErrorBoundary extends Component<{ children: ReactNode }, { message: string }> {
+  state = { message: '' };
+
+  static getDerivedStateFromError(error: Error) {
+    return { message: error.message };
+  }
+
+  render() {
+    return this.state.message ? <p role="alert">{this.state.message}</p> : this.props.children;
+  }
 }
 
 function Outside() {
@@ -131,7 +144,8 @@ describe('AuthProvider session policy', () => {
     expect(apiFetch).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
   });
 
-  it('requires an AuthProvider', () => {
-    expect(() => render(<Outside />)).toThrow('useAuth must be used within an AuthProvider');
+  it('requires an AuthProvider', async () => {
+    render(<ErrorBoundary><Outside /></ErrorBoundary>);
+    expect(await screen.findByRole('alert')).toHaveTextContent('useAuth must be used within an AuthProvider');
   });
 });
