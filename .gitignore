@@ -41,6 +41,13 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# test artifacts
+/playwright-report/
+/test-results/
+/e2e/.auth/
+/visual-review/
+/dist/
+
 # uploads (keep directory structure with .gitkeep)
 /public/uploads/**/*
 !/public/uploads/**/.gitkeep

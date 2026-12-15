@@ -149,7 +149,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       pathname === '/join' ||
       pathname.startsWith('/bags') ||
       pathname.startsWith('/wishlist') ||
-      pathname.startsWith('/checkout');
+      pathname.startsWith('/checkout') ||
+      pathname === '/saved' ||
+      pathname === '/following' ||
+      pathname.startsWith('/requests') ||
+      pathname.startsWith('/claims') ||
+      pathname.startsWith('/trade');
 
     if (shouldCheckImmediately) {
       checkAuth();

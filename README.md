@@ -119,7 +119,15 @@ cd newfreshontimewebsite
 cp .env.example .env
 ```
 
-Set `DATABASE_URL`, a long random `JWT_SECRET`, local site/frontend URLs and an approved development `DELIVERY_FEE_LKR` in `.env`. Keep secrets out of git. Prisma CLI reads `.env`; Next.js-only `.env.local` configuration can leave migrations without a database connection.
+Set a long random `JWT_SECRET`, local site/frontend URLs and an approved development `DELIVERY_FEE_LKR` in `.env`. Keep secrets out of git. Prisma CLI reads `.env`; Next.js-only `.env.local` configuration can leave migrations without a database connection.
+
+`.env.example` defaults `DATABASE_URL` to the local PostgreSQL 16 container defined in `docker-compose.yml`, which matches the database CI uses and publishes port 5433. For a hosted PostgreSQL/Supabase database, replace that line with your provider URL before running migrations.
+
+```bash
+npm run db:up   # skip if using a hosted database
+```
+
+Then install, migrate and run:
 
 ```bash
 npm ci
@@ -145,11 +153,14 @@ The [FreshPick product and agentic-commerce roadmap](docs/ROADMAP.md) sets out t
 ## Validation and deployment
 
 ```bash
-npm run lint
-npm run test:unit -- --runInBand
-npm run build
+npm run test:all:fast   # lint, types, release probes and Jest suites
+npm run test:all        # adds database, build, HTTP, browser and visual suites
 ```
 
-Commerce changes also require isolated PostgreSQL integrity checks; built-server HTTP checks use the smoke suite. See [testing setup](docs/DEVELOPER_GUIDE.md) before running database tests. CI executes lint, unit/API tests, isolated commerce checks, build and smoke checks.
+The full run provisions a disposable `freshpick_test` database, applies all
+migrations, builds the app, starts it, and exercises API, component, browser
+and database checks. See the [testing guide](docs/TESTING.md) for the suite
+matrix, prerequisites (Docker + Playwright Chromium) and troubleshooting.
+CI runs the same commands on every push and pull request.
 
 Follow the [operations runbook](docs/OPERATIONS.md) for backup, migration order, production image storage, mail workers and scheduled execution. A successful build is not proof that live provider credentials or host schedules work. Source behavior documented here was reviewed on 3 October 2026; deployed verification is a separate responsibility.

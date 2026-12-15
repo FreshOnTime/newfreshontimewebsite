@@ -20,7 +20,7 @@ const eslintConfig = [
     },
   },
   {
-    files: ["**/*.js"],
+    files: ["**/*.{js,cjs}"],
     rules: {
       // Repository utility scripts and Jest setup are intentionally CommonJS.
       "@typescript-eslint/no-require-imports": "off",

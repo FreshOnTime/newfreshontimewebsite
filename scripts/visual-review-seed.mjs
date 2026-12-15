@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import assert from 'node:assert/strict';
 const url = new URL(process.env.DATABASE_URL || 'postgresql://invalid');
 assert.equal(url.hostname, 'localhost', 'Visual fixtures require local PostgreSQL');
-assert.equal(url.pathname, '/freshpick_visual', 'Visual fixtures require a dedicated database');
+assert.ok(['/freshpick_visual', '/freshpick_test'].includes(url.pathname), 'Visual fixtures require a dedicated database');
 assert.equal(process.env.FRESHPICK_VISUAL_FIXTURES, '1', 'Explicit fixture opt-in required');
 const db = new PrismaClient();
 async function main() {

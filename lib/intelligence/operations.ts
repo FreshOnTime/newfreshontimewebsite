@@ -166,7 +166,7 @@ export async function getOperationsIntelligence() {
   });
 
   return {
-    generatedAt: new Date().toISOString(),
+    generatedAt: new Date(Date.now()).toISOString(),
     summary: {
       trackedSkus: forecasts.length,
       stockoutRisk: forecasts.filter((item) => item.risk === "stockout").length,

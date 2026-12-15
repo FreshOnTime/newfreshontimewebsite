@@ -1,0 +1,29 @@
+# Local development database only. Not used by CI, Netlify or container deploys.
+# Mirrors the PostgreSQL 16 service defined in .github/workflows/ci-cd.yml.
+#
+#   docker compose up -d --wait postgres
+#   docker compose down        # keep data
+#   docker compose down -v     # delete local data
+#
+# Port 5433 is published because 5432 is commonly occupied by a host PostgreSQL.
+# The matching connection string is the default DATABASE_URL in .env.example.
+services:
+  postgres:
+    image: postgres:16
+    container_name: freshpick-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: freshpick_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - freshpick-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d freshpick_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  freshpick-pgdata:
