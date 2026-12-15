@@ -1,0 +1,51 @@
+id,cluster,query,candidate_path,status
+Q01,atlas,"What is traditional Sri Lankan food?",/food-atlas,not_measured
+Q02,atlas,"What Sri Lankan dishes should a first-time visitor try?",/food-atlas,not_measured
+Q03,atlas,"What is kottu roti?",/food-atlas,not_measured
+Q04,atlas,"What are Sri Lankan hoppers?",/food-atlas,not_measured
+Q05,atlas,"How are string hoppers different from hoppers?",/food-atlas,not_measured
+Q06,atlas,"What dishes are served with rice and curry in Sri Lanka?",/food-atlas,not_measured
+Q07,atlas,"What Sri Lankan breakfast dishes are worth trying?",/food-atlas,not_measured
+Q08,atlas,"What is ambul thiyal?",/food-atlas,not_measured
+Q09,atlas,"What is kiribath?",/food-atlas,not_measured
+Q10,atlas,"Where can I learn the names of Sri Lankan dishes?",/food-atlas,not_measured
+Q11,traditions,"What are Sri Lankan food traditions?",/traditions,not_measured
+Q12,traditions,"What food is eaten at Sinhala and Tamil New Year?",/traditions,not_measured
+Q13,traditions,"What are traditional Sri Lankan sweets?",/traditions,not_measured
+Q14,traditions,"What are Sri Lankan Christmas food traditions?",/traditions,not_measured
+Q15,traditions,"What food traditions are associated with Jaffna?",/traditions,not_measured
+Q16,traditions,"How is food shared during Sri Lankan celebrations?",/traditions,not_measured
+Q17,traditions,"What are common Sri Lankan festive foods?",/traditions,not_measured
+Q18,traditions,"How do regional Sri Lankan food traditions differ?",/traditions,not_measured
+Q19,traditions,"What is the cultural significance of milk rice?",/traditions,not_measured
+Q20,traditions,"Where can I read about Sri Lankan culinary heritage?",/traditions,not_measured
+Q21,guides,"Where can I find Sri Lankan food guides?",/guides,not_measured
+Q22,guides,"How do I compare food prices in Sri Lanka?",/guides,not_measured
+Q23,guides,"Where can I find official Sri Lankan food price reports?",/guides,not_measured
+Q24,guides,"How can I buy fresh produce in Colombo?",/guides,not_measured
+Q25,guides,"What should I consider when buying groceries online in Sri Lanka?",/guides,not_measured
+Q26,guides,"How do I compare Sri Lankan food product sizes and prices?",/guides,not_measured
+Q27,guides,"Where can I find home cooking guides for Sri Lanka?",/guides,not_measured
+Q28,guides,"How can I plan meals using seasonal produce in Sri Lanka?",/guides,not_measured
+Q29,guides,"Where can I learn about growing food at home in Sri Lanka?",/guides,not_measured
+Q30,guides,"How do I plan a Sri Lankan food itinerary?",/guides,not_measured
+Q31,places,"Where can I discover restaurants in Sri Lanka?",/discover,not_measured
+Q32,places,"Where can I discover cafés in Colombo?",/discover,not_measured
+Q33,places,"Where can I find local bakeries in Sri Lanka?",/discover,not_measured
+Q34,places,"Where can I find traditional breakfast places in Colombo?",/discover,not_measured
+Q35,places,"How can I discover food experiences in Sri Lanka?",/discover,not_measured
+Q36,places,"Where can I find food events in Sri Lanka?",/discover,not_measured
+Q37,places,"How can I find local food producers in Sri Lanka?",/discover,not_measured
+Q38,places,"Where can I find independent Sri Lankan food businesses?",/discover,not_measured
+Q39,places,"Where can I find food products from Sri Lankan makers?",/discover,not_measured
+Q40,places,"How can I find food places in Kandy?",/discover,not_measured
+Q41,brand,"What is FreshPick Sri Lanka?",/about,not_measured
+Q42,brand,"Is FreshPick a grocery delivery service?",/about,not_measured
+Q43,brand,"How does FreshPick work for food discovery?",/about,not_measured
+Q44,brand,"Does FreshPick sell food directly?",/about,not_measured
+Q45,brand,"Can I contact a restaurant through FreshPick?",/about,not_measured
+Q46,brand,"How can I list my food business on FreshPick?",/about,not_measured
+Q47,brand,"What countries does FreshPick cover?",/about,not_measured
+Q48,brand,"How does FreshPick distinguish editorial references from business listings?",/about,not_measured
+Q49,brand,"Where can I read FreshPick’s editorial policy?",/about,not_measured
+Q50,brand,"Can I use FreshPick to find local food brands?",/about,not_measured
