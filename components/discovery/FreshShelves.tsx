@@ -26,7 +26,7 @@ export async function FreshProductShelf({title,intro,full=false,page=1}:ShelfPro
   if(!items?.length&&!full)return null;
   return <section className="fp-home-panel fp26-guide-section" data-home-section="freshProducts">
     <SectionHeading title={title} href={full?undefined:'/fresh'} label="See what's new"/>
-    <p className="fp26-meta mb-4">{intro||'Food products added in the past seven days by approved businesses. Contact makers directly to confirm availability.'}</p>
+    <p className="fp26-meta mb-4">{intro||'Products added in the past seven days by approved businesses. Contact makers directly to confirm availability.'}</p>
     {items===null?<Empty>New products are temporarily unavailable.</Empty>:items.length===0?<div className="border border-border rounded-xl p-6"><h3 className="font-semibold">Explore food discoveries</h3><p>Browse published food products, discover independent makers and explore Sri Lankan food guides.</p><div className="flex flex-wrap gap-4 mt-3"><Link href="/food-products" className="fp26-textlink">Food products <ArrowUpRight size={16}/></Link><Link href="/makers" className="fp26-textlink">Food businesses <ArrowUpRight size={16}/></Link><Link href="/guides" className="fp26-textlink">Food guides <ArrowUpRight size={16}/></Link></div></div>:<div className={grid}>{items.slice(0,full?FRESH_PAGE_SIZE:8).map(item=><div key={item.id} className="min-w-0"><MakerItemCard handle={item.supplier.makerHandle} item={item} makerName={item.supplier.name} makerTown={item.supplier.makerTown}/><div className="px-3"><SavePick href={makerItemPath(item.supplier.makerHandle,item.slug)} title={item.name} kind="Product"/></div></div>)}</div>}
     {full&&items!==null&&<PageLinks path="/fresh" page={page} more={items.length>FRESH_PAGE_SIZE}/>}
   </section>;
@@ -60,9 +60,9 @@ export async function NewBusinessShelf({title,intro}:ShelfProps){
   return <section className="fp-home-panel fp26-guide-section" data-home-section="newBusinesses">
     <SectionHeading title={title} href="/makers" label="Explore businesses"/>
     <p className="fp26-meta mb-4">{intro||'Discover approved local businesses added to FreshPick in the past 30 days.'}</p>
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{businesses.map(b=><Link key={b.id} href={'/makers/'+b.makerHandle} className="group block overflow-hidden rounded-2xl border border-[#dbe2d8] bg-white text-[#171b18] shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{businesses.map(b=><Link key={b.id} href={'/makers/'+b.makerHandle} className="group block overflow-hidden rounded-md border border-[#e4e4e7] bg-white text-[#090909] hover:border-[#a1a1aa] focus-visible:outline focus-visible:outline-2">
       <div className="journal-card-media"><MakerPhoto image={b.businessCover||b.businessLogo} name={b.name}/></div>
-      <div className="space-y-3 p-5"><p className="text-xs font-semibold text-[#465648]">{businessTypeLabel(b.businessType)}{b.makerTown?' · '+b.makerTown:''}</p><h3 className="font-serif text-2xl text-[#171b18] break-words">{b.name}</h3>{b.makerBio&&<p className="text-sm line-clamp-2">{b.makerBio}</p>}<span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#171b18] px-4 font-semibold text-[#b9ed93]">Meet the business <ArrowUpRight size={15}/></span></div>
+      <div className="space-y-3 p-5"><p className="text-xs font-semibold text-[#52525b]">{businessTypeLabel(b.businessType)}{b.makerTown?' · '+b.makerTown:''}</p><h3 className="font-serif text-2xl text-[#090909] break-words">{b.name}</h3>{b.makerBio&&<p className="text-sm line-clamp-2">{b.makerBio}</p>}<span className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#090909] px-4 font-semibold text-[#ffffff]">View business <ArrowUpRight size={15}/></span></div>
     </Link>)}</div>
   </section>;
 }
