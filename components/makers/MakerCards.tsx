@@ -22,7 +22,7 @@ export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=fal
         {item.name}
       </h3>
       {makerName && <p className="journal-card-origin">{makerName}{makerTown ? ` · ${makerTown}` : ""}</p>}
-      <p className="mt-1 font-semibold text-[#090909]">{item.price != null ? formatMakerPrice(item.price) : "Enquire for price"}</p><span className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#090909] px-4 text-sm font-semibold text-[#ffffff]">View {menuItem?"menu item":"product"} <ArrowUpRight size={15} aria-hidden="true"/></span>
+      <p className="mt-1 font-semibold text-[#090909]">{item.price != null ? formatMakerPrice(item.price) : "Enquire for price"}</p><span className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#B9ED93] px-4 text-sm font-semibold text-[#152019]">View {menuItem?"menu item":"product"} <ArrowUpRight size={15} aria-hidden="true"/></span>
     </div>
   </Link>;
 }
