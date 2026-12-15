@@ -189,7 +189,7 @@ export const POST = requireAuth(async request => {
           ...(data.cover!==undefined?{businessCover:data.cover}:{}),
           ...(data.publicMapLocation!==undefined?{publicMapLatitude:data.publicMapLocation?.latitude??null,publicMapLongitude:data.publicMapLocation?.longitude??null}:{}),
           makerHandle: data.handle, makerBio: data.bio, makerTown: data.town,
-          makerWhatsApp: phone?.number??null, makerFulfilment: data.fulfilment, makerPublished: data.published,
+          makerWhatsApp: phone?.number??null, makerFulfilment: data.fulfilment, makerPublished: data.published, makerAllowNoContact: false,
         },
       });
       if (!updated.count) return fail('Your business approval or public handle changed. Refresh your studio before saving.', 409);
