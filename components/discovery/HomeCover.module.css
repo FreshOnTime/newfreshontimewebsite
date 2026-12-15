@@ -289,3 +289,40 @@
 .lifestyleArt a span {font:400 clamp(22px,2.6vw,42px)/1.1 Georgia,serif;overflow-wrap:anywhere;}
 .lifestyleArt a:hover {text-decoration:underline;text-underline-offset:4px;}
 @media(max-width:760px){.lifestyleArt{gap:8px;padding:12px 5% 20px;}.lifestyleArt a{min-height:128px;gap:9px;padding:14px;}.lifestyleArt a span{font-size:22px;}}
+
+/* Premium editorial discovery: neutral surfaces, brand orange for action. */
+.cover {background:#090909;color:#fff;border:0;border-radius:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:480px;}
+.cover .copy {padding:clamp(28px,5vw,80px);}
+.cover .copy h1 {font-size:clamp(44px,5.3vw,88px);line-height:1.02;letter-spacing:-.05em;}
+.copy .kicker {color:#F4971A;}
+.copy .deck {color:#d4d4d8;}
+.heroActions a {color:#fff;border:1px solid #71717a;border-radius:4px;}
+.heroActions a:first-child {background:#F4971A;border-color:#F4971A;color:#090909;}
+.heroActions a:hover {text-decoration:underline;text-underline-offset:4px;}
+.cover :focus-visible,.categorySection :focus-visible {outline:3px solid #F4971A;outline-offset:3px;}
+.heroVisual {min-width:0;position:relative;display:grid;min-height:100%;overflow:hidden;background:#18181b;}
+.heroPhoto,.heroEditorial {position:relative;display:block;min-height:100%;overflow:hidden;}
+.heroPhoto img,.heroPhoto :global(.fp-monogram) {width:100%;height:100%;position:absolute;inset:0;object-fit:cover;border-radius:0;aspect-ratio:auto;}
+.heroEditorial img {object-fit:cover;}
+.heroPhoto > span,.heroEditorial > span {position:absolute;bottom:24px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:#090909;color:#fff;font-size:clamp(18px,2.3vw,30px);font-weight:500;line-height:1.2;}
+.categorySection {padding:clamp(24px,4vw,52px) 0;background:white;color:#090909;}
+.categoryHeading {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+.categoryHeading h2 {font-size:clamp(23px,2.7vw,36px);font-weight:500;letter-spacing:-.04em;}
+.categoryHeading a {display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px;}
+.categoryGrid {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7;}
+.categoryGrid a {display:flex;min-height:100px;min-width:0;align-items:center;justify-content:center;gap:9px;flex-direction:column;text-align:center;font-size:13px;padding:12px 6px;border-right:1px solid #e4e4e7;color:#18181b;}
+.categoryGrid a:last-child {border-right:0;}
+.categoryGrid a:hover {background:#f5f5f5;color:#090909;}
+.categoryGrid a:hover svg {color:#b85b00;}
+.searchPanel {display:flex;align-items:center;flex-wrap:wrap;gap:16px 28px;margin-top:18px;}
+.searchPanel .search {flex:1 1 420px;min-width:0;border:1px solid #d4d4d8;border-radius:6px;background:#fff;padding:8px 12px;color:#090909;}
+.searchPanel .search input {color:#090909;}
+.searchPanel .search button {min-width:48px;min-height:44px;justify-content:center;border-radius:4px;background:#090909;color:white;}
+.searchPanel .search .area {border-color:#d4d4d8;}
+.searchPanel .shortcuts {margin:0;}
+.searchPanel .shortcuts a {min-height:44px;font-size:14px;color:#18181b;}
+.searchPanel .shortcuts svg {color:#52525b;}
+.business {background:#18181b;border-radius:6px;}
+.more {color:#18181b;}
+@media(max-width:960px){.categoryGrid{grid-template-columns:repeat(4,minmax(0,1fr));}.categoryGrid a:nth-child(4){border-right:0;}.categoryGrid a:nth-child(-n+4){border-bottom:1px solid #e4e4e7;}}
+@media(max-width:760px){.cover{display:flex;flex-direction:column;min-height:0;border-radius:6px;}.cover .copy{padding:32px 22px;}.cover .copy h1{font-size:clamp(40px,10vw,64px);}.heroVisual{min-height:300px;}.heroPhoto > span,.heroEditorial > span{bottom:12px;left:12px;right:12px;}.heroActions a{font-size:14px;}.categoryGrid a{min-height:84px;font-size:12px;}.searchPanel .search{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;}.searchPanel .search .area{grid-column:1/-1;}.searchPanel .search button{grid-column:1/-1;}.searchPanel .search button span{display:inline;}}
