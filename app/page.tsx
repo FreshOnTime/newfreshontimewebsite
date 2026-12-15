@@ -27,12 +27,13 @@ import {pageMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';
 export async function generateMetadata(){const config=await getPageConfig('home');return pageMetadata({path:'/',title:config.seoTitle,description:config.seoDescription});}
 export default async function Home(){
- const [config,venues,prospects,stories,choices]=await Promise.all([
+ const [config,venues,prospects,stories,choices,providers]=await Promise.all([
  getPageConfig('home'),
  prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:[...diningBusinessTypes]}},take:4,orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage venues',e);return []}),
  prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,category:{in:diningCategories}},select:publicProspectSelect,take:4,orderBy:[{reviewedAt:'desc'},{id:'asc'}]}).catch(e=>{console.error('Homepage profiles',e);return []}),
  prisma.blog.findMany({where:{published:true,isDeleted:false,supplier:publicMakerWhere},take:3,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:{id:true,title:true,slug:true,excerpt:true,supplier:{select:{name:true,makerHandle:true}}}}).catch(e=>{console.error('Homepage articles',e);return []}),
  publishedDishChoices().catch(()=>[]),
+ prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:['maker','mobile_food']},makerItems:{some:{published:true,moderationBlocked:false}}},take:6,orderBy:[{createdAt:'desc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage independent food providers',e);return []}),
  ]);
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
@@ -51,6 +52,7 @@ export default async function Home(){
      <Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link>
    </nav>
  </div>
+ <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers"><SectionHeading title="Independent food providers" href="/discover?scope=providers" label="Explore all providers"/><p className="fp26-meta mb-4">Discover home kitchens, mobile food vendors and small local food makers. Browse their menus and order directly.</p>{providers.length>0?<div className="fp26-resultgrid">{providers.map(v=><article className="fp26-index" key={v.id}><p className="fp26-label">{businessTypeLabel(v.businessType)}{v.makerTown?' / '+v.makerTown:''}</p><h3><Link href={'/makers/'+v.makerHandle}>{v.name}<ArrowUpRight size={18}/></Link></h3>{v.makerBio&&<p className="line-clamp-3">{v.makerBio}</p>}<Link className="fp26-textlink" href={'/makers/'+v.makerHandle+'/menu'}>View menu &amp; order <ArrowUpRight size={16}/></Link></article>)}</div>:<p>More independent food providers will appear here as their menus are published. <Link className="fp26-textlink" href="/join">List your food business</Link></p>}</section>
  <TrailSpotlight/>
  {config.sections.filter(section=>section.enabled).map(section=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
  case 'trending': return <TrendingShelf key={section.id} title={section.title} intro={section.intro}/>;
