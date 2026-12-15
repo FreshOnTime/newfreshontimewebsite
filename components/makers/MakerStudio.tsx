@@ -390,7 +390,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           <form key={itemEdit} onSubmit={submitItem} className="grid gap-4 md:grid-cols-2">
           <label className={label}>Item name<input name="name" className={fields} defaultValue={source?.name || ''} required minLength={2} maxLength={120} /></label>
           <label className={label}>Category
-            <select name="kind" className={fields} defaultValue={item?.kind || 'Bakery'}>{makerKinds.map(kind => <option key={kind}>{kind}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose Food gifts for hampers, gift boxes or edible gifts, whatever your business type.</span>
+            <select name="kind" className={fields} defaultValue={item?.kind || 'Bakery'}>{makerKinds.map(kind => <option key={kind}>{kind}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose the category that best describes your product or offering.</span>
           </label>
           <label className={`${label} md:col-span-2`}>Description<textarea name="description" className={fields} defaultValue={source?.description || ''} rows={3} required minLength={2} maxLength={2000} /></label>
           <label className={label}>Price (LKR, optional)

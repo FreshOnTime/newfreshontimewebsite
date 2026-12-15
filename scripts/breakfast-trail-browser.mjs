@@ -85,19 +85,8 @@ try{
    await page.goto(base+'/saved');await page.getByRole('link',{name:/Upali/}).waitFor();
    await page.goto(base+'/food-passport');await page.getByRole('link',{name:/Upali/}).waitFor();
    await page.goto(base+'/');
-   const progress=page.getByRole('region',{name:'The Colombo Breakfast Trail'});
-   await progress.getByText(/2 of 3 tried/).waitFor();
-   const resume=progress.getByRole('link',{name:'Continue trail'});
-   assert.equal(await resume.getAttribute('href'),path+'#stop-dept-coffee');
-   await resume.click();
-   await page.waitForURL(base+path+'#stop-dept-coffee');
-   await page.waitForFunction(()=>document.querySelector('button[aria-label^="Stop 3:"]')?.getAttribute('aria-pressed')==='true');
-   await page.getByText('2 of 3 tried',{exact:true}).waitFor();
-   await stops.last().getByRole('button',{name:'Mark as tried'}).click();
-   await page.getByText('3 of 3 tried',{exact:true}).waitFor();
-   await page.goto(base+'/');
-   await progress.getByRole('link',{name:'Revisit trail'}).waitFor();
-   assert.equal(await progress.locator('[data-tried="true"]').count(),3);
+   assert.equal(await page.locator('#trail-title').count(),0,'Retired trail promotion must not appear on home');
+   assert.equal(await page.getByRole('navigation',{name:'Discover FreshPick',exact:true}).getByRole('link',{name:'Trail map',exact:true}).count(),0);
    console.log('Breakfast trail guest flow passed at '+width+'px');
   }finally{await context.close();}
  }

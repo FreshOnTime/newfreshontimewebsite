@@ -60,7 +60,7 @@ it('keeps independent food providers separate from editorial and live-stop disco
  expect(directory).toContain("providersOnly?[{businessType:{in:['maker','mobile_food']}}]");
  expect(directory).toContain("specialty||articlesOnly||providersOnly?Promise.resolve([] as PublicProspect[])");
  expect(directory).toContain("const showEditorial=!providersOnly&&");
- expect(directory).toContain('<option value="providers">Independent food providers</option>');
+ expect(directory).toContain('<option value="providers">Independent makers & local providers</option>');
  expect(directory).toContain('<option value="live">Live serving stops</option>');
  expect(directory).toContain("providersOnly?{scope:'providers'}");
  expect(read('app/page.tsx')).toContain('/discover?scope=providers');

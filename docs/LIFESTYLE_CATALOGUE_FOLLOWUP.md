@@ -1,0 +1,7 @@
+# Lifestyle catalogue and Explore follow-up
+
+PR #290 was merged into main before failing CI was resolved. Its original run recorded 949 passing and 2 failing tests; the visual workflow timed out on an obsolete homepage trail assertion. This follow-up updates the assertions for the new product direction rather than disabling the suites.
+
+Extends existing string-based business type and maker item category fields without a destructive migration, connects new departments to existing supplier and item queries, improves directory filters and business cards, and adapts the existing vendor-specific quantity-based WhatsApp catalogue to non-food businesses. Existing restaurant menus and stored data remain intact. No new payment or delivery service.
+
+Remaining work: complete removal of legacy trail/passport routes and links, full CMS migration, audit all vendor onboarding and moderation pathways, verify all newly accepted categories through live Business Studio, variants and richer product attributes, catalogue imagery, full route-level design system, cross-vendor saved enquiry bags and browser acceptance. Existing legacy /food-products and /makers/[handle]/menu URLs are preserved deliberately. Local tests not run; GitHub CI is required before merging.

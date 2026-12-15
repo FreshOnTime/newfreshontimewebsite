@@ -10,7 +10,9 @@ it('treats Sri Lanka as the nationwide default without losing specific towns',()
 });
 it('defines unique dedicated department routes and explicit business filters',()=>{
  expect(new Set(foodDepartments.map(d=>departmentPath(d.slug))).size).toBe(foodDepartments.length);
- expect(foodDepartments).toHaveLength(12);
+ expect(foodDepartments.length).toBeGreaterThan(12);
+ expect(getDepartment('home-living')).toMatchObject({type:'home_living'});
+ expect(getDepartment('fashion')).toMatchObject({type:'fashion'});
  expect(getDepartment('groceries')).toMatchObject({type:'grocery'});
  expect(getDepartment('farms')).toMatchObject({type:'farm'});
  expect(getDepartment('mobile-food')).toMatchObject({type:'mobile_food'});

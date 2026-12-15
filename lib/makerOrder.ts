@@ -15,11 +15,11 @@ export function orderTotal(lines:ReturnType<typeof orderLines>){
 }
 export function orderMessage(name:string, lines:ReturnType<typeof orderLines>, url:string){
   const total=orderTotal(lines);
-  return ['Hi '+name+'! I found your menu on FreshPick and would like to order:',
+  return ['Hi '+name+'! I found your business on FreshPick and would like to order:',
     ...lines.map(line=>line.quantity+' × '+line.name),
     ...(total===null?[]:['Estimated total: LKR '+total.toFixed(2)]),
     'Please confirm availability, final price and collection/delivery options.',
-    'Menu: '+url].join('\n');
+    'Catalogue: '+url].join('\n');
 }
 export function orderWhatsAppHref(phone:string|null|undefined,message:string){
   const valid=publicPhone(phone);

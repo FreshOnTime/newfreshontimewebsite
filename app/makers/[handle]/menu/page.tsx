@@ -11,6 +11,7 @@ import { makerContactLinks } from "@/lib/makerContacts";
 import { menuEnquiry } from "@/lib/storefrontShare";
 import { DiscoveryView } from "@/components/discovery/DiscoveryTracking";
 import VendorMenuOrder from "@/components/makers/VendorMenuOrder";
+import {isVenueOnly} from "@/lib/businessTypes";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ handle: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -18,9 +19,9 @@ export async function generateMetadata({ params }: Props) {
     m = await findPublicMaker(handle);
   return m
     ? pageMetadata({
-        title: m.name + " | Food menu and offerings",
+        title: m.name + (isVenueOnly(m.businessType) ? " | Menu and offerings" : " | Product catalogue"),
         description:
-          "Explore the published food offerings from " +
+          "Explore the published offerings from " +
           m.name +
           ". Contact the business directly for current availability.",
         path: "/makers/" + handle + "/menu",
@@ -48,9 +49,10 @@ export default async function Page({ params }: Props) {
     orderBy: [{ kind: "asc" }, { name: "asc" }, { id: "asc" }],
     take: 250,
   });
+  const venue = isVenueOnly(m.businessType);
   const kinds = [...new Set(items.map((i) => i.kind))];
   const menuPath = "/makers/" + handle + "/menu";
-  const menuSchema = {
+  const menuSchema = venue ? {
     "@context": "https://schema.org",
     "@type": "Menu",
     "@id": absoluteUrl(menuPath) + "#menu",
@@ -78,7 +80,7 @@ export default async function Page({ params }: Props) {
             : {}),
         })),
     })),
-  };
+  } : {"@context":"https://schema.org","@type":"ItemList",name:m.name+" product catalogue",itemListElement:items.map((item,index)=>({"@type":"ListItem",position:index+1,url:absoluteUrl(makerItemPath(handle,item.slug)),name:item.name}))};
   return (
     <div className="fp26-shell fp-vendor-menu py-8 print:bg-white print:text-black">
       <DiscoveryView supplierId={m.id} />
@@ -91,20 +93,20 @@ export default async function Page({ params }: Props) {
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd(
             breadcrumbJsonLd([
-              { name: "Food businesses", path: "/makers" },
+              { name: "Local businesses", path: "/makers" },
               { name: m.name, path: "/makers/" + handle },
-              { name: "Menu", path: menuPath },
+              { name: venue?"Menu":"Products", path: menuPath },
             ]),
           ),
         }}
       />
       <header className="fp-order-menu-header rounded-3xl p-6 sm:p-10">
         <p className="fp-order-menu-kicker">
-          FreshPick · Menu &amp; order
+          FreshPick · {venue?"Menu & order":"Products & order"}
         </p>
         <h1 className="mt-3 font-heading text-4xl sm:text-6xl">{m.name}</h1>
         <p className="mt-3">{m.makerTown || "Sri Lanka"}</p>
-        <p className="mt-4 max-w-xl text-base">Choose your food, select quantities and review your order. The business confirms pricing and availability directly.</p>
+        <p className="mt-4 max-w-xl text-base">Choose your items, select quantities and review your order. The business confirms pricing and availability directly.</p>
         <div className="mt-5 flex flex-wrap gap-3 print:hidden">
           <Link href={"/makers/" + handle} className="fp-order-menu-back">
             Visit business profile
