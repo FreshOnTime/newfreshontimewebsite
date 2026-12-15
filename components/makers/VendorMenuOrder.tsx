@@ -47,7 +47,7 @@ export default function VendorMenuOrder({items,supplierId,name,phone,handle,url}
     {!!items.length&&<section className="fp-order-summary rounded-2xl p-5 print:hidden" id="your-order" aria-label="Your order">
       <h2 className="flex items-center gap-2 text-2xl font-semibold"><ShoppingBag size={24} aria-hidden="true"/> Your order</h2>
       <div aria-live="polite" className="my-3 space-y-2">
-        {lines.length?lines.map(line=><p key={line.id} className="flex justify-between gap-3"><span>{line.quantity} × {line.name}</span><span>{line.price===null?'Enquire':formatMakerPrice(Math.round(Number(line.price)*100)*line.quantity/100)}</span></p>):<p>Choose quantities from the menu to get started.</p>}
+        {lines.length?lines.map(line=><p key={line.id} className="flex justify-between gap-3"><span>{line.quantity} × {line.name}</span><span>{line.price===null?'Enquire':formatMakerPrice(Math.round(Number(line.price)*100)*line.quantity/100)}</span></p>):<p>Choose quantities from the catalogue to get started.</p>}
         {!!lines.length&&<p className="font-semibold">{total===null?'Final price to be confirmed by the vendor':'Estimated total: '+formatMakerPrice(total)}</p>}
         {!!count&&<p className="text-sm">{count} selected</p>}
       </div>

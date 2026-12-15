@@ -13,10 +13,10 @@ const suggestions:Record<BusinessType,ReturnType<typeof s>[]> = {
  farm:[s('Vegetables','fresh-produce'),s('Fruit','fresh-produce'),s('Herbs','fresh-produce'),s('Eggs','pantry-specialities'),s('Dairy','pantry-specialities')],
  caterer:[s('Wedding catering','event-catering'),s('Corporate catering','event-catering'),s('Private events','event-catering'),s('Meal packages','prepared-meals')],
  mobile_food:[s('Street food','prepared-meals'),s('Burgers','prepared-meals'),s('Drinks','drinks'),s('Desserts','cakes-desserts')],
- other:[s('Food products','pantry-specialities'),s('Prepared meals','prepared-meals')],gift_creator:[]};
+ other:[s('Food products','pantry-specialities'),s('Prepared meals','prepared-meals')],gift_creator:[],home_living:[],fashion:[],beauty_wellness:[],lifestyle_brand:[],gift_business:[],retailer:[],experience:[]};
 export function suggestionsFor(type:BusinessType){return [...suggestions[type],...gifts];}
 export const businessNameSchema=z.string().trim().min(1).max(150);
-export const offeringSchema=z.object({label:z.string().trim().min(2).max(60).regex(/^[\p{L}\p{N}][\p{L}\p{N}\p{M} &+.,'’()/-]*$/u,'Use a short food-related label'),category:z.enum(businessSpecialties).nullable()});
+export const offeringSchema=z.object({label:z.string().trim().min(2).max(60).regex(/^[\p{L}\p{N}][\p{L}\p{N}\p{M} &+.,'’()/-]*$/u,'Use a short product or service label'),category:z.enum(businessSpecialties).nullable()});
 export type Offering=z.infer<typeof offeringSchema>;
 export const offeringsSchema=z.array(offeringSchema).max(8).transform(items=>items.filter((x,i)=>items.findIndex(y=>y.label.toLowerCase()===x.label.toLowerCase())===i));
 export const onboardingDraftSchema=z.object({name:z.string().trim().max(150).optional(),type:z.enum(businessTypes).optional(),offerings:offeringsSchema.optional(),town:z.string().trim().max(100).optional(),phone:z.string().trim().max(32).optional(),step:z.union([z.literal(2),z.literal(3)]).optional(),reviewVersion:z.number().int().nonnegative().optional()}).strict();

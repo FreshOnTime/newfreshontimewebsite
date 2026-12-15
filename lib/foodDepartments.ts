@@ -3,6 +3,14 @@ import type {BusinessType} from './businessTypes';
 import type {DiscoveryMode} from './discovery';
 export type FoodDepartment={slug:string;title:string;description:string;image:string;mode:DiscoveryMode;type?:BusinessType;kind?:string;note:string};
 export const foodDepartments:readonly FoodDepartment[]=[
+ {slug:"home-living",title:"Home & living",description:"Discover homeware, ceramics and décor from local businesses in Sri Lanka.",image:'',mode:'all',type:"home_living",note:'Contact the business directly to confirm details and availability.'},
+ {slug:"fashion",title:"Fashion & accessories",description:"Discover clothing, bags and jewellery from local businesses in Sri Lanka.",image:'',mode:'all',type:"fashion",note:'Contact the business directly to confirm details and availability.'},
+ {slug:"beauty-wellness",title:"Beauty & wellness",description:"Discover skincare and personal care from local businesses in Sri Lanka.",image:'',mode:'all',type:"beauty_wellness",note:'Contact the business directly to confirm details and availability.'},
+ {slug:"lifestyle-brand",title:"Lifestyle brand",description:"Discover independent consumer brands from local businesses in Sri Lanka.",image:'',mode:'all',type:"lifestyle_brand",note:'Contact the business directly to confirm details and availability.'},
+ {slug:"gift-business",title:"Gifts & occasions",description:"Discover flowers and personalised gifts from local businesses in Sri Lanka.",image:'',mode:'all',type:"gift_business",note:'Contact the business directly to confirm details and availability.'},
+ {slug:"retailer",title:"Local retailer",description:"Discover independent shops from local businesses in Sri Lanka.",image:'',mode:'all',type:"retailer",note:'Contact the business directly to confirm details and availability.'},
+ {slug:"experience",title:"Workshops & experiences",description:"Discover creative workshops and local experiences from local businesses in Sri Lanka.",image:'',mode:'all',type:"experience",note:'Contact the business directly to confirm details and availability.'},
+
  {slug:'places',title:'Places to eat',description:'Discover restaurants, cafés, bakeries and dining experiences across Sri Lanka.',image:'/images/editorial/rice-and-curry.webp',mode:'dining',note:'Explore menus and contact venues directly to confirm details.'},
  {slug:'coffee-cafes',title:'Coffee & cafés',description:'Find independent cafés, coffee spots and their signature drinks.',image:'/images/categories/beverages.webp',mode:'dining',type:'cafe',note:'Ask about brewing styles, opening hours and seating.'},
  {slug:'restaurants',title:'Restaurants',description:'Explore Sri Lankan restaurants, local flavours and dining menus.',image:'/images/categories/cooked-food.webp',mode:'dining',type:'restaurant',note:'Confirm current menus, availability and reservations with each venue.'},
