@@ -4,15 +4,31 @@ const decode=s=>s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'
 function sitemapUrls(xml){return [...new Set([...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map(m=>decode(m[1].trim())))];}
 function attrs(tag){return Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map(m=>[m[1].toLowerCase(),decode(m[2]??m[3]??m[4])]));}
 function inspectHtml(html,headers,expected){
- const tags=[...html.matchAll(/<(?:link|meta)\b[^>]*>/gi)].map(m=>attrs(m[0]));
- const canonical=tags.find(t=>t.rel?.toLowerCase()==='canonical')?.href;
+ // Ignore metadata-shaped strings in hydration scripts, comments and templates.
+ const markup=html.replace(/<!--[\s\S]*?-->/g,'');
+ const scripts=[...markup.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+ const visible=markup.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'').replace(/<template\b[^>]*>[\s\S]*?<\/template\s*>/gi,'');
+ const tags=[...visible.matchAll(/<(?:link|meta)\b[^>]*>/gi)].map(m=>attrs(m[0]));
+ const canonicals=tags.filter(t=>t.rel?.toLowerCase().split(/\s+/).includes('canonical'));
  const noindex=tags.some(t=>['robots','googlebot'].includes(t.name?.toLowerCase())&&/\bnoindex\b/i.test(t.content||''))||/\bnoindex\b/i.test(headers.get('x-robots-tag')||'');
  const issues=[];
  if(noindex)issues.push('noindex');
- if(!canonical)issues.push('missing canonical');
- else {try{if(new URL(canonical,expected).href!==expected)issues.push('canonical mismatch');}catch{issues.push('invalid canonical');}}
- if(!/<h1(?:\s|>)/i.test(html))issues.push('missing H1');
- if(/<h1[^>]*>\s*(?:Something slipped\.|A little off the food trail\.)/i.test(html))issues.push('error page returned HTML');
+ if(!canonicals.length||!canonicals[0].href?.trim())issues.push('missing canonical');
+ else {try{if(new URL(canonicals[0].href,expected).href!==expected)issues.push('canonical mismatch');}catch{issues.push('invalid canonical');}}
+ if(canonicals.length>1)issues.push('multiple canonicals');
+ if(!/<h1(?:\s|>)/i.test(visible))issues.push('missing H1');
+ if(/<h1[^>]*>\s*(?:Something slipped\.|A little off the food trail\.)/i.test(visible))issues.push('error page returned HTML');
+ const titles=[...visible.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/gi)];
+ if(!titles.some(m=>decode(m[1]).trim()))issues.push('missing title');
+ if(titles.length>1)issues.push('multiple titles');
+ const descriptions=tags.filter(t=>t.name?.toLowerCase()==='description');
+ if(!descriptions.some(t=>t.content?.trim()))issues.push('missing description');
+ if(descriptions.length>1)issues.push('multiple descriptions');
+ for(const m of scripts){
+  if(attrs(m[1]).type?.toLowerCase()!=='application/ld+json')continue;
+  try{const data=JSON.parse(m[2]);if(!data||typeof data!=='object')throw Error('not an object');}
+  catch{issues.push('invalid JSON-LD');break;}
+ }
  return issues;
 }
 async function checkSeo(origin,request=fetch,max=200){
