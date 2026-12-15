@@ -16,3 +16,7 @@ Read the root AGENTS.md and seo/baseline.md. Use the vendored seo-audit and sche
 
 ## Phase 2 — GEO/AEO
 Use the vendored ai-seo skill and selected references as advisory guidance. Follow seo/geo-audit.md and the 50-query portfolio. Run the Go offline sitemap inventory and document actual coverage. PR 1 was merged with a failing visual gate; carry that unresolved verification into PR 2. PR 3 (earned-link discovery and approval-based outreach) must wait for PR 2 validation and merge.
+
+
+## Phase 3 — earned growth
+Read .agents/skills/freshpick-growth/SKILL.md. Use the upstream seo-links and seo-agent documents as methodology only. No upstream scripts or external account connections are authorized. The Go growth tool validates evidence and summarizes the reviewed registry; do not report its fixture data as live measurements. All outreach remains manual and approval-gated.
