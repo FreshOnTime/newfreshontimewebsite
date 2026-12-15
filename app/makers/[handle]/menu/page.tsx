@@ -80,7 +80,7 @@ export default async function Page({ params }: Props) {
     })),
   };
   return (
-    <div className="fp26-shell py-8 print:bg-white print:text-black">
+    <div className="fp26-shell fp-vendor-menu py-8 print:bg-white print:text-black">
       <DiscoveryView supplierId={m.id} />
       <script
         type="application/ld+json"
@@ -98,21 +98,22 @@ export default async function Page({ params }: Props) {
           ),
         }}
       />
-      <header className="rounded-3xl bg-[#191c19] p-6 text-[#f5f8f0] print:bg-white print:text-black sm:p-10">
-        <p className="text-[#a9db76] print:text-black">
-          FreshPick · Digital menu
+      <header className="fp-order-menu-header rounded-3xl p-6 sm:p-10">
+        <p className="fp-order-menu-kicker">
+          FreshPick · Menu &amp; order
         </p>
         <h1 className="mt-3 font-heading text-4xl sm:text-6xl">{m.name}</h1>
         <p className="mt-3">{m.makerTown || "Sri Lanka"}</p>
+        <p className="mt-4 max-w-xl text-base">Choose your food, select quantities and review your order. The business confirms pricing and availability directly.</p>
         <div className="mt-5 flex flex-wrap gap-3 print:hidden">
-          <Link href={"/makers/" + handle} className="fp26-action">
+          <Link href={"/makers/" + handle} className="fp-order-menu-back">
             Visit business profile
           </Link>
           <MenuActions />
         </div>
       </header>
       <section
-        className="my-5 border-b border-border pb-5 print:hidden"
+        className="fp-order-menu-contacts print:hidden"
         aria-label="Contact this business"
       >
         <ContactLinks
