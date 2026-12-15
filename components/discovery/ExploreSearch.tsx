@@ -25,9 +25,9 @@ export default function ExploreSearch() {
 
   return <div className="fp-explore-search">
     <form action="/discover" role="search" className={styles.search}>
-      <label htmlFor="home-discover" className="sr-only">Find restaurants, products or stories</label>
+      <label htmlFor="home-discover" className="sr-only">Find businesses, products or stories</label>
       <Search size={21} aria-hidden="true" className="fp-home-search-icon"/>
-      <input id="home-discover" name="q" maxLength={100} placeholder="Try kottu or a café"/>
+      <input id="home-discover" name="q" maxLength={100} placeholder="Search products or businesses"/>
       <label htmlFor="home-area" className="sr-only">Town or area</label>
       <div className={styles.area}>
         <MapPin size={18} aria-hidden="true"/>

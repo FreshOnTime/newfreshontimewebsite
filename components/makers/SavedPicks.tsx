@@ -4,7 +4,7 @@ import {trackAcquisition} from '@/lib/acquisitionAnalytics';
 import Link from 'next/link';
 import {createContext,useContext,useEffect,useRef,useState,useSyncExternalStore,useCallback,type ReactNode} from 'react';
 import { PageBand } from '@/components/makers/Edition';
-import { Bookmark } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import NamedCollections from '@/components/discovery/NamedCollections';
 import {useAuth} from '@/contexts/AuthContext';
 import {authenticatedApiFetch} from '@/lib/api/authenticated-fetch';
@@ -72,7 +72,7 @@ export function useSavedPicks(){return useSavedContext().picks;}
 export function useSavedPicksStatus(){return useSavedContext();}
 export function SavePick(pick:Pick){
  const state=useSavedContext();const saved=state.picks.some(p=>p.href===pick.href);const [error,setError]=useState('');
- return <span><button type="button" disabled={!state.ready||state.busy} onClick={()=>{setError('');void state.toggle(pick).catch(e=>setError(e instanceof Error?e.message:'Unable to save.'));}} aria-pressed={saved} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold disabled:opacity-60"><Bookmark size={16} fill={saved?'currentColor':'none'}/>{saved?'Saved':'Save'}</button>{(error||state.error)&&<span role="alert" className="block text-xs text-muted-foreground">{error||state.error}</span>}</span>;
+ return <span><button type="button" disabled={!state.ready||state.busy} onClick={()=>{setError('');void state.toggle(pick).catch(e=>setError(e instanceof Error?e.message:'Unable to save.'));}} aria-pressed={saved} aria-label={saved?'Remove from saved':'Save to favourites'} title={saved?'Remove from saved':'Save to favourites'} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#dbe2d8] text-[#171b18] hover:bg-[#b9ed93] disabled:opacity-60"><Heart size={20} fill={saved?'currentColor':'none'} aria-hidden="true"/></button>{(error||state.error)&&<span role="alert" className="block text-xs text-muted-foreground">{error||state.error}</span>}</span>;
 }
 function SharePick({pick}:{pick:Pick}){const [notice,setNotice]=useState('');async function share(){try{const url=new URL(pick.href,window.location.origin);if(url.origin!==window.location.origin)throw Error('Invalid link');if(navigator.share){await navigator.share({title:pick.title,url:url.href});setNotice('Shared.');}else{await navigator.clipboard.writeText(url.href);setNotice('Link copied.');}}catch(e){if(e instanceof Error&&e.name==='AbortError')return;setNotice('Unable to share. Open the public page and copy its address.');}}return <span><button type="button" className="inline-flex min-h-11 items-center text-sm underline" onClick={()=>void share()}>Share link</button>{notice&&<span role="status" className="block text-xs">{notice}</span>}</span>;}
 export function SavedPicks(){

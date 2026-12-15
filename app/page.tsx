@@ -1,7 +1,6 @@
 import DishPicker from '@/components/discovery/DishPicker';
 import {publishedDishChoices} from '@/lib/discoveryContent';
 import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
-import TrailSpotlight from '@/components/discovery/TrailSpotlight';
 import {weeklyLinks} from '@/components/discovery/WeeklyDiscovery';
 import {TrendingShelf} from '@/components/discovery/TrendingShelf';
 import {FreshProductShelf,WeekendDropShelf,NewBusinessShelf} from '@/components/discovery/FreshShelves';
@@ -53,8 +52,7 @@ export default async function Home(){
      <Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link>
    </nav>
  </div>
- <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers"><SectionHeading title="Independent food providers" href="/discover?scope=providers" label="Explore all providers"/><p className="fp26-meta mb-4">Discover home kitchens, mobile food vendors and small local food makers. Browse their menus and order directly.</p>{providers.length>0?<div className="fp26-resultgrid">{providers.map(v=><article className="fp26-index" key={v.id}><div className="mb-3"><MakerPhoto image={v.businessCover||v.businessLogo||v.makerItems[0]?.image||null} name={v.name}/></div><p className="fp26-label">{businessTypeLabel(v.businessType)}{v.makerTown?' / '+v.makerTown:''}</p><h3><Link href={'/makers/'+v.makerHandle}>{v.name}<ArrowUpRight size={18}/></Link></h3>{v.makerBio&&<p className="line-clamp-3">{v.makerBio}</p>}<Link className="fp26-textlink" href={'/makers/'+v.makerHandle+'/menu'}>View menu &amp; order <ArrowUpRight size={16}/></Link></article>)}</div>:<p>More independent food providers will appear here as their menus are published. <Link className="fp26-textlink" href="/join">List your food business</Link></p>}</section>
- <TrailSpotlight/>
+ <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers"><SectionHeading title="Independent makers & local businesses" href="/discover?scope=providers" label="Explore all providers"/><p className="fp26-meta mb-4">Meet independent makers and small local businesses. Discover their products and contact them directly.</p>{providers.length>0?<div className="fp26-resultgrid">{providers.map(v=><article className="fp26-index" key={v.id}><div className="mb-3"><MakerPhoto image={v.businessCover||v.businessLogo||v.makerItems[0]?.image||null} name={v.name}/></div><p className="fp26-label">{businessTypeLabel(v.businessType)}{v.makerTown?' / '+v.makerTown:''}</p><h3><Link href={'/makers/'+v.makerHandle}>{v.name}<ArrowUpRight size={18}/></Link></h3>{v.makerBio&&<p className="line-clamp-3">{v.makerBio}</p>}<Link className="fp26-textlink" href={'/makers/'+v.makerHandle}>View business &amp; products <ArrowUpRight size={16}/></Link></article>)}</div>:<p>More independent makers will appear here as their listings are published. <Link className="fp26-textlink" href="/join">List your business</Link></p>}</section>
  {config.sections.filter(section=>section.enabled).map(section=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
  case 'trending': return <TrendingShelf key={section.id} title={section.title} intro={section.intro}/>;
  case 'freshProducts': return <FreshProductShelf key={section.id} title={section.title} intro={section.intro}/>;
@@ -83,13 +81,13 @@ export default async function Home(){
  }})}
  <section className={styles.more} aria-labelledby="freshpick-discovery-title">
    <h2 id="freshpick-discovery-title">What is FreshPick?</h2>
-   <p>FreshPick is Sri Lanka’s independent food discovery platform. Contact businesses directly for orders and availability.</p>
+   <p>FreshPick is Sri Lanka’s independent lifestyle discovery platform. Contact businesses directly for orders and availability.</p>
    <Link className="underline underline-offset-4" href="/food-guide">What to eat in Sri Lanka</Link>
    <details>
      <summary>Explore all FreshPick experiences</summary>
      <StartHere/>
      <nav aria-label="Weekly discoveries">
-       {weeklyLinks.map(({href,title})=><Link href={href} key={href}>{title}</Link>)}
+       {weeklyLinks.filter(({href})=>!href.startsWith('/food-passport')&&!href.startsWith('/food-map')).map(({href,title})=><Link href={href} key={href}>{title}</Link>)}
        <Link href="/seasonal">Seasonal collections</Link>
        <Link href="/seasonal/christmas-hampers#compare-hampers">Compare Christmas Hampers</Link>
        <Link href="/locations/colombo">Where to eat in Colombo</Link>
