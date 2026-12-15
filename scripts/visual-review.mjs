@@ -191,14 +191,16 @@ async function main(){
               assert.equal(await page.locator('.fp-hub-path').count(),6);
               if(await page.locator('[data-home-section="occasions"]').count())assert.equal(await page.locator('.fp-occasion-photo img').count(),4);
               if(await page.locator('[data-home-section="guides"]').count())assert.equal(await page.locator('.fp-home-panel[data-home-section="guides"] .fp-guide-feature-photo img').count(),1);
-              assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(244, 151, 26)');
+              assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(185, 237, 147)');
               const hero=page.locator('section[aria-labelledby="home-headline"]');
               assert.equal(await hero.getByRole('link',{name:'Explore FreshPick',exact:true}).getAttribute('href'),'/explore');
               assert.equal(await hero.getByRole('link',{name:'Discover businesses',exact:true}).getAttribute('href'),'/makers');
               for(const label of ['Food & dining','Shopping','Fashion','Beauty & wellness','Gifts','Home & living','Events','Experiences']){const link=page.getByRole('navigation',{name:'Lifestyle categories'}).getByRole('link',{name:label,exact:true});assert(await link.isVisible());const box=await link.boundingBox();assert(box&&box.width>0&&box.x>=-1&&box.x+box.width<=width+1);}
               assert.equal(await hero.locator('[aria-roledescription="carousel"]').count(),0);
+              assert.equal(await hero.locator('img').count(),3,'Hero must use curated market photography');
+              assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 244, 223)');
               assert.equal(await page.getByRole('navigation',{name:'Lifestyle categories'}).getByRole('link',{name:'Events',exact:true}).getAttribute('href'),'/experiences');
-              assert.equal(await page.locator('form[role="search"][action="/discover"] button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(9, 9, 9)');
+              assert.equal(await page.locator('form[role="search"][action="/discover"] button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(185, 237, 147)');
               if(await page.locator('[data-home-section="gifts"]').count())assert.equal(await page.getByRole('link',{name:'Browse gift suppliers',exact:true}).getAttribute('href'),'/gifting');
               assert.equal(await page.locator('.fp-department-card').count(),0,'Homepage should not duplicate discovery paths with the department grid');
               assert.equal(await page.locator('#home-area').inputValue(),'');
