@@ -35,6 +35,7 @@ try{
    assert.equal(response?.status(),200);const html=await response.text();assert(html.includes('<h1'),'Missing server-rendered headline');await page.locator('main h1').first().waitFor();
    await page.locator('link[rel=canonical]').first().waitFor({state:'attached'});
    const data=await page.evaluate(()=>({title:document.title,description:document.querySelector('meta[name=description]')?.getAttribute('content'),canonical:[...document.querySelectorAll('link[rel=canonical]')].map(x=>x.getAttribute('href')),robots:document.querySelector('meta[name=robots]')?.getAttribute('content')||'',h1:document.querySelectorAll('main h1').length,schemas:[...document.querySelectorAll('script[type="application/ld+json"]')].map(x=>JSON.parse(x.textContent||''))}));
+   const schemaNodes=data.schemas.flatMap(s=>Array.isArray(s['@graph'])?s['@graph']:[s]);
    const check=(key,value)=>{row.checks[key]=Boolean(value);if(!value)row.errors.push(key);};
    const titleKey=data.title.trim().toLowerCase().replace(/\s+/g,' ');
    check('title',titleKey&&!titles.has(titleKey));titles.add(titleKey);
@@ -43,6 +44,8 @@ try{
     await intro.waitFor({state:'visible'});
     check('visible knowledge answer',await intro.locator('h2').count()===1&&await intro.locator('p').count()===1);
     check('knowledge cluster links',await intro.getByRole('link').count()===3);
+    const targets=await intro.getByRole('link').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
+    check('knowledge links in canonical sitemap',targets.every(href=>href&&href.startsWith('/')&&urls.includes(canonicalBase+href)));
    }
    if(path==='/food-guide'){
     const guide=page.locator('main section[aria-labelledby="meal-guide"]');
@@ -71,7 +74,7 @@ try{
    if(['/discover','/eat-drink','/makers','/food-products','/gifting'].includes(path)){const heading=page.locator('main #discovery-next-steps:visible');await heading.waitFor();check('answer-ready discovery',await heading.count()===1);check('related discovery links',await page.getByRole('navigation',{name:'Related food discoveries'}).getByRole('link').count()>=3);}
    if(['/explore/groceries','/explore/produce','/explore/farms','/locations/colombo'].includes(path)){const guides=page.locator('main section[aria-label="Grocery and produce buying guides"]:visible');await guides.waitFor();check('linked grocery guides',await guides.getByRole('link').count()>=3);}
    if(['/explore/groceries','/explore/produce','/explore/farms'].includes(path)){const references=page.locator('main section[aria-labelledby="grocery-source-heading"]:visible');await references.waitFor();check('official source directory',await references.locator('article').count()===(path==='/explore/groceries'?5:3));check('external source links',await references.locator('article h3 a[href^="https://"]').count()===(path==='/explore/groceries'?5:3));}
-   if(groceryGuides.includes(path)){const article=data.schemas.find(s=>s['@type']==='Article');check('grocery guide citations',Array.isArray(article?.citation)&&article.citation.length>=2);check('source links visible',await page.locator('main .fp26-reading a[href^="https://"]:visible').count()>=2);check('related grocery destinations',await page.getByRole('navigation',{name:'Related grocery discovery'}).getByRole('link').count()===3);check('editorial dates',article?.datePublished&&article?.dateModified&&await page.locator('main time[datetime]:visible').count()===1);}
+   if(groceryGuides.includes(path)){const article=schemaNodes.find(s=>s['@type']==='Article');check('grocery guide citations',Array.isArray(article?.citation)&&article.citation.length>=2);check('source links visible',await page.locator('main .fp26-reading a[href^="https://"]:visible').count()>=2);check('related grocery destinations',await page.getByRole('navigation',{name:'Related grocery discovery'}).getByRole('link').count()===3);check('editorial dates',article?.datePublished&&article?.dateModified&&await page.locator('main time[datetime]:visible').count()===1);}
    if(path==='/newsletter'){const form=page.locator('main form');check('newsletter consent',await form.getByRole('checkbox').count()===1);check('newsletter submit gated by consent',await form.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('newsletter signup email',await form.getByRole('textbox',{name:'Email address'}).count()===1);}
    if(path==='/how-it-works')check('clear delivery distinction',await page.getByRole('heading',{name:'Is FreshPick a grocery delivery service?',exact:true}).count()===1);
    await page.mouse.move(0,0);
@@ -85,7 +88,7 @@ try{
    check('indexable',!data.robots.includes('noindex'));
    check('sitemap',urls.includes(canonicalBase+path));
    check('single H1',data.h1===1);check('RSS discovery',await page.locator('link[rel=alternate][type="application/rss+xml"]').count()>0);check('JSON-LD',data.schemas.length>0&&data.schemas.every(s=>s['@context']==='https://schema.org'));
-   if(['/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions'].includes(path)){const article=data.schemas.find(s=>s['@type']==='Article');check('article dates and source',article?.datePublished&&article?.dateModified&&article?.citation&&article?.author?.url);check('visible modification date',await page.locator('main time[datetime]').count()>0);}
+   if(['/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions'].includes(path)){const article=schemaNodes.find(s=>s['@type']==='Article');check('article dates and source',article?.datePublished&&article?.dateModified&&article?.citation&&article?.author?.url);check('visible modification date',await page.locator('main time[datetime]').count()>0);}
   }catch(e){row.errors.push(String(e.message));}
  }
  for(const path of ['/food-atlas?q=kottu','/explore/bakeries?area=Colombo','/explore/groceries?area=Colombo','/refund','/newsletter/confirm','/newsletter/unsubscribe']){
