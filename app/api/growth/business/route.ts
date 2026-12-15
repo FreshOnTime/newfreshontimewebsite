@@ -1,3 +1,5 @@
+import {processEmailOutbox} from '@/lib/services/emailOutboxService';
+import {quoteAlert} from '@/lib/guestQuoteService';
 import {Prisma} from '@prisma/client';
 import prisma from '@/lib/prisma';
 import {requireAuth} from '@/lib/auth';
@@ -11,7 +13,7 @@ export const GET=requireAuth(async req=>{
   const supplier=await approvedGrowthSupplier(userId,req.user!.role);if(!supplier)return reply({error:'Approved business access required.'},403);
   const supplierId=supplier.id,since=new Date(Date.now()-30*86400000);
   const now=new Date();
-  const [events,followers,saves,requests,items,plan,total,awaitingQuote,activeQuotes,selected,expired,topItems,previousEvents]=await Promise.all([
+  const [events,followers,saves,requests,items,plan,total,awaitingQuote,activeQuotes,selected,expired,topItems,previousEvents,received,recentSelections]=await Promise.all([
    prisma.discoveryEvent.groupBy({by:['kind'],where:{supplierId,createdAt:{gte:since}},_count:{_all:true}}),
    prisma.businessFollow.count({where:{supplierId}}),
    supplier.makerHandle?prisma.savedDiscovery.count({where:{OR:[{href:'/makers/'+supplier.makerHandle},{href:{startsWith:'/makers/'+supplier.makerHandle+'/'}}]}}):Promise.resolve(0),
@@ -25,12 +27,15 @@ export const GET=requireAuth(async req=>{
    prisma.foodRequest.count({where:{supplierId,status:{in:['open','quoted']},neededBy:{lte:now}}}),
    prisma.discoveryEvent.groupBy({by:['itemId'],where:{supplierId,kind:'item_view',itemId:{not:null},createdAt:{gte:since},item:{published:true,moderationBlocked:false}},_count:{_all:true},orderBy:{_count:{itemId:'desc'}},take:5}),
    prisma.discoveryEvent.groupBy({by:['kind'],where:{supplierId,createdAt:{gte:new Date(since.getTime()-30*86400000),lt:since}},_count:{_all:true}}),
+   prisma.foodRequest.aggregate({where:{supplierId,createdAt:{gte:since}},_count:{_all:true,quotedAt:true}}),
+   prisma.foodRequest.count({where:{supplierId,createdAt:{gte:since},quotedAt:{not:null},status:'selected'}}),
   ]);
+  const enquiries={received:received._count._all,quoted:received._count.quotedAt,selected:recentSelections};
   const tier=effectiveTier(plan);
   const topIds=topItems.flatMap(i=>i.itemId?[i.itemId]:[]);
   const names=await prisma.makerItem.findMany({where:{id:{in:topIds},supplierId,published:true,moderationBlocked:false},select:{id:true,name:true}});
   const intelligence={topItems:topItems.flatMap(i=>{const item=names.find(n=>n.id===i.itemId);return item?[{name:item.name,views:i._count._all}]:[]}),previousProfileViews:previousEvents.find(e=>e.kind==='profile_view')?._count._all??0,previousContactClicks:previousEvents.find(e=>e.kind==='contact_click')?._count._all??0};
-  return reply({accountId:userId,intelligence,supplier:{id:supplierId,name:supplier.name},metrics:{profileViews:events.find(e=>e.kind==='profile_view')?._count._all??0,itemViews:events.find(e=>e.kind==='item_view')?._count._all??0,contactClicks:events.find(e=>e.kind==='contact_click')?._count._all??0,followers,saves},requests,items,pipeline:{total,awaitingQuote,activeQuotes,selected,expired},tier,tradeLimit:tradeLimit(tier)});
+  return reply({accountId:userId,enquiries,intelligence,supplier:{id:supplierId,name:supplier.name},metrics:{profileViews:events.find(e=>e.kind==='profile_view')?._count._all??0,itemViews:events.find(e=>e.kind==='item_view')?._count._all??0,contactClicks:events.find(e=>e.kind==='contact_click')?._count._all??0,followers,saves},requests,items,pipeline:{total,awaitingQuote,activeQuotes,selected,expired},tier,tradeLimit:tradeLimit(tier)});
  }catch{return reply({error:'Growth studio is temporarily unavailable.'},503);}
 });
 export const POST=requireAuth(async req=>{
@@ -52,7 +57,11 @@ export const POST=requireAuth(async req=>{
    return outcome?reply({ok:true}):reply({error:'Lead changed or unavailable. Refresh before saving.'},409);
   }
   if(d.action==='quote'){
-   const changed=await prisma.foodRequest.updateMany({where:{id:d.requestId,supplierId,status:{in:['open','quoted']},neededBy:{gt:new Date()},updatedAt:new Date(d.version)},data:{status:'quoted',quoteAmount:d.amount,quoteTerms:d.terms,quotedAt:new Date()}});
+   const changed=await prisma.$transaction(async tx=>{const updated=await tx.foodRequest.updateMany({where:{id:d.requestId,supplierId,status:{in:['open','quoted']},neededBy:{gt:new Date()},updatedAt:new Date(d.version)},data:{status:'quoted',quoteAmount:d.amount,quoteTerms:d.terms,quotedAt:new Date()}});
+   const mail=updated.count?await quoteAlert(tx,d.requestId):null;
+   return {count:updated.count,mailId:mail?.status==='pending'?mail.id:null};
+   });
+   if(changed.mailId)await processEmailOutbox(1,changed.mailId).catch(()=>null);
    return changed.count?reply({ok:true}):reply({error:'Request expired or changed. Refresh before sending a quotation.'},409);
   }
   const outcome=await prisma.$transaction(async tx=>{

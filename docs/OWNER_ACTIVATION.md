@@ -1,0 +1,4 @@
+## Owner setup
+On /join create an account or sign in directly. Business classification and details are collected only in authenticated setup. Existing type and specialty deep links are preserved without showing a pre-signup selector. Legacy preview data may still be resumed within its original 30-minute validity window; new preview data is no longer collected. No private phone, credentials or business details in redirects. Existing populated drafts take priority. Confirm a suggested permanent handle and review public contact fields in Business Studio before saving. Publication requires the existing explicit visibility checkbox, approval and server validation. No schema changes or automatic publication.
+
+Check with storage disabled, an existing draft, a handle conflict and an approved private account. Confirm saving privately keeps the page hidden and publishing without contacts fails. Check publication and withdrawal on an isolated database.

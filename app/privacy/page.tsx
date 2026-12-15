@@ -16,6 +16,9 @@ export default function PrivacyPage() {
 
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="prose prose-emerald max-w-none">
+          <h2>Food Passport and sharing</h2>
+          <p>Stamps and tasting notes stay in this browser by default. If you choose to sync, FreshPick stores a private account copy. You can delete that copy in Food Passport. Copies on devices are separate. The dish picker uses saved dishes and stamps locally.</p>
+          <p>Anyone with a collection link can see its title, public picks and vote totals. FreshPick records a vote against the signed-in account to allow one choice per member. Withdraw your vote on the shared page. Editing the collection or disabling sharing clears the poll.</p>
           <p className="mb-8 font-medium text-muted-foreground">Effective Date: December 2025</p>
 
           <p className="mb-8 text-lg leading-relaxed text-muted-foreground">

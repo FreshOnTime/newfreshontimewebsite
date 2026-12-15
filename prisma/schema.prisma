@@ -170,6 +170,8 @@ model User {
   wishlist         WishlistItem[]
   savedDiscoveries SavedDiscovery[]
   discoveryCollections DiscoveryCollection[]
+  foodPassport FoodPassport?
+  collectionVotes CollectionVote[]
   businessFollows BusinessFollow[]
   discoveryNotificationPreference DiscoveryNotificationPreference?
   foodRequests FoodRequest[]
@@ -1249,10 +1251,28 @@ model DiscoveryEvent {
   @@index([itemId, createdAt])
   @@map("discovery_events")
 }
+model QuoteInbox {
+  id String @id @default(uuid())
+  email String @unique @db.VarChar(254)
+  challenge String? @unique
+  verifier String?
+  expiresAt DateTime?
+  attempts Int @default(0)
+  issuedAt DateTime @default(now())
+  sessionHash String? @unique
+  sessionUntil DateTime?
+  requests FoodRequest[]
+  @@index([issuedAt])
+  @@map("quote_inboxes")
+}
+
 model FoodRequest {
   id String @id @default(uuid())
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inboxId String?
+  inbox QuoteInbox? @relation(fields:[inboxId],references:[id],onDelete:Restrict)
+  batchId String?
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
   supplierId String
   supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
   title String
@@ -1270,6 +1290,8 @@ model FoodRequest {
   updatedAt DateTime @updatedAt
   @@index([userId, createdAt])
   @@index([supplierId, status, createdAt])
+  @@unique([inboxId,batchId,supplierId])
+  @@index([inboxId,createdAt])
   @@map("food_requests")
 }
 model BusinessClaim {
@@ -1321,6 +1343,7 @@ model BusinessRequestLead {
   @@map("business_request_leads")
 }
 model DiscoveryCollection {
+  votes CollectionVote[]
   id String @id @default(uuid())
   userId String
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
@@ -1331,4 +1354,57 @@ model DiscoveryCollection {
   updatedAt DateTime @updatedAt
   @@index([userId, createdAt])
   @@map("discovery_collections")
+}
+
+model FoodPassport {
+  userId String @id
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  entries Json
+  version String @default(uuid())
+  updatedAt DateTime @updatedAt
+  @@map("food_passports")
+}
+
+model CollectionVote {
+  collectionId String
+  collection DiscoveryCollection @relation(fields:[collectionId],references:[id],onDelete:Cascade)
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  href String
+  @@id([collectionId,userId])
+  @@index([userId])
+  @@map("collection_votes")
+}
+
+model MarketPriceReport {
+  id           String @id @default(uuid())
+  provider     String
+  sourceUrl    String
+  reportDate   DateTime @db.Date
+  fingerprint  String @unique
+  importedBy   String
+  createdAt    DateTime @default(now())
+  publishedAt  DateTime?
+  reviewedBy   String?
+  withdrawnAt  DateTime?
+  withdrawalReason String?
+  observations MarketPriceObservation[]
+  @@index([publishedAt, withdrawnAt, reportDate])
+  @@map("market_price_reports")
+}
+
+model MarketPriceObservation {
+  id          String @id @default(uuid())
+  reportId    String
+  report      MarketPriceReport @relation(fields:[reportId], references:[id], onDelete:Restrict)
+  observedOn  DateTime @db.Date
+  market      String
+  commodity   String
+  variety     String
+  unit        String
+  basis       String
+  priceLkr    Decimal @db.Decimal(12,2)
+  @@unique([reportId, observedOn, market, commodity, variety, unit, basis], map:"market_price_observation_identity")
+  @@index([commodity, observedOn])
+  @@map("market_price_observations")
 }

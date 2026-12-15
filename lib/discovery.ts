@@ -1,3 +1,4 @@
+import {dishTerm} from './foodDiscovery';
 import prisma from '@/lib/prisma';
 import type { BusinessType } from '@/lib/businessTypes';
 import type { Prisma } from '@prisma/client';
@@ -16,8 +17,10 @@ export function publicLink(value:string|null, host?:string){if(!value)return nul
 const typeCategories:Record<BusinessType,string[]>={restaurant:['Restaurant'],cafe:['Café','Café / mobile coffee'],bakery:['Home bakery','Bakery'],caterer:['Home catering','Grazing / catering'],maker:['Home kitchen','Home bakery','Pantry goods','Specialty food','Craft beverage','Nut butter'],food_brand:['Pantry goods','Specialty food','Nut butter','Craft beverage','Chocolate','Coffee','Tea'],gift_creator:['Food gifts','Gift hampers'],grocery:['Grocery','Specialty food','Pantry goods'],farm:['Produce','Grower','Dairy & eggs'],mobile_food:['Café / mobile coffee','Food truck','Pop-up'],other:['Food experiences']};
 const kindCategories:Record<string,string[]>={Bakery:['Home bakery','Bakery'], 'Prepared food':['Home kitchen','Home catering','Grazing / catering','Restaurant'],Pantry:['Pantry goods','Specialty food','Nut butter','Chocolate','Tea','Coffee'],Produce:['Produce','Grower'], 'Dairy & eggs':['Dairy & eggs'],Drinks:['Craft beverage','Coffee','Tea','Café','Café / mobile coffee'],'Food gifts':['Food gifts','Gift hampers','Chocolate','Tea','Coffee'],Other:['Food experiences']};
 export async function listProspects(mode:DiscoveryMode,q:string,area:string,page:number,filters?:{type?:BusinessType;kind?:string}){
- const terms=searchTerms(q);
+ const translated=dishTerm(q);
+ const terms=searchTerms(translated);
+ const original=translated!==q?[{name:containsTerm(q)},{products:containsTerm(q)},{category:containsTerm(q)},{area:containsTerm(q)}]:[];
  const category=mode==='dining'?{category:{in:diningCategories}}:mode==='makers'?{category:{notIn:['Café','Café / mobile coffee','Restaurant','Food experiences']}}:mode==='products'?{category:{notIn:diningCategories}}:mode==='gifting'?{OR:[{category:{in:['Food gifts','Gift hampers','Home bakery','Chocolate','Tea','Coffee','Grazing / catering']}},{products:{contains:'gift',mode:'insensitive' as const}}]}:{};
- const where:Prisma.DiscoveryProspectWhereInput={AND:[publicProspectWhere,{OR:directoryProspectWhere.OR},category,...(filters?.type?[{category:{in:typeCategories[filters.type]}}]:[]),...(filters?.kind?[{category:{in:kindCategories[filters.kind]||[]}}]:[]),...terms.map(term=>({OR:[{name:containsTerm(term)},{products:containsTerm(term)},{category:containsTerm(term)},{area:containsTerm(term)}]})),...(area?[{area:{contains:area,mode:'insensitive' as const}}]:[])]};
+ const where:Prisma.DiscoveryProspectWhereInput={AND:[publicProspectWhere,{OR:directoryProspectWhere.OR},category,...(filters?.type?[{category:{in:typeCategories[filters.type]}}]:[]),...(filters?.kind?[{category:{in:kindCategories[filters.kind]||[]}}]:[]),...terms.map(term=>({OR:[...original,{name:containsTerm(term)},{products:containsTerm(term)},{category:containsTerm(term)},{area:containsTerm(term)}]})),...(area?[{area:{contains:area,mode:'insensitive' as const}}]:[])]};
  return prisma.discoveryProspect.findMany({where,select:publicProspectSelect,orderBy:[{name:'asc'},{id:'asc'}],skip:(page-1)*24,take:25});
 }

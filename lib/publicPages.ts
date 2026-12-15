@@ -24,7 +24,7 @@ export const PUBLIC_PAGES = [
   { path: '/how-it-works', title: 'How FreshPick works', description: 'Learn to discover local food, contact a maker or publish your own items and stories.' },
   { path: '/how-it-works/customers', title: 'Customer guide: shopping with FreshPick', description: 'How to browse, create bags, check out with cash on delivery, manage recurring baskets and get support.' },
   { path: '/how-it-works/suppliers', title: 'Supplier guide: joining FreshPick', description: 'Supplier applications, review, catalogue upload, product publishing and operational responsibilities.' },
-  { path: '/help', title: 'FreshPick help', description: 'Get answers about discovering makers, publishing food stories and contacting makers on WhatsApp.' },
+  { path: '/help', title: 'Help with saved picks and food listings', description: 'Find saved picks, suggest a listing correction, contact a food business about an order or learn how to publish a business profile on FreshPick.' },
   { path: '/help-us', title: 'Share feedback with FreshPick', description: 'Report a FreshPick issue or share an idea to improve your experience with local makers.' },
   { path: '/refund', title: 'Refund and replacement policy', description: 'Get support with a previous FreshPick checkout order or contact a maker about a direct purchase.' },
   { path: '/privacy', title: 'Privacy policy', description: 'How FreshPick handles personal information used for accounts, orders, delivery and customer support.' },

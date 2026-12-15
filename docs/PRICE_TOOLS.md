@@ -1,0 +1,1 @@
+Use /food-resources for household, recipe, pack and margin estimates. The calendar uses CMS events only. No verified crop seasons supplied. /food-prices links to methodology, markets and published commodity histories. Only safe slugs with two or more rows enter the sitemap. Trends group by provider and exact series, with a 200-row window. No new tables.

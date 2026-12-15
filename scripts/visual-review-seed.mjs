@@ -11,7 +11,7 @@ async function main() {
   const supplier = await db.supplier.create({ data: {
     name: 'Visual review fixture — bakery', contactName: 'Test maker', phone: '+12025550101',
     makerHandle: 'visual-review-bakery', makerPublished: true, makerBio: 'A fictional test account for reviewing a sparse storefront. Not a real business.',
-    makerTown: 'Test town', makerWhatsApp: '+12025550101', makerFulfilment: 'Pickup',
+    makerTown: 'Test town', publicMapLatitude:6.9, publicMapLongitude:79.9, makerWhatsApp: '+12025550101', makerFulfilment: 'Pickup',
     applicationStatus: 'approved', status: 'active', businessType:'bakery', businessLogo:'/images/editorial/market-crates.webp',businessCover:'/images/editorial/restaurant-kitchen.webp', businessSpecialties:['bread-pastries','food-hampers'],
   }});
   const user = await db.user.create({ data: { firstName: 'Test maker', email: 'visual-review@example.invalid',

@@ -8,13 +8,13 @@ import { BUSINESS_FAQS, PRODUCER_FAQS } from '@/lib/answerContent';
 import SupplierPartnerships from './SupplierPartnerships';
 
 const paths = [
-  { id: 'for-buyers', label: 'For kitchens & workplaces', title: 'Source for your business.', copy: 'Buying for a restaurant, café, hotel or workplace? Tell us what you need, how often and in what quantities. We’ll discuss availability, delivery and a suitable arrangement.', image: '/images/editorial/restaurant-kitchen.webp', alt: 'Food preparation in a professional kitchen', action: 'Discuss your supply needs', href: '#business-enquiry' },
-  { id: 'for-suppliers', label: 'For growers, makers & brands', title: 'Supply the market.', copy: 'Home-grown vegetables, homemade food, bakery, beverages or pantry products: share what you make or grow. Supplier applications are reviewed for quality, consistency and fit.', image: '/images/editorial/hands-at-work.webp', alt: 'Dough being prepared by hand', action: 'Apply as a supplier', href: '#business-enquiry' },
+  { id: 'for-buyers', label: 'For kitchens & workplaces', title: 'Source for your business.', copy: 'Buying for a restaurant, café, hotel or workplace? Tell us what you need, how often and in what quantities. We’ll discuss availability, delivery and a suitable arrangement.', image: '/images/editorial/rice-and-curry.webp', alt: 'Rice, chicken curry, dhal, greens and sambol on a banana leaf', action: 'Discuss your supply needs', href: '#business-enquiry' },
+  { id: 'for-suppliers', label: 'For growers, makers & brands', title: 'Supply the market.', copy: 'Home-grown vegetables, homemade food, bakery, beverages or pantry products: share what you make or grow. Supplier applications are reviewed for quality, consistency and fit.', image: '/images/editorial/fish-buns.webp', alt: 'Tray of golden Sri Lankan fish buns with one split open', action: 'Apply as a supplier', href: '#business-enquiry' },
 ];
 
 export default function B2BContent() {
   return <div className="bg-background">
-    <PremiumPageHeader eyebrow="FreshPick for business" title="Good food. A bigger table." subtitle="One place for businesses buying food and producers bringing their products to the FreshPick market." backgroundImage="/images/editorial/restaurant-kitchen.webp" />
+    <PremiumPageHeader eyebrow="FreshPick for business" title="Good food. A bigger table." subtitle="One place for businesses buying food and producers bringing their products to the FreshPick market." backgroundImage="/images/editorial/rice-and-curry.webp" />
     <div className="editorial-wrap editorial-section">
       <section aria-labelledby="business-paths-title">
         <div className="mb-9 flex flex-wrap items-end justify-between gap-5"><h2 id="business-paths-title" className="editorial-title">For business.</h2><Link href="#business-enquiry" className="editorial-link">Start a conversation<ArrowDown className="h-4 w-4" aria-hidden="true" /></Link></div>

@@ -29,9 +29,11 @@ export const POST=requireAuth(async req=>{
    }
    const where={id:d.id,userId,updatedAt:new Date(d.version)};
    if(d.action==='delete')return (await tx.discoveryCollection.deleteMany({where})).count===1;
-   if(d.action==='share')return (await tx.discoveryCollection.updateMany({where,data:{shareToken:d.enabled?randomBytes(32).toString('hex'):null}})).count===1;
-   // Editing invalidates the old share link so new items cannot be exposed unintentionally.
-   return (await tx.discoveryCollection.updateMany({where,data:{title:d.title,hrefs:d.hrefs,shareToken:null}})).count===1;
+   // Reset the poll with every share token change, including edits and revocations.
+   const data=d.action==='share'?{shareToken:d.enabled?randomBytes(32).toString('hex'):null}:{title:d.title,hrefs:d.hrefs,shareToken:null};
+   if(!(await tx.discoveryCollection.updateMany({where,data})).count)return false;
+   await tx.collectionVote.deleteMany({where:{collectionId:d.id}});
+   return true;
   },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
   return ok?reply({ok:true}):reply({error:'Collection changed, limit reached, or a saved item is missing. Refresh.'},409);
  }catch{return reply({error:'Unable to save collection.'},503);}

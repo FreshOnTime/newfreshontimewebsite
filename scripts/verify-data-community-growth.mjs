@@ -7,8 +7,8 @@ const db=new PrismaClient();
 const suffix=randomUUID();
 const ids={};
 try{
- const rls=await db.$queryRaw`SELECT relname,relrowsecurity FROM pg_class WHERE relname IN ('discovery_collections','business_request_leads') AND relnamespace=to_regnamespace(current_schema())`;
- assert.equal(rls.length,2);assert(rls.every(x=>x.relrowsecurity));
+ const rls=await db.$queryRaw`SELECT relname,relrowsecurity FROM pg_class WHERE relname IN ('discovery_collections','business_request_leads','food_passports','collection_votes') AND relnamespace=to_regnamespace(current_schema())`;
+ assert.equal(rls.length,4);assert(rls.every(x=>x.relrowsecurity));
  const supplier=await db.supplier.create({data:{name:'Growth DB fixture',contactName:'Fixture',phone:'+12025550101',status:'active',applicationStatus:'approved',makerPublished:true,makerHandle:'growth-'+suffix,makerWhatsApp:'+12025550101'}});
  ids.supplier=supplier.id;
  const customer=await db.user.create({data:{firstName:'Fixture',role:'customer'}});ids.user=customer.id;
@@ -32,10 +32,18 @@ try{
  assert.equal(await db.discoveryCollection.count({where:{shareToken:token}}),1);
  await db.discoveryCollection.update({where:{id:collection.id},data:{shareToken:null}});
  assert.equal(await db.discoveryCollection.count({where:{shareToken:token}}),0);
+ const vote={collectionId:collection.id,userId:customer.id,href:collection.hrefs[0]};
+ await db.collectionVote.create({data:vote});
+ await assert.rejects(db.collectionVote.create({data:vote}),{code:'P2002'});
+ await db.discoveryCollection.delete({where:{id:collection.id}});
+ assert.equal(await db.collectionVote.count({where:{collectionId:collection.id}}),0);
+ const passport=await db.foodPassport.create({data:{userId:customer.id,entries:[]}});
+ assert.equal((await db.foodPassport.updateMany({where:{userId:customer.id,version:randomUUID()},data:{entries:[]}})).count,0);
+ assert.equal((await db.foodPassport.deleteMany({where:{userId:customer.id,version:passport.version}})).count,1);
  const prospect=await db.discoveryProspect.create({data:{id:'growth-'+suffix,name:'Test listing',category:'Bakery',sourceUrl:'https://example.invalid',canonicalSupplierId:supplier.id}});
  ids.prospect=prospect.id;
  assert.equal(prospect.reviewStatus,'pending');assert.equal(prospect.permissionStatus,'not_assessed');
- console.log('Growth data: RLS, draft publication, dietary constraints, private CRM, collection revocation and canonical link verified.');
+ console.log('Growth data: RLS, draft publication, dietary constraints, private CRM, collection revocation, unique votes, Passport versions and canonical link verified.');
 }finally{
  if(ids.prospect)await db.discoveryProspect.delete({where:{id:ids.prospect}});
  if(ids.user)await db.user.delete({where:{id:ids.user}});

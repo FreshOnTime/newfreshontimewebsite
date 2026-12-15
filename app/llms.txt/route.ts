@@ -1,3 +1,4 @@
+import {breakfastTrailPath, breakfastTrailTitle} from '@/lib/breakfastTrail';
 import { departmentLinks,locationGuides } from '@/lib/searchDiscovery';
 import { makerDestinations } from '@/lib/makerDestinations';
 import { absoluteUrl } from '@/lib/config/site';
@@ -21,7 +22,13 @@ export function GET() {
     '',
     '## Food departments and location guides',
     ...departmentLinks.map(d=>`- [${d.name}](${absoluteUrl(d.path)})`),
+    `- [${breakfastTrailTitle}](${absoluteUrl(breakfastTrailPath)}): three editorial stops in Colombo 7 with venue menus and directions`,
     ...locationGuides.map(d=>`- [Food in ${d.name}](${absoluteUrl(d.path)})`),
+    '',
+    '## Food knowledge and market references',
+    `- [Sri Lankan Food Atlas](${absoluteUrl('/food-atlas')}): dish definitions, aliases and source-linked culinary notes`,
+    `- [Sri Lankan food prices](${absoluteUrl('/guides/food-prices-sri-lanka')}): dated market observations and links to official reports; not a live price feed`,
+    `- [Online grocery shopping](${absoluteUrl('/guides/online-grocery-shopping-sri-lanka')}): editorial comparison and buying guidance`,
     '',
     '## Grocery and produce discovery',
     `- [Fresh groceries and grocery shops](${absoluteUrl('/explore/groceries')})`,
@@ -40,6 +47,7 @@ export function GET() {
     `- [Editorial policy](${absoluteUrl('/editorial-policy')}): source standards and corrections`,
     `- [Editorial RSS feed](${absoluteUrl('/feed.xml')}): recent published food and culture entries`,
     `- [XML sitemap](${absoluteUrl('/sitemap.xml')}): public canonical pages`,
+    `- [Vertical sitemap index](${absoluteUrl('/sitemap-index.xml')}): food atlas, guides, locations, businesses and other public pages`,
     `- [Crawler rules](${absoluteUrl('/robots.txt')}): crawl preferences`,
     '',
   ].join('\n');

@@ -11,6 +11,9 @@ import ArticleEditor from './ArticleEditor';
 import MediaField from './MediaField';
 import ProductCSV from './ProductCSV';
 import MenuTextImport from './MenuTextImport';
+import PublishReview from './PublishReview';
+import ProfileAssistant from './ProfileAssistant';
+import {suggestHandle} from '@/lib/businessPreview';
 import BusinessMarketingKit from './BusinessMarketingKit';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
@@ -41,7 +44,7 @@ type Story = {
   id: string; slug: string; title: string; excerpt: string; content: string; category?:string|null; featuredImage?:unknown;
   published: boolean; updatedAt:string; makerItems: { itemId: string }[];
 };
-type Studio = { supplier: Profile; items: Item[]; stories: Story[] };
+type Studio = { profileAiEnabled?:boolean; supplier: Profile; items: Item[]; stories: Story[] };
 const fields = 'block min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-normal';
 const label = 'grid gap-1.5 text-sm font-semibold';
 const primary = 'inline-flex min-h-11 items-center rounded-lg bg-brand-action px-4 text-sm font-semibold text-brand-action-ink hover:bg-brand-action-hover disabled:opacity-50';
@@ -66,6 +69,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
   const [loadVersion,setLoadVersion]=useState(0);
   const [needsReload, setNeedsReload] = useState(false);
   const [itemEdit, setItemEdit] = useState<string | null>(null);
+  const profileForm = useRef<HTMLFormElement>(null);
   const itemEditorHeading = useRef<HTMLHeadingElement>(null);
   const [itemPage,setItemPage]=useState(1),[storyPage,setStoryPage]=useState(1);
   const [tab, setTab] = useState('Overview');
@@ -143,8 +147,25 @@ export default function MakerStudio({ businessName }: { businessName: string | n
   const visibleItems=items.slice((Math.min(itemPage,Math.max(1,Math.ceil(items.length/20)))-1)*20,Math.min(itemPage,Math.max(1,Math.ceil(items.length/20)))*20);
   const visibleStories=stories.slice((Math.min(storyPage,Math.max(1,Math.ceil(stories.length/20)))-1)*20,Math.min(storyPage,Math.max(1,Math.ceil(stories.length/20)))*20);
   const publicStories=stories.filter(entry=>entry.published).length;
-  const setup=businessSetup(supplier,openItems.length,publicStories);
+  const setup=businessSetup(supplier,openItems.length);
   const completed=setup.filter(step=>step.complete).length;
+
+  function openStep(key: typeof setup[number]['key']) {
+    if (key === 'offerings' && supplier.makerHandle) {
+      setTab('Items');
+      if (!items.length) setItemEdit('new');
+      return;
+    }
+    setTab('Profile');
+    const field = {
+      identity: 'handle', description: 'bio', contact: supplier.makerTown?.trim() ? 'phone' : 'town',
+      photo: 'cover', visibility: 'published', offerings: 'handle',
+    }[key];
+    requestAnimationFrame(() => {
+      const input = profileForm.current?.elements.namedItem(field);
+      if (input instanceof HTMLElement) input.focus();
+    });
+  }
 
   function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -156,7 +177,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
       publicMapLocation:form.has('publishMapPin')?{latitude:String(form.get('mapLat')||'').trim()?Number(form.get('mapLat')):null,longitude:String(form.get('mapLon')||'').trim()?Number(form.get('mapLon')):null,consent:true}:null,
       publicEmail:form.get('publicEmail'),publicPhone:form.get('publicPhone'),facebook:form.get('facebook'),tiktok:form.get('tiktok'),
       phone: form.get('phone'), fulfilment: form.get('fulfilment'), published: form.has('published'),
-    }), 'Business profile and specialities saved.',()=>{element.querySelectorAll<HTMLInputElement>('input[type=file]').forEach(input=>input.value='');element.querySelectorAll<HTMLInputElement>('input[name=logoRemove],input[name=coverRemove]').forEach(input=>input.checked=false);});
+    }), form.has('published')?'Your business page is public. Share it from Overview.':'Private profile saved. Publish when you are ready.',()=>{element.querySelectorAll<HTMLInputElement>('input[type=file]').forEach(input=>input.value='');element.querySelectorAll<HTMLInputElement>('input[name=logoRemove],input[name=coverRemove]').forEach(input=>input.checked=false);});
   }
 
   function submitItem(event: FormEvent<HTMLFormElement>) {
@@ -222,9 +243,10 @@ export default function MakerStudio({ businessName }: { businessName: string | n
   ];
 
   return <div className="ws-stack" aria-busy={busy}>
-    <WorkspaceHero title="Business studio" description={businessName ?? 'Manage your business page, products and articles.'} action={
+    <WorkspaceHero title="Business studio" description={(businessName ? businessName+' · ' : '') + (publicPage ? 'Your page is live. Keep prices and contact details current.' : 'Your page is private. Add your details and choose when to publish.')} action={
       <>
-        {publicPage && <Link href={profilePath} className="ws-button ws-button-primary">View public portfolio <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+         {publicPage ? <Link href={profilePath} className="ws-button ws-button-primary">View public page <ArrowUpRight size={16} aria-hidden="true" /></Link> :
+          tab !== 'Profile' && <button type="button" className="ws-button ws-button-primary" onClick={() => setTab('Profile')}>Set up your page</button>}
         {tab === 'Overview' && supplier.makerHandle && <button type="button" disabled={busy} className="ws-button ws-button-outline" onClick={() => {
           setTab('Items');
           setItemEdit('new');
@@ -251,39 +273,46 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     </nav>
 
     {tab === 'Overview' && <>
-      <BusinessEngagementSummary/>
-      {publicPage&&<BusinessMarketingKit name={businessName||'Our business'} profilePath={profilePath}/>}
-      <section aria-labelledby="business-growth-tools"><div className="ws-dashboard-heading"><div><h2 id="business-growth-tools">Grow your food business</h2><p>Manage your presence, enquiries and discovery opportunities.</p></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[{href:'/profile/growth',title:'Business intelligence',description:'View engagement, popular offerings and your wholesale listings',icon:BarChart3},{href:'/profile/growth#customer-requests',title:'Customer quotations',description:'Respond to requests and manage private leads',icon:ClipboardList},{href:'/contact?type=suggest&topic=food-event',title:'Submit a food event',description:'Suggest an event for editorial review',icon:CalendarDays},...(publicPage?[{href:profilePath+'/menu',title:'Digital menu',description:'Share and print your public offerings',icon:Share2}]:[])].map(({href,title,description,icon:Icon})=><Link key={href} href={href} className="rounded-2xl border border-white/10 bg-[#242a24] p-5 text-[#f5f8f0] hover:border-[#a9db76] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"><Icon size={23} className="text-[#a9db76]" aria-hidden="true"/><h3 className="mt-3 font-semibold">{title}</h3><p className="mt-1 text-sm text-[#c7d3c2]">{description}</p><span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#a9db76]">Open <ArrowUpRight size={15} aria-hidden="true"/></span></Link>)}</div></section>
-      <section aria-label="Studio totals" className={`ws-metrics ${venue ? 'ws-metrics-three' : ''}`}>
-        <WorkspaceMetric label={venue ? 'Public menu items' : 'Public products'} value={publicPage ? openItems.length : 0} icon={Globe2} />
-        <WorkspaceMetric label="Total listings" value={items.length} icon={Box} />
-        {!venue && <WorkspaceMetric label="Open batches" value={publicPage?openItems.reduce((sum, entry) => sum + entry.batches.filter(batch => !batch.soldOut&&new Date(batch.cutoff).getTime()>Date.now()).length, 0):0} icon={ClipboardList} />}
-        <WorkspaceMetric label="Public articles" value={publicPage ? publicStories : 0} icon={BookOpen} />
-      </section>
+      {publicPage && <BusinessEngagementSummary/>}
       <div className="ws-columns">
         <section className="ws-panel ws-panel-tint" aria-labelledby="public-page-status">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <h2 id="public-page-status" className="ws-panel-title !mb-0">Business page</h2>
             <span className={`ws-pill ${publicPage ? '' : 'ws-pill-quiet'}`}>{publicPage ? 'Public' : 'Private'}</span>
           </div>
-          <p className="ws-note">{publicPage ? 'Customers can find your page and published listings.' : 'Set your portfolio address, add public contact details and publish your profile to make it visible to customers.'}</p>
+          <p className="ws-note">{publicPage ? 'Customers can find your published listings and request quotes. Check Customer requests to reply.' : 'Your business cannot receive guest requests while private. Choose an address, add a public contact and publish when ready.'}</p>
           <button type="button" onClick={() => setTab('Profile')} className="ws-button ws-button-dark mt-4">Edit public profile</button>
+          {publicPage && <Link className="ws-button ws-button-outline mt-4 ml-2" href="/profile/growth#customer-requests">Customer requests</Link>}
+          {!supplier.businessCover && <p className="ws-note mt-4">Choose a photo of your own food so customers can see what you offer.</p>}
         </section>
         <section className="ws-panel" aria-labelledby="setup-title">
           <h2 id="setup-title" className="ws-panel-title">Page setup</h2>
-          <p className="ws-note">{completed} of {setup.length} steps complete</p>
+          <p className="ws-note">{completed} of {setup.length} suggestions complete</p>
           <progress aria-label="Business page setup progress" className="ws-studio-progress my-3" value={completed} max={setup.length} />
           <ul className="grid gap-2 text-sm">
             {setup.map(step => {
               const Icon = step.complete ? CheckCircle2 : Circle;
-              return <li key={step.key} className="flex items-center gap-2"><Icon size={16} className="shrink-0 text-brand-green" aria-hidden="true" />{step.label}<span className="sr-only">{step.complete ? ' complete' : ' remaining'}</span></li>;
+              return <li key={step.key} className="flex items-center gap-2">
+                <Icon size={16} className="shrink-0 text-brand-green" aria-hidden="true" />
+                {step.complete ? <span>{step.label}<span className="sr-only"> complete</span></span> :
+                  step.key === 'offerings' && !supplier.makerHandle ? <span>{step.label} after saving your page address</span> :
+                  <button className="min-h-11 text-left font-semibold underline underline-offset-4" type="button" onClick={()=>openStep(step.key)}>
+                    {step.label}
+                  </button>}
+              </li>;
             })}
           </ul>
         </section>
       </div>
-      <Link href="/contact?type=suggest&topic=food-event" className="ws-button ws-button-outline justify-self-start">
-        Submit a food event for review <ArrowUpRight size={15} aria-hidden="true" />
-      </Link>
+      {publicPage && <section aria-label="Studio totals" className={`ws-metrics ${venue ? 'ws-metrics-three' : ''}`}>
+        <WorkspaceMetric label={venue ? 'Public menu items' : 'Public products'} value={openItems.length} icon={Globe2} />
+        <WorkspaceMetric label="Total listings" value={items.length} icon={Box} />
+        {!venue && <WorkspaceMetric label="Open batches" value={openItems.reduce((sum, entry) => sum + entry.batches.filter(batch => !batch.soldOut&&new Date(batch.cutoff).getTime()>Date.now()).length, 0)} icon={ClipboardList} />}
+        <WorkspaceMetric label="Public articles" value={publicStories} icon={BookOpen} />
+      </section>}
+
+      {publicPage&&<BusinessMarketingKit hasMenu={openItems.length>0} name={businessName||'Our business'} profilePath={profilePath}/>}
+      <section aria-labelledby="business-growth-tools"><div className="ws-dashboard-heading"><div><h2 id="business-growth-tools">Grow your food business</h2><p>Manage your presence, enquiries and discovery opportunities.</p></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[{href:'/profile/growth',title:'Views and clicks',description:'View engagement, popular offerings and your wholesale listings',icon:BarChart3},{href:'/profile/growth#customer-requests',title:'Customer requests',description:'Respond to requests and send quotes',icon:ClipboardList},{href:'/contact?type=suggest&topic=food-event',title:'Submit a food event',description:'Suggest an event for editorial review',icon:CalendarDays},...(publicPage?[{href:profilePath+'/menu',title:'Digital menu',description:'Share and print your public offerings',icon:Share2}]:[])].map(({href,title,description,icon:Icon})=><Link key={href} href={href} className="rounded-2xl border border-white/10 bg-[#242a24] p-5 text-[#f5f8f0] hover:border-[#a9db76] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"><Icon size={23} className="text-[#a9db76]" aria-hidden="true"/><h3 className="mt-3 font-semibold">{title}</h3><p className="mt-1 text-sm text-[#c7d3c2]">{description}</p><span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#a9db76]">Open <ArrowUpRight size={15} aria-hidden="true"/></span></Link>)}</div></section>
     </>}
     {tab === 'Live' && <LiveStudio />}
     <section hidden={tab !== 'Profile'} className={panel}>
@@ -291,14 +320,14 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         <h2 className={heading}>Public profile</h2>
         {publicPage && <Link href={profilePath} className={plain}>View your page</Link>}
       </div>
-      <form key={JSON.stringify([supplier.businessLogo,supplier.businessCover])} onSubmit={submitProfile} className="grid gap-4 md:grid-cols-2">
+      <form ref={profileForm} key={JSON.stringify([supplier.makerHandle,supplier.businessLogo,supplier.businessCover])} onSubmit={submitProfile} className="grid gap-4 md:grid-cols-2">
         <label className={label}>Business type<select name="businessType" className={fields} defaultValue={supplier.businessType||"maker"}>{(supplier.businessType==='gift_creator'?[...selectableBusinessTypes,'gift_creator' as const]:selectableBusinessTypes).map(t=><option value={t} key={t}>{businessTypeLabels[t]}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose your main activity. All types can list food gifts and products.</span><details className="text-xs font-normal"><summary className="cursor-pointer">See category definitions</summary>{selectableBusinessTypes.map(t=><p key={t} className="mt-2"><strong>{businessTypeLabels[t]}:</strong> {businessTypeDetails[t].description}</p>)}</details></label>
         <div className="md:col-span-2"><SpecialtyPicker initial={supplier.businessSpecialties}/></div>
         <div className="md:col-span-2 grid gap-4 sm:grid-cols-2"><MediaField name="logo" title="Business logo" current={supplier.businessLogo} hint="Square image recommended."/><MediaField name="cover" title="Business cover photo" current={supplier.businessCover} hint="Wide landscape photograph recommended."/></div>
         <label className={label}>Public handle
-          <input name="handle" className={fields} defaultValue={supplier.makerHandle || ''} readOnly={!!supplier.makerHandle}
+          <input name="handle" className={fields} defaultValue={supplier.makerHandle || suggestHandle(businessName||'')} readOnly={!!supplier.makerHandle}
             required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" minLength={3} maxLength={50} placeholder="your-business-name" />
-          <span className="text-xs font-normal text-muted-foreground">Lowercase letters, numbers and hyphens. Your handle becomes part of your permanent URL.</span>
+          <span className="text-xs font-normal text-muted-foreground">Lowercase letters, numbers and hyphens. Check your address carefully. Your first save makes this handle permanent.</span>
         </label>
         <label className={label}>Town
           <input name="town" className={fields} defaultValue={supplier.makerTown || ''} required minLength={2} maxLength={100} />
@@ -323,14 +352,14 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           <label className={label}>Facebook page<input type="url" name="facebook" className={fields} maxLength={2048} defaultValue={supplier.businessFacebook||''} placeholder="https://www.facebook.com/…"/></label>
           <label className={label}>TikTok profile<input type="url" name="tiktok" className={fields} maxLength={2048} defaultValue={supplier.businessTikTok||''} placeholder="https://www.tiktok.com/@…"/></label>
         </fieldset>
+        <ProfileAssistant form={profileForm} aiEnabled={!!studio.profileAiEnabled}/>
         <label className={`${label} md:col-span-2`}>About your business
           <textarea name="bio" className={fields} rows={3} defaultValue={supplier.makerBio || ''} maxLength={1200} />
         </label>
         <label className="flex items-center gap-2 text-sm md:col-span-2">
           <input name="published" type="checkbox" defaultChecked={supplier.makerPublished} /> Make my profile, published offerings and articles public
         </label>
-        <details className="md:col-span-2 rounded-lg border p-4"><summary className="cursor-pointer font-semibold">Preview saved portfolio</summary><p className="text-xs text-muted-foreground">This private preview reflects your last saved details.</p><h3 className="mt-3 text-xl font-semibold">{businessName}</h3><p>{supplier.makerTown||'Town not set'}</p><p className="whitespace-pre-wrap">{supplier.makerBio||'No description yet'}</p><p className="text-sm">{Object.values(resolveMakerContacts(supplier)).some(Boolean)?'Public contact added':'No public contact yet'}</p></details>
-        <div><button disabled={busy} className={primary}>Save profile</button></div>
+        <PublishReview form={profileForm} name={businessName||'Your business'} live={publicPage} busy={busy}/>
       </form>
     </section>
 

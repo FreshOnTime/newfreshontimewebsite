@@ -20,7 +20,7 @@
  .freshpick-market .fp-header-inner>div{gap:0}
  .freshpick-market .fp-header-inner :is(button,a)[aria-label]{min-width:44px;min-height:44px;border-radius:8px}
  .freshpick-market .fp-header-saved{display:none}
- .freshpick-market #heritage-mobile-menu{max-height:calc(100dvh - 60px);overscroll-behavior:contain;background:var(--fp-paper)}
+ .freshpick-market #heritage-mobile-menu{max-height:calc(100dvh - 105px);overscroll-behavior:contain;background:var(--fp-paper)}
  .freshpick-market .fp-mobile-links{grid-template-columns:minmax(0,1fr);gap:0;padding-block:.6rem 1rem}
  .freshpick-market .fp-mobile-links a{min-height:48px;padding-block:.65rem;font-size:1rem}
  .freshpick-market .fp-mobile-links a[aria-current=page]{background:var(--fp-soft);padding-inline:.6rem}

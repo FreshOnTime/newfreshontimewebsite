@@ -1,3 +1,4 @@
+import {dishTerm} from './foodDiscovery';
 // Original editorial summaries based on the cited public reference pages. No venue or price claims.
 export const dishes=[
  {slug:'kottu',name:'Kottu',aliases:['kottu roti','kotthu','koththu','කොත්තු','கொத்து'],category:'Street food',intro:'Chopped flatbread cooked on a hot griddle with vegetables and other additions.',detail:'The rhythmic chopping is part of the experience. Chicken, egg, vegetable and cheese versions are common; ingredients differ by kitchen. Ask about sauces, meat and allergens before ordering.',try:['Chicken kottu','Vegetable kottu','Cheese kottu'],search:'kottu',source:'https://www.tasteatlas.com/kottu',sourceName:'TasteAtlas — Kottu'},
@@ -8,4 +9,4 @@ export const dishes=[
 export type AtlasDish={slug:string;name:string;aliases:readonly string[];category:string;intro:string;detail:string;try:readonly string[];search:string;source:string;sourceName:string;publishedAt?:Date|null;updatedAt?:Date};
 export const dishPath=(dish:AtlasDish)=>'/food-atlas/'+dish.slug;
 const normal=(text:string)=>text.normalize('NFC').toLowerCase().trim();
-export function matchDishes(q='',entries:readonly AtlasDish[]=dishes){const query=normal(q);return entries.filter(d=>!query||[d.name,d.category,d.intro,...d.aliases].some(text=>normal(text).includes(query)));}
+export function matchDishes(q='',entries:readonly AtlasDish[]=dishes){const query=normal(q);return entries.filter(d=>!query||d.slug===dishTerm(query).replaceAll(' ','-')||[d.name,d.category,d.intro,...d.aliases].some(text=>normal(text).includes(query)));}

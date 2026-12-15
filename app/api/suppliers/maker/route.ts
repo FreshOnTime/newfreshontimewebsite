@@ -1,3 +1,4 @@
+import {menuAiConfig} from '@/lib/menuAiIntake';
 import {publicMapLocationSchema} from '@/lib/publicMapLocation';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
@@ -127,7 +128,7 @@ export const GET = requireAuth(async request => {
       select: { id: true, slug: true, title: true, excerpt: true, content: true, category:true, featuredImage:true, updatedAt:true, published: true, makerItems: { select: { itemId: true } } },
     }),
   ]);
-  return Response.json({ supplier, items, stories }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return Response.json({ supplier, items, stories, profileAiEnabled: !!menuAiConfig(process.env) }, { headers: { 'Cache-Control': 'private, no-store' } });
 });
 
 export const POST = requireAuth(async request => {

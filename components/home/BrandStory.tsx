@@ -24,7 +24,7 @@ export default function BrandStory() {
           </div>
         </div>
         <div className="relative aspect-[5/4] bg-secondary">
-          <Image src="/images/editorial/hands-at-work.webp" alt="Hands preparing food in a kitchen" fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
+          <Image src="/images/editorial/fish-buns.webp" alt="Tray of golden Sri Lankan fish buns with one split open" fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
         </div>
       </div>
     </section>
@@ -36,7 +36,7 @@ export function BusinessStory() {
     <section aria-labelledby="business-title" className="editorial-wrap pb-14 md:pb-20">
       <div className="grid border-y border-brand-green-deep/20 md:grid-cols-2">
         <div className="relative min-h-[270px] bg-secondary sm:min-h-[350px]">
-          <Image src="/images/editorial/restaurant-kitchen.webp" alt="Food being prepared in a restaurant kitchen" fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
+          <Image src="/images/editorial/rice-and-curry.webp" alt="Rice, chicken curry, dhal, greens and sambol on a banana leaf" fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
         </div>
         <div className="flex flex-col justify-center bg-[#e9eadf] px-6 py-11 sm:px-9 lg:px-14">
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-brand-green">FreshPick for business</p>

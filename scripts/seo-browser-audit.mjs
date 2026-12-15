@@ -6,7 +6,7 @@ const base=process.env.VISUAL_BASE_URL||process.env.BASE_URL||'http://localhost:
 const configuredBase=(process.env.NEXT_PUBLIC_SITE_URL||'https://www.freshpick.lk').replace(/\/+$/,'');
 const canonicalBase=/^https?:\/\/(?:www\.)?freshpick\.lk$/i.test(configuredBase)?'https://www.freshpick.lk':configuredBase;
 const groceryGuides=['/guides/fresh-groceries-sri-lanka','/guides/online-grocery-shopping-sri-lanka','/guides/fresh-vegetables-fruit-colombo','/guides/food-prices-sri-lanka','/guides/farms-local-food-producers-sri-lanka'];
-const routes=['/','/discover','/eat-drink','/makers','/food-products','/gifting','/how-it-works','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy','/newsletter','/explore/produce',...groceryGuides];
+const routes=['/','/food-guide','/join','/for-businesses','/help','/guides/school-snack-planning','/discover','/eat-drink','/makers','/food-products','/gifting','/how-it-works','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy','/newsletter','/explore/produce',...groceryGuides];
 const browser=await chromium.launch({headless:true});
 const report=[];
 try{
@@ -36,7 +36,20 @@ try{
    await page.locator('link[rel=canonical]').first().waitFor({state:'attached'});
    const data=await page.evaluate(()=>({title:document.title,description:document.querySelector('meta[name=description]')?.getAttribute('content'),canonical:[...document.querySelectorAll('link[rel=canonical]')].map(x=>x.getAttribute('href')),robots:document.querySelector('meta[name=robots]')?.getAttribute('content')||'',h1:document.querySelectorAll('main h1').length,schemas:[...document.querySelectorAll('script[type="application/ld+json"]')].map(x=>JSON.parse(x.textContent||''))}));
    const check=(key,value)=>{row.checks[key]=Boolean(value);if(!value)row.errors.push(key);};
-   check('title',data.title.trim()&&!titles.has(data.title));titles.add(data.title);
+   const titleKey=data.title.trim().toLowerCase().replace(/\s+/g,' ');
+   check('title',titleKey&&!titles.has(titleKey));titles.add(titleKey);
+   if(path==='/food-guide'){
+    const guide=page.locator('main section[aria-labelledby="meal-guide"]');
+    const list=data.schemas.find(s=>s['@type']==='CollectionPage')?.mainEntity?.itemListElement||[];
+    const visible=await guide.locator('article a[href]').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+    check('three meal choices',await guide.locator('article').count()===3);
+    check('local names',await guide.locator('[lang=si]').count()>0&&await guide.locator('[lang=ta]').count()>0);
+    check('published guide links match structured data',list.length>0&&JSON.stringify(list.map(i=>i.url))===JSON.stringify(visible.map(href=>canonicalBase+href))&&list.every(i=>urls.includes(i.url)));
+    check('Colombo itinerary',await page.locator('main a[href="/locations/colombo"]').count()>0);
+   }
+   if(path==='/guides/school-snack-planning'){
+    check('contextual guide links',await page.locator('main section[aria-labelledby="more-guides"] a[href="/guides/safe-packed-lunch"]').count()===1);
+   }
    if(path==='/countries'){check('coverage transparency',await page.getByText('Available now',{exact:true}).count()===1);}
    if (path === '/') {
     check('discovery identity', /food discovery/i.test(data.title) && /food events/i.test(data.description || ''));

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { apiFetch } from "@/lib/api/client";
+import { SUPPORT_EMAIL } from "@/lib/config/site";
 import { contactSchema, enquiryReference, enquiryTypes, type EnquiryType } from "@/lib/contactEnquiries";
 
 function ContactPageContent() {
@@ -33,6 +34,16 @@ function ContactPageContent() {
     if (requestedType === "suggest") { setType("suggestion"); }
     else if (enquiryTypes.includes(requestedType as EnquiryType)) setType(requestedType as EnquiryType);
     if (searchParams.get("topic") === "country-expansion") { const country=(searchParams.get("country") || "").slice(0,100); setSubject(current => current || "FreshPick country suggestion"); setMessage(current => current || `Country: ${country}\nCity or region:\nI am interested as a visitor or business owner:\nSuggested businesses or food experiences:`); }
+    if (searchParams.get("topic") === "quote-help") {
+      setSubject(current=>current||"Help finding a food business");
+      setMessage(current=>current||"I need help finding a business for the following request.\nFood or service needed\nTown or area\nQuantity or guest count\nDate needed\n");
+    }
+    if (searchParams.get("topic") === "food-tip") {
+      const path=searchParams.get("page")||"";
+      const page=/^\/(?:makers|places|food-atlas)\/[a-z0-9_-]{1,120}$/i.test(path)?path:"";
+      setSubject(current=>current||"Food tip or listing correction");
+      setMessage(current=>current||`FreshPick page: ${page}\nDish or business and town:\nWhat should we add or correct?\nPublic source for review:\n`);
+    }
     if (searchParams.get("topic") === "food-event") { setSubject(current => current || "Food event submission"); setMessage(current => current || "Event name:\nOrganizer:\nStart and end date/time:\nVenue and town:\nPrice (if applicable):\nOfficial registration or contact link:\nDescription:"); }
     if (source === "producers") setSubject((current) => current || "My maker page");
   }, [searchParams, source]);
@@ -65,7 +76,7 @@ function ContactPageContent() {
   return (
 
       <section className="fp-contact-grid">
-          <aside className="fp-contact-aside"><p className="fp26-label">How can we help?</p><h2>Let’s talk.</h2><div className="fp-contact-options"><div><MessageSquare size={22} aria-hidden="true"/><h3>Platform help &amp; feedback</h3><p>Ask about your account, a listing, or suggest an improvement. Your enquiry goes to the FreshPick team.</p></div><div><ArrowUpRight size={22} aria-hidden="true"/><h3>For food businesses</h3><p>Discover how to publish your profile, menus, products and stories.</p><Link href="/for-businesses">Explore business features</Link></div><div><MapPin size={22} aria-hidden="true"/><h3>Contact a food business</h3><p>For availability, bookings and fulfilment, contact the relevant business directly using its public profile.</p><Link href="/discover">Find a business</Link></div></div><p className="fp-contact-region">Independent food discovery · Starting in Sri Lanka</p></aside>
+          <aside className="fp-contact-aside">{searchParams.get("topic")==="food-tip"&&<p className="mb-4">Our team reviews suggestions before publication. Include a public source and leave out private contact details.</p>}<p className="fp26-label">How can we help?</p><h2>Let’s talk.</h2><div className="fp-contact-options"><div><MessageSquare size={22} aria-hidden="true"/><h3>Platform help &amp; feedback</h3><p>Ask about your account, a listing, or suggest an improvement. Your enquiry goes to the FreshPick team.</p><a href={`mailto:${SUPPORT_EMAIL}`} className="break-all underline underline-offset-4">{SUPPORT_EMAIL}</a></div><div><ArrowUpRight size={22} aria-hidden="true"/><h3>For food businesses</h3><p>Discover how to publish your profile, menus, products and stories.</p><Link href="/for-businesses">Explore business features</Link></div><div><MapPin size={22} aria-hidden="true"/><h3>Contact a food business</h3><p>For availability, bookings and fulfilment, contact the relevant business directly using its public profile.</p><Link href="/discover">Find a business</Link></div></div><p className="fp-contact-region">Independent food discovery · Starting in Sri Lanka</p></aside>
           <form onSubmit={handleSubmit}><fieldset disabled={status === "sending"} className="fp-contact-form grid min-w-0 grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2"><legend className="sr-only">Send an enquiry to FreshPick</legend><div className="md:col-span-2"><h2>Send us a message</h2><p className="fp-contact-form-hint">Your message goes directly to the FreshPick team. Include your email so we can get back to you.</p></div>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
               Name
@@ -93,7 +104,7 @@ function ContactPageContent() {
               </select>
             </label>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
-              Previous enquiry or order reference <span className="font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
+              Previous enquiry reference (or historical purchase reference) <span className="font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
               <Input className={` ${fieldClass} mt-2`} maxLength={100} value={orderId} onChange={(event) => setOrderId(event.target.value)} />
             </label></div></details>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground md:col-span-2">
@@ -117,5 +128,5 @@ function ContactPageContent() {
 }
 
 export default function ContactPage() {
-  return <div className="fp26-shell fp-contact-page"><header className="fp-contact-hero"><div><p className="fp26-label">Contact FreshPick</p><h1>Good food starts with a conversation.</h1><p className="fp26-deck">Have a question, a food discovery to share or an idea for FreshPick? We would love to hear from you.</p></div><figure><Image src="/images/editorial/market-crates.webp" alt="Fresh produce at a food market, editorial photograph" fill priority sizes="(max-width:760px) 100vw, 36vw"/></figure></header><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading contact form…</p>}><ContactPageContent /></Suspense></div>;
+  return <div className="fp26-shell fp-contact-page"><header className="fp-contact-hero"><div><p className="fp26-label">Contact FreshPick</p><h1>Good food starts with a conversation.</h1><p className="fp26-deck">Share a food discovery, suggest an editorial correction, ask about a business profile or get help with your FreshPick account.</p></div><figure><Image src="/images/editorial/market-crates.webp" alt="Fresh produce at a food market, editorial photograph" fill priority sizes="(max-width:760px) 100vw, 36vw"/></figure></header><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading contact form…</p>}><ContactPageContent /></Suspense></div>;
 }

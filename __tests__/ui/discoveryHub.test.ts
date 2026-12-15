@@ -9,6 +9,7 @@ it('shares canonical articles and only displays configured social links',()=>{
 });
 it('honors dining business-type filters for menu results and separates business stories',()=>{
  expect(read('components/discovery/Directory.tsx')).toContain('venueOnlyTypes.filter(t=>!type||t===type)');
- expect(read('app/stories/page.tsx')).toContain("businessOnly=topic==='businesses'");
- expect(read('app/stories/page.tsx')).toContain('(!topic||businessOnly)?await prisma.blog.findMany');
+ const journal=read('app/stories/page.tsx').replace(/\s+/g,'');
+ expect(journal).toContain("businessOnly=topic==='businesses'");
+ expect(journal).toMatch(/\(?!topic\|\|businessOnly\)?\?awaitprisma\.blog\.findMany/);
 });

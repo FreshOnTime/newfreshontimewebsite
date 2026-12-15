@@ -5,5 +5,5 @@ export const dynamic='force-dynamic';
 export async function generateMetadata({searchParams}:{searchParams:Promise<DirectoryParams>}){const c=await getPageConfig('brands');return directoryMetadata('/makers',c.seoTitle,c.seoDescription,await searchParams);}
 export default async function MakersPage({searchParams}:{searchParams:Promise<DirectoryParams>}){
  const c=await getPageConfig('brands');
- return <DiscoveryDirectory mode="makers" params={await searchParams} path="/makers" title="Food & brands" description={c.description} eyebrow={c.eyebrow} photo="/images/editorial/hands-at-work.webp"/>;
+ return <DiscoveryDirectory mode="makers" params={await searchParams} path="/makers" title="Food & brands" description={c.description} eyebrow={c.eyebrow} photo="/images/editorial/sweet-plate.webp"/>;
 }

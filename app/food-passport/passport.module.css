@@ -1,0 +1,64 @@
+.book {
+  display: grid;
+  background: #fffbee;
+  color: #193c30;
+  border-radius: 10px 24px 24px 10px;
+  box-shadow:
+    0 2px 0 #dfdac8,
+    0 5px 0 #f4f0df,
+    0 6px 0 #c4bea9,
+    0 12px 24px #14281912;
+  border: 1px solid #dcd6bf;
+}
+.cover {
+  background: linear-gradient(90deg, #102f23 0, #25523e 10px, #173f30 19px, #194333 90%, #153626);
+  color: #fffbee;
+  padding: clamp(26px, 4vw, 56px);
+  border-radius: 10px 22px 0 0;
+  position: relative;
+}
+.cover:before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: inherit;
+  border: 1px dashed #ead39670;
+  pointer-events: none;
+}
+.cover > p:first-child {
+  color: #e9ce8d;
+  letter-spacing: 0.13em;
+  font-size: 12px;
+}
+.cover h1 {
+  font-size: clamp(42px, 5.4vw, 80px);
+  line-height: 1;
+  color: #fffbee;
+}
+.cover a {
+  color: #d9f99d;
+}
+.paper {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 44px);
+}
+@media (min-width: 900px) {
+  .book {
+    grid-template-columns: 38% minmax(0, 1fr);
+    align-items: start;
+  }
+  .cover {
+    border-radius: 9px 0 0 9px;
+    min-height: 100%;
+    padding: 0;
+  }
+  .cover > * {
+    margin-inline: clamp(32px, 3vw, 56px);
+  }
+  .cover > :first-child {
+    margin-top: 44px;
+  }
+  .cover > :last-child {
+    margin-bottom: 36px;
+  }
+}

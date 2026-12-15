@@ -1,5 +1,6 @@
 'use client';
 
+import {trackAcquisition} from '@/lib/acquisitionAnalytics';
 import Link from 'next/link';
 import {createContext,useContext,useEffect,useRef,useState,useSyncExternalStore,useCallback,type ReactNode} from 'react';
 import { PageBand } from '@/components/makers/Edition';
@@ -43,12 +44,13 @@ export function SavedPicksProvider({children}:{children:ReactNode}){
  const ready=!loading&&(!owner||(remote.owner===owner&&remote.ready));
  const items=loading?[]:owner?(remote.owner===owner?remote.items:[]):guest;
  const error=owner&&remote.owner===owner?remote.error:'';
- async function write(input:object){
+ async function write(input:{action:string;[key:string]:unknown}){
   if(!owner||!ready||writeInFlight.current)return;
   writeInFlight.current=true;setBusyOwner(owner);const version=++generation.current;
   try{
    const r=await authenticatedApiFetch('/api/discovery/saved',{method:'PUT',body:JSON.stringify({...input,accountId:owner})});
    const data=await r.json();if(!r.ok||data.accountId!==owner)throw Error(data.error||'Unable to save your changes.');
+   if(input.action==='save')trackAcquisition('pick_saved');
    if(active.current===owner&&generation.current===version)setRemote({owner,items:readLocalPicks(JSON.stringify(data.picks)),ready:true,error:''});
   }catch(e){if(active.current===owner&&generation.current===version)setRemote(old=>({...old,error:e instanceof Error?e.message:'Unable to save your changes.'}));}
   finally{writeInFlight.current=false;setBusyOwner('');}
@@ -60,6 +62,7 @@ export function SavedPicksProvider({children}:{children:ReactNode}){
   const current=readLocalPicks(snapshot());const exists=current.some(p=>p.href===pick.href);
   if(!exists&&current.length>=MAX_SAVED)throw Error('Your collection is full.');
   localStorage.setItem(key,JSON.stringify(exists?current.filter(p=>p.href!==pick.href):[parsed.data,...current]));window.dispatchEvent(new Event(key));
+  if(!exists)trackAcquisition('pick_saved');
  }
  async function importGuest(){const known=new Set(items.map(p=>p.href));const picks=guest.filter(p=>!known.has(p.href)).slice(0,IMPORT_LIMIT);if(picks.length)await write({action:'import',picks});}
  return <Context.Provider value={{picks:items,ready,busy:!!busyOwner,error,account:!!owner,guest,toggle,importGuest,reload}}>{children}</Context.Provider>;

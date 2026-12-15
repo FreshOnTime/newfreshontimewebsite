@@ -16,7 +16,7 @@ export const DISCOVERY_TITLE = "Sri Lankan food discovery & guides";
 export const DISCOVERY_DESCRIPTION = "Discover restaurants, cafés, food brands, traditional dishes, food events and practical food insights in Sri Lanka. Connect directly with businesses.";
 
 export const SUPPORT_EMAIL =
-  process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "concierge@freshpick.lk";
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "hello@freshpick.lk";
 
 export const PARTNERSHIP_EMAIL =
   process.env.NEXT_PUBLIC_PARTNERSHIP_EMAIL || SUPPORT_EMAIL;

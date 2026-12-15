@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 
 const chapters = [
-  { number: '01', title: 'Made by real people.', description: 'Meet independent bakers, home cooks and growers. Get to know the people behind your food.', image: '/images/editorial/restaurant-kitchen.webp', alt: 'Cooks preparing food together', href: '/makers', action: 'Meet the makers' },
+  { number: '01', title: 'Made by real people.', description: 'Meet independent bakers, home cooks and growers. Get to know the people behind your food.', image: '/images/editorial/rice-and-curry.webp', alt: 'Rice, chicken curry, dhal, greens and sambol on a banana leaf', href: '/makers', action: 'Meet the makers' },
   { number: '02', title: 'Discover something different.', description: 'Explore small-batch food, pantry favourites and seasonal creations from local kitchens.', image: '/images/editorial/kitchen-basket.webp', alt: 'A basket of fresh ingredients', href: '/makers', action: 'Explore local food' },
   { number: '03', title: 'Every food has a story.', description: 'Read about the craft, the ingredients and the people behind what we eat.', image: '/images/editorial/pepper-mortar.webp', alt: 'Peppercorns and a mortar', href: '/stories', action: 'Read the journal' },
 ];

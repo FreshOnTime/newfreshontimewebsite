@@ -1,0 +1,4 @@
+# Proposed information architecture
+Primary destinations: Explore (/discover), Places to Eat (/eat-drink), Food & Brands (/makers), Journal (/stories), For Businesses (/for-businesses). Existing account and saved utilities remain accessible without duplicated controls. Business Studio remains /dashboard for owners.
+Food Atlas, traditions, Kitchen and Garden sit under Journal; Food Passport and trail discovery under Places to Eat and account; Feed, Live, Fresh and Drops under Explore; Wholesale under For Businesses. Keep all working routes, XML sitemap, canonical metadata and deep links.
+Home hierarchy: search hero; dining; independent food brands; populated categories; optional seasonal/trail highlights; editorial; business CTA; newsletter and footer. CMS-controlled sections and real inventory must remain supported. Layout implementation and screenshot evidence remain pending the baseline gate.

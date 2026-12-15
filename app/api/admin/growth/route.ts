@@ -1,3 +1,4 @@
+import {activationStatus} from '@/lib/businessProgress';
 import prisma from '@/lib/prisma';
 import {publicMakerWhere} from '@/lib/makers';
 import {requireAdminSimple,validateOrigin} from '@/lib/middleware/adminAuth';
@@ -12,9 +13,14 @@ export const GET=requireAdminSimple(async req=>{
   const pages={claims:adminGrowthPage(query.get('claimsPage')),plans:adminGrowthPage(query.get('plansPage')),trade:adminGrowthPage(query.get('tradePage'))};
   const window=(page:number)=>paginated?adminGrowthWindow(page):{take:100};
   const since=new Date(Date.now()-30*86400000);
-  const [claims,plans,trade,requests,activity,requestKinds,publicBusinesses,publicItems]=await Promise.all([
+  const [claims,profiles,trade,requests,activity,requestKinds,publicBusinesses,publicItems]=await Promise.all([
    prisma.businessClaim.findMany({where:{status:'pending'},include:{prospect:{select:{name:true,sourceUrl:true}},user:{select:{email:true,firstName:true}}},orderBy:[{createdAt:'asc'},{id:'asc'}],...window(pages.claims)}),
-   prisma.supplier.findMany({where:{status:'active',applicationStatus:'approved'},select:{id:true,name:true,growthPlan:true},orderBy:[{name:'asc'},{id:'asc'}],...window(pages.plans)}),
+   prisma.supplier.findMany({where:{status:'active',applicationStatus:'approved'},select:{
+     id:true,name:true,growthPlan:true,makerHandle:true,makerTown:true,makerPublished:true,
+     makerWhatsApp:true,businessPublicPhone:true,businessPublicEmail:true,businessInstagram:true,
+     businessWebsite:true,businessFacebook:true,businessTikTok:true,
+     products:{where:{role:'supplier',isBanned:false},select:{id:true},take:1},
+   },orderBy:[{name:'asc'},{id:'asc'}],...window(pages.plans)}),
    prisma.wholesaleListing.findMany({include:{item:{select:{name:true,supplier:{select:{name:true}}}}},orderBy:[{updatedAt:'desc'},{itemId:'asc'}],...window(pages.trade)}),
    prisma.foodRequest.groupBy({by:['status'],_count:{_all:true}}),
    prisma.discoveryEvent.groupBy({by:['kind'],where:{createdAt:{gte:since}},_count:{_all:true}}),
@@ -22,6 +28,7 @@ export const GET=requireAdminSimple(async req=>{
    prisma.supplier.count({where:publicMakerWhere}),
    prisma.makerItem.count({where:{published:true,moderationBlocked:false,supplier:publicMakerWhere}}),
   ]);
+  const plans=profiles.map(p=>({id:p.id,name:p.name,growthPlan:p.growthPlan,readiness:activationStatus(p)}));
   const intelligence={periodDays:30,publicBusinesses,publicItems,activity:activity.map(a=>({kind:a.kind,count:a._count._all})),requestKinds:requestKinds.map(a=>({kind:a.kind,count:a._count._all}))};
   if(!paginated)return reply({claims,plans,trade,requests,intelligence});
   const c=adminGrowthSlice(claims,pages.claims),p=adminGrowthSlice(plans,pages.plans),t=adminGrowthSlice(trade,pages.trade);

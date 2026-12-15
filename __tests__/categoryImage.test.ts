@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { getCategoryImage } from '@/lib/categoryImage';
 
 describe('category photography', () => {
-  it('uses real, available photographs for every current storefront category', () => {
+  it('uses distinct local images for every current storefront category', () => {
     const slugs = ['cookedfood', 'fresh-produce', 'dairy-eggs', 'meat-seafood', 'pantry-staples', 'bakery', 'beverages'];
     const images = slugs.map(slug => getCategoryImage(slug));
     expect(new Set(images).size).toBe(slugs.length);
@@ -11,6 +11,12 @@ describe('category photography', () => {
       expect(image.endsWith('.webp')).toBe(true);
       expect(existsSync(join(process.cwd(), 'public', image))).toBe(true);
     }
+  });
+
+  it('uses food-only artwork for the fruit, seafood and pantry categories', () => {
+    expect(getCategoryImage('fruit')).toBe('/images/editorial/fruit.webp');
+    expect(getCategoryImage('fish')).toBe('/images/editorial/mackerel.webp');
+    expect(getCategoryImage('grains-pulses')).toBe('/images/editorial/pantry.webp');
   });
 
   it('keeps uploaded category artwork, including remote URLs and query strings', () => {

@@ -1,3 +1,4 @@
+export const discoveryPreferenceKey='freshpick:discovery-preferences:v1';
 export const discoveryScopes=['','dining','makers','products','gifting','guides','live'] as const;
 export type DiscoveryPreference={scope:typeof discoveryScopes[number];area:string};
 export const defaultDiscoveryPreference:DiscoveryPreference={scope:'',area:''};
