@@ -38,12 +38,10 @@ export default async function Home(){
  ]);
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
- const featured=providers.find(v=>v.businessCover||v.makerItems[0]?.image);
- const heroImage=featured?.businessCover||featured?.makerItems[0]?.image;
  const priority=['freshProducts','newBusinesses','weekendDrops','trending','live','profiles','dining','businessStories','journal','newsletter','business'];
  const homeSections=config.sections.filter(section=>section.enabled&&priority.includes(section.id)).sort((a,b)=>priority.indexOf(a.id)-priority.indexOf(b.id));
  return <div className="fp26-home fp-discovery-home fp2-home"><div className="fp26-shell">
- <HomeCover pathsEnabled={pathsEnabled} title={config.title==='Good things are closer than you think.'?'Discover something worth experiencing.':config.title} eyebrow={config.eyebrow} description={config.description==='Discover independent brands, local products, places to eat and the people behind them.'?'Discover local businesses, remarkable products and memorable experiences across Sri Lanka.':config.description} featured={featured&&heroImage?{image:heroImage,name:featured.name,href:'/makers/'+featured.makerHandle}:undefined}>
+ <HomeCover pathsEnabled={pathsEnabled} title={['Good things are closer than you think.','Discover something worth experiencing.'].includes(config.title)?'Good food. Great finds. Local experiences.':config.title} eyebrow={config.eyebrow} description={config.description==='Discover independent brands, local products, places to eat and the people behind them.'?'Explore fresh food, independent brands, local markets and experiences across Sri Lanka.':config.description}>
    <QuickDiscoveryLinks/>
  </HomeCover>
  <div className={styles.tools}>
