@@ -33,12 +33,16 @@ export default async function Home(){
  prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,category:{in:diningCategories}},select:publicProspectSelect,take:4,orderBy:[{reviewedAt:'desc'},{id:'asc'}]}).catch(e=>{console.error('Homepage profiles',e);return []}),
  prisma.blog.findMany({where:{published:true,isDeleted:false,supplier:publicMakerWhere},take:3,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:{id:true,title:true,slug:true,excerpt:true,supplier:{select:{name:true,makerHandle:true}}}}).catch(e=>{console.error('Homepage articles',e);return []}),
  publishedDishChoices().catch(()=>[]),
- prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:['maker','mobile_food']},makerItems:{some:{published:true,moderationBlocked:false}}},take:6,orderBy:[{makerHomepageFeatured:'desc'},{createdAt:'desc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true,businessCover:true,businessLogo:true,makerItems:{where:{published:true,moderationBlocked:false,image:{not:null}},orderBy:[{name:'asc'},{id:'asc'}],take:1,select:{image:true}}}}).catch(e=>{console.error('Homepage independent food providers',e);return []}),
+ prisma.supplier.findMany({where:publicMakerWhere,take:6,orderBy:[{makerHomepageFeatured:'desc'},{createdAt:'desc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true,businessCover:true,businessLogo:true,makerItems:{where:{published:true,moderationBlocked:false,image:{not:null}},orderBy:[{name:'asc'},{id:'asc'}],take:1,select:{image:true}}}}).catch(e=>{console.error('Homepage local businesses',e);return []}),
  ]);
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
+ const featured=providers.find(v=>v.businessCover||v.makerItems[0]?.image);
+ const heroImage=featured?.businessCover||featured?.makerItems[0]?.image;
+ const priority=['freshProducts','newBusinesses','weekendDrops','trending','live','profiles','dining','businessStories','journal','newsletter','business'];
+ const homeSections=config.sections.filter(section=>section.enabled&&priority.includes(section.id)).sort((a,b)=>priority.indexOf(a.id)-priority.indexOf(b.id));
  return <div className="fp26-home fp-discovery-home fp2-home"><div className="fp26-shell">
- <HomeCover pathsEnabled={pathsEnabled} title={config.title} eyebrow={config.eyebrow} description={config.description}>
+ <HomeCover pathsEnabled={pathsEnabled} title={config.title==='Good things are closer than you think.'?'Discover something worth experiencing.':config.title} eyebrow={config.eyebrow} description={config.description==='Discover independent brands, local products, places to eat and the people behind them.'?'Discover local businesses, remarkable products and memorable experiences across Sri Lanka.':config.description} featured={featured&&heroImage?{image:heroImage,name:featured.name,href:'/makers/'+featured.makerHandle}:undefined}>
    <QuickDiscoveryLinks/>
  </HomeCover>
  <div className={styles.tools}>
@@ -52,12 +56,12 @@ export default async function Home(){
      <Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link>
    </nav>
  </div>
- <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers"><SectionHeading title="Independent makers & local businesses" href="/discover?scope=providers" label="Explore all providers"/><p className="fp26-meta mb-4">Meet independent makers and small local businesses. Discover their products and contact them directly.</p>{providers.length>0?<div className="fp26-resultgrid">{providers.map(v=><article className="fp26-index" key={v.id}><div className="mb-3"><MakerPhoto image={v.businessCover||v.businessLogo||v.makerItems[0]?.image||null} name={v.name}/></div><p className="fp26-label">{businessTypeLabel(v.businessType)}{v.makerTown?' / '+v.makerTown:''}</p><h3><Link href={'/makers/'+v.makerHandle}>{v.name}<ArrowUpRight size={18}/></Link></h3>{v.makerBio&&<p className="line-clamp-3">{v.makerBio}</p>}<Link className="fp26-textlink" href={'/makers/'+v.makerHandle}>View business &amp; products <ArrowUpRight size={16}/></Link></article>)}</div>:<p>More independent makers will appear here as their listings are published. <Link className="fp26-textlink" href="/join">List your business</Link></p>}</section>
- {config.sections.filter(section=>section.enabled).map(section=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
+ {homeSections.map(section=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
  case 'trending': return <TrendingShelf key={section.id} title={section.title} intro={section.intro}/>;
  case 'freshProducts': return <FreshProductShelf key={section.id} title={section.title} intro={section.intro}/>;
  case 'weekendDrops': return <WeekendDropShelf key={section.id} title={section.title} intro={section.intro}/>;
- case 'newBusinesses': return <NewBusinessShelf key={section.id} title={section.title} intro={section.intro}/>;
+ case 'newBusinesses': return <div key={section.id}><NewBusinessShelf title={section.title==='New on FreshPick'?'New to FreshPick':section.title} intro={section.intro}/> {providers.length>0&&<section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers"><SectionHeading title="Explore businesses" href="/makers" label="Explore all businesses"/><p className="fp26-meta mb-4">Discover local brands, products and the people behind them.</p>{providers.length>0?<div className="fp26-resultgrid">{providers.map(v=><article className="fp26-index fp-premium-business-card" key={v.id}><div className="mb-3"><MakerPhoto image={v.businessCover||v.businessLogo||v.makerItems[0]?.image||null} name={v.name}/></div><p className="fp26-label">{businessTypeLabel(v.businessType)}{v.makerTown?' / '+v.makerTown:''}</p><h3>{v.name}</h3>{v.makerBio&&<p className="line-clamp-3">{v.makerBio}</p>}<Link className="fp26-textlink" href={'/makers/'+v.makerHandle}>View business portfolio <ArrowUpRight size={16}/></Link></article>)}</div>:<p>More independent makers will appear here as their listings are published. <Link className="fp26-textlink" href="/join">List your business</Link></p>}</section>}
+</div>;
  case 'live': return <LiveShelf key={section.id} title={section.title} intro={section.intro}/>;
  case 'paths': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<HubPaths title={section.title}/></div>;
  case 'dining': return <div key={section.id} className="fp-home-panel" data-home-section={section.id}>{intro}<EditorialPicks group="dining" feature={!journalEnabled} heading={section.title}/></div>;
@@ -82,14 +86,13 @@ export default async function Home(){
  <section className={styles.more} aria-labelledby="freshpick-discovery-title">
    <h2 id="freshpick-discovery-title">What is FreshPick?</h2>
    <p>FreshPick is Sri Lanka’s independent lifestyle discovery platform. Contact businesses directly for orders and availability.</p>
-   <Link className="underline underline-offset-4" href="/food-guide">What to eat in Sri Lanka</Link>
+   <Link className="underline underline-offset-4" href="/discover">Explore all discoveries</Link>
    <details>
      <summary>Explore all FreshPick experiences</summary>
      <StartHere/>
      <nav aria-label="Weekly discoveries">
        {weeklyLinks.filter(({href})=>!href.startsWith('/food-passport')&&!href.startsWith('/food-map')).map(({href,title})=><Link href={href} key={href}>{title}</Link>)}
        <Link href="/seasonal">Seasonal collections</Link>
-       <Link href="/seasonal/christmas-hampers#compare-hampers">Compare Christmas Hampers</Link>
        <Link href="/locations/colombo">Where to eat in Colombo</Link>
        <Link href="/countries">Explore countries</Link>
        <Link href="/how-it-works">How FreshPick works</Link>
