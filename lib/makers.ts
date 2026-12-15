@@ -10,6 +10,7 @@ export const publicMakerWhere = {
   makerPublished: true,
   makerHandle: { not: null },
   OR: [
+    { makerAllowNoContact: true, businessType: { in: ['maker','mobile_food'] } },
     { makerWhatsApp: { not: null } }, { businessPublicPhone: { not: null } },
     { businessPublicEmail: { not: null } }, { businessWebsite: { not: null } },
     { businessInstagram: { not: null } }, { businessFacebook: { not: null } }, { businessTikTok: { not: null } },
