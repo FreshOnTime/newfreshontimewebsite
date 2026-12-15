@@ -62,7 +62,7 @@ export async function NewBusinessShelf({title,intro}:ShelfProps){
     <p className="fp26-meta mb-4">{intro||'Discover approved local businesses added to FreshPick in the past 30 days.'}</p>
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{businesses.map(b=><Link key={b.id} href={'/makers/'+b.makerHandle} className="group block overflow-hidden rounded-md border border-[#e4e4e7] bg-white text-[#090909] hover:border-[#a1a1aa] focus-visible:outline focus-visible:outline-2">
       <div className="journal-card-media"><MakerPhoto image={b.businessCover||b.businessLogo} name={b.name}/></div>
-      <div className="space-y-3 p-5"><p className="text-xs font-semibold text-[#52525b]">{businessTypeLabel(b.businessType)}{b.makerTown?' · '+b.makerTown:''}</p><h3 className="font-serif text-2xl text-[#090909] break-words">{b.name}</h3>{b.makerBio&&<p className="text-sm line-clamp-2">{b.makerBio}</p>}<span className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#090909] px-4 font-semibold text-[#ffffff]">View business <ArrowUpRight size={15}/></span></div>
+      <div className="space-y-3 p-5"><p className="text-xs font-semibold text-[#52525b]">{businessTypeLabel(b.businessType)}{b.makerTown?' · '+b.makerTown:''}</p><h3 className="font-serif text-2xl text-[#090909] break-words">{b.name}</h3>{b.makerBio&&<p className="text-sm line-clamp-2">{b.makerBio}</p>}<span className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#B9ED93] px-4 font-semibold text-[#152019]">View business <ArrowUpRight size={15}/></span></div>
     </Link>)}</div>
   </section>;
 }
