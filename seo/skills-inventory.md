@@ -1,0 +1,13 @@
+# Skills inventory — PR 1
+
+Pinned upstream: [coreyhaines31/marketingskills@913b9028f33948979784d5fe012f604d42eb9b7c](https://github.com/coreyhaines31/marketingskills/tree/913b9028f33948979784d5fe012f604d42eb9b7c), MIT. Vendored documentation only; no evals, installers or executable scripts copied. License notices included with each skill. The main skill text and primary technical/schema references were inspected; remaining SEO reference headings and operational instructions were screened, not independently fact-checked line by line. Treat external integrations and commands as advisory; use the repository's approved tools first.
+
+| Skill | Version | Status |
+| --- | --- | --- |
+| seo-audit | 2.3.1 | Vendored with references |
+| schema | 2.0.5 | Vendored with reference |
+| freshpick-seo | local | Project orchestration |
+
+Source commit is the version lock. Update only after reviewing upstream diff, license and instructions. No dependency changes or paid integrations. Agent discovery across Codex, Claude Code and OpenCode was not runtime-tested; direct reading of SKILL.md is the portable fallback.
+
+Other candidate repositories from the initiative, GEO/AEO and backlink skills are not installed in this checkpoint; verify capabilities and licenses before integration in this same PR or later applicable phase. No claim of complete skill coverage.
