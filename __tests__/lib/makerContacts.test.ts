@@ -44,6 +44,7 @@ describe('public maker contact channels', () => {
     expect(decodeURIComponent(links.emailHref!)).toContain(absoluteUrl(path));
     expect(links.phoneHref).toBe('tel:+94112345678');
   });
+  it('includes the listed price without implying a completed purchase',()=>{const link=makerContactLinks(business,'Ceramic bowl','/makers/demo/items/bowl',{price:'2500.00'}).whatsappHref;expect(new URL(link!).searchParams.get('text')).toContain('Listed price: LKR 2500.00');expect(new URL(link!).searchParams.get('text')).toContain('confirm availability');});
   it('filters unsafe links, malformed phones and email header injection', () => {
     expect(publicEmail('hello@example.com\r\nBcc: attacker@example.com')).toBeUndefined();
     expect(publicPhone('javascript:alert(1)')).toBeUndefined();

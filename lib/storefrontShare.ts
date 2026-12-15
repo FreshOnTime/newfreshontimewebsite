@@ -16,6 +16,7 @@ export function menuEnquiry(
   item: {
     name: string;
     slug: string;
+    price?: number | string | {toString():string} | null;
     contactWhatsApp?: string | null;
     contactEmail?: string | null;
     contactPhone?: string | null;

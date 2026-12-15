@@ -8,9 +8,9 @@ import BusinessExplorer from '@/components/discovery/BusinessExplorer';
 import { pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   path: '/for-businesses',
-  title: 'List Your Food Business in Sri Lanka',
+  title: 'List Your Local Business in Sri Lanka',
   description:
-    'List your restaurant, café, bakery or food brand. Publish menus, products and stories and reach customers through your own contact channels.',
+    'List your independent brand, shop, restaurant or creative business. Publish products and connect directly with customers.',
 });
 export const dynamic = 'force-dynamic';
 export default function Businesses() {
@@ -19,9 +19,9 @@ export default function Businesses() {
       <section className="fp-business-hero">
         <div>
           <p className="fp26-label">FreshPick for Business</p>
-          <h1>List your food business in Sri Lanka</h1>
+          <h1>Your business deserves to be discovered.</h1>
           <p className="fp26-deck">
-            Give customers one page for your menu, prices and location. They can reach you directly on WhatsApp,
+            Give customers one storefront for your products, menu, prices and location. They can reach you directly on WhatsApp,
             Instagram or your website.
           </p>
           <div className="flex flex-wrap gap-4 mt-6">
@@ -133,7 +133,7 @@ export default function Businesses() {
           {[
             [
               'Who can list a business?',
-              'Restaurants, cafés, bakeries, food brands, homemade and artisan producers, grocery stores, farms, caterers, food trucks, pop-ups and other food businesses can apply. Create an account first, then choose your primary business type and multiple specialities in guided setup.',
+              'Restaurants, cafés, bakeries, food brands, homemade and artisan producers, grocery stores, farms, caterers, food trucks, pop-ups, lifestyle brands, retailers, artisans and other local businesses can apply. Create an account first, then choose your primary business type and multiple specialities in guided setup.',
             ],
             [
               'Can I publish articles?',

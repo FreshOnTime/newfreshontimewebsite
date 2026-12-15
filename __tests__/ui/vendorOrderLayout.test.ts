@@ -4,7 +4,9 @@ describe('Menu-first vendor storefront',()=>{
  it('promotes the ordering action above secondary utility controls without a duplicate banner',()=>{
   const profile=read('app/makers/[handle]/page.tsx');
   expect(profile).toContain('const menuFirst=items.length>0&&!venue');
-  expect(profile).toContain('className="fp-order-hero-heading">Explore the menu &amp; order');
+  expect(profile).toContain('className="fp-order-hero-heading">');
+  expect(profile).toContain('Browse products & order');
+  expect(profile).toContain('Explore the menu & order');
   expect(profile.indexOf('className="fp-order-primary"')).toBeLessThan(profile.indexOf('className="fp-storefront-utility'));
   expect(profile).toContain('className="fp-menu-nav-cta"');
   expect(profile).toContain('items.length>0&&!menuFirst&&<section');

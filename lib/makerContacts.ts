@@ -17,6 +17,7 @@ type ItemContacts = {
   contactPhone?: string | null;
   contactWebsite?: string | null;
   purchaseUrl?: string | null;
+  price?: number | string | {toString():string} | null;
 };
 export function publicEmail(value?: string | null) {
   const email = value?.trim();
@@ -39,10 +40,11 @@ export function resolveMakerContacts(business: BusinessContacts, item: ItemConta
 }
 export function makerContactLinks(business: BusinessContacts, title: string, path: string, item: ItemContacts = {}) {
   const contact = resolveMakerContacts(business, item);
-  const body = `Hi! I found ${title} on FreshPick and would like to enquire.\nListing: ${absoluteUrl(path)}`;
+  const price=item.price==null?'':`\nListed price: LKR ${item.price.toString()}`;
+  const body = `Hi! I found ${title} on FreshPick and would like to enquire.${price}\nListing: ${absoluteUrl(path)}\nPlease confirm availability and ordering details.`;
   return {
     ...contact,
-    whatsappHref: makerWhatsAppLink(contact.whatsapp ?? null, title, undefined, path),
+    whatsappHref: item.price==null?makerWhatsAppLink(contact.whatsapp ?? null,title,undefined,path):contact.whatsapp?`https://wa.me/${contact.whatsapp.slice(1)}?text=${encodeURIComponent(body)}`:undefined,
     emailHref: contact.email ? `mailto:${encodeURIComponent(contact.email).replace('%40','@')}?subject=${encodeURIComponent('FreshPick enquiry: '+title)}&body=${encodeURIComponent(body)}` : undefined,
     phoneHref: contact.phone ? 'tel:'+contact.phone : undefined,
   };
