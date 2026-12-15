@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { ShoppingBag, ArrowRight, Minus, Plus } from 'lucide-react';
 import { MakerPhoto } from '@/components/makers/MakerPhoto';
 import { TrackedContact } from '@/components/discovery/DiscoveryTracking';
 import { formatMakerPrice } from '@/lib/makers';
@@ -18,39 +19,41 @@ export default function VendorMenuOrder({items,supplierId,name,phone,handle,url}
     setQuantities(previous=>({...previous,[id]:Math.min(999,Math.max(0,(previous[id]||0)+delta))}));
   }
   const count=lines.reduce((n,line)=>n+line.quantity,0);
-  return <div className="space-y-8">
+  return <div className="fp-order-layout">
+    <div className="fp-order-catalog min-w-0 space-y-8">
     {[...new Set(items.map(item=>item.kind))].map(kind=><section key={kind} className="mt-8">
       <h2 className="text-2xl font-semibold">{kind}</h2>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 print:block">
+      <ul className="fp-order-grid mt-4 grid gap-4 sm:grid-cols-2 print:block">
         {items.filter(item=>item.kind===kind).map(item=>{
           const qty=quantities[item.id]||0;
           const override=publicPhone(item.contactWhatsApp);
           const eligible=!override||override===destination;
-          return <li key={item.id} className="rounded-2xl border border-border p-3 break-inside-avoid print:mb-3">
+          return <li key={item.id} className="fp-order-item rounded-2xl border p-4 break-inside-avoid print:mb-3">
             {item.image&&<div className="mb-3 print:hidden"><MakerPhoto image={item.image} name={item.name}/></div>}
-            <Link className="font-semibold text-lg" href={'/makers/'+handle+'/items/'+item.slug}>{item.name}</Link>
+            <Link className="fp-order-item-title font-semibold text-lg" href={'/makers/'+handle+'/items/'+item.slug}>{item.name}</Link>
             <p className="mt-1 text-sm text-muted-foreground print:text-black">{item.description}</p>
             <p className="mt-2 font-semibold">{item.price===null?'Price on enquiry':formatMakerPrice(item.price)}</p>
-            {eligible?<div className="mt-4 flex items-center gap-2 print:hidden">
-              <button type="button" aria-label={'Decrease '+item.name+' quantity'} disabled={qty===0} onClick={()=>change(item.id,-1)} className="h-11 w-11 rounded-full border disabled:opacity-40">−</button>
+            {eligible?<div className="fp-order-quantity mt-4 flex items-center gap-2 print:hidden">
+              <button type="button" aria-label={'Decrease '+item.name+' quantity'} disabled={qty===0} onClick={()=>change(item.id,-1)} className="fp-order-minus h-11 w-11 rounded-full border disabled:opacity-40"><Minus size={20} aria-hidden="true"/></button>
               <output aria-label={item.name+' quantity'} className="w-10 text-center font-semibold tabular-nums">{qty}</output>
-              <button type="button" aria-label={'Increase '+item.name+' quantity'} disabled={qty===999} onClick={()=>change(item.id,1)} className="h-11 w-11 rounded-full border disabled:opacity-40">+</button>
+              <button type="button" aria-label={'Increase '+item.name+' quantity'} disabled={qty===999} onClick={()=>change(item.id,1)} className="fp-order-plus h-11 w-11 rounded-full border disabled:opacity-40"><Plus size={20} aria-hidden="true"/></button>
             </div>:<p className="mt-3 text-sm print:hidden">This item has a separate contact number; enquire directly.</p>}
             {item.enquiry&&<TrackedContact supplierId={supplierId} itemId={item.id} href={item.enquiry.href} className="mt-3 inline-flex min-h-11 items-center text-sm underline print:hidden" rel="noopener noreferrer nofollow">{item.enquiry.label}</TrackedContact>}
           </li>;
         })}
       </ul>
     </section>)}
-    {!!items.length&&<section className="rounded-2xl border bg-background p-5 print:hidden" aria-label="Your order">
-      <h2 className="text-xl font-semibold">Your order</h2>
+    </div>
+    {!!items.length&&<section className="fp-order-summary rounded-2xl p-5 print:hidden" id="your-order" aria-label="Your order">
+      <h2 className="flex items-center gap-2 text-2xl font-semibold"><ShoppingBag size={24} aria-hidden="true"/> Your order</h2>
       <div aria-live="polite" className="my-3 space-y-2">
         {lines.length?lines.map(line=><p key={line.id} className="flex justify-between gap-3"><span>{line.quantity} × {line.name}</span><span>{line.price===null?'Enquire':formatMakerPrice(Math.round(Number(line.price)*100)*line.quantity/100)}</span></p>):<p>Choose quantities from the menu to get started.</p>}
         {!!lines.length&&<p className="font-semibold">{total===null?'Final price to be confirmed by the vendor':'Estimated total: '+formatMakerPrice(total)}</p>}
         {!!count&&<p className="text-sm">{count} selected</p>}
       </div>
-      {href?<TrackedContact supplierId={supplierId} href={href} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-green-deep px-5 font-semibold text-white">Continue order on WhatsApp</TrackedContact>:<button type="button" disabled className="min-h-12 w-full rounded-full border px-5 font-semibold opacity-50">Continue order on WhatsApp</button>}
-      {!destination&&<p className="mt-2 text-sm text-muted-foreground">Ordering coming soon. WhatsApp: +94 XX XXX XXXX (not yet provided). Ordering will be available when the business adds its number.</p>}
-      <p className="mt-3 text-sm text-muted-foreground">The vendor confirms availability, price and pickup or delivery directly. No payment is collected here.</p>
+      {href?<TrackedContact supplierId={supplierId} href={href} target="_blank" rel="noopener noreferrer nofollow" className="fp-order-primary w-full"><span>Continue order on WhatsApp</span><ArrowRight size={20} aria-hidden="true"/></TrackedContact>:<button type="button" disabled className="fp-order-disabled min-h-12 w-full rounded-full border px-5 font-semibold">Continue order on WhatsApp</button>}
+      {!destination&&<p className="fp-order-summary-note mt-2 text-sm">Ordering coming soon. WhatsApp: +94 XX XXX XXXX (not yet provided). Ordering will be available when the business adds its number.</p>}
+      <p className="fp-order-summary-note mt-3 text-sm">The vendor confirms availability, price and pickup or delivery directly. No payment is collected here.</p>
     </section>}
   </div>;
 }
