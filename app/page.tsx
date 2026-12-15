@@ -33,7 +33,7 @@ export default async function Home(){
  prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,category:{in:diningCategories}},select:publicProspectSelect,take:4,orderBy:[{reviewedAt:'desc'},{id:'asc'}]}).catch(e=>{console.error('Homepage profiles',e);return []}),
  prisma.blog.findMany({where:{published:true,isDeleted:false,supplier:publicMakerWhere},take:3,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:{id:true,title:true,slug:true,excerpt:true,supplier:{select:{name:true,makerHandle:true}}}}).catch(e=>{console.error('Homepage articles',e);return []}),
  publishedDishChoices().catch(()=>[]),
- prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:['maker','mobile_food']},makerItems:{some:{published:true,moderationBlocked:false}}},take:6,orderBy:[{createdAt:'desc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage independent food providers',e);return []}),
+ prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:['maker','mobile_food']},makerItems:{some:{published:true,moderationBlocked:false}}},take:6,orderBy:[{makerHomepageFeatured:'desc'},{createdAt:'desc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage independent food providers',e);return []}),
  ]);
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
