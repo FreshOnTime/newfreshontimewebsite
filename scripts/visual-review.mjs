@@ -279,7 +279,7 @@ async function main(){
             }
             if(name==='ask')await assertAction(page,page.getByRole('button',{name:'Find food',exact:true}),'Ask FreshPick search '+width);
             if(name==='food-feed')await assertAction(page,page.getByRole('button',{name:'Apply filters',exact:true}),'Feed filters '+width);
-            if(name==='guide-detail')await assertAction(page,page.getByRole('button',{name:'Create share image',exact:true}),'Guide share '+width);
+            if(name==='guide-detail')await assertAction(page,page.getByRole('button',{name:'Share',exact:true}),'Guide share '+width);
             if(name==='contact'){
               assert.equal(await page.locator('.fp-contact-hero img').count(),1);
               assert.equal(await page.locator('.fp-contact-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');
@@ -332,7 +332,7 @@ async function main(){
               await ready(page,new URL('/join',base).href);
             }
             if(name==='businesses'){
-              assert(await page.getByRole('heading',{name:'List your food business in Sri Lanka',exact:true}).isVisible());
+              assert(await page.getByRole('heading',{name:'Your business deserves to be discovered.',exact:true}).isVisible());
               assert(await page.getByRole('link',{name:'Get started for free',exact:true}).isVisible());
               assert.equal(await page.locator('.fp-business-type-card img').count(),3);
               await page.getByRole('button',{name:'Café',exact:true}).click();
@@ -357,7 +357,7 @@ async function main(){
             if(name==='discovery'){await page.getByRole('combobox',{name:'What are you looking for?',exact:true}).selectOption('dining');await page.locator('.fp26-filters input[name=q]').fill('coffee');await page.locator('.fp26-filters input[name=area]').fill('Colombo');await page.locator('.fp26-filters').getByRole('button',{name:'Search'}).click();await page.waitForURL(url=>url.pathname==='/eat-drink'&&url.searchParams.get('q')==='coffee'&&url.searchParams.get('area')==='Colombo');}
             if(name==='directory'){
               assert.equal(await page.locator('.fp-brand-switch').count(),0);
-              assert(await page.getByRole('heading',{name:'Food products',exact:true}).isVisible());
+              assert(await page.getByRole('heading',{name:'Products',exact:true}).isVisible());
               await page.getByRole('combobox',{name:'Food category',exact:true}).selectOption('Pantry');
               await page.getByRole('combobox',{name:'Business type',exact:true}).selectOption('food_brand');
               await page.locator('.fp-brand-filters').getByRole('button',{name:'Search'}).click();

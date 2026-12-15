@@ -8,13 +8,13 @@ const suggestions:Record<BusinessType,ReturnType<typeof s>[]> = {
  restaurant:[s('Sri Lankan cuisine','prepared-meals'),s('Indian cuisine','prepared-meals'),s('Asian cuisine','prepared-meals'),s('Seafood','prepared-meals'),s('Vegetarian meals','prepared-meals'),s('Fast food','prepared-meals')],
  cafe:[s('Coffee','tea-coffee'),s('Tea','tea-coffee'),s('Matcha','tea-coffee'),s('Smoothies','drinks'),s('Desserts','cakes-desserts'),s('Light meals','prepared-meals')],
  food_brand:[s('Tea','tea-coffee'),s('Coffee','tea-coffee'),s('Spices','pantry-specialities'),s('Sauces','pantry-specialities'),s('Packaged snacks','pantry-specialities'),s('Chocolate','chocolate-confectionery'),s('Beverages','drinks'),s('Dairy products','pantry-specialities')],
- maker:[s('Homemade meals','prepared-meals'),s('Pickles','pantry-specialities'),s('Jams','pantry-specialities'),s('Sweets','chocolate-confectionery'),s('Short eats','prepared-meals')],
+ maker:[s('Handmade goods','handmade-goods'),s('Homemade meals','prepared-meals'),s('Pickles','pantry-specialities'),s('Jams','pantry-specialities'),s('Sweets','chocolate-confectionery'),s('Short eats','prepared-meals')],
  grocery:[s('Groceries','pantry-specialities'),s('Organic ingredients','pantry-specialities'),s('Fresh vegetables','fresh-produce'),s('Imported foods','pantry-specialities')],
  farm:[s('Vegetables','fresh-produce'),s('Fruit','fresh-produce'),s('Herbs','fresh-produce'),s('Eggs','pantry-specialities'),s('Dairy','pantry-specialities')],
  caterer:[s('Wedding catering','event-catering'),s('Corporate catering','event-catering'),s('Private events','event-catering'),s('Meal packages','prepared-meals')],
  mobile_food:[s('Street food','prepared-meals'),s('Burgers','prepared-meals'),s('Drinks','drinks'),s('Desserts','cakes-desserts')],
- other:[s('Food products','pantry-specialities'),s('Prepared meals','prepared-meals')],gift_creator:[],home_living:[],fashion:[],beauty_wellness:[],lifestyle_brand:[],gift_business:[],retailer:[],experience:[]};
-export function suggestionsFor(type:BusinessType){return [...suggestions[type],...gifts];}
+ other:[s('Food products','pantry-specialities'),s('Prepared meals','prepared-meals')],gift_creator:[],home_living:[s("Ceramics","homeware")],fashion:[s("Handmade bags","fashion-accessories")],beauty_wellness:[s("Skincare","beauty-wellness")],lifestyle_brand:[s("Lifestyle products","lifestyle-products")],gift_business:[s("Personalised gifts","personalised-gifts")],retailer:[s("Speciality goods","lifestyle-products")],experience:[s("Creative workshops","workshops")]};
+export function suggestionsFor(type:BusinessType){return [...suggestions[type],...( ['home_living','fashion','beauty_wellness','lifestyle_brand','gift_business','retailer','experience'].includes(type)?[s('Personalised gifts','personalised-gifts')]:gifts)];}
 export const businessNameSchema=z.string().trim().min(1).max(150);
 export const offeringSchema=z.object({label:z.string().trim().min(2).max(60).regex(/^[\p{L}\p{N}][\p{L}\p{N}\p{M} &+.,'’()/-]*$/u,'Use a short product or service label'),category:z.enum(businessSpecialties).nullable()});
 export type Offering=z.infer<typeof offeringSchema>;
