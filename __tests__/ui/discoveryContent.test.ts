@@ -30,7 +30,7 @@ it('keeps products separate from businesses and restaurants in the new discovery
  expect(directory).toMatch(/const showEditorial\s*=.*mode\s*!==\s*['"]products['"]/);
  expect(directory).toContain('Menu discoveries');
  expect(directory).toContain('businessType:{notIn:[...venueOnlyTypes]}');
- expect(directory).toContain("mode==='all'&&(!department||!!department.type)?prisma.blog.findMany");
+ expect(directory).toContain("mode==='all'&&!providersOnly&&(!department||!!department.type)?prisma.blog.findMany");
  expect(read('components/discovery/BusinessExplorer.tsx')).toContain('/join?type=');
  expect(read('components/makers/MakerStudio.tsx')).toContain('Publish article in the journal');
  expect(directory).not.toContain('<GiftPlanner/>');
@@ -43,7 +43,7 @@ it('loads the premium public finish without changing admin chrome',()=>{expect(r
 it('uses compact native food-brand filters instead of repeated chip rows',()=>{const d=read('components/discovery/Directory.tsx');expect(d).toContain('Any business type');expect(d).toContain('Any food category');expect(d).not.toContain('aria-label="Browse by craft"');expect(d).toContain("mode==='dining'&&<nav");const css=read('app/discovery-polish.css');expect(css).toContain('.heritage-footer{background:var(--fp-footer)');expect(css).toContain('.fp-gift-collection');expect(css).not.toContain('--fp-cocoa');});
 
 it('separates dining from brands and removes newsletter and gift planner',()=>{expect(read('components/discovery/Directory.tsx')).toContain('!venueOnlyTypes.some');expect(read('components/layout/Footer.tsx')).not.toContain('FooterNewsletterForm');expect(read('app/discover/page.tsx')).toContain('redirect(destination');});
-it('gives directory dropdowns stable accessible names independent of their options',()=>{const directory=read('components/discovery/Directory.tsx');for(const [field,label] of [['scope','What are you looking for?'],['type','Business type'],['kind','Food category']]){expect(directory).toContain('<span id="discovery-'+field+'-label">'+label+'</span>');expect(directory).toContain('aria-labelledby="discovery-'+field+'-label"');}expect(directory).toContain('key={JSON.stringify([path,q,area,kind,type,specialty,articlesOnly])}');});
+it('gives directory dropdowns stable accessible names independent of their options',()=>{const directory=read('components/discovery/Directory.tsx');for(const [field,label] of [['scope','What are you looking for?'],['type','Business type'],['kind','Food category']]){expect(directory).toContain('<span id="discovery-'+field+'-label">'+label+'</span>');expect(directory).toContain('aria-labelledby="discovery-'+field+'-label"');}expect(directory).toContain('key={JSON.stringify([path,q,area,kind,type,specialty,articlesOnly,providersOnly])}');});
 
 
 it('honours homepage CMS settings and avoids duplicate navigation',()=>{const home=read('app/page.tsx');expect(home).toContain('{config.description}');expect(home).toContain('{config.eyebrow}');expect(home).toContain('title:config.seoTitle,description:config.seoDescription');expect(home).toContain('<CultureShelf title={section.title}/>');expect(home).toContain('freshpick-discovery-title');expect(home).toContain('What is FreshPick?');expect(read('components/discovery/ExploreSearch.tsx')).not.toContain('fp-quick-links');});
@@ -52,4 +52,16 @@ it('limits mixed menu and product results before splitting the current page',()=
 it('uses the public footer contact in the organization schema', () => {
   expect(read('components/layout/Footer.tsx')).toContain('mailto:${SUPPORT_EMAIL}');
   expect(read('app/layout.tsx')).toContain('"email": SUPPORT_EMAIL');
+});
+
+it('keeps independent food providers separate from editorial and live-stop discovery',()=>{
+ const directory=read('components/discovery/Directory.tsx');
+ expect(directory).toContain("const providersOnly=!department&&mode==='all'&&params.scope==='providers'");
+ expect(directory).toContain("providersOnly?[{businessType:{in:['maker','mobile_food']}}]");
+ expect(directory).toContain("specialty||articlesOnly||providersOnly?Promise.resolve([] as PublicProspect[])");
+ expect(directory).toContain("const showEditorial=!providersOnly&&");
+ expect(directory).toContain('<option value="providers">Independent food providers</option>');
+ expect(directory).toContain('<option value="live">Live serving stops</option>');
+ expect(directory).toContain("providersOnly?{scope:'providers'}");
+ expect(read('app/page.tsx')).toContain('/discover?scope=providers');
 });
