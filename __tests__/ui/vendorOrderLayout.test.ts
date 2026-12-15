@@ -4,19 +4,21 @@ describe('Menu-first vendor storefront',()=>{
  it('promotes the ordering action above secondary utility controls without a duplicate banner',()=>{
   const profile=read('app/makers/[handle]/page.tsx');
   expect(profile).toContain('const menuFirst=items.length>0&&!venue');
-  expect(profile).toContain('className="fp-order-hero-heading">');
+  expect(profile).toContain('className="fp-order-hero-actions');
   expect(profile).toContain('Browse products & order');
-  expect(profile).toContain('Explore the menu & order');
-  expect(profile.indexOf('className="fp-order-primary"')).toBeLessThan(profile.indexOf('className="fp-storefront-utility'));
-  expect(profile).toContain('className="fp-menu-nav-cta"');
-  expect(profile).toContain('items.length>0&&!menuFirst&&<section');
-  expect(profile).toContain('WhatsApp ordering is coming soon.');
+  expect(profile).toContain('View menu & order');
+  expect(profile.indexOf('className="fp-order-primary"')).toBeLessThan(profile.indexOf('<SavePick'));
+  expect(profile).not.toContain('className="fp-menu-nav-cta"');
+  expect(profile).not.toContain('items.length>0&&!menuFirst&&<section');
+  expect(profile).not.toContain('<FollowBusiness');
+  expect(profile).not.toContain('<ShareDiscovery');
+  expect(profile.match(/<SavePick /g)).toHaveLength(1);
  });
- it('uses the approved charcoal and lime palette and preserves accessible mobile and print layouts',()=>{
+ it('uses the approved charcoal and orange palette and preserves accessible mobile and print layouts',()=>{
   const css=read('app/vendor-order.css');
   expect(read('app/layout.tsx')).toContain('import "./vendor-order.css"');
-  expect(css).toContain('background:#191c19;color:#f7f8f4');
-  expect(css).toContain('background:#a9db76');
+  expect(css).toContain('background:#18181b;color:#ffffff');
+  expect(css).toContain('background:#F4971A');
   expect(css).toContain('min-height:64px');
   expect(css).toContain('focus-visible');
   expect(css).toContain('@media(max-width:767px)');
