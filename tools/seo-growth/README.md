@@ -13,3 +13,15 @@ Observation JSON array fields: id, source_url, final_url, http_status, observed_
 Journalist request JSON fields: id, source, topic, deadline (RFC3339). This is a simple deadline and keyword triage, not an eligibility or expertise decision. Only use an authorized export and keep confidential source requests and evidence outside the public repository. The checked-in evidence arrays are intentionally empty.
 
 The weekly GitHub Actions workflow tests and reports the committed evidence, with no secrets or paid APIs. It does not discover or collect new evidence automatically. A repo-connected research agent must refresh the registry; authorized journalist subscriptions or exports are prerequisites. See seo/growth-playbook.md.
+
+A missing/null anchor array is unverified, whereas an explicitly captured empty anchor array with HTTP 200 is not_observed. The report includes input observation count and prospects without observations; zero observed links with no inputs is not evidence of zero real-world backlinks.
+
+## Collect a permitted browser observation
+
+Open the precise external public page in a normal browser after reviewing its access rules. In DevTools Network, record actual document status and final URL. In the console, read the visible DOM without changing it:
+
+```js
+JSON.stringify(Array.from(document.querySelectorAll('a[href]'), a => ({href:a.href, rel:a.rel, text:(a.textContent||'').trim()})))
+```
+
+Put the resulting anchor array in the observation record, with a UTC timestamp and local evidence reference. Do not capture private or authenticated pages. Review and redact unrelated personal data before preserving output. Do not publish raw external page evidence in git; use a private local JSON file. This is manual acquisition of evidence, not an automated crawler.

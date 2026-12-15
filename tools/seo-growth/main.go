@@ -46,6 +46,8 @@ type Summary struct {
  Prospects int `json:"prospects"`
  ByKind map[string]int `json:"by_kind"`
  ByStatus map[string]int `json:"by_status"`
+ ObservationInputCount int `json:"observation_input_count"`
+ UnmeasuredProspects int `json:"unmeasured_prospects"`
  ObservedLinks int `json:"observed_links"`
  LinkResults []LinkResult `json:"link_results"`
  JournalistInputCount int `json:"journalist_input_count"`
@@ -96,7 +98,7 @@ func verify(p Prospect,o Observation, now time.Time)(LinkResult,error){
  if norm(source)!=norm(expected){return result,errors.New("observation source must match registry")}
  when,e:=time.Parse(time.RFC3339,o.ObservedAt)
  if e!=nil||when.After(now.Add(time.Minute))||strings.TrimSpace(o.EvidenceRef)==""||o.Status<100||o.Status>599{return result,errors.New("invalid observation timestamp, evidence or status")}
- if o.Status!=200{return result,nil}
+ if o.Status!=200 || o.Anchors==nil{return result,nil}
  final,e:=publicURL(o.Final);if e!=nil||norm(final)!=norm(source){return result,nil}
  target,e:=targetURL(p.Target);if e!=nil{return result,e}
  for _,a:=range o.Anchors {
@@ -110,7 +112,7 @@ func verify(p Prospect,o Observation, now time.Time)(LinkResult,error){
  return result,nil
 }
 func summarize(ps []Prospect, obs []Observation, requests []Request, now time.Time)(Summary,error){
- s:=Summary{Prospects:len(ps),ByKind:map[string]int{},ByStatus:map[string]int{},LinkResults:[]LinkResult{},RelevantRequests:[]Request{},JournalistInputCount:len(requests),AsOf:now.UTC().Format(time.RFC3339)}
+ s:=Summary{Prospects:len(ps),ByKind:map[string]int{},ByStatus:map[string]int{},LinkResults:[]LinkResult{},RelevantRequests:[]Request{},ObservationInputCount:len(obs),JournalistInputCount:len(requests),AsOf:now.UTC().Format(time.RFC3339)}
  lookup:=map[string]Prospect{}
  for _,p:=range ps{lookup[p.ID]=p;s.ByKind[p.Kind]++;s.ByStatus[p.Status]++}
  latest:=map[string]LinkResult{}
@@ -120,6 +122,7 @@ func summarize(ps []Prospect, obs []Observation, requests []Request, now time.Ti
   if old,ok:=latest[o.ID];ok{a,_:=time.Parse(time.RFC3339,old.ObservedAt);b,_:=time.Parse(time.RFC3339,r.ObservedAt);if a.Equal(b){return s,errors.New("ambiguous observation timestamps")};if a.After(b){continue}}
   latest[o.ID]=r
  }
+ s.UnmeasuredProspects=len(ps)-len(latest)
  for _,r:=range latest{if r.State=="observed"{s.ObservedLinks++};s.LinkResults=append(s.LinkResults,r)}
  sort.Slice(s.LinkResults,func(i,j int)bool{return s.LinkResults[i].ID<s.LinkResults[j].ID})
  ids:=map[string]bool{}

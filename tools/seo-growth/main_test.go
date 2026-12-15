@@ -9,7 +9,8 @@ func TestObservation(t *testing.T){
  o:=Observation{ID:"X1",Source:"https://example.com/story",Final:"https://example.com/story",Status:200,ObservedAt:"2026-12-15T11:00:00Z",EvidenceRef:"capture-1",Anchors:[]Anchor{{Href:"https://www.freshpick.lk/food-atlas#dish",Rel:"nofollow",Text:"Food Atlas"},{Href:"https://www.freshpick.lk.evil.example/food-atlas"}}}
  r,e:=verify(p[0],o,now);if e!=nil||r.State!="observed"||len(r.Links)!=1||r.Links[0].Rel!="nofollow"{t.Fatalf("%+v %v",r,e)}
  o.Status=403;r,e=verify(p[0],o,now);if e!=nil||r.State!="unverified"{t.Fatal(r,e)}
- o.Status=200;o.Anchors=nil;r,e=verify(p[0],o,now);if e!=nil||r.State!="not_observed"{t.Fatal(r,e)}
+ o.Status=200;o.Anchors=nil;r,e=verify(p[0],o,now);if e!=nil||r.State!="unverified"{t.Fatal(r,e)}
+ o.Anchors=[]Anchor{};r,e=verify(p[0],o,now);if e!=nil||r.State!="not_observed"{t.Fatal(r,e)}
  o.Final="https://elsewhere.example/story";r,e=verify(p[0],o,now);if e!=nil||r.State!="unverified"{t.Fatal(r,e)}
 }
 func TestJournalistDeadlineAndRelevance(t *testing.T){
