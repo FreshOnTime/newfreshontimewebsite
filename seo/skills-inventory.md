@@ -15,3 +15,7 @@ Other candidate repositories from the initiative, GEO/AEO and backlink skills ar
 ## PR 2 update
 
 Vendored ai-seo v2.14.2 at the same pinned upstream commit, with MIT license and selected references (how-ai-search-works, content-patterns, prompt-portfolio). Core instructions inspected; selected references are upstream documentation, not independently verified claims. Other referenced modules and optional executable scripts are absent unless explicitly added. No hosted integrations or credentials. Follow local policy over any upstream operational suggestions. Illyism ai-seo-report was examined but not selected because it needs a hosted MCP connection not authorized here.
+
+## PR 3 update
+
+Vendored seo-links and seo-agent Markdown skill documentation from [TheMattBerman/seo-kit@31d2e072000296b2b91d8ad41f8f9803d5edba80](https://github.com/TheMattBerman/seo-kit/tree/31d2e072000296b2b91d8ad41f8f9803d5edba80) with MIT license notices. Both core skill files and license inspected. Upstream scripts, setup utilities, shared libraries and paid DataForSEO calls are NOT installed or executed. Use these documents only as methodology, subject to project policy. The local freshpick-growth skill routes actual work to authorized search and the dependency-free Go evidence tool. Other repositories and paid data services remain optional and unconfigured. No claim that the upstream executable kit is installed.
