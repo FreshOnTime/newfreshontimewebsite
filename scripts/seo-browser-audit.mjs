@@ -6,7 +6,7 @@ const base=process.env.VISUAL_BASE_URL||process.env.BASE_URL||'http://localhost:
 const configuredBase=(process.env.NEXT_PUBLIC_SITE_URL||'https://www.freshpick.lk').replace(/\/+$/,'');
 const canonicalBase=/^https?:\/\/(?:www\.)?freshpick\.lk$/i.test(configuredBase)?'https://www.freshpick.lk':configuredBase;
 const groceryGuides=['/guides/fresh-groceries-sri-lanka','/guides/online-grocery-shopping-sri-lanka','/guides/fresh-vegetables-fruit-colombo','/guides/food-prices-sri-lanka','/guides/farms-local-food-producers-sri-lanka'];
-const routes=['/','/food-guide','/join','/for-businesses','/help','/guides/school-snack-planning','/discover','/eat-drink','/makers','/food-products','/gifting','/how-it-works','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy','/newsletter','/explore/produce',...groceryGuides];
+const routes=['/traditions','/guides','/','/food-guide','/join','/for-businesses','/help','/guides/school-snack-planning','/discover','/eat-drink','/makers','/food-products','/gifting','/how-it-works','/explore','/explore/coffee-cafes','/explore/bakeries','/explore/groceries','/explore/farms','/explore/mobile-food','/experiences','/countries','/about','/locations/colombo','/food-atlas','/food-atlas/kottu','/guides/hoppers-vs-string-hoppers','/traditions/avurudu-food-traditions','/stories/the-bread-window','/editorial-policy','/newsletter','/explore/produce',...groceryGuides];
 const browser=await chromium.launch({headless:true});
 const report=[];
 try{
@@ -38,6 +38,12 @@ try{
    const check=(key,value)=>{row.checks[key]=Boolean(value);if(!value)row.errors.push(key);};
    const titleKey=data.title.trim().toLowerCase().replace(/\s+/g,' ');
    check('title',titleKey&&!titles.has(titleKey));titles.add(titleKey);
+   if(['/food-atlas','/guides','/traditions'].includes(path)){
+    const intro=page.locator('main section[aria-labelledby="knowledge-intro-title"]');
+    await intro.waitFor({state:'visible'});
+    check('visible knowledge answer',await intro.locator('h2').count()===1&&await intro.locator('p').count()===1);
+    check('knowledge cluster links',await intro.getByRole('link').count()===3);
+   }
    if(path==='/food-guide'){
     const guide=page.locator('main section[aria-labelledby="meal-guide"]');
     const list=data.schemas.find(s=>s['@type']==='CollectionPage')?.mainEntity?.itemListElement||[];
