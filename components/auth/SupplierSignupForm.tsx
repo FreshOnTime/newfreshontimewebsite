@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, type FormEvent } from 'react';
 import {ResumePreview} from './BusinessPreview';
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowRight,ArrowLeft,CheckCircle,Utensils,Coffee,CakeSlice,Package,CookingPot,ShoppingBasket,Sprout,ChefHat,Truck,Store} from 'lucide-react';
+import {ArrowRight,ArrowLeft,CheckCircle,Utensils,Coffee,CakeSlice,Package,CookingPot,ShoppingBasket,Sprout,ChefHat,Truck,Store,Armchair,Shirt,Flower2,Gift,Palette} from 'lucide-react';
 import { useRouter,useSearchParams } from 'next/navigation';
 import {businessSpecialties,type BusinessSpecialty} from '@/lib/businessSpecialties';
 import { suggestionsFor,canonicalSpecialties,offeringSchema,isBusinessApplicant,offeringsFromSpecialties,type Offering } from '@/lib/businessOnboarding';
@@ -19,19 +19,27 @@ const typeCopy: Record<BusinessType,{description:string;name:string;town:string;
   restaurant:{description:'Help diners discover your restaurant, menu, signature dishes and location.',name:'Restaurant name',town:'Restaurant town',image:'/images/editorial/rice-and-curry.webp',alt:'Rice, chicken curry, dhal, greens and sambol on a banana leaf'},
   cafe:{description:'Introduce your café, coffee, drinks and signature dishes to people looking for their next favourite spot.',name:'Café name',town:'Café town',image:'/images/editorial/tea.webp',alt:'Milk tea and biscuits'},
   bakery:{description:'Showcase cakes, breads, pastries and custom bakes so customers can discover your creations.',name:'Bakery name',town:'Bakery town',image:'/images/editorial/fish-buns.webp',alt:'Tray of golden Sri Lankan fish buns with one split open'},
-  maker:{description:'Introduce your handmade food, tell your story and connect directly with customers.',name:'Business name',town:'Town or base',image:'/images/editorial/sweet-plate.webp',alt:'Kokis, kalu dodol and kavum with tea'},
+  maker:{description:'Introduce your handmade products, tell your story and connect directly with customers.',name:'Business name',town:'Town or base',image:'/images/editorial/sweet-plate.webp',alt:'Kokis, kalu dodol and kavum with tea'},
   caterer:{description:'Showcase your catering menus, event services and the area you serve.',name:'Catering business name',town:'Service base town',image:'/images/editorial/rice-and-curry.webp',alt:'Rice, chicken curry, dhal, greens and sambol on a banana leaf'},
   food_brand:{description:'Introduce your food brand, ingredients and product range to interested customers.',name:'Brand name',town:'Business base town',image:'/images/editorial/recipe-ingredients.webp',alt:'Food ingredients'},
   gift_creator:{description:'Showcase your food hampers, celebration gifts and custom creations.',name:'Gift business name',town:'Business base town',image:'/images/editorial/sweet-plate.webp',alt:'Kokis, kalu dodol and kavum with tea'},
   grocery:{description:'Showcase groceries and speciality ingredients from your store and help shoppers contact you directly.',name:'Store name',town:'Store town',image:'/images/editorial/pantry.webp',alt:'Bowls of lentils, rice and spices with cinnamon and curry leaves'},
   farm:{description:'Help shoppers discover your farm, fresh produce and seasonal availability.',name:'Farm or grower name',town:'Farm town',image:'/images/editorial/fruit.webp',alt:'Papaya, bananas, mangoes and rambutan'},
   mobile_food:{description:'Showcase your mobile food menu and share serving stops through FreshPick Live after approval.',name:'Food truck or pop-up name',town:'Base town',image:'/images/editorial/kottu.webp',alt:'Chicken kottu with lime and a side of curry gravy'},
+  home_living:{description:"Showcase homeware, ceramics and décor.",name:"Business name",town:'Business base town',image:'',alt:''},
+  fashion:{description:"Introduce your clothing, jewellery and accessories.",name:"Brand name",town:'Business base town',image:'',alt:''},
+  beauty_wellness:{description:"Showcase your personal care and wellness products.",name:"Brand name",town:'Business base town',image:'',alt:''},
+  lifestyle_brand:{description:"Introduce your brand and its product range.",name:"Brand name",town:'Business base town',image:'',alt:''},
+  gift_business:{description:"Showcase gifts, flowers and personalised creations.",name:"Business name",town:'Business base town',image:'',alt:''},
+  retailer:{description:"Show customers the products available from your shop.",name:"Store name",town:'Business base town',image:'',alt:''},
+  experience:{description:"Introduce your workshops and local experiences.",name:"Business name",town:'Business base town',image:'',alt:''},
   other:{description:'Introduce your independent food business and help customers find your offerings.',name:'Business name',town:'Business town',image:'/images/editorial/egg-hopper.webp',alt:'Egg hopper with lunu miris and a glass of tea'},
 };
 const defaultCopy = {description:'Show customers what you make, where to find you and how to get in touch. Start with your business name, town and phone number.',name:'Business name',town:'Town',image:'/images/editorial/rice-and-curry.webp',alt:'Rice, chicken curry, dhal, greens and sambol on a banana leaf'};
 
-const typeIcons:Record<BusinessType,typeof Store>={restaurant:Utensils,cafe:Coffee,bakery:CakeSlice,food_brand:Package,maker:CookingPot,grocery:ShoppingBasket,farm:Sprout,caterer:ChefHat,mobile_food:Truck,other:Store,gift_creator:Package};
-const orderedTypes:BusinessType[]=['restaurant','cafe','bakery','food_brand','maker','grocery','farm','caterer','mobile_food','other'];
+const typeIcons:Record<BusinessType,typeof Store>={restaurant:Utensils,cafe:Coffee,bakery:CakeSlice,food_brand:Package,maker:CookingPot,grocery:ShoppingBasket,farm:Sprout,caterer:ChefHat,mobile_food:Truck,other:Store,gift_creator:Package,home_living:Armchair,fashion:Shirt,beauty_wellness:Flower2,lifestyle_brand:Package,gift_business:Gift,retailer:Store,experience:Palette};
+const preferredTypes:BusinessType[]=['restaurant','cafe','bakery','food_brand','maker','grocery','farm','caterer','mobile_food'];
+const orderedTypes:BusinessType[]=[...preferredTypes,...selectableBusinessTypes.filter(t=>!preferredTypes.includes(t)&&t!=='other'),'other'];
 
 export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
  const {user,loading,refreshAuth,logout}=useAuth();
@@ -66,7 +74,7 @@ export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
  useEffect(()=>{if(!onboarding||!draftLoaded||blocked||existing||submitted||busy)return;const timer=setTimeout(()=>{setDraftStatus('Saving draft…');void persist(step).then(()=>setDraftStatus('Draft saved')).catch(()=>setDraftStatus('Draft not saved. Retry before leaving.'));},1200);return()=>clearTimeout(timer);},[onboarding,draftLoaded,blocked,existing,submitted,busy,name,town,phone,selectedType,offerings,step,reviewVersion]);
  async function saveDraft(next:2|3){setBusy(true);setError('');try{await persist(next);setStep(next);setDraftStatus('Draft saved');return true;}catch(e){setError(e instanceof Error?e.message:'Unable to save');return false;}finally{setBusy(false);}}
  function toggleOffering(o:Offering){setOfferings(v=>v.some(x=>x.label.toLowerCase()===o.label.toLowerCase())?v.filter(x=>x.label.toLowerCase()!==o.label.toLowerCase()):v.length<8?[...v,o]:v);}
- function addCustom(){const parsed=offeringSchema.safeParse({label:custom,category:customCategory||null});if(!parsed.success){setError('Enter a short food-related specialty (2–60 characters).');return;}if(offerings.length>=8){setError('Choose up to eight specialties.');return;}if(offerings.some(x=>x.label.toLowerCase()===parsed.data.label.toLowerCase()))return;setOfferings(v=>[...v,parsed.data]);setCustom('');setCustomCategory('');setError('');}
+ function addCustom(){const parsed=offeringSchema.safeParse({label:custom,category:customCategory||null});if(!parsed.success){setError('Enter a short product or service specialty (2–60 characters).');return;}if(offerings.length>=8){setError('Choose up to eight specialties.');return;}if(offerings.some(x=>x.label.toLowerCase()===parsed.data.label.toLowerCase()))return;setOfferings(v=>[...v,parsed.data]);setCustom('');setCustomCategory('');setError('');}
  useEffect(()=>{if(onboarding&&!loading&&!user)router.replace('/auth/login?redirect='+encodeURIComponent(joinPath));},[onboarding,loading,user,router,joinPath]);
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
@@ -85,11 +93,11 @@ export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
  if(blocked)return <section className="editorial-wrap py-12"><h1 className="maker-headline">Use a member account</h1><p className="my-4">You are signed in with a staff or administrator account. Switch accounts before registering a business.</p><button type="button" className="fp-onboard-primary" onClick={async()=>{await logout();router.push('/join')}}>Switch account</button><Link href="/dashboard" className="ml-4 underline">Back to dashboard</Link></section>;
  if(submitted)return <section className="editorial-wrap py-12"><CheckCircle size={36}/><h1 className="maker-headline">Application submitted!</h1><p className="my-4">Your business application is private while FreshPick reviews it. Track the status in your dashboard. After approval, open Business Studio, choose a page address and add a public contact. Your page stays private until you publish it.</p><Link href="/dashboard" className="fp-onboard-primary">View application status</Link></section>;
  if(!onboarding)return <div className="maker-hero fp-join fp-join-premium min-w-0"><div className="maker-hero-copy min-w-0">
- <p className="fp26-label">FreshPick for Business · Free registration</p><h1 className="maker-headline">Give your food business a place of its own.</h1><p className="my-5 max-w-lg leading-7">{defaultCopy.description}</p>
+ <p className="fp26-label">FreshPick for Business · Free registration</p><h1 className="maker-headline">Give your business a place of its own.</h1><p className="my-5 max-w-lg leading-7">{defaultCopy.description}</p>
  <div className="fp-onboard-step"><strong>Free to get started.</strong><span className="block mt-1 text-sm">No credit card required. We review your application before you publish.</span></div>
  <ol className="fp-join-steps my-5 grid gap-2 text-sm leading-6"><li><strong>01.</strong> Create your free account.</li><li><strong>02.</strong> Complete your business details.</li><li><strong>03.</strong> Submit your application for review.</li></ol>
  {loading?<p role="status">Loading account…</p>:existing?<Link href="/dashboard" className="fp-onboard-primary">View application or business studio</Link>:<div className="grid gap-4"><div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center"><Link className="fp-onboard-primary" href={user?joinPath:'/auth/signup/customer?redirect='+encodeURIComponent(joinPath)}>{user?'Continue to business setup':'Create a free business account'}<ArrowRight size={18}/></Link>{!user&&<Link className="inline-flex min-h-11 items-center underline" href={'/auth/login?redirect='+encodeURIComponent(joinPath)}>Already registered? Sign in</Link>}</div></div>}
- </div><div className="maker-hero-photo fp-join-visual"><Image fill priority sizes="(max-width:767px) 100vw, 53vw" className="object-cover" src={defaultCopy.image} alt={defaultCopy.alt}/><div className="fp-join-photo-caption"><p>YOUR FRESHPICK PAGE</p><strong>Your food, prices and contact details in one place.</strong><span>Illustrative food image</span></div></div></div>;
+ </div><div className="maker-hero-photo fp-join-visual"><Image fill priority sizes="(max-width:767px) 100vw, 53vw" className="object-cover" src={defaultCopy.image} alt={defaultCopy.alt}/><div className="fp-join-photo-caption"><p>YOUR FRESHPICK PAGE</p><strong>Your products, prices and contact details in one place.</strong><span>Illustrative food image</span></div></div></div>;
  if(loading||!user)return <p role="status" className="editorial-wrap py-12">Opening your account…</p>;
  if(existing)return <div className="editorial-wrap py-10"><Link href="/dashboard" className="fp-onboard-primary">View application or business studio</Link></div>;
  if(!draftLoaded)return <section className="editorial-wrap py-12"><p role="status">{error||'Loading your saved setup…'}</p>{error&&<button type="button" onClick={()=>window.location.reload()}>Retry</button>}</section>;
