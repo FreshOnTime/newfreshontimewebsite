@@ -275,3 +275,17 @@
   .trail li + li::before { width: 10px; }
   .trail .start { padding-inline: 14px; }
 }
+
+.cover {background:#171b18;color:#fff;border-color:#171b18;}
+.copy .kicker,.shortcuts svg {color:#b9ed93;}
+.copy .deck {color:#e0e6de;}
+.cover :focus-visible {outline-color:#b9ed93;}
+.heroActions {display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;}
+.heroActions a {display:inline-flex;min-height:48px;align-items:center;gap:10px;padding:10px 18px;border-radius:10px;font-weight:650;border:1px solid #b9ed93;color:#b9ed93;}
+.heroActions a:first-child {background:#b9ed93;color:#171b18;}
+.lifestyleArt {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:clamp(16px,3vw,48px);align-content:center;}
+.lifestyleArt a {display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px;background:#252d26;color:#fff;border:1px solid #48584a;border-radius:18px;padding:clamp(16px,2vw,30px);min-height:180px;}
+.lifestyleArt a:nth-child(2),.lifestyleArt a:nth-child(3) {background:#b9ed93;color:#171b18;border-color:#b9ed93;}
+.lifestyleArt a span {font:400 clamp(22px,2.6vw,42px)/1.1 Georgia,serif;overflow-wrap:anywhere;}
+.lifestyleArt a:hover {text-decoration:underline;text-underline-offset:4px;}
+@media(max-width:760px){.lifestyleArt{gap:8px;padding:12px 5% 20px;}.lifestyleArt a{min-height:128px;gap:9px;padding:14px;}.lifestyleArt a span{font-size:22px;}}

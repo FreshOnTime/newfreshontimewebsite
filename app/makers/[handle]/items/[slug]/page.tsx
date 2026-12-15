@@ -1,7 +1,6 @@
 import {DiscoveryView,TrackedContact} from '@/components/discovery/DiscoveryTracking';
 import {ShareDiscovery} from '@/components/discovery/ShareDiscovery';
 import {absoluteUrl} from '@/lib/config/site';
-import {TriedButton} from '@/components/discovery/FoodPassport';
 import { SavePick } from '@/components/makers/SavedPicks';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -60,14 +59,14 @@ export default async function MakerItemPage({ params }: Props) {
       <div className="space-y-4 journal-item-info">
         <p className="fp-kicker">{item.kind}</p><Link href={`/makers/${handle}`} className="journal-text-cta">{venue?"Served by":"Made by"} {maker.name}</Link>
         <h1 className="break-words font-serif text-4xl text-brand-green md:text-5xl">{item.name}</h1>
-        <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} /><TriedButton href={makerItemPath(handle,slug)} title={item.name}/><ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
-        <div className="journal-item-order lux-order-panel">
-          <p className="journal-price">{item.price != null ? formatMakerPrice(item.price) : 'Contact the business for a price'}</p>
+        <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} /><ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
+        <div className="journal-item-order lux-order-panel !bg-[#171b18] !text-white">
+          <p className="journal-price !text-[#b9ed93]">{item.price != null ? formatMakerPrice(item.price) : 'Contact the business for a price'}</p>
           <p>{venue?'Menu item · confirm current availability':item.madeToOrder ? 'Made to order' : item.batches.length ? 'Open for preorders' : 'Ask about current availability'}</p>
           <p className="text-sm">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
-          {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center sm:w-auto">{gift?"Enquire about this gift on WhatsApp":"Enquire on WhatsApp"}</TrackedContact>}
+          {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center !bg-[#b9ed93] !text-[#171b18] sm:w-auto">{gift?"Enquire about this gift on WhatsApp":"Order via WhatsApp"}</TrackedContact>}
           <ContactLinks links={links} showWhatsApp={false} supplierId={maker.id} itemId={item.id}/>
-          <p className="text-xs text-muted-foreground">{venue?"Confirm menu prices, availability and reservations directly with the venue.":"Confirm availability and fulfilment directly with the business."}</p>
+          <p className="text-xs text-[#d7e0d4]">{venue?"Confirm menu prices, availability and reservations directly with the venue.":"Confirm availability and fulfilment directly with the business."}</p>
         </div>
         <details open className="lux-detail"><summary>About this item</summary><p className="whitespace-pre-wrap break-words leading-7">{item.description}</p>{item.dietaryTags.length>0&&<div className="mt-3"><p className="text-sm font-semibold">Business-declared dietary attributes</p><p className="text-sm">{dietaryTags.filter(tag=>item.dietaryTags.includes(tag)).map(tag=>dietaryLabels[tag]).join(' · ')}</p><p className="text-xs text-muted-foreground">Confirm ingredients and cross-contact with the business. These attributes are not allergy certifications.</p></div>}</details>
         {!venue&&<details open className="lux-detail">

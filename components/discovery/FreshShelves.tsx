@@ -59,10 +59,10 @@ export async function NewBusinessShelf({title,intro}:ShelfProps){
   if(!businesses.length)return null;
   return <section className="fp-home-panel fp26-guide-section" data-home-section="newBusinesses">
     <SectionHeading title={title} href="/makers" label="Explore businesses"/>
-    <p className="fp26-meta mb-4">{intro||'Discover approved food businesses added to FreshPick in the past 30 days.'}</p>
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{businesses.map(b=><Link key={b.id} href={'/makers/'+b.makerHandle} className="fp-item-card block overflow-hidden border border-border">
+    <p className="fp26-meta mb-4">{intro||'Discover approved local businesses added to FreshPick in the past 30 days.'}</p>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{businesses.map(b=><Link key={b.id} href={'/makers/'+b.makerHandle} className="group block overflow-hidden rounded-2xl border border-[#dbe2d8] bg-white text-[#171b18] shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2">
       <div className="journal-card-media"><MakerPhoto image={b.businessCover||b.businessLogo} name={b.name}/></div>
-      <div className="space-y-2 p-3"><p className="text-xs text-muted-foreground">{businessTypeLabel(b.businessType)}{b.makerTown?' · '+b.makerTown:''}</p><h3 className="font-serif text-xl text-brand-green break-words">{b.name}</h3>{b.makerBio&&<p className="text-sm line-clamp-2">{b.makerBio}</p>}<span className="fp26-textlink">Meet the business <ArrowUpRight size={15}/></span></div>
+      <div className="space-y-3 p-5"><p className="text-xs font-semibold text-[#465648]">{businessTypeLabel(b.businessType)}{b.makerTown?' · '+b.makerTown:''}</p><h3 className="font-serif text-2xl text-[#171b18] break-words">{b.name}</h3>{b.makerBio&&<p className="text-sm line-clamp-2">{b.makerBio}</p>}<span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#171b18] px-4 font-semibold text-[#b9ed93]">Meet the business <ArrowUpRight size={15}/></span></div>
     </Link>)}</div>
   </section>;
 }
