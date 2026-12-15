@@ -8,6 +8,7 @@ import "./discovery-mobile.css";
 import "./discovery-hub.css";
 import "./discovery-experience.css";
 import "./workspaces.css";
+import "./vendor-order.css";
 import { Toaster } from "@/components/ui/sonner";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import AdminChromeGuard from "../components/layout/AdminChromeGuard";
