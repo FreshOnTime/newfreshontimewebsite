@@ -1,204 +1,166 @@
-# 🥬 Fresh Pick - Premium Grocery Delivery Platform
+# FreshPick
 
-**Pick Fresh, Live Easy** — Sri Lanka's premium online grocery delivery service with subscriptions, B2B supply, and diaspora gifting.
+**Sri Lanka's independent food discovery and business growth platform.** Discover food products, restaurants, makers, new releases, live serving locations and editorial guides; follow businesses, request quotations and connect directly. FreshPick does not offer grocery checkout, order fulfilment or delivery in the current public experience.
 
-[![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-green)](https://mongodb.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://typescriptlang.org/)
+See [growth release](docs/GROWTH_PLATFORM_RELEASE.md), [premium reliability](docs/PREMIUM_RELIABILITY.md) and [production hardening](docs/PRODUCTION_HARDENING.md). Paid plans are manually activated; automated billing is not live.
 
----
+> The historical commerce architecture below is retained for compatibility and previous-order support. It is not a description of the current public product. Do not reactivate legacy checkout or recurring fulfilment merely because its code remains.
 
-## 🎯 The Problem We Solve
+## What the application does
 
-Getting fresh, quality groceries in Sri Lanka is inconvenient and unreliable. We're building the modern infrastructure for food commerce.
+FreshPick addresses a connected set of grocery commerce workflows:
 
-## 💡 Our Unique Approach
+| Audience | Main jobs supported by the application |
+| --- | --- |
+| **Customers** | Browse fresh products by category, search and filter, maintain saved bags and wishlist, place cash-on-delivery orders, view order history, manage profile and addresses |
+| **Recurring basket customers** | Choose available basket plans, manage subscriptions, and use supported pause/skip/cancel flows |
+| **Producers and suppliers** | Register and submit a supplier application, access supplier areas and submit catalogue data for administrative review/import |
+| **Store operations / administrators** | Manage products, categories, suppliers, collections, bundles, orders, customers, stock-related flows, subscription deliveries and enquiries |
+| **Content and growth teams** | Publish blog content, curate product collections, maintain newsletter subscriptions, view reports and process business partnership enquiries |
+| **External catalogue clients** | Use the constrained, public, **read-only** MCP product discovery endpoint (not account or order access) |
 
-| Market Segment | Description | Status |
-|----------------|-------------|--------|
-| **B2C Subscriptions** | Weekly/monthly grocery boxes for families | ✅ Live |
+**Example customer journey:** A customer opens the FreshPick shop, browses a product category, adds several items to a saved bag, chooses a delivery address and completes a cash-on-delivery checkout. The server recalculates prices, validates the delivery policy and stock availability, and creates an order. Administrators then manage fulfilment. For recurring baskets, a separate scheduled workflow can produce delivery records and, only in stock-managed mode, reserve products and create associated COD orders.
 
+## Implemented architecture
 
----
+~~~mermaid
+flowchart TD
+  Visitor["Customer / producer / admin browser"] --> UI["Next.js App Router<br/>React + TypeScript + Tailwind CSS"]
+  UI --> API["Next.js app/api routes"]
+  MCP["Public read-only MCP client"] --> API
+  API --> Domain["Domain services<br/>authentication, catalogue, pricing,<br/>checkout, subscriptions, validation"]
+  Domain --> Prisma["Prisma ORM"]
+  Prisma --> PG[("PostgreSQL<br/>authoritative commerce records")]
+  API --> IMG["Supabase Storage<br/>persistent product/category/blog images"]
+  API --> AUTH["Password/JWT + optional<br/>Firebase-verified Google login"]
+  Worker["Netlify scheduled functions<br/>recurring orders, baskets, email"] --> Domain
+  PG --> Outbox["Durable email outbox"]
+  Outbox --> Mail["SendGrid email provider"]
+~~~
 
-## 🚀 Platform Features
+**Key boundaries:** Customer and admin frontend pages call Next.js route handlers, which use server-side business logic and Prisma to operate on PostgreSQL. The checkout path has stock-guarded writes and idempotency logic. Basket and recurring-order processes are distinct. Scheduled Netlify functions are deployed workers, **not automatically running local development processes**. Outbox persistence does not guarantee that an external email has been delivered. Product/category/blog uploads need configured durable storage on serverless hosting.
 
-### Customer Acquisition
-- ✅ **Referral System** — Rs. 200 reward per successful referral
-- ✅ **First Order Discount** — Popup with newsletter signup
-- ✅ **Social Proof** — Live order counter, "X just purchased" notifications
+### Technology stack
 
-### Shopping Experience
-- ✅ **Curated Bags** — Pre-built grocery bundles
-- ✅ **Subscriptions** — Weekly, bi-weekly, monthly plans
-- ✅ **Quick Reorder** — One-click repeat from previous orders
-- ✅ **Smart Search** — Autocomplete with recent searches
-- ✅ **Wishlist** — Save items for later
+| Layer | Codebase technology | Purpose |
+| --- | --- | --- |
+| UI / application | **Next.js 16**, React 18, TypeScript | Storefront, accounts, producer and admin experiences; server routes |
+| Styling / components | Tailwind CSS, Radix UI components | Responsive commerce and administration interfaces |
+| Data | **PostgreSQL + Prisma 6** | Products, suppliers, customers, orders, stock, subscriptions, publishing and operational state |
+| Authentication | bcrypt, JWT access/refresh session flows; optional Firebase/Google | Password and external identity workflows; role-aware API guards |
+| External media | **Supabase Storage** | Durable runtime uploads for images (requires provider configuration) |
+| Email | SendGrid via database email outbox | Transactional and opted-in communications; background retry |
+| Scheduled jobs | Netlify functions | Recurring orders, basket deliveries and outbox processing on host schedules |
+| Other integration | MCP SDK, optional Google Analytics | Public read-only catalogue discovery and measurement |
+| Validation / QA | Jest, ESLint, TypeScript, PostgreSQL integrity scripts and CI | Business logic and migration/build regression checks |
 
-### Reviews & Trust
-- ✅ **Product Reviews** — Star ratings with verified purchase badges
-- ✅ **Low Stock Alerts** — "Only 3 left!" urgency indicators
-- ✅ **Trust Badges** — Freshness guarantee, secure checkout
+Although Firebase and older migration-oriented adapters remain in the dependency tree, **PostgreSQL/Prisma is the authoritative database** for this application. The presence of a dependency is not proof that a separately deployed service is configured or functional.
 
-### Technical Excellence
-- ✅ **PWA Support** — Offline-ready, installable
-- ✅ **SEO Optimized** — Schema markup, sitemaps
-- ✅ **Mobile-First** — Responsive design with bottom navigation
+### Source structure
 
----
+| Directory | Responsibility |
+| --- | --- |
+| **app/** | Storefront, accounts, bags, checkout, subscriptions, blog, admin pages and HTTP APIs |
+| **components/**, **contexts/** | UI controls, customer state and reusable interactions |
+| **lib/** | Catalog, pricing, delivery, authorization, email and integration helpers |
+| **prisma/** | Relational data model, versioned database migrations and seed support |
+| **netlify/functions/** | Scheduled operational jobs |
+| **public/** | Static public assets |
+| **scripts/**, **__tests__/** | Build/check scripts, browser/HTTP and financial/commerce integrity verification |
+| **docs/** | Product, admin, developer, data-flow, API, operations and release-readiness guides |
 
-## 🛠️ Tech Stack
+## Feature maturity and product boundaries
 
-```
-Frontend:     Next.js 15, React 18, TypeScript, Tailwind CSS
-Backend:      Next.js API Routes, MongoDB, Mongoose
-Auth:         JWT with HTTP-only cookies, role-based access
-Payments:     Integration-ready (Stripe/PayHere)
-Storage:      Azure Blob Storage
-Analytics:    Google Analytics 4
-```
+| Area | Implementation status |
+| --- | --- |
+| Browse/search catalogue, product details, bags, wishlist, customer profiles and order history | **Implemented in application** — populated catalogue and accounts required |
+| COD checkout, stock checks, addresses, order lifecycle and admin operations | **Implemented** — approved LKR delivery configuration and operational verification required |
+| Recurring orders and subscription baskets | **Implemented** — manual and stock-managed basket fulfilment are different modes; deployed scheduling must be verified |
+| Supplier applications, uploads and admin-managed product publishing | **Implemented** — approval/import is not automatic public listing |
+| Blog publishing, collections, enquiries, newsletter signup, dashboards | **Implemented** — campaign blast sender and external customer-reply automation not implied |
+| Transactional email, scheduled jobs and durable image uploads | **Provider-backed implementation** — SendGrid, Netlify and Supabase credentials/configuration required |
+| Read-only MCP product search, product lookup and category listing | **Implemented** — no purchase, private account or administrative action |
+| Card checkout, recurring card billing, live courier dispatch and omnichannel delivery tracking | **Not implemented** |
+| Universal fine-grained role enforcement across every legacy route | **Not certified** — review older guards before public enterprise use |
 
----
+**Production notice:** Running the application and passing unit/build/CI checks are different from validating real payment/fulfilment operations, images, email providers, cloud schedules, security posture or an actual live inventory dataset. Follow [Platform readiness](docs/PLATFORM_READINESS.md) and [Operations](docs/OPERATIONS.md) before handling real customer traffic.
 
-## 📊 API Endpoints
+## Documentation
 
-### Core Commerce
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/products` | List products with filters |
-| GET | `/api/categories` | Category tree |
-| POST | `/api/bags/reorder` | Quick reorder from past orders |
-| GET/POST | `/api/reviews` | Product reviews & ratings |
-| GET/POST | `/api/referrals` | Referral code management |
-| GET/POST/PATCH | `/api/subscriptions` | Subscription management |
+Start with the [complete documentation index](docs/README.md).
 
-### Authentication
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/auth/signup` | User registration |
-| POST | `/api/auth/signin` | Login |
-| POST | `/api/auth/logout` | Logout |
-| GET | `/api/auth/me` | Current user |
+| Guide | Contents |
+| --- | --- |
+| [Customer handbook](docs/CUSTOMER_GUIDE.md) | Customer journey, COD checkout, recurring baskets, fulfilment and refunds; on-site at /how-it-works/customers |
+| [Supplier handbook](docs/SUPPLIER_GUIDE.md) | Supplier application, review, catalogue upload/import and operational boundaries; on-site at /how-it-works/suppliers |
+| [Platform features](docs/FEATURES.md) | Customer journeys, producers, communication, discovery and implemented limits |
+| [Admin panel handbook](docs/ADMIN_GUIDE.md) | All 21 admin pages, every operational workflow, daily checklist and troubleshooting |
+| [Subscriptions and recurring orders](docs/SUBSCRIPTIONS.md) | Basket plans, pause/skip/cancel, pricing, stock, scheduling and delivery queue |
+| [Developer setup](docs/DEVELOPER_GUIDE.md) | Configuration, first admin, commands, tests and handover |
+| [Architecture](docs/ARCHITECTURE.md) | Data relationships, transaction boundaries, auth and integrations |
+| [API reference](docs/API_REFERENCE.md) | 113 route files / 190 exported HTTP handlers and core request contracts |
+| [Function reference](docs/FUNCTION_REFERENCE.md) | All public domain-service methods, critical helpers and admin actions |
+| [Operations](docs/OPERATIONS.md) | Backups, migrations, deployment, outbox, workers and recovery |
+| [Readiness](docs/PLATFORM_READINESS.md) | Production requirements and verification evidence |
+| [Product and agentic commerce roadmap](docs/ROADMAP.md) | Phased AI shopping, replenishment, supplier/operations copilots, safety gates and implementation tasks (**planned, not shipped**) |
+| [Public MCP](docs/mcp.md) | Read-only catalog tools and remote client connection |
 
----
+## Container and OpenChoreo deployment
 
-## 🚀 Quick Start
+The Dockerfile has separate image targets for the Next.js web app, recurring scheduled jobs, email-outbox scheduled jobs, and a one-off Prisma migration runner. Netlify deployment is unchanged. See [FreshPick on OpenChoreo](deploy/openchoreo/README.md) for container build targets, configuration, migration order, scheduling and staging acceptance checks. Never run Netlify and OpenChoreo schedulers concurrently against the same database.
+
+## Local development
+
+Use Node.js 20.9.0 or newer, npm and a dedicated PostgreSQL database. CI uses Node.js 20.17.0.
 
 ```bash
-# Clone and install
-git clone <repo-url>
+git clone https://github.com/FreshOnTime/newfreshontimewebsite.git
 cd newfreshontimewebsite
-npm install
+cp .env.example .env
+```
 
-# Configure environment
-cp .env.example .env.local
-# Edit .env.local with your values
+Set a long random `JWT_SECRET`, local site/frontend URLs and an approved development `DELIVERY_FEE_LKR` in `.env`. Keep secrets out of git. Prisma CLI reads `.env`; Next.js-only `.env.local` configuration can leave migrations without a database connection.
 
-# Run development server
+`.env.example` defaults `DATABASE_URL` to the local PostgreSQL 16 container defined in `docker-compose.yml`, which matches the database CI uses and publishes port 5433. For a hosted PostgreSQL/Supabase database, replace that line with your provider URL before running migrations.
+
+```bash
+npm run db:up   # skip if using a hosted database
+```
+
+Then install, migrate and run:
+
+```bash
+npm ci
+npm run db:migrate
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+Open `http://localhost:3000`. An empty database has no published products or subscription plans. Read the [setup guide](docs/DEVELOPER_GUIDE.md) before seeding data or provisioning the first administrator.
 
----
+## Planned: agentic commerce
 
-## ⚙️ Environment Variables
+The [FreshPick product and agentic-commerce roadmap](docs/ROADMAP.md) sets out the proposed implementation of a budget-aware grocery assistant, reviewable shopping bags, opt-in replenishment, operations/supplier copilots and a future authenticated agent integration. **These workflows are not implemented by the current read-only MCP server.** Existing pricing, stock checks, COD checkout, access controls and explicit user approval remain authoritative.
+
+## Important product boundaries
+
+- Customer checkout and subscription baskets use cash on delivery; no automatic card charging or recurring payment collection is implemented.
+- Subscription baskets and recurring grocery orders are separate systems. Manual basket mode creates delivery records; stock-managed mode reserves catalog stock and creates linked COD orders when due.
+- Newsletter consent management exists; bulk campaign composition/sending does not.
+- Contact submissions enter the admin Enquiry inbox. Saving status/private notes does not send a customer reply.
+- Collections are optional themed product groups, distinct from categories, bundles and subscriptions. Recipes are retired.
+- Legacy role, reward and adapter routes require care; documented records/forms do not guarantee universal permissions, verified reward issuance or external integrations.
+
+## Validation and deployment
 
 ```bash
-# Database
-MONGODB_URI=mongodb+srv://...
-
-# Authentication
-JWT_SECRET=your_32_char_secret_key
-JWT_ACCESS_EXPIRES=15m
-JWT_REFRESH_EXPIRES=30d
-
-# Storage (optional)
-AZURE_STORAGE_CONNECTION_STRING=...
-
-# Analytics (optional)
-NEXT_PUBLIC_GA_ID=G-XXXXXXXX
-
-# Email (optional)
-SENDGRID_API_KEY=SG.xxx
-SENDGRID_FROM_EMAIL=hello@freshpick.lk
+npm run test:all:fast   # lint, types, release probes and Jest suites
+npm run test:all        # adds database, build, HTTP, browser and visual suites
 ```
 
----
+The full run provisions a disposable `freshpick_test` database, applies all
+migrations, builds the app, starts it, and exercises API, component, browser
+and database checks. See the [testing guide](docs/TESTING.md) for the suite
+matrix, prerequisites (Docker + Playwright Chromium) and troubleshooting.
+CI runs the same commands on every push and pull request.
 
-## 🏗️ Architecture
-
-```
-app/
-├── api/           # API routes
-│   ├── auth/      # Authentication
-│   ├── products/  # Product CRUD
-│   ├── bags/      # Shopping bags & reorder
-│   ├── reviews/   # Product reviews
-│   ├── referrals/ # Referral system
-│   └── subscriptions/
-├── (pages)/       # Frontend routes
-components/
-├── home/          # Homepage sections
-├── products/      # Product cards, ratings
-├── subscriptions/ # Subscription cards
-└── layout/        # Navbar, Footer
-lib/
-├── models/        # Mongoose schemas
-├── auth.ts        # JWT verification
-└── database.ts    # MongoDB connection
-```
-
----
-
-## 🔒 Security
-
-- Password hashing with bcrypt (12 rounds)
-- JWT with short-lived access tokens (15m)
-- HTTP-only secure cookies
-- Rate limiting on auth endpoints
-- Input validation with Zod
-- Role-based access control
-
----
-
-## 📱 Progressive Web App
-
-Fresh Pick is installable on mobile devices:
-- Offline product browsing
-- Push notification ready
-- Add to home screen prompt
-
----
-
-## 🚢 Deployment
-
-### Netlify (Recommended)
-```bash
-npm install -g netlify-cli
-netlify login
-netlify deploy --prod --build
-```
-
-### Environment Setup
-Set all required variables in your deployment platform's environment settings.
-
----
-
-## 📄 License
-
-MIT License — © 2024 Fresh Pick
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing`)
-5. Open Pull Request
-
----
-
-**Built with ❤️ in Sri Lanka**
+Follow the [operations runbook](docs/OPERATIONS.md) for backup, migration order, production image storage, mail workers and scheduled execution. A successful build is not proof that live provider credentials or host schedules work. Source behavior documented here was reviewed on 3 October 2026; deployed verification is a separate responsibility.

@@ -143,8 +143,12 @@ model User {
   firstName       String
   lastName        String?
   email           String?    @unique
-  phoneNumber     String     @unique
+  // Social providers do not reliably expose a phone number. It is collected
+  // later, before checkout, for accounts that do not have one yet.
+  phoneNumber     String?    @unique
   passwordHash    String?
+  supabaseAuthId  String?    @unique
+  businessOnboardingDraft Json?
   role            UserRole   @default(customer)
   secondaryRoles  UserRole[] @default([])
   isBanned        Boolean    @default(false)
@@ -157,13 +161,23 @@ model User {
 
   addresses        Address[]
   refreshTokens    RefreshToken[]
+  agentAccessTokens AgentAccessToken[]
+  oauthIdentities  OAuthIdentity[]
   orders           Order[]
+  checkoutRequests CheckoutRequest[]
   bags             Bag[]
   subscriptions    Subscription[]
   wishlist         WishlistItem[]
+  savedDiscoveries SavedDiscovery[]
+  discoveryCollections DiscoveryCollection[]
+  businessFollows BusinessFollow[]
+  discoveryNotificationPreference DiscoveryNotificationPreference?
+  foodRequests FoodRequest[]
+  businessClaims BusinessClaim[]
   reviews          Review[]
   emailTokens      EmailToken[]
   notifications    Notification[]
+  notificationReads NotificationRead[]
   auditLogs        AuditLog[]
   blogs            Blog[]
   sentMessages     Message[]      @relation("MessageSender")
@@ -190,6 +204,37 @@ model RefreshToken {
   @@index([userId])
   @@index([expiresAt])
   @@map("refresh_tokens")
+}
+
+model AgentAccessToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("agent_access_tokens")
+}
+
+// A provider subject, rather than an email address, is the durable identity
+// for OAuth sign-in. Emails can be changed at the provider, while the subject
+// cannot. The composite key also leaves room for additional providers later.
+model OAuthIdentity {
+  id                String   @id @default(uuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String
+  providerAccountId String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("oauth_identities")
 }
 
 model Address {
@@ -235,6 +280,38 @@ model Supplier {
   paymentTerms PaymentTerms   @default(net_30)
   notes        String?
   status       SupplierStatus @default(active)
+  applicationStatus String @default("approved")
+  reviewNotes String @default("")
+  reviewedAt DateTime?
+  reviewVersion Int @default(0)
+
+  businessType     String      @default("maker")
+  businessSpecialties String[] @default([])
+  businessOfferingLabels String[] @default([])
+  businessWebsite  String?
+  businessInstagram String?
+  businessPublicEmail String?
+  businessPublicPhone String?
+  businessFacebook String?
+  businessTikTok String?
+  businessLogo      String?
+  businessCover     String?
+  makerHandle      String?     @unique
+  makerPublished   Boolean     @default(false)
+  makerBio         String?
+  makerTown        String?
+  publicMapLatitude Float?
+  publicMapLongitude Float?
+  makerWhatsApp    String?
+  makerFulfilment  String?
+  canonicalProspects DiscoveryProspect[] @relation("CanonicalProspects")
+  followers        BusinessFollow[]
+  discoveryEvents DiscoveryEvent[]
+  foodRequests FoodRequest[]
+  growthPlan GrowthPlan?
+  makerItems       MakerItem[]
+  makerStories     Blog[]
+  liveVendor       LiveVendor?
 
   products User[] // supplier-role accounts linked to this supplier
   catalog  Product[]
@@ -245,6 +322,8 @@ model Supplier {
 
   @@index([status])
   @@index([name])
+  @@index([businessType])
+  @@index([businessSpecialties], type: Gin)
   @@map("suppliers")
 }
 
@@ -311,6 +390,8 @@ model Product {
   @@index([archived, createdAt])
   @@index([categoryId, archived, createdAt])
   @@map("products")
+  planContents PlanContent[]
+
 }
 
 model BundleItem {
@@ -338,6 +419,7 @@ model Order {
   bag         Bag?    @relation(fields: [bagId], references: [id], onDelete: SetNull)
   bagName     String?
 
+  subscriptionDelivery SubscriptionDelivery?
   items    OrderItem[]
   subtotal Decimal     @db.Decimal(12, 2)
   tax      Decimal     @default(0) @db.Decimal(12, 2)
@@ -451,6 +533,7 @@ model SubscriptionPlan {
   maxSubscribers     Int?
   currentSubscribers Int       @default(0)
 
+  inventoryManaged Boolean @default(false)
   contents      PlanContent[]
   subscriptions Subscription[]
 
@@ -468,7 +551,11 @@ model PlanContent {
   name     String
   quantity String
   category String
+  productId String?
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  units Int @default(1)
 
+  @@index([productId])
   @@index([planId])
   @@map("plan_contents")
 }
@@ -496,6 +583,8 @@ model Subscription {
   skippedDates      DateTime[] @default([])
   excludeItems      String[]   @default([])
   preferences       String?
+  fulfillmentError String?
+  fulfillmentErrorAt DateTime?
   deliveries        SubscriptionDelivery[]
 
   createdAt DateTime @default(now())
@@ -509,7 +598,10 @@ model Subscription {
 }
 
 model SubscriptionDelivery {
+  version Int @default(0)
   id               String                     @id @default(uuid())
+  orderId String? @unique
+  order Order? @relation(fields: [orderId], references: [id], onDelete: Restrict)
   subscriptionId   String
   subscription     Subscription               @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   scheduledFor     DateTime
@@ -601,6 +693,18 @@ model ReferredUser {
   @@map("referred_users")
 }
 
+model NotificationRead {
+  notificationId String
+  userId String
+  readAt DateTime @default(now())
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([notificationId, userId])
+  @@index([userId])
+  @@map("notification_reads")
+}
+
 model Notification {
   id           String           @id @default(uuid())
   title        String
@@ -608,6 +712,7 @@ model Notification {
   type         NotificationType @default(info)
   targetUserId String?
   targetUser   User?            @relation(fields: [targetUserId], references: [id], onDelete: Cascade)
+  readReceipts NotificationRead[]
   isRead       Boolean          @default(false)
   link         String?
 
@@ -661,10 +766,15 @@ model Blog {
   metaKeywords    String[]  @default([])
   isDeleted       Boolean   @default(false)
 
+  supplierId  String?
+  supplier    Supplier?       @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  makerItems  MakerStoryItem[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([published, publishedAt])
+  @@index([supplierId, published, publishedAt])
   @@index([authorId])
   @@map("blogs")
 }
@@ -721,9 +831,33 @@ model Subscriber {
   source         SubscriberSource @default(homepage)
   isActive       Boolean          @default(true)
   unsubscribedAt DateTime?
+  unsubscribeVersion Int @default(0)
+  newsletterConfirmedAt DateTime?
 
   @@index([isActive])
   @@map("subscribers")
+}
+
+model ContactEnquiry {
+  id            String   @id @default(uuid())
+  submissionId  String   @unique @default(uuid())
+  name          String   @db.VarChar(100)
+  email         String   @db.VarChar(254)
+  subject       String   @default("") @db.VarChar(160)
+  message       String
+  type          String   @default("question")
+  source        String   @default("general")
+  priority      String   @default("normal")
+  orderId       String   @default("") @db.VarChar(100)
+  status        String   @default("new")
+  internalNotes String   @default("")
+  version       Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([source, createdAt])
+  @@map("contact_enquiries")
 }
 
 model BusinessLead {
@@ -788,4 +922,413 @@ model SupplierUpload {
 
   @@index([supplierId])
   @@map("supplier_uploads")
+}
+
+// A request claim and its receipt are committed with stock and order creation.
+model CheckoutRequest {
+  customerId  String
+  customer    User @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  key         String @db.VarChar(128)
+  fingerprint String @db.VarChar(64)
+  response    Json?
+  createdAt   DateTime @default(now())
+
+  @@id([customerId, key])
+  @@map("checkout_requests")
+}
+
+// A subscription retry receipt commits with the new subscription and capacity claim.
+model SubscriptionRequest {
+  id String @id @default(uuid())
+  userId String
+  key String
+  fingerprint String
+  response Json?
+  createdAt DateTime @default(now())
+  @@unique([userId, key])
+  @@map("subscription_requests")
+}
+
+// One claim per customer and plan serializes active-subscription creation.
+model SubscriptionPlanClaim {
+  userId String
+  planId String
+  @@id([userId, planId])
+  @@map("subscription_plan_claims")
+}
+
+model EmailOutbox {
+  id String @id @default(uuid())
+  dedupeKey String? @unique
+  recipient String @db.VarChar(254)
+  subject String @db.VarChar(200)
+  html String
+  text String?
+  status String @default("pending")
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  leaseUntil DateTime?
+  claimToken String?
+  createdAt DateTime @default(now())
+  sentAt DateTime?
+  lastError String?
+  @@index([status, nextAttemptAt])
+  @@map("email_outbox")
+}
+
+model SupplyRequest {
+  id        String   @id @default(cuid())
+  product   String
+  unit      String
+  quantity  Decimal  @db.Decimal(12, 2)
+  remaining Decimal  @db.Decimal(12, 2)
+  grade     String
+  area      String
+  deadline  String
+  pickup    String
+  offers    SupplyOffer[]
+  @@index([deadline])
+}
+
+model SupplyOffer {
+  id            String   @id @default(cuid())
+  submissionId  String   @unique
+  photoUrl      String?
+  requestId     String?
+  request       SupplyRequest? @relation(fields: [requestId], references: [id])
+  product       String
+  unit          String
+  quantity      Decimal  @db.Decimal(12, 2)
+  price         Decimal  @db.Decimal(12, 2)
+  area          String
+  ready         String
+  phone         String
+  status        String   @default("received")
+  agreedQty     Decimal? @db.Decimal(12, 2)
+  agreedPrice   Decimal? @db.Decimal(12, 2)
+  terms         String   @default("")
+  createdAt     DateTime @default(now())
+  decidedAt     DateTime?
+  handedOverAt  DateTime?
+  @@index([status, createdAt])
+  @@index([phone, handedOverAt])
+}
+
+model MakerItem {
+  id           String         @id @default(uuid())
+  supplierId   String
+  supplier     Supplier       @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  slug         String
+  name         String
+  description  String
+  kind         String
+  price        Decimal?       @db.Decimal(12, 2)
+  image        String?
+  contactWhatsApp String?
+  contactEmail String?
+  contactPhone String?
+  contactWebsite String?
+  purchaseUrl String?
+  madeToOrder  Boolean        @default(false)
+  published    Boolean        @default(true)
+  moderationBlocked Boolean @default(false)
+  firstPublishedAt DateTime?
+  dietaryTags String[] @default([])
+  wholesale WholesaleListing?
+  discoveryEvents DiscoveryEvent[]
+  batches      MakerBatch[]
+  stories      MakerStoryItem[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([supplierId, slug])
+  @@index([supplierId, published, createdAt])
+  @@index([published, firstPublishedAt])
+  @@map("maker_items")
+}
+
+model MakerBatch {
+  id          String    @id @default(uuid())
+  itemId      String
+  item        MakerItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  note        String
+  price       Decimal   @db.Decimal(12, 2)
+  cutoff      DateTime
+  readyAt     DateTime
+  soldOut     Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  @@index([itemId, cutoff])
+  @@index([soldOut, cutoff, readyAt])
+  @@map("maker_batches")
+}
+
+model MakerStoryItem {
+  storyId String
+  story   Blog      @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  itemId  String
+  item    MakerItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, itemId])
+  @@index([itemId])
+  @@map("maker_story_items")
+}
+
+
+model DiscoveryProspect {
+  claims BusinessClaim[]
+  canonicalSupplierId String?
+  canonicalSupplier Supplier? @relation("CanonicalProspects", fields:[canonicalSupplierId], references:[id], onDelete:SetNull)
+  id               String    @id
+  name             String
+  category         String
+  area             String?
+  products         String?
+  instagram        String?
+  facebook         String?
+  tiktok           String?
+  website          String?
+  sourceUrl        String
+  reviewStatus     String    @default("pending")
+  permissionStatus String    @default("not_assessed")
+  reviewNotes      String    @default("")
+  reviewedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([reviewStatus, category])
+  @@index([canonicalSupplierId])
+  @@map("discovery_prospects")
+}
+
+model DiscoveryContent {
+  id          String    @id @default(uuid())
+  kind        String
+  slug        String
+  title       String
+  category    String
+  summary     String
+  body        String
+  aliases     String[]  @default([])
+  variations  String[]  @default([])
+  relatedDishes String[] @default([])
+  searchTerm  String    @default("")
+  sourceUrl   String    @default("")
+  sourceName  String    @default("")
+  location    String    @default("")
+  startsAt    DateTime?
+  endsAt      DateTime?
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  updatedBy   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  @@unique([kind, slug])
+  @@index([kind, published, startsAt])
+  @@map("discovery_content")
+}
+
+// Draft and published copies remain separate; only published config reaches public pages.
+model SitePageContent {
+  key String @id
+  draft Json
+  live Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+  publishedAt DateTime?
+  @@map("site_page_content")
+}
+
+model LiveVendor {
+  supplierId String @id
+  supplier Supplier @relation(fields:[supplierId], references:[id], onDelete:Cascade)
+  kind String
+  approval String @default("pending")
+  reviewNotes String @default("")
+  reviewedBy String?
+  reviewedAt DateTime?
+  location String @default("")
+  area String @default("")
+  latitude Float?
+  longitude Float?
+  note String @default("")
+  servingUntil DateTime?
+  checkedInAt DateTime?
+  updatedAt DateTime @updatedAt
+  @@index([approval, servingUntil])
+  @@map("live_vendors")
+}
+
+model NewsletterConfirmation {
+  email String @id
+  tokenHash String @unique
+  source SubscriberSource
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@map("newsletter_confirmations")
+}
+
+model NewsletterEdition {
+  id String @id @default(uuid())
+  subject String
+  title String
+  preheader String
+  intro String
+  blocks Json
+  status String @default("draft")
+  createdBy String
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  queuedAt DateTime?
+  deliveries NewsletterDelivery[]
+  @@index([status, createdAt])
+  @@map("newsletter_editions")
+}
+
+model NewsletterDelivery {
+  id String @id @default(uuid())
+  editionId String
+  edition NewsletterEdition @relation(fields:[editionId], references:[id], onDelete: Restrict)
+  subscriberId String
+  subscriptionVersion Int
+  status String @default("pending")
+  providerId String?
+  attemptedAt DateTime?
+  sentAt DateTime?
+  createdAt DateTime @default(now())
+  @@unique([editionId, subscriberId])
+  @@index([editionId, status])
+  @@map("newsletter_deliveries")
+}
+
+model SavedDiscovery {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  href String
+  title String
+  kind String
+  createdAt DateTime @default(now())
+  @@id([userId, href])
+  @@index([userId, createdAt])
+  @@map("saved_discoveries")
+}
+
+model BusinessFollow {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  supplierId String
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@id([userId, supplierId])
+  @@index([supplierId])
+  @@index([userId, createdAt])
+  @@map("business_follows")
+}
+
+model DiscoveryNotificationPreference {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productsSince DateTime?
+  articlesSince DateTime?
+  batchesSince DateTime?
+  digestSince DateTime?
+  updatedAt DateTime @updatedAt
+  @@map("discovery_notification_preferences")
+}
+
+model DiscoveryEvent {
+  id String @id
+  supplierId String
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  itemId String?
+  item MakerItem? @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  kind String
+  createdAt DateTime @default(now())
+  @@index([supplierId, createdAt])
+  @@index([kind, createdAt])
+  @@index([itemId, createdAt])
+  @@map("discovery_events")
+}
+model FoodRequest {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  supplierId String
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  title String
+  requirement String
+  kind String
+  quantity Int
+  budget Int?
+  neededBy DateTime
+  status String @default("open")
+  quoteAmount Int?
+  quoteTerms String?
+  quotedAt DateTime?
+  businessLead BusinessRequestLead?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, createdAt])
+  @@index([supplierId, status, createdAt])
+  @@map("food_requests")
+}
+model BusinessClaim {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prospectId String
+  prospect DiscoveryProspect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  evidence String
+  status String @default("pending")
+  reviewNotes String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([userId, prospectId])
+  @@index([status, createdAt])
+  @@map("business_claims")
+}
+model WholesaleListing {
+  itemId String @id
+  item MakerItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  moq Int
+  unit String
+  unitPrice Int?
+  leadDays Int
+  terms String
+  published Boolean @default(false)
+  blocked Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([published, createdAt])
+  @@map("wholesale_listings")
+}
+model GrowthPlan {
+  supplierId String @id
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  tier String @default("free")
+  expiresAt DateTime?
+  updatedAt DateTime @updatedAt
+  @@map("growth_plans")
+}
+
+model BusinessRequestLead {
+  requestId String @id
+  request FoodRequest @relation(fields:[requestId], references:[id], onDelete:Cascade)
+  stage String @default("new")
+  notes String @default("")
+  followUpAt DateTime?
+  updatedAt DateTime @updatedAt
+  @@map("business_request_leads")
+}
+model DiscoveryCollection {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  title String
+  hrefs String[] @default([])
+  shareToken String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, createdAt])
+  @@map("discovery_collections")
 }

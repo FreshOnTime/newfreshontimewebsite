@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { productUnitPrice } from '@/lib/commercePricing';
 import { verifyToken } from '@/lib/auth';
 import { BAG_INCLUDE, serializeBag, bagTotal } from '@/lib/bagSerializer';
 
@@ -15,8 +16,8 @@ export async function POST(request: NextRequest) {
     }
     const userId = user.mongoId;
 
-    const { orderId } = await request.json();
-    if (!orderId) {
+    const { orderId } = await request.json().catch(() => ({}));
+    if (typeof orderId !== 'string' || !orderId.trim()) {
       return NextResponse.json({ success: false, message: 'Order ID is required' }, { status: 400 });
     }
 
@@ -40,14 +41,14 @@ export async function POST(request: NextRequest) {
       const requestedQty = item.qty;
       const availableQty = product.stockQty;
       if (availableQty < requestedQty) {
-        if (availableQty === 0) {
+        if (availableQty <= 0) {
           unavailableItems.push({ name: item.name, reason: 'Out of stock' });
           continue;
         }
-        validItems.push({ productId: product.id, quantity: availableQty, price: Number(product.price) });
+        validItems.push({ productId: product.id, quantity: availableQty, price: productUnitPrice(product) });
         unavailableItems.push({ name: item.name, reason: `Only ${availableQty} available (requested ${requestedQty})` });
       } else {
-        validItems.push({ productId: product.id, quantity: requestedQty, price: Number(product.price) });
+        validItems.push({ productId: product.id, quantity: requestedQty, price: productUnitPrice(product) });
       }
     }
 

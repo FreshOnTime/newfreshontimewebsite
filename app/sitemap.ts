@@ -1,106 +1,50 @@
-import { MetadataRoute } from "next";
-import prisma from "@/lib/prisma";
+import {breakfastTrailPath} from '@/lib/breakfastTrail';
+import {seasonalPaths} from '@/lib/seasonalDiscovery';
+import {locationGuides} from '@/lib/searchDiscovery';
+import {foodDepartments,departmentPath} from '@/lib/foodDepartments';
+import {contentPath,publishedContentWhere} from '@/lib/discoveryContent';
+import { fieldNotes, notePath } from '@/lib/fieldNotes';
+import type { MetadataRoute } from 'next';
+import prisma from '@/lib/prisma';
+import { directoryProspectWhere } from '@/lib/discovery';
+import { makerDestinations } from '@/lib/makerDestinations';
+import { makerItemPath, publicMakerWhere } from '@/lib/makers';
+import { isPublicSitemapPath } from '@/lib/sitemapPaths';
+import { absoluteUrl } from '@/lib/config/site';
+import { publishedJournalWhere } from '@/lib/journalService';
+import { editorialGuides, guidePath } from '@/lib/editorialGuides';
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://freshpick.lk").replace(/\/$/, "");
-const now = () => new Date();
-
-function absoluteUrl(path = "") {
-    return `${SITE_URL}${path}`;
-}
-
+export const dynamic = 'force-dynamic';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const staticPages: MetadataRoute.Sitemap = [
-        {
-            url: absoluteUrl(),
-            lastModified: now(),
-            changeFrequency: "daily",
-            priority: 1,
-        },
-        {
-            url: absoluteUrl("/products"),
-            lastModified: now(),
-            changeFrequency: "daily",
-            priority: 0.9,
-        },
-        {
-            url: absoluteUrl("/categories"),
-            lastModified: now(),
-            changeFrequency: "weekly",
-            priority: 0.8,
-        },
-        {
-            url: absoluteUrl("/deals"),
-            lastModified: now(),
-            changeFrequency: "daily",
-            priority: 0.8,
-        },
-        {
-            url: absoluteUrl("/meals"),
-            lastModified: now(),
-            changeFrequency: "daily",
-            priority: 0.8,
-        },
-        {
-            url: absoluteUrl("/about"),
-            lastModified: now(),
-            changeFrequency: "monthly",
-            priority: 0.5,
-        },
-        {
-            url: absoluteUrl("/contact"),
-            lastModified: now(),
-            changeFrequency: "monthly",
-            priority: 0.5,
-        },
-        {
-            url: absoluteUrl("/privacy"),
-            lastModified: now(),
-            changeFrequency: "yearly",
-            priority: 0.3,
-        },
-        {
-            url: absoluteUrl("/terms"),
-            lastModified: now(),
-            changeFrequency: "yearly",
-            priority: 0.3,
-        },
-        {
-            url: absoluteUrl("/subscriptions"),
-            lastModified: now(),
-            changeFrequency: "weekly",
-            priority: 0.9,
-        },
-    ];
-
-    let productPages: MetadataRoute.Sitemap = [];
-    let categoryPages: MetadataRoute.Sitemap = [];
-
+  // Keep healthy sitemap sources available during a partial schema rollout.
+  // A total database failure should still fail rather than replace the live index.
+  let failedSources = 0;
+  const source = async <T,>(name: string, query: () => PromiseLike<T[]> | T[]): Promise<T[]> => {
     try {
-        const products = await prisma.product.findMany({
-            where: { archived: false },
-            select: { sku: true, slug: true, updatedAt: true },
-        });
-        productPages = products.map((product) => ({
-            url: absoluteUrl(`/products/${encodeURIComponent(product.sku || product.slug)}`),
-            lastModified: product.updatedAt || now(),
-            changeFrequency: "weekly" as const,
-            priority: 0.7,
-        }));
-
-        const categories = await prisma.category.findMany({
-            where: { isActive: true },
-            select: { slug: true, updatedAt: true },
-        });
-        categoryPages = categories.map((category) => ({
-            url: absoluteUrl(`/categories/${encodeURIComponent(category.slug)}`),
-            lastModified: category.updatedAt || now(),
-            changeFrequency: "weekly" as const,
-            priority: 0.6,
-        }));
-    } catch (error) {
-        console.error("Error generating sitemap:", error);
-        // Continue with static pages only if DB fails
+      return await query();
+    } catch {
+      failedSources++;
+      console.error('Sitemap source unavailable:', name);
+      return [];
     }
-
-    return [...staticPages, ...productPages, ...categoryPages];
+  };
+  const [makers, items, stories, journal, managedGuides, prospects, content] = await Promise.all([
+    source('makers', () => prisma.supplier.findMany({ where: publicMakerWhere, select: { makerHandle:true,updatedAt:true } })),
+    source('items', () => prisma.makerItem.findMany({ where:{published:true,moderationBlocked:false, supplier:publicMakerWhere}, select:{slug:true,updatedAt:true,supplier:{select:{makerHandle:true}}} })),
+    source('stories', () => prisma.blog.findMany({ where:{published:true,isDeleted:false,supplier:publicMakerWhere}, select:{slug:true,updatedAt:true,supplier:{select:{makerHandle:true}}} })),
+    source('journal', () => prisma.blog.findMany({ where:publishedJournalWhere, select:{slug:true,updatedAt:true} })),
+    source('managed guides', () => prisma.blog.findMany({ where:{slug:{in:editorialGuides.map(g=>g.slug)}}, select:{slug:true} })),
+    source('prospects', () => prisma.discoveryProspect.findMany({where:directoryProspectWhere,select:{id:true,updatedAt:true}})),
+    source('discovery content', () => prisma.discoveryContent.findMany({where:publishedContentWhere,select:{kind:true,slug:true,updatedAt:true}})),
+  ]);
+  if (failedSources === 7) throw new Error('All dynamic sitemap sources unavailable');
+  const managed = new Set(managedGuides.map(row=>row.slug));
+  const paths = [breakfastTrailPath,...seasonalPaths,'/fresh','/drops','/newsletter','/countries','/explore','/site-map','/editorial-policy',...locationGuides.map(l=>l.path),...foodDepartments.map(d=>departmentPath(d.slug)),...content.map(c=>contentPath(c.kind,c.slug)),...fieldNotes.map(notePath), ...makerDestinations.filter(([path])=>path!=='/refund').map(([path])=>path), ...makers.flatMap(m=>[`/makers/${m.makerHandle}`,`/makers/${m.makerHandle}/menu`]), ...prospects.map(p=>`/places/${encodeURIComponent(p.id)}`),
+    ...items.map(i=>makerItemPath(i.supplier.makerHandle,i.slug)), ...stories.map(s=>`/makers/${s.supplier?.makerHandle}/stories/${s.slug}`),
+    ...journal.map(j=>`/blog/${encodeURIComponent(j.slug)}`), ...editorialGuides.filter(g=>!managed.has(g.slug)).map(g => guidePath(g.slug))];
+  const dates=new Map<string,Date>();
+  const date=(path:string,value:Date|undefined)=>{if(value instanceof Date&&!Number.isNaN(value.getTime()))dates.set(path,value);};
+  fieldNotes.forEach(n=>{if(n.reviewed)date(notePath(n),new Date(n.reviewed+'T00:00:00+05:30'))});
+  content.forEach(c=>date(contentPath(c.kind,c.slug),c.updatedAt));makers.forEach(m=>date('/makers/'+m.makerHandle,m.updatedAt));items.forEach(i=>date(makerItemPath(i.supplier.makerHandle,i.slug),i.updatedAt));stories.forEach(s=>date('/makers/'+s.supplier?.makerHandle+'/stories/'+s.slug,s.updatedAt));journal.forEach(j=>date('/blog/'+encodeURIComponent(j.slug),j.updatedAt));prospects.forEach(p=>date('/places/'+encodeURIComponent(p.id),p.updatedAt));
+  return [...new Set(paths)].filter(isPublicSitemapPath).map(path=>({url:absoluteUrl(path),...(dates.has(path)?{lastModified:dates.get(path)}:{})}));
 }

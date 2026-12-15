@@ -1,93 +1,38 @@
 'use client';
 
+import Link from 'next/link';
+import { ArrowUpRight, LogOut, UserRound } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Search, User, Home } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import NotificationsBell from './NotificationsBell';
-import { useRouter } from 'next/navigation';
 
 export function AdminHeader() {
   const { user, logout } = useAuth();
-  const router = useRouter();
+  const accountName = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Administrator';
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
-  };
-
-  return (
-    <header className="bg-white shadow-sm border-b border-gray-200">
-      <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center">
-            <div className="mr-4">
-              <Button
-                variant="ghost"
-                className="flex items-center space-x-2"
-                onClick={() => router.push('/')}
-              >
-                <Home className="h-5 w-5" />
-                <span className="hidden sm:inline">Home</span>
-              </Button>
-            </div>
-            <div className="flex-shrink-0">
-              <h1 className="text-xl font-semibold text-gray-900">Admin Dashboard</h1>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            {/* Search */}
-            <div className="relative hidden md:block">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-5 w-5 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                placeholder="Search..."
-                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              />
-            </div>
-
-            {/* Notifications */}
-            <NotificationsBell />
-
-            {/* User menu */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center space-x-2">
-                  <User className="h-5 w-5" />
-                  <span className="hidden md:block">
-                    {user?.firstName} {user?.lastName}
-                  </span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem className="text-sm text-gray-600">
-                  {user?.email}
-                </DropdownMenuItem>
-                <DropdownMenuItem className="text-sm text-gray-600">
-                  Role: {user?.role}
-                </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={handleLogout}
-                  className="text-red-600 focus:text-red-600"
-                >
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
+  return <>
+    <Link href="/" className="ws-button ws-button-outline ws-site-action">View site <ArrowUpRight size={15} aria-hidden="true" /></Link>
+    <NotificationsBell />
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className="ws-button ws-button-icon ws-avatar" aria-label="Admin account and settings">
+          <UserRound size={19} aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60 max-w-[calc(100vw-24px)]">
+        <DropdownMenuLabel className="break-words">
+          <span className="block">{accountName}</span>
+          <span className="block text-xs font-normal text-muted-foreground">Administrator</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild><Link href="/profile" className="min-h-11">Account details</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/admin/audit-logs" className="min-h-11">Audit trail</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/admin/notifications" className="min-h-11">Send notifications</Link></DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => void logout()} className="min-h-11 text-destructive">
+          <LogOut size={16} aria-hidden="true" /> Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </>;
 }

@@ -1,0 +1,10 @@
+# Festive editorial image corrections
+Five subject-specific images. The cake photograph depicts Sri Lankan love cake, not all three cakes. Other photographs are illustrative stock, not named supplier offers. Credit and license links on site; display crop. Pexels commercial use permitted under its license.
+
+- christmas-hampers: Kristina Chuprina, [source](https://www.pexels.com/photo/a-basket-with-food-packed-as-gifts-16897958/), [Pexels License](https://www.pexels.com/license/), image: https://images.pexels.com/photos/16897958/pexels-photo-16897958/free-photo-of-a-basket-with-food-packed-as-gifts.jpeg?auto=compress&dpr=1&h=750&w=1260
+- christmas-cakes: Dan arndt, [source](https://commons.wikimedia.org/wiki/File:Love_Cake.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), image: https://upload.wikimedia.org/wikipedia/commons/2/27/Love_Cake.jpg
+- corporate-food-gifts: Andres Ayrton, [source](https://www.pexels.com/photo/small-gift-boxes-with-chocolates-on-table-6578933/), [Pexels License](https://www.pexels.com/license/), image: https://images.pexels.com/photos/6578933/pexels-photo-6578933.jpeg?auto=compress&dpr=1&h=750&w=1260
+- festive-catering: Nicole Michalou, [source](https://www.pexels.com/photo/food-served-for-christmas-dinner-5768967/), [Pexels License](https://www.pexels.com/license/), image: https://images.pexels.com/photos/5768967/pexels-photo-5768967.jpeg?auto=compress&dpr=1&h=750&w=1260
+- festive-high-tea: Change C.C, [source](https://www.pexels.com/photo/sweet-cakes-on-plates-20810841/), [Pexels License](https://www.pexels.com/license/), image: https://images.pexels.com/photos/20810841/pexels-photo-20810841/free-photo-of-sweet-cakes-on-plates.jpeg?auto=compress&dpr=1&h=750&w=1260
+
+Love cake image visually inspected; Pexels source pages reviewed for descriptions and authors, but direct binary fetches failed in research environment. Verify CDN rendering in preview before merging. Remote assets with exact allowlist and neutral on-error fallback. No production deployment, new service or migration. Self-host licensed originals after download and review when possible.

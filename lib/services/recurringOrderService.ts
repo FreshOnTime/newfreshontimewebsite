@@ -1,3 +1,5 @@
+import { assertDeliveryArea } from '@/lib/deliveryPolicy';
+import { basketTotals, productUnitPrice, roundMoney } from "@/lib/commercePricing";
 import { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { sendOrderEmail } from '@/lib/services/mailService';
@@ -67,9 +69,17 @@ export class RecurringOrderService {
     // A date picked in the UI is stored at midnight; treat it as inclusive for
     // the entire calendar day so a scheduled delivery later that day is valid.
     const endDate = recurrence.endDate
-      ? new Date(new Date(recurrence.endDate).setHours(23, 59, 59, 999))
+      ? new Date(new Date(recurrence.endDate).setUTCHours(23, 59, 59, 999))
       : undefined;
     if (endDate && currentDate > endDate) return null;
+
+    const calendarDay = (date: Date) => date.toISOString().slice(0, 10);
+    const excluded = new Set((recurrence.excludeDates || []).map(calendarDay));
+    const searchStart = recurrence.startDate && recurrence.startDate > currentDate ? recurrence.startDate : currentDate;
+    const explicit = [...(recurrence.selectedDates || []), ...(recurrence.includeDates || [])]
+      .filter((d) => d > currentDate && d >= searchStart && !excluded.has(calendarDay(d)) && (!endDate || d <= endDate))
+      .sort((a, b) => +a - +b);
+    const extra = explicit[0] ?? null;
 
     if (recurrence.rruleString) {
       try {
@@ -83,28 +93,35 @@ export class RecurringOrderService {
               `UNTIL=${endDate.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`
             )
           : recurrence.rruleString;
-        const next = rrulestr(ruleString).after(currentDate);
-        if (next && (!endDate || next <= endDate)) return next;
+        const searchAfter = recurrence.startDate && recurrence.startDate > currentDate
+          ? new Date(recurrence.startDate.getTime() - 1)
+          : currentDate;
+        const rule = rrulestr(ruleString);
+        let next = rule.after(searchAfter);
+        while (next && excluded.has(calendarDay(next))) {
+          const endOfExcludedDay = new Date(next);
+          endOfExcludedDay.setUTCHours(23, 59, 59, 999);
+          next = rule.after(endOfExcludedDay);
+        }
+        if (!next || (endDate && next > endDate)) return extra;
+        // A date added explicitly and by the rule represents one delivery.
+        return extra && calendarDay(extra) < calendarDay(next) ? extra : next;
       } catch (e) {
         console.error('Error parsing RRULE:', e);
       }
     }
 
-    const excluded = new Set((recurrence.excludeDates || []).map((d) => d.toDateString()));
-    const explicit = [...(recurrence.selectedDates || []), ...(recurrence.includeDates || [])]
-      .filter((d) => d > currentDate && !excluded.has(d.toDateString()) && (!endDate || d <= endDate))
-      .sort((a, b) => +a - +b);
-    if (explicit.length) return explicit[0];
-
     const days = recurrence.daysOfWeek || [];
-    if (!days.length) return null;
-    for (let i = 1; i <= 366; i++) {
-      const nextDate = new Date(currentDate);
-      nextDate.setDate(currentDate.getDate() + i);
-      if (endDate && nextDate > endDate) return null;
-      if (days.includes(nextDate.getDay()) && !excluded.has(nextDate.toDateString())) return nextDate;
+    if (!days.length) return extra;
+    for (let i = searchStart > currentDate ? 0 : 1; i <= 366; i++) {
+      const nextDate = new Date(searchStart);
+      nextDate.setUTCDate(searchStart.getUTCDate() + i);
+      if (endDate && nextDate > endDate) break;
+      if (days.includes(nextDate.getUTCDay()) && !excluded.has(calendarDay(nextDate))) {
+        return extra && calendarDay(extra) < calendarDay(nextDate) ? extra : nextDate;
+      }
     }
-    return null;
+    return extra;
   }
 
   static async createNextOrderInstance(orderId: string) {
@@ -143,82 +160,69 @@ export class RecurringOrderService {
       if (claimed.count !== 1) return null;
 
       const productIds = recurringOrder.items.map((i) => i.productId);
-      const products = await tx.product.findMany({ where: { id: { in: productIds } }, select: { id: true, stockQty: true } });
-      const productMap = new Map(products.map((p) => [p.id, p]));
-      const outOfStock = recurringOrder.items.filter((it) => (productMap.get(it.productId)?.stockQty || 0) < it.qty);
-
-      if (!outOfStock.length) {
-        for (const item of recurringOrder.items) {
-          const reserved = await tx.product.updateMany({
-            where: { id: item.productId, stockQty: { gte: item.qty } },
-            data: { stockQty: { decrement: item.qty } },
-          });
-          // A concurrent order consumed stock after the initial check. Throwing
-          // rolls back both the reservation attempts and the schedule claim.
-          if (reserved.count !== 1) throw new Error(`INSUFFICIENT_STOCK:${item.productId}`);
-        }
+      const products = await tx.product.findMany({
+        where: { id: { in: productIds }, archived: false },
+        select: { id: true, sku: true, name: true, price: true, discountPercentage: true, stockQty: true },
+      });
+      const productMap = new Map(products.map((product) => [product.id, product]));
+      const items = recurringOrder.items.map((item) => {
+        const product = productMap.get(item.productId);
+        if (!product || product.stockQty < item.qty) throw new Error(`INSUFFICIENT_STOCK:${item.productId}`);
+        const price = productUnitPrice(product);
+        return { productId: product.id, sku: product.sku, name: product.name, qty: item.qty,
+          price, total: roundMoney(price * item.qty) };
+      });
+      for (const item of items) {
+        const product = productMap.get(item.productId)!;
+        const reserved = await tx.product.updateMany({
+          where: { id: item.productId, archived: false, price: product.price,
+            discountPercentage: product.discountPercentage, stockQty: { gte: item.qty } },
+          data: { stockQty: { decrement: item.qty } },
+        });
+        // Failure rolls back every reservation and the due-date claim. Never
+        // create a cancellable order for stock that was not reserved.
+        if (reserved.count !== 1) throw new Error(`INSUFFICIENT_STOCK:${item.productId}`);
       }
+      assertDeliveryArea(recurringOrder.shippingAddress as { city: string; country: string });
+      const totals = basketTotals(items.map((item) => ({ price: item.price, quantity: item.qty })));
 
-      return tx.order.create({
+      const order = await tx.order.create({
         data: {
           orderNumber: `AUTO-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
           customerId: recurringOrder.customerId,
           bagId: recurringOrder.bagId,
           bagName: recurringOrder.bagName,
-          subtotal: recurringOrder.subtotal,
-          tax: recurringOrder.tax,
-          shipping: recurringOrder.shipping,
-          discount: recurringOrder.discount,
-          total: recurringOrder.total,
-          status: outOfStock.length ? 'pending' : 'confirmed',
+          ...totals,
+          status: 'confirmed',
           paymentMethod: recurringOrder.paymentMethod,
-          paymentStatus: recurringOrder.paymentStatus,
+          paymentStatus: 'pending',
           shippingAddress: recurringOrder.shippingAddress as Prisma.InputJsonValue,
           billingAddress: recurringOrder.billingAddress as Prisma.InputJsonValue,
-          notes: outOfStock.length
-            ? `Auto-generated from recurring order. Some items may be out of stock: ${outOfStock.map((i) => i.productId).join(', ')}`
-            : 'Auto-generated from recurring order',
+          notes: 'Auto-generated from recurring order',
           estimatedDelivery: dueDelivery,
           isRecurring: false,
           recurringSourceOrderId: recurringOrder.id,
-          items: {
-            create: recurringOrder.items.map((it) => ({
-              productId: it.productId,
-              sku: it.sku,
-              name: it.name,
-              qty: it.qty,
-              price: it.price,
-              total: it.total,
-            })),
-          },
+          items: { create: items },
         },
       });
+      if (recurringOrder.customer?.email) await sendOrderEmail(recurringOrder.customer.email, { _id: order.id, total: Number(order.total) }, tx);
+      return order;
     });
-
-    if (!created) return null;
-
-    const customer = await prisma.user.findUnique({
-      where: { id: created.customerId },
-      select: { email: true, phoneNumber: true },
-    });
-    const customerEmail = customer?.email || customer?.phoneNumber;
-    if (customerEmail) {
-      sendOrderEmail(customerEmail, { _id: created.id, total: Number(created.total) }).catch((e) => console.error('sendOrderEmail error', e));
-    }
 
     return created;
   }
 
-  static async processRecurringOrders() {
+  static async processRecurringOrders(deadline = Date.now()+20_000) {
     const results = { processed: 0, created: 0, errors: [] as string[] };
     const dueOrders = await prisma.order.findMany({
       where: { isRecurring: true, scheduleStatus: 'active', nextDeliveryAt: { lte: new Date() } },
       select: { id: true },
       take: 50,
     });
-    results.processed = dueOrders.length;
 
     for (const order of dueOrders) {
+      if (Date.now() >= deadline) break;
+      results.processed++;
       try {
         const created = await this.createNextOrderInstance(order.id);
         if (created) results.created++;

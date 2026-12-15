@@ -2,107 +2,178 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: ['**']
   pull_request:
-    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '20.17.0'
 
 jobs:
-  test:
+  static:
+    name: Lint, types and static checks
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:static
+      - name: Audit production dependencies (report only)
+        continue-on-error: true
+        run: npm run test:audit
 
+  unit:
+    name: Unit, API and component tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:components
+      - run: npm run test:coverage
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jest-coverage
+          path: coverage/
+          if-no-files-found: ignore
+
+  database:
+    name: Database migrations and constraints
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     services:
-      mongodb:
-        image: mongo:5.0
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: freshpick_test
         ports:
-          - 27017:27017
+          - 5432:5432
         options: >-
-          --health-cmd mongosh
+          --health-cmd "pg_isready -U postgres -d freshpick_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      JWT_SECRET: test_jwt_secret_that_is_long_enough_for_tests
+      DELIVERY_FEE_LKR: '5'
+      DELIVERY_FREE_ABOVE_LKR: '50'
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:db
+      - run: npm run test:checkout-db
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
-
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Run linter
-      run: npm run lint
-
-    - name: Run tests
-      run: npm test
-      env:
-        MONGODB_URI: mongodb://localhost:27017/freshpick_test
-        FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-        FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
-        FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
-        NODE_ENV: test
-
-    - name: Build application
-      run: npm run build
-
-  deploy-preview:
-    if: github.event_name == 'pull_request'
-    needs: test
+  build-smoke:
+    name: Production build and HTTP smoke checks
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: freshpick_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d freshpick_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      JWT_SECRET: test_jwt_secret_that_is_long_enough_for_tests
+      DELIVERY_FEE_LKR: '5'
+      DELIVERY_FREE_ABOVE_LKR: '50'
+      TEST_APP_PORT: '3000'
+      MCP_ALLOWED_ORIGINS: http://127.0.0.1:3000
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:build
+      - run: npm run test:smoke
+      - run: npm run test:http
 
-    - name: Deploy to Vercel Preview
-      uses: amondnet/vercel-action@v25
-      with:
-        vercel-token: ${{ secrets.VERCEL_TOKEN }}
-        vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-        vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-        working-directory: ./
-
-  deploy-production:
-    if: github.ref == 'refs/heads/main'
-    needs: test
+  e2e:
+    name: Playwright browser journeys
     runs-on: ubuntu-latest
-
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: freshpick_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d freshpick_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/freshpick_test?schema=public
+      JWT_SECRET: test_jwt_secret_that_is_long_enough_for_tests
+      DELIVERY_FEE_LKR: '5'
+      DELIVERY_FREE_ABOVE_LKR: '50'
+      FRESHPICK_E2E_FIXTURES: '1'
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        timeout-minutes: 15
+      - run: npm run test:e2e
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
-    - name: Deploy to Vercel Production
-      uses: amondnet/vercel-action@v25
-      with:
-        vercel-token: ${{ secrets.VERCEL_TOKEN }}
-        vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-        vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-        vercel-args: '--prod'
-        working-directory: ./
-
-  smoke-test:
-    if: github.ref == 'refs/heads/main'
-    needs: deploy-production
+  all-green:
+    name: All required suites passed
     runs-on: ubuntu-latest
-
+    needs: [static, unit, database, build-smoke, e2e]
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Run smoke tests
-      run: npm run test:smoke
-      env:
-        BASE_URL: ${{ secrets.PRODUCTION_URL }}
-        API_KEY: ${{ secrets.API_KEY }}
+      - run: echo "All required test suites passed."

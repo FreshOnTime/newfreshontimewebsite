@@ -1,211 +1,108 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState, useRef, type FormEvent } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import {ArrowRight,ArrowLeft,CheckCircle,Utensils,Coffee,CakeSlice,Package,CookingPot,ShoppingBasket,Sprout,ChefHat,Truck,Store} from 'lucide-react';
+import { useRouter,useSearchParams } from 'next/navigation';
+import {businessSpecialties,type BusinessSpecialty} from '@/lib/businessSpecialties';
+import { suggestionsFor,canonicalSpecialties,offeringSchema,isBusinessApplicant,offeringsFromSpecialties,type Offering } from '@/lib/businessOnboarding';
+import { specialtyLabels } from '@/lib/businessSpecialties';
+import {selectableBusinessTypes,businessTypeLabels,businessTypeDetails,type BusinessType} from '@/lib/businessTypes';
+import { normalizeSriLankanPhone } from '@/lib/utils/validation';
 import { useAuth } from '@/contexts/AuthContext';
-import type { ServerError } from '@/contexts/AuthContext';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import {trackAcquisition} from '@/lib/acquisitionAnalytics';
+import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 
-export function SupplierSignupForm() {
-  const [formData, setFormData] = useState({
-    companyName: '',
-    contactName: '',
-    email: '',
-    phoneNumber: '',
-    password: '',
-    confirmPassword: '',
-    registrationAddress: {
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      province: '',
-      postalCode: '',
-      country: 'Sri Lanka'
-    }
-  });
+const typeCopy: Record<BusinessType,{description:string;name:string;town:string;image:string;alt:string}> = {
+  restaurant:{description:'Help diners discover your restaurant, menu, signature dishes and location.',name:'Restaurant name',town:'Restaurant town',image:'/images/editorial/restaurant-kitchen.webp',alt:'Chefs preparing food in a restaurant kitchen'},
+  cafe:{description:'Introduce your café, coffee, drinks and signature dishes to people looking for their next favourite spot.',name:'Café name',town:'Café town',image:'/images/categories/beverages.webp',alt:'Drinks and beverages'},
+  bakery:{description:'Showcase cakes, breads, pastries and custom bakes so customers can discover your creations.',name:'Bakery name',town:'Bakery town',image:'/images/categories/bakery.webp',alt:'Freshly baked bread'},
+  maker:{description:'Introduce your handmade food, tell your story and connect directly with customers.',name:'Business name',town:'Town or base',image:'/images/editorial/hands-at-work.webp',alt:'Food maker at work'},
+  caterer:{description:'Showcase your catering menus, event services and the area you serve.',name:'Catering business name',town:'Service base town',image:'/images/editorial/restaurant-kitchen.webp',alt:'Food preparation in a kitchen'},
+  food_brand:{description:'Introduce your food brand, ingredients and product range to interested customers.',name:'Brand name',town:'Business base town',image:'/images/editorial/recipe-ingredients.webp',alt:'Food ingredients'},
+  gift_creator:{description:'Showcase your food hampers, celebration gifts and custom creations.',name:'Gift business name',town:'Business base town',image:'/images/editorial/recipe-ingredients.webp',alt:'Speciality food ingredients'},
+  grocery:{description:'Showcase groceries and speciality ingredients from your store and help shoppers contact you directly.',name:'Store name',town:'Store town',image:'/images/categories/pantry-staples.webp',alt:'Pantry ingredients'},
+  farm:{description:'Help shoppers discover your farm, fresh produce and seasonal availability.',name:'Farm or grower name',town:'Farm town',image:'/images/editorial/kitchen-basket.webp',alt:'Fresh ingredients'},
+  mobile_food:{description:'Showcase your mobile food menu and share serving stops through FreshPick Live after approval.',name:'Food truck or pop-up name',town:'Base town',image:'/images/editorial/restaurant-kitchen.webp',alt:'Food preparation'},
+  other:{description:'Introduce your independent food business and help customers find your offerings.',name:'Business name',town:'Business town',image:'/images/editorial/hands-at-work.webp',alt:'Independent food maker at work'},
+};
+const defaultCopy = {description:'Create a free account, then set up your restaurant, café, bakery or food brand profile. Once approved, publish your offerings and stories so customers can discover you and contact you directly.',name:'Business name',town:'Town',image:'/images/editorial/restaurant-kitchen.webp',alt:'Chefs preparing food in a kitchen'};
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]> | null>(null);
-  const router = useRouter();
-  const { signup, refreshAuth } = useAuth();
+const typeIcons:Record<BusinessType,typeof Store>={restaurant:Utensils,cafe:Coffee,bakery:CakeSlice,food_brand:Package,maker:CookingPot,grocery:ShoppingBasket,farm:Sprout,caterer:ChefHat,mobile_food:Truck,other:Store,gift_creator:Package};
+const orderedTypes:BusinessType[]=['restaurant','cafe','bakery','food_brand','maker','grocery','farm','caterer','mobile_food','other'];
 
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleAddressChange = (field: string, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      registrationAddress: { ...prev.registrationAddress, [field]: value }
-    }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match');
-      return;
-    }
-
-    // Reuse signup API for creating user account; supplier-specific data will be sent to supplier API after account created
-    try {
-      setIsLoading(true);
-      setServerError(null);
-      setFieldErrors(null);
-      const signupData = {
-        firstName: formData.contactName,
-        lastName: undefined,
-        email: formData.email || undefined,
-        phoneNumber: formData.phoneNumber,
-        password: formData.password,
-        registrationAddress: formData.registrationAddress
-      };
-
-      await signup(signupData);
-
-      // After signup, call supplier API to create supplier profile
-      try {
-        await fetch('/api/suppliers/register', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            companyName: formData.companyName,
-            contactName: formData.contactName,
-            address: formData.registrationAddress,
-            email: formData.email,
-            phone: formData.phoneNumber
-          })
-        });
-        // Refresh auth so navbar and user role are updated
-        try {
-          await refreshAuth();
-        } catch (refreshErr) {
-          console.warn('Failed to refresh auth after supplier register', refreshErr);
-        }
-      } catch (e) {
-        // Non-blocking: supplier creation can be completed later in admin
-        console.error('Supplier profile creation failed', e);
-      }
-      router.push('/dashboard');
-    } catch (e) {
-      console.error('Supplier signup failed', e);
-      if (e && typeof e === 'object') {
-        const err = e as ServerError;
-        if (err.fieldErrors) setFieldErrors(err.fieldErrors);
-        if (err.message) setServerError(err.message || null);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <div className="w-full min-h-screen grid lg:grid-cols-2 bg-white dark:bg-zinc-900">
-      {/* Left Side - Visual */}
-      <div className="relative hidden lg:block h-full bg-zinc-900 sticky top-0 h-screen">
-        <div className="absolute inset-0 bg-[url('/bgs/home-hero.jpg')] bg-cover bg-center opacity-60 mix-blend-overlay"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-        <div className="relative h-full flex flex-col justify-end p-16 text-white">
-          <h2 className="text-5xl font-serif font-bold mb-6">
-            Partner with <span className="text-amber-400">Fresh On Time</span>
-          </h2>
-          <p className="text-zinc-300 text-xl leading-relaxed max-w-md">
-            Join our network of trusted suppliers. Reach thousands of customers and grow your business with our dedicated support.
-          </p>
-        </div>
-      </div>
-
-      {/* Right Side - Form */}
-      <div className="flex flex-col justify-center p-8 md:p-12 lg:p-16 w-full max-w-2xl mx-auto">
-        <div className="mb-8 text-center lg:text-left">
-          <h1 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">Supplier Registration</h1>
-          <p className="text-zinc-500 dark:text-zinc-400">Enter your business details to apply.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="companyName" className="text-zinc-700 dark:text-zinc-300">Company Name *</Label>
-            <Input id="companyName" value={formData.companyName} onChange={(e) => handleInputChange('companyName', e.target.value)} required className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="contactName" className="text-zinc-700 dark:text-zinc-300">Contact Person *</Label>
-            <Input id="contactName" value={formData.contactName} onChange={(e) => handleInputChange('contactName', e.target.value)} required className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-zinc-700 dark:text-zinc-300">Email</Label>
-              <Input id="email" type="email" value={formData.email} onChange={(e) => handleInputChange('email', e.target.value)} className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone" className="text-zinc-700 dark:text-zinc-300">Phone *</Label>
-              <Input id="phone" value={formData.phoneNumber} onChange={(e) => handleInputChange('phoneNumber', e.target.value)} required className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-zinc-700 dark:text-zinc-300">Password *</Label>
-              <Input id="password" type="password" value={formData.password} onChange={(e) => handleInputChange('password', e.target.value)} required className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword" className="text-zinc-700 dark:text-zinc-300">Confirm Password *</Label>
-              <Input id="confirmPassword" type="password" value={formData.confirmPassword} onChange={(e) => handleInputChange('confirmPassword', e.target.value)} required className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800">
-            <h3 className="text-lg font-medium text-zinc-900 dark:text-white mb-4">Business Address</h3>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label className="text-zinc-700 dark:text-zinc-300">Address Line 1 *</Label>
-                <Input value={formData.registrationAddress.addressLine1} onChange={(e) => handleAddressChange('addressLine1', e.target.value)} required className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-zinc-700 dark:text-zinc-300">City *</Label>
-                  <Input value={formData.registrationAddress.city} onChange={(e) => handleAddressChange('city', e.target.value)} required className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-zinc-700 dark:text-zinc-300">Province *</Label>
-                  <Input value={formData.registrationAddress.province} onChange={(e) => handleAddressChange('province', e.target.value)} required className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-zinc-700 dark:text-zinc-300">Postal Code *</Label>
-                <Input value={formData.registrationAddress.postalCode} onChange={(e) => handleAddressChange('postalCode', e.target.value)} required className="bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 rounded-xl" />
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2 pt-4">
-            <Label className="text-zinc-700 dark:text-zinc-300">Product List (CSV of SKUs or names)</Label>
-            <textarea
-              className="w-full min-h-[80px] p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 focus:ring-emerald-500 text-sm"
-              placeholder="E.g. Bananas, Apples, Milk..."
-            />
-            <p className="text-xs text-zinc-500">You can add products later from your dashboard.</p>
-          </div>
-
-          <Button type="submit" disabled={isLoading} className="w-full h-12 text-lg bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02]">
-            {isLoading ? 'Processing...' : 'Submit Application'}
-          </Button>
-
-          {serverError && <p className="text-sm text-red-600 text-center bg-red-50 p-3 rounded-lg">{serverError}</p>}
-          {fieldErrors && Object.keys(fieldErrors).map((k) => (
-            <div key={k} className="text-sm text-red-600 text-center">
-              {k}: {fieldErrors[k]?.join(', ')}
-            </div>
-          ))}
-        </form>
-      </div>
-    </div>
-  );
+export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
+ const {user,loading,refreshAuth,logout}=useAuth();
+ const router=useRouter(),params=useSearchParams();
+ const requestedType=params.get('type');
+ const [selectedType,setSelectedType]=useState<BusinessType|''>(()=>requestedType==='gift_creator'?'maker':selectableBusinessTypes.find(t=>t===requestedType)||'');
+ const [specialties,setSpecialties]=useState<BusinessSpecialty[]>(()=>businessSpecialties.filter(s=>params.getAll('specialty').includes(s)||(requestedType==='gift_creator'&&s==='food-hampers')).slice(0,8));
+ const [step,setStep]=useState<2|3>(2);
+ const [offerings,setOfferings]=useState<Offering[]>(()=>offeringsFromSpecialties(specialties)),[custom,setCustom]=useState(''),[customCategory,setCustomCategory]=useState<BusinessSpecialty|''>('');
+ const [draftLoaded,setDraftLoaded]=useState(false),[review,setReview]=useState(false),[submitted,setSubmitted]=useState(false);
+ const [name,setName]=useState(''),[town,setTown]=useState(''),[phone,setPhone]=useState('');
+ const [reviewVersion,setReviewVersion]=useState<number|undefined>();
+ const [draftStatus,setDraftStatus]=useState('');
+ const queue=useRef<Promise<void>>(Promise.resolve());
+ const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const query=new URLSearchParams();
+ if(selectedType)query.set('type',selectedType);
+ specialties.forEach(s=>query.append('specialty',s));
+ if(params.get('complete')==='1')query.set('complete','1');
+ const joinPath='/dashboard/business-onboarding'+(query.size?'?'+query.toString():'');
+ const copy=selectedType?typeCopy[selectedType]:defaultCopy;
+ const existing= user?.role==='supplier'&&params.get('complete')!=='1';
+ const blocked=!!user&&!isBusinessApplicant(user.role,user.secondaryRoles);
+ const userId=user?.userId;
+ useEffect(()=>{if(!onboarding||!userId||blocked||existing)return;let active=true;authenticatedApiFetch('/api/suppliers/onboarding-draft').then(async res=>{if(!res.ok)throw Error('Unable to load your saved setup');const {draft}=await res.json();if(!active)return;if(draft){setName(draft.name||'');if(draft.type)setSelectedType(draft.type);if(draft.offerings)setOfferings(draft.offerings);setTown(draft.town||'');setPhone(draft.phone||'');if(draft.step===3&&draft.type)setStep(3);setReviewVersion(draft.reviewVersion);}if(!draft?.phone&&user?.phoneNumber)setPhone(user.phoneNumber);setDraftLoaded(true);}).catch(()=>{if(active){setError('Unable to load saved setup. Refresh to retry.');}});return()=>{active=false};},[onboarding,userId,blocked,existing,user?.phoneNumber]);
+ function persist(next:2|3){
+  const body=JSON.stringify({name:name.trim(),...(selectedType?{type:selectedType}:{}),offerings,town,phone,step:next,...(reviewVersion!==undefined?{reviewVersion}:{})});
+  const work=queue.current.catch(()=>{}).then(async()=>{const res=await authenticatedApiFetch('/api/suppliers/onboarding-draft',{method:'PUT',body});if(!res.ok){const result=await res.json().catch(()=>null);throw Error(result?.error||'Unable to save your progress. Please retry.');}});
+  queue.current=work;
+  return work;
+ }
+ useEffect(()=>{if(!onboarding||!draftLoaded||blocked||existing||submitted||busy)return;const timer=setTimeout(()=>{setDraftStatus('Saving draft…');void persist(step).then(()=>setDraftStatus('Draft saved')).catch(()=>setDraftStatus('Draft not saved. Retry before leaving.'));},1200);return()=>clearTimeout(timer);},[onboarding,draftLoaded,blocked,existing,submitted,busy,name,town,phone,selectedType,offerings,step,reviewVersion]);
+ async function saveDraft(next:2|3){setBusy(true);setError('');try{await persist(next);setStep(next);setDraftStatus('Draft saved');return true;}catch(e){setError(e instanceof Error?e.message:'Unable to save');return false;}finally{setBusy(false);}}
+ function toggleOffering(o:Offering){setOfferings(v=>v.some(x=>x.label.toLowerCase()===o.label.toLowerCase())?v.filter(x=>x.label.toLowerCase()!==o.label.toLowerCase()):v.length<8?[...v,o]:v);}
+ function addCustom(){const parsed=offeringSchema.safeParse({label:custom,category:customCategory||null});if(!parsed.success){setError('Enter a short food-related specialty (2–60 characters).');return;}if(offerings.length>=8){setError('Choose up to eight specialties.');return;}if(offerings.some(x=>x.label.toLowerCase()===parsed.data.label.toLowerCase()))return;setOfferings(v=>[...v,parsed.data]);setCustom('');setCustomCategory('');setError('');}
+ useEffect(()=>{if(onboarding&&!loading&&!user)router.replace('/auth/login?redirect='+encodeURIComponent(joinPath));},[onboarding,loading,user,router,joinPath]);
+ async function submit(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  if(!onboarding||!user||busy||!selectedType||step!==3)return;
+  const normalized=normalizeSriLankanPhone(phone);if(!normalized){setError('Enter a valid Sri Lankan phone number, e.g. 077 123 4567.');return;}
+  if(!review){if(await saveDraft(3)){setReview(true);trackAcquisition('business_application_preview');}return;}
+  setBusy(true);setError('');
+  try{
+   await persist(3);
+   const res=await authenticatedApiFetch('/api/suppliers/register',{method:'POST',body:JSON.stringify({businessType:selectedType,businessSpecialties:canonicalSpecialties(offerings),offerings,companyName:name,town,country:'Sri Lanka',phone:normalized,...(reviewVersion!==undefined?{reviewVersion}:{})})});
+   const result=await res.json();
+   if(!res.ok)throw new Error(result.error||'Unable to submit your business page.');
+   setSubmitted(true);trackAcquisition('business_application_submitted');try{await refreshAuth();}catch{ /* Submission is already committed. */ }
+  }catch(e){setError(e instanceof Error?e.message:'Please try again.');}finally{setBusy(false);}
+ }
+ if(blocked)return <section className="editorial-wrap py-12"><h1 className="maker-headline">Use a member account</h1><p className="my-4">You are signed in with a staff or administrator account. Switch accounts before registering a business.</p><button type="button" className="fp-onboard-primary" onClick={async()=>{await logout();router.push('/join')}}>Switch account</button><Link href="/dashboard" className="ml-4 underline">Back to dashboard</Link></section>;
+ if(submitted)return <section className="editorial-wrap py-12"><CheckCircle size={36}/><h1 className="maker-headline">Application submitted!</h1><p className="my-4">Your business application is private while FreshPick reviews it. Track the status in your dashboard.</p><Link href="/dashboard" className="fp-onboard-primary">View application status</Link></section>;
+ if(!onboarding)return <div className="maker-hero fp-join fp-join-premium min-w-0"><div className="maker-hero-copy min-w-0">
+ <p className="fp26-label">FreshPick for Business · Free registration</p><h1 className="maker-headline">Give your food business a place of its own.</h1><p className="my-5 max-w-lg leading-7">{copy.description}</p>
+ <div className="fp-onboard-step"><strong>Free to get started.</strong><p className="mt-1 text-sm">No credit card required. Share your offerings and receive direct customer enquiries after review.</p></div>
+ <ol className="fp-join-steps my-5 grid gap-2 text-sm leading-6"><li><strong>01.</strong> Create your free account.</li><li><strong>02.</strong> Confirm your business type and offerings.</li><li><strong>03.</strong> Add your details and submit for review.</li></ol>
+ {!existing&&<fieldset className="my-5 grid gap-2"><legend className="text-sm font-semibold">What kind of business do you run? (optional)</legend><label className="sr-only" htmlFor="join-business-type">Business type</label><select id="join-business-type" value={selectedType} onChange={event=>{setSelectedType(event.target.value as BusinessType|'');setSpecialties([]);trackAcquisition('business_setup_category');}} className="min-h-12 w-full max-w-lg rounded-md border border-border bg-background px-3 text-base"><option value="">Choose later</option>{orderedTypes.map(type=><option key={type} value={type}>{businessTypeLabels[type]}</option>)}</select><p className="text-xs text-muted-foreground">We’ll carry your selection into your secure business setup.</p></fieldset>}
+ {loading?<p role="status">Loading account…</p>:existing?<Link href="/dashboard" className="fp-onboard-primary">View application or business studio</Link>:<div className="grid gap-4"><div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center"><Link className="fp-onboard-primary" href={user?joinPath:'/auth/signup/customer?redirect='+encodeURIComponent(joinPath)}>{user?'Continue to business setup':'Create a free business account'}<ArrowRight size={18}/></Link>{!user&&<Link className="inline-flex min-h-11 items-center underline" href={'/auth/login?redirect='+encodeURIComponent(joinPath)}>Already registered? Sign in</Link>}</div><Link href="/for-businesses" className="text-sm underline">Explore all business features and categories</Link>{!user&&<Link className="text-sm underline" href="/auth/signup">Looking for a member account? See account options</Link>}</div>}
+ </div><div className="maker-hero-photo fp-join-visual"><Image fill priority sizes="(max-width:767px) 100vw, 53vw" className="object-cover" src={copy.image} alt={copy.alt}/><div className="fp-join-photo-caption"><p>YOUR BUSINESS / YOUR SPACE</p><strong>Menu. Products. Stories. One shareable page.</strong><span>Illustrative photography</span></div></div></div>;
+ if(loading||!user)return <p role="status" className="editorial-wrap py-12">Opening your account…</p>;
+ if(existing)return <div className="editorial-wrap py-10"><Link href="/dashboard" className="fp-onboard-primary">View application or business studio</Link></div>;
+ if(!draftLoaded)return <section className="editorial-wrap py-12"><p role="status">{error||'Loading your saved setup…'}</p>{error&&<button type="button" onClick={()=>window.location.reload()}>Retry</button>}</section>;
+ return <div className="editorial-wrap py-6 md:py-10"><section className="mx-auto max-w-3xl fp-onboard-card">
+ <p className="fp26-label">FreshPick for Business · Guided setup</p><h1 className="mt-3 font-serif text-3xl leading-tight md:text-4xl">{step===2?'Choose your business type.':'Introduce your business.'}</h1>
+ <div className="fp-onboard-step my-5" aria-live="polite"><p className="text-xs font-semibold">Step {step} of 3</p><progress className="mt-2 h-2 w-full accent-[#578349]" value={step} max={3} aria-label="Business setup progress"/><p className="mt-1 text-sm">Account created · {step===2?'Choose your business type':'Add business details'}</p></div>
+ {step===2?<div className="grid gap-4"><fieldset className="grid min-w-0 gap-3"><legend className="font-semibold text-lg">What does your business do?</legend><p className="text-sm leading-6 text-muted-foreground">Choose your main activity. Products, gifts and articles are available to every business type.</p><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{orderedTypes.map(t=>{const Icon=typeIcons[t];return <button key={t} type="button" aria-pressed={selectedType===t} className="fp-onboard-option" onClick={()=>{if(selectedType!==t){setSelectedType(t);setOfferings([]);setCustom('');setCustomCategory('');}}}><span className="flex w-full items-center justify-between gap-2"><Icon size={22} aria-hidden="true"/>{selectedType===t&&<CheckCircle size={18} aria-hidden="true"/>}</span><strong className="text-sm">{businessTypeLabels[t]}</strong><span className="text-xs leading-5">{businessTypeDetails[t].description}</span><span className="text-xs leading-5 opacity-80">Examples: {businessTypeDetails[t].examples}</span></button>})}</div></fieldset>{selectedType&&<fieldset className="grid gap-3 rounded-lg border p-4"><legend className="font-semibold">{selectedType==='food_brand'?'What products do you sell?':'What do you offer?'}</legend><p className="text-sm">Optional: choose up to eight specialties now, or continue and add individual products later.</p><div className="flex flex-wrap gap-2">{suggestionsFor(selectedType).map(o=><button type="button" key={o.label} aria-pressed={offerings.some(x=>x.label===o.label)} className="rounded-full border px-3 py-2 aria-pressed:bg-green-100 aria-pressed:text-green-950" onClick={()=>toggleOffering(o)}>{o.label}</button>)}</div><label className="grid gap-1">Add your own specialty<input maxLength={60} className="rounded-lg border p-2" value={custom} onChange={e=>setCustom(e.target.value)} placeholder="e.g. Vegan brownies"/></label><label className="grid gap-1">Closest discovery category (optional)<select className="rounded-lg border p-2" value={customCategory} onChange={e=>setCustomCategory(e.target.value as BusinessSpecialty|'')}><option value="">Not sure — no category mapping yet</option>{businessSpecialties.map(s=><option key={s} value={s}>{specialtyLabels[s]}</option>)}</select></label><button type="button" className="underline text-left" onClick={addCustom}>+ Add specialty</button><div className="flex flex-wrap gap-2" aria-label="Selected specialties">{offerings.map(o=><button key={o.label} type="button" className="rounded-full border px-3 py-2" onClick={()=>toggleOffering(o)}>{o.label} ×</button>)}</div><p role="status" className="text-xs">{draftStatus}</p><p className="text-xs">{offerings.length} of 8 selected · preview: {name} · {businessTypeLabels[selectedType]}</p></fieldset>}{error&&<p role="alert">{error}</p>}<button type="button" className="fp-onboard-primary" disabled={!selectedType||busy} onClick={()=>{trackAcquisition('business_setup_continue');void saveDraft(3)}}>Continue <ArrowRight size={18}/></button></div>:
+ <form onSubmit={submit} className="grid gap-4"><button type="button" className="flex items-center gap-2 text-sm underline" onClick={()=>{setReview(false);void saveDraft(2)}} disabled={busy}><ArrowLeft size={16}/> Change business type</button><p className="text-sm font-semibold">{selectedType?businessTypeLabels[selectedType]:''}</p><p className="text-sm leading-6">{copy.description}</p>
+ <label className="grid gap-2 text-sm font-semibold">{copy.name}<input required maxLength={150} name="name" value={name} onChange={e=>{setName(e.target.value);setReview(false)}} autoComplete="organization" className="block min-h-12 min-w-0 w-full rounded-lg border p-3 text-base font-normal"/></label>
+ <label className="grid gap-2 text-sm font-semibold">Country<select name="country" defaultValue="Sri Lanka" required className="block min-h-12 w-full rounded-lg border bg-white p-3"><option>Sri Lanka</option></select></label><p className="text-xs text-muted-foreground">Currently accepting Sri Lankan business applications. <Link href="/countries" className="underline">Suggest another country</Link>.</p>
+ <label className="grid gap-2 text-sm font-semibold">{copy.town}<input required minLength={2} maxLength={100} name="town" value={town} onChange={e=>{setTown(e.target.value);setReview(false)}} autoComplete="address-level2" className="block min-h-12 min-w-0 w-full rounded-lg border p-3 text-base font-normal"/></label>
+ {<label className="grid gap-2 text-sm font-semibold">Contact phone<input type="tel" name="phone" value={phone} onChange={e=>{setPhone(e.target.value);setReview(false)}} required maxLength={32} autoComplete="tel" className="block min-h-12 w-full rounded-lg border p-3 text-base font-normal"/></label>}
+ {review&&<section className="grid gap-3 rounded-lg border border-border p-4" aria-labelledby="business-preview-title"><p className="fp26-label">Private application preview</p><h2 id="business-preview-title" className="font-serif text-2xl">{name}</h2><p className="text-sm">{selectedType&&businessTypeLabels[selectedType]} · {town}, Sri Lanka</p>{offerings.length>0&&<ul className="flex flex-wrap gap-2" aria-label="Business offerings">{offerings.map(o=><li key={o.label} className="rounded-full border px-3 py-1 text-xs">{o.label}</li>)}</ul>}<p className="text-sm">Contact phone for review: {normalizeSriLankanPhone(phone)||phone}</p><p className="text-sm text-muted-foreground">This is a private preview, not a published listing. After approval you can add your images, public contact links, menu and products in Business Studio.</p><button type="button" className="min-h-11 justify-self-start underline" onClick={()=>setReview(false)}>Edit details</button></section>}
+ {error&&<p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}<button className="fp-onboard-primary" disabled={busy||!selectedType}>{busy?'Saving…':review?'Submit business for review':'Review application'}<ArrowRight size={18}/></button><p role="status" className="text-xs text-muted-foreground">{draftStatus}</p><p className="text-xs text-muted-foreground">We review business applications before publishing. Track your status in your dashboard.</p></form>}
+ </section></div>;
 }

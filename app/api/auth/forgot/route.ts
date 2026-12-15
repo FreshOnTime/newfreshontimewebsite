@@ -3,14 +3,15 @@ import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { sendPasswordResetEmail } from '@/lib/services/mailService';
+import { managedRecovery, managedError, supabaseAuthEnabled } from '@/lib/supabaseAuth';
 import { isRateLimited, makeKey } from '@/lib/middleware/rateLimiter';
 
 export const POST = async (request: NextRequest) => {
   try {
     const body = await request.json();
-    const email = body?.email?.toLowerCase?.();
+    const email = typeof body?.email==='string'?body.email.trim().toLowerCase():'';
 
-    if (!email) {
+    if (!email || email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
@@ -25,6 +26,14 @@ export const POST = async (request: NextRequest) => {
 
     const user = await prisma.user.findUnique({ where: { email } });
 
+    if (supabaseAuthEnabled() && (!user || user.supabaseAuthId)) {
+      try { await managedRecovery(email); } catch (error) {
+        const result = managedError(error);
+        if (result.status === 503 || result.status === 429) return result;
+      }
+      return NextResponse.json({ message: 'If an account exists, a reset link has been sent' });
+    }
+    if (user?.supabaseAuthId) return NextResponse.json({ error: 'Recovery temporarily unavailable' }, { status: 503 });
     // Always respond with a success message to avoid leaking which emails exist
     if (!user) {
       return NextResponse.json({ message: 'If an account exists, a reset link has been sent' });
@@ -36,8 +45,8 @@ export const POST = async (request: NextRequest) => {
 
     await prisma.emailToken.create({ data: { userId: user.id, tokenHash, type: 'reset', expiresAt } });
 
-    // send reset email (non-blocking)
-    sendPasswordResetEmail(user.email as string, rawToken).catch((e) => console.error('sendPasswordResetEmail error', e));
+    // Persist and attempt immediate delivery for legacy accounts, without exposing account existence.
+    await sendPasswordResetEmail(user.email as string, rawToken).catch((e) => console.error('Password recovery email could not be queued',e instanceof Error?e.name:'Error'));
 
     return NextResponse.json({ message: 'If an account exists, a reset link has been sent' });
   } catch (error) {

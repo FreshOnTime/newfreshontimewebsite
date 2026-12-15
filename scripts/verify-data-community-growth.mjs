@@ -1,0 +1,44 @@
+import {PrismaClient} from '@prisma/client';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+const url=new URL(process.env.DATABASE_URL||'postgresql://invalid');
+assert.equal(url.hostname,'localhost');assert.equal(url.pathname,'/freshpick_test');assert.equal(url.searchParams.get('schema'),'public');
+const db=new PrismaClient();
+const suffix=randomUUID();
+const ids={};
+try{
+ const rls=await db.$queryRaw`SELECT relname,relrowsecurity FROM pg_class WHERE relname IN ('discovery_collections','business_request_leads') AND relnamespace=to_regnamespace(current_schema())`;
+ assert.equal(rls.length,2);assert(rls.every(x=>x.relrowsecurity));
+ const supplier=await db.supplier.create({data:{name:'Growth DB fixture',contactName:'Fixture',phone:'+12025550101',status:'active',applicationStatus:'approved',makerPublished:true,makerHandle:'growth-'+suffix,makerWhatsApp:'+12025550101'}});
+ ids.supplier=supplier.id;
+ const customer=await db.user.create({data:{firstName:'Fixture',role:'customer'}});ids.user=customer.id;
+ const draft=await db.makerItem.create({data:{supplierId:supplier.id,slug:'draft-'+suffix,name:'Draft cake',description:'CI test',kind:'Bakery',published:false,dietaryTags:['eggless']}});
+ assert.equal(draft.firstPublishedAt,null);
+ await assert.rejects(db.makerItem.update({where:{id:draft.id},data:{dietaryTags:['unverified-allergy-safe']}}));
+ const published=await db.makerItem.update({where:{id:draft.id},data:{published:true}});
+ assert(published.firstPublishedAt instanceof Date);
+ await db.makerItem.update({where:{id:draft.id},data:{published:false}});
+ const again=await db.makerItem.update({where:{id:draft.id},data:{published:true}});
+ assert.equal(again.firstPublishedAt.getTime(),published.firstPublishedAt.getTime());
+ const request=await db.foodRequest.create({data:{userId:customer.id,supplierId:supplier.id,title:'Fixture',requirement:'Test only',kind:'custom',quantity:2,neededBy:new Date(Date.now()+86400000)}});
+ await db.businessRequestLead.create({data:{requestId:request.id,stage:'contacted',notes:'Private fixture note'}});
+ const customerRow=await db.foodRequest.findUniqueOrThrow({where:{id:request.id},include:{supplier:{select:{name:true,makerHandle:true}}}});
+ assert(!('businessLead' in customerRow));assert.equal(customerRow.status,'open');
+ await assert.rejects(db.businessRequestLead.update({where:{requestId:request.id},data:{stage:'paid'}}));
+ const collection=await db.discoveryCollection.create({data:{userId:customer.id,title:'Fixture collection',hrefs:['/makers/'+supplier.makerHandle]}});
+ assert.equal(collection.shareToken,null);
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ await db.discoveryCollection.update({where:{id:collection.id},data:{shareToken:token}});
+ assert.equal(await db.discoveryCollection.count({where:{shareToken:token}}),1);
+ await db.discoveryCollection.update({where:{id:collection.id},data:{shareToken:null}});
+ assert.equal(await db.discoveryCollection.count({where:{shareToken:token}}),0);
+ const prospect=await db.discoveryProspect.create({data:{id:'growth-'+suffix,name:'Test listing',category:'Bakery',sourceUrl:'https://example.invalid',canonicalSupplierId:supplier.id}});
+ ids.prospect=prospect.id;
+ assert.equal(prospect.reviewStatus,'pending');assert.equal(prospect.permissionStatus,'not_assessed');
+ console.log('Growth data: RLS, draft publication, dietary constraints, private CRM, collection revocation and canonical link verified.');
+}finally{
+ if(ids.prospect)await db.discoveryProspect.delete({where:{id:ids.prospect}});
+ if(ids.user)await db.user.delete({where:{id:ids.user}});
+ if(ids.supplier)await db.supplier.delete({where:{id:ids.supplier}});
+ await db.$disconnect();
+}

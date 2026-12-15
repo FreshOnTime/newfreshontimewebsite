@@ -1,0 +1,14 @@
+# Sri Lanka search growth: grocery and produce cluster
+## Release
+Apply the committed 20261129210000_grocery_editorial_guides migration with Prisma after CI and editorial review. It inserts five published CMS guides with conflict protection; never overwrite an editor's existing content. Verify public 200s, self canonicals, visible sources, article dates, RSS and sitemap. On production, inspect existing CMS SEO overrides for groceries, produce and farms; new defaults do not overwrite intentional editor settings.
+## Query-to-page plan
+- fresh groceries Sri Lanka / grocery shops: /explore/groceries; buying guidance: /guides/fresh-groceries-sri-lanka
+- online grocery shopping Sri Lanka / online platforms: /guides/online-grocery-shopping-sri-lanka
+- fresh vegetables and fruit Sri Lanka: /explore/produce; Colombo-specific shopping: /guides/fresh-vegetables-fruit-colombo
+- food prices Sri Lanka: /guides/food-prices-sri-lanka; link official CBSL, HARTI and DCS reports
+- local growers and farm-direct: /explore/farms and /guides/farms-local-food-producers-sri-lanka
+These are hypotheses, not measured volume or ranking. The articles answer shopping intent with official outbound links, not fabricated FreshPick stock or delivery. Filtered search pages remain noindex. No fake FAQ rich-result promises, keyword stuffing, mass doorway pages or generated ratings.
+## Next content and data
+Collect reviewed business submissions, permitted official public sources and original field research. Prioritize accurate towns, source timestamps, business owner confirmation and correction mechanisms. Do not copy competitor descriptions, images, catalogues or price feeds without permission. For future price intelligence preserve source URL, observation date, market, commodity, variety, unit, retail/wholesale basis, currency and data license; validate samples and explicitly label stale/missing values. The dated historical example is not a live price feed. Add Sinhala/Tamil localized pages only with meaningful reviewed translations and reciprocal hreflang; avoid automatic thin translations.
+## Measurement
+In Search Console for sc-domain:freshpick.lk: export baseline 28 days by country Sri Lanka, query, page and device; compare equal periods; inspect canonical/indexing status for each new article and department, submit the existing sitemap once and request indexing of priority URLs. Track non-brand impressions, clicks, CTR, average position, indexed pages, and newsletter signups from organic traffic. Review weekly; do not assume causation from changes or guarantee AI Overview placement. Search engine inclusion depends on crawl/indexing, content usefulness and reputation; llms.txt is supplemental, not a Google ranking requirement. Link to Google's AI guidance: https://developers.google.com/search/docs/appearance/ai-features

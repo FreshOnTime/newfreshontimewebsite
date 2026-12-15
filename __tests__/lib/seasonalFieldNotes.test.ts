@@ -1,0 +1,4 @@
+import {seasonalFieldNotes} from '@/lib/seasonalFieldNotes';
+import {fieldNotes,notePath} from '@/lib/fieldNotes';
+import {seasonalTopics} from '@/lib/seasonalDiscovery';
+it('publishes four distinct source-backed festive notes using canonical journal paths',()=>{expect(seasonalFieldNotes).toHaveLength(4);expect(new Set(fieldNotes.map(n=>n.slug)).size).toBe(fieldNotes.length);for(const n of seasonalFieldNotes){expect(n.title.length).toBeLessThanOrEqual(60);expect(n.excerpt.length).toBeLessThanOrEqual(155);expect(n.sections.length).toBeGreaterThanOrEqual(5);expect(n.sources?.length).toBeGreaterThanOrEqual(2);expect(n.sources?.every(s=>s.url.startsWith('https://'))).toBe(true);expect(seasonalTopics.some(t=>t.slug===n.seasonalTopic)).toBe(true);expect(notePath(n)).toBe('/stories/'+n.slug);}});

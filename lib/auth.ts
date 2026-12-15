@@ -58,6 +58,7 @@ export async function verifyToken(request: NextRequest) {
       userId: user.id,
       email: user.email || decoded.email,
       role: user.role,
+      secondaryRoles: user.secondaryRoles,
       mongoId: user.id,
     };
   } catch (error) {
@@ -71,7 +72,7 @@ export function requireAuth(handler: (
   request: NextRequest & { user?: { userId: string; email: string; role: string; mongoId?: string } },
   context: any
 ) => Promise<NextResponse> | Promise<Response>) {
-  return async (request: NextRequest, context: any) => {
+  return async (request: NextRequest, context?: any) => {
     const user = await verifyToken(request);
 
     if (!user) {
@@ -92,7 +93,7 @@ export function requireAdmin(handler: (
   request: NextRequest & { user?: { userId: string; email: string; role: string; mongoId?: string } },
   context: any
 ) => Promise<NextResponse> | Promise<Response>) {
-  return async (request: NextRequest, context: any) => {
+  return async (request: NextRequest, context?: any) => {
     const user = await verifyToken(request);
 
     if (!user) {
@@ -102,7 +103,7 @@ export function requireAdmin(handler: (
       );
     }
 
-    if (user.role !== 'admin') {
+    if (user.role !== 'admin' && !user.secondaryRoles?.includes('admin')) {
       return Response.json(
         { error: 'Admin access required' },
         { status: 403 }

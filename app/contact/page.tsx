@@ -1,118 +1,121 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense } from 'react';
+
+import { useEffect, useState, useRef } from "react";
+import { useSearchParams } from "next/navigation";
+import { MessageSquare, MapPin, ArrowUpRight, Send, CheckCircle } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useSearchParams } from 'next/navigation';
-import PremiumPageHeader from '@/components/ui/PremiumPageHeader';
-import { Mail, MapPin } from 'lucide-react';
+import { apiFetch } from "@/lib/api/client";
+import { contactSchema, enquiryReference, enquiryTypes, type EnquiryType } from "@/lib/contactEnquiries";
 
-export default function ContactPage() {
+function ContactPageContent() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [type, setType] = useState<'issue'|'suggestion'|'other'>('issue');
-  const [subject, setSubject] = useState('');
-  const [priority, setPriority] = useState<'low'|'normal'|'high'>('normal');
-  const [orderId, setOrderId] = useState('');
-  const [status, setStatus] = useState<null | 'idle' | 'sending' | 'sent' | 'error'>(null);
+  const [type, setType] = useState<EnquiryType>("question");
+  const [subject, setSubject] = useState("");
+  const [priority, setPriority] = useState<"low" | "normal" | "high">("normal");
+  const [orderId, setOrderId] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const searchParams = useSearchParams();
+  const source = searchParams.get("source") === "producers" ? "producers" : searchParams.get("source") === "support" ? "support" : "general";
+  const [feedback, setFeedback] = useState("");
+  const submission = useRef<{ key: string; id: string } | null>(null);
+  const sending = useRef(false);
 
   useEffect(() => {
-    const t = searchParams?.get('type');
-    if (t === 'suggest' || t === 'suggestion') {
-      setType('suggestion');
-      setMessage('Feature suggestion: ');
-    }
-    if (t === 'issue') {
-      setType('issue');
-    }
-  }, [searchParams]);
+    const requestedType = searchParams.get("type");
+    if (requestedType === "suggest") { setType("suggestion"); }
+    else if (enquiryTypes.includes(requestedType as EnquiryType)) setType(requestedType as EnquiryType);
+    if (searchParams.get("topic") === "country-expansion") { const country=(searchParams.get("country") || "").slice(0,100); setSubject(current => current || "FreshPick country suggestion"); setMessage(current => current || `Country: ${country}\nCity or region:\nI am interested as a visitor or business owner:\nSuggested businesses or food experiences:`); }
+    if (searchParams.get("topic") === "food-event") { setSubject(current => current || "Food event submission"); setMessage(current => current || "Event name:\nOrganizer:\nStart and end date/time:\nVenue and town:\nPrice (if applicable):\nOfficial registration or contact link:\nDescription:"); }
+    if (source === "producers") setSubject((current) => current || "My maker page");
+  }, [searchParams, source]);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setStatus('sending');
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (sending.current) return;
+    setFeedback("");
+    const parsed = contactSchema.safeParse({ name, email, message, type, subject, priority, orderId, source });
+    if (!parsed.success) { setStatus("error"); setFeedback(parsed.error.issues[0]?.message || "Check your enquiry."); return; }
+    const key = JSON.stringify(parsed.data);
+    if (submission.current?.key !== key) submission.current = { key, id: crypto.randomUUID() };
+    sending.current = true;
+    setStatus("sending");
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, message, type, subject, priority, orderId }),
-      });
-      if (res.ok) {
-        setStatus('sent');
-        setName(''); setEmail(''); setMessage('');
-        setType('issue'); setSubject(''); setPriority('normal'); setOrderId('');
-      } else {
-        setStatus('error');
-      }
-    } catch {
-      setStatus('error');
-    }
+      const response = await apiFetch("/api/contact", { method: "POST", body: JSON.stringify({ ...parsed.data, submissionId: submission.current.id }) });
+      const data = await response.json();
+      if (!response.ok || !data.ok || typeof data.enquiryId !== "string") throw new Error(data.error || "Your enquiry could not be saved. Please retry.");
+      setStatus("sent"); setFeedback(`Enquiry saved for the FreshPick team. Reference: ${enquiryReference(data.enquiryId)}.`);
+      submission.current = null;
+      setName(""); setEmail(""); setMessage(""); setOrderId(""); setPriority("normal");
+      setSubject(source === "producers" ? "My maker page" : "");
+    } catch (error) {
+      setStatus("error"); setFeedback(error instanceof Error ? error.message : "Your enquiry could not be saved. Please retry.");
+    } finally { sending.current = false; }
   }
 
-  const fieldClass = "h-12 rounded-none border-0 border-b border-zinc-300 bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:border-emerald-800";
+  const fieldClass = "fp-contact-field h-12 w-full text-base font-normal";
 
   return (
-    <main className="min-h-screen bg-[#ffffff] text-[#09090b]">
-      <PremiumPageHeader title="Speak with FreshPick." subtitle="For orders, private sourcing, recurring plans, and general care, our Colombo team is here to help." eyebrow="The concierge" />
-      <section className="px-4 py-24 md:py-32">
-      <div className="container mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.65fr_1.35fr]">
-        <aside>
-          <span className="text-[10px] font-bold uppercase tracking-[0.32em] text-[#047857]">Client care</span>
-          <h2 className="mt-7 font-serif text-4xl font-normal leading-tight md:text-5xl">A human answer,<br /><span className="italic text-emerald-800">when you need one.</span></h2>
-          <div className="mt-12 space-y-6 border-t border-zinc-300 pt-8 text-sm font-light text-zinc-600">
-            <p className="flex gap-3"><Mail className="h-5 w-5 stroke-1 text-[#047857]" /> concierge@freshpick.lk</p>
-            <p className="flex gap-3"><MapPin className="h-5 w-5 stroke-1 text-[#047857]" /> Greater Colombo, Sri Lanka</p>
-          </div>
-        </aside>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-x-8 gap-y-7 bg-white p-7 shadow-[0_24px_70px_rgba(20,32,25,0.08)] md:grid-cols-2 md:p-12">
-        <div className="col-span-1">
-          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Name</label>
-          <Input className={fieldClass} value={name} onChange={(e) => setName(e.target.value)} required />
-        </div>
-        <div className="col-span-1">
-          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Email</label>
-          <Input className={fieldClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </div>
-        <div className="col-span-1">
-          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Enquiry</label>
-          <select value={type} onChange={(e) => setType(e.target.value as 'issue'|'suggestion'|'other')} className="h-12 w-full border-0 border-b border-zinc-300 bg-transparent px-0 text-sm outline-none focus:border-emerald-800">
-            <option value="issue">Issue</option>
-            <option value="suggestion">Suggestion</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-        <div className="col-span-1">
-          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Priority</label>
-          <select value={priority} onChange={(e) => setPriority(e.target.value as 'low'|'normal'|'high')} className="h-12 w-full border-0 border-b border-zinc-300 bg-transparent px-0 text-sm outline-none focus:border-emerald-800">
-            <option value="low">Low</option>
-            <option value="normal">Normal</option>
-            <option value="high">High</option>
-          </select>
-        </div>
-        <div className="col-span-1 md:col-span-1">
-          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Order ID (optional)</label>
-          <Input className={fieldClass} value={orderId} onChange={(e) => setOrderId(e.target.value)} />
-        </div>
-        <div className="col-span-1 md:col-span-1">
-          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Subject</label>
-          <Input className={fieldClass} value={subject} onChange={(e) => setSubject(e.target.value)} />
-        </div>
-        <div className="col-span-1 md:col-span-2">
-          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Message</label>
-          <Textarea className="rounded-none border-zinc-300 bg-[#ffffff] p-4 focus-visible:ring-1 focus-visible:ring-emerald-800" value={message} onChange={(e) => setMessage(e.target.value)} rows={6} required />
-        </div>
+      <section className="fp-contact-grid">
+          <aside className="fp-contact-aside"><p className="fp26-label">How can we help?</p><h2>Let’s talk.</h2><div className="fp-contact-options"><div><MessageSquare size={22} aria-hidden="true"/><h3>Platform help &amp; feedback</h3><p>Ask about your account, a listing, or suggest an improvement. Your enquiry goes to the FreshPick team.</p></div><div><ArrowUpRight size={22} aria-hidden="true"/><h3>For food businesses</h3><p>Discover how to publish your profile, menus, products and stories.</p><Link href="/for-businesses">Explore business features</Link></div><div><MapPin size={22} aria-hidden="true"/><h3>Contact a food business</h3><p>For availability, bookings and fulfilment, contact the relevant business directly using its public profile.</p><Link href="/discover">Find a business</Link></div></div><p className="fp-contact-region">Independent food discovery · Starting in Sri Lanka</p></aside>
+          <form onSubmit={handleSubmit}><fieldset disabled={status === "sending"} className="fp-contact-form grid min-w-0 grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2"><legend className="sr-only">Send an enquiry to FreshPick</legend><div className="md:col-span-2"><h2>Send us a message</h2><p className="fp-contact-form-hint">Your message goes directly to the FreshPick team. Include your email so we can get back to you.</p></div>
+            <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
+              Name
+              <Input className={` ${fieldClass} mt-2`} autoComplete="name" maxLength={100} value={name} onChange={(event) => setName(event.target.value)} required />
+            </label>
+            <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
+              Email
+              <Input className={` ${fieldClass} mt-2`} type="email" autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} required />
+            </label>
+            <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
+              What can we help with?
+              <select value={type} onChange={(event) => setType(event.target.value as EnquiryType)} className="fp-contact-field mt-2 h-12 w-full text-base font-normal">
+                <option value="question">Question</option>
+                <option value="issue">Issue</option>
+                <option value="suggestion">Suggestion</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <details className="fp-contact-optional md:col-span-2"><summary>Additional details (optional)</summary><div className="grid gap-4 pt-3 sm:grid-cols-2"><label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
+              Priority
+              <select value={priority} onChange={(event) => setPriority(event.target.value as "low" | "normal" | "high")} className="fp-contact-field mt-2 h-12 w-full text-base font-normal">
+                <option value="low">Low</option>
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
+              Previous enquiry or order reference <span className="font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
+              <Input className={` ${fieldClass} mt-2`} maxLength={100} value={orderId} onChange={(event) => setOrderId(event.target.value)} />
+            </label></div></details>
+            <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground md:col-span-2">
+              Subject (optional)
+              <Input className={` ${fieldClass} mt-2`} maxLength={160} value={subject} onChange={(event) => setSubject(event.target.value)} />
+            </label>
+            <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground md:col-span-2">
+              Message
+              <Textarea className="fp-contact-field mt-2 min-h-36 p-3 text-base font-normal" maxLength={5000} value={message} onChange={(event) => setMessage(event.target.value)} rows={6} required />
+            </label>
 
-        <div className="col-span-1 md:col-span-2 flex items-center gap-4">
-          <Button type="submit" className="h-14 rounded-none bg-[#09090b] px-8 text-[10px] font-bold uppercase tracking-[0.18em] text-white hover:bg-emerald-900" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send enquiry'}</Button>
-          {status === 'sent' && <span className="text-sm text-green-600">Message sent — thank you!</span>}
-          {status === 'error' && <span className="text-sm text-red-600">Error sending message. Try again later.</span>}
-        </div>
-      </form>
-      </div>
+            <div className="col-span-1 flex flex-wrap items-center gap-4 md:col-span-2">
+              <Button type="submit" className="fp-contact-submit h-12 px-7 text-sm font-semibold" disabled={status === "sending"}>
+                {status === "sending" ? "Sending…" : "Send enquiry"} <Send size={16} aria-hidden="true"/>
+              </Button>
+              <div role={status === "error" ? "alert" : "status"} aria-live="polite" className={`w-full text-sm ${status === "sent" ? "fp-contact-receipt" : status === "error" ? "text-red-600" : "text-brand-green"}`}>{status === "sent" && <p className="flex items-center gap-2 font-semibold mb-1"><CheckCircle size={20} aria-hidden="true"/> Message received</p>}{feedback}</div>
+            </div>
+          </fieldset></form>
       </section>
-    </main>
   );
+}
+
+export default function ContactPage() {
+  return <div className="fp26-shell fp-contact-page"><header className="fp-contact-hero"><div><p className="fp26-label">Contact FreshPick</p><h1>Good food starts with a conversation.</h1><p className="fp26-deck">Have a question, a food discovery to share or an idea for FreshPick? We would love to hear from you.</p></div><figure><Image src="/images/editorial/market-crates.webp" alt="Fresh produce at a food market, editorial photograph" fill priority sizes="(max-width:760px) 100vw, 36vw"/></figure></header><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading contact form…</p>}><ContactPageContent /></Suspense></div>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { apiFetch } from "@/lib/api/client";
 
 export function FooterNewsletterForm() {
   const [email, setEmail] = useState("");
@@ -13,9 +14,8 @@ export function FooterNewsletterForm() {
     setMessage("");
 
     try {
-      const response = await fetch("/api/newsletter", {
+      const response = await apiFetch("/api/newsletter", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, source: "footer" }),
       });
       const data = await response.json().catch(() => ({}));
@@ -32,8 +32,8 @@ export function FooterNewsletterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full md:w-auto">
-      <div className="flex w-full gap-3 md:w-auto">
+    <form onSubmit={handleSubmit} className="w-full md:w-full">
+      <div className="flex w-full flex-col gap-3 sm:flex-row md:w-full">
         <label className="sr-only" htmlFor="footer-newsletter-email">Email address</label>
         <input
           id="footer-newsletter-email"
@@ -42,19 +42,19 @@ export function FooterNewsletterForm() {
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          placeholder="Email Address"
+          placeholder="Your email address"
           disabled={status === "submitting"}
-          className="w-full rounded-full border border-white/10 bg-black/30 px-6 py-4 font-light text-white placeholder:text-zinc-600 transition-all focus:border-emerald-300/40 focus:outline-none md:w-80 disabled:opacity-60"
+          className="w-full rounded-lg border border-brand-cream bg-brand-cream px-4 py-3 text-foreground placeholder:text-muted-foreground transition-colors focus:border-brand-green focus:outline-none md:w-full disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-8 py-4 font-medium tracking-wide text-emerald-50 transition-all hover:bg-emerald-300 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg border border-brand-leaf bg-brand-leaf px-5 py-3 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-leaf/85 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === "submitting" ? "Joining…" : "Subscribe"}
         </button>
       </div>
-      <p aria-live="polite" className={`mt-3 text-sm ${status === "error" ? "text-red-300" : "text-emerald-200"}`}>
+      <p aria-live="polite" className={`mt-3 text-sm ${status === "error" ? "text-brand-cream" : "text-white/90"} `}>
         {message}
       </p>
     </form>

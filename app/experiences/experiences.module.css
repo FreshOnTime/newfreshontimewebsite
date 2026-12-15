@@ -1,0 +1,33 @@
+/* Scoped to the experiences landing page. Existing global discovery styles remain intact. */
+.page :global(.fp26-pagehead) {
+  background: #191c19; color: #f5f7f1; border: 1px solid #353d32;
+  border-radius: 24px; padding: clamp(24px, 5vw, 64px); margin-bottom: 28px;
+}
+.page :global(.fp26-pagehead) h1 { color: #f5f7f1; }
+.page :global(.fp26-pagehead) :global(.fp26-label) { color: #c6ee76; }
+.page :global(.fp26-pagehead) :global(.fp26-deck) { color: #d1d9cc; }
+.page :global(.fp26-guide-section) { margin-block: 30px; }
+.page :global(.fp-atlas-grid) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:16px; }
+.page :global(.fp-atlas-card) {
+  background: #242a24; color: #f5f7f1; border: 1px solid #424c3e;
+  border-radius: 18px; padding: 24px; display:flex; flex-direction:column; gap:12px;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.page :global(.fp-atlas-card) h3 { color:#f5f7f1; }
+.page :global(.fp-atlas-card) p { color:#d1d9cc; }
+.page :global(.fp-atlas-card) :global(.fp26-label),
+.page :global(.fp-atlas-card) :global(.fp26-textlink) { color:#c6ee76; }
+.page :global(.fp-atlas-card) :global(.fp26-textlink) { margin-top:auto; }
+.page :global(.fp-atlas-card):hover { background:#30382c; border-color:#c6ee76; }
+.page :global(.fp-green-highlight) {
+  background:#c6ee76; color:#191c19; border:1px solid #b0d667;
+  border-radius:20px; padding:clamp(20px,4vw,36px);
+}
+.page :global(.fp-green-highlight) h2, .page :global(.fp-green-highlight) p,
+.page :global(.fp-green-highlight) :global(.fp26-label) { color:#191c19; }
+.page :global(.fp-green-highlight) :global(.fp26-action) { background:#191c19; color:#f5f7f1; border-color:#191c19; }
+.page :global(.fp26-empty) { background:#191c19; border:1px solid #424c3e; color:#f5f7f1; border-radius:18px; padding:24px; }
+.page :global(.fp26-empty) h2, .page :global(.fp26-empty) p { color:#f5f7f1; }
+.page :global(.fp26-empty) a { color:#c6ee76; }
+.page a:focus-visible { outline:3px solid #87a638; outline-offset:4px; }
+@media (prefers-reduced-motion: reduce) { .page :global(.fp-atlas-card) { transition:none; } }

@@ -1,0 +1,33 @@
+name: FreshPick public production health
+on:
+  schedule:
+    - cron: '17 3,15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: freshpick-public-production-health
+  cancel-in-progress: false
+jobs:
+  public-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.17.0'
+      - name: Verify probe fixtures
+        run: node --test scripts/check-discovery-http.test.cjs
+      - name: Check live public routes and anonymous privacy boundaries
+        run: |
+          set -o pipefail
+          node scripts/check-discovery-http.cjs https://www.freshpick.lk | tee public-health.json
+      - name: Preserve sanitized probe results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: freshpick-public-health
+          path: public-health.json
+          retention-days: 7
+          if-no-files-found: ignore

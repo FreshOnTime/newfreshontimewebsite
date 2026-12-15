@@ -2,14 +2,16 @@ import bcrypt from 'bcryptjs';
 import { Prisma, type Address } from '@prisma/client';
 import { signAccessToken, signRefreshToken, hashRefreshToken, verifyToken } from '@/lib/jwt';
 import prisma from '@/lib/prisma';
+import { shouldResumeBusinessOnboarding } from '@/lib/businessOnboarding';
 
 export interface SignupData {
+  businessName?: string;
   firstName: string;
   lastName?: string;
   email?: string;
   phoneNumber: string;
   password: string;
-  registrationAddress: {
+  registrationAddress?: {
     addressLine1: string;
     addressLine2?: string;
     city: string;
@@ -36,6 +38,7 @@ export interface SafeUser {
   phoneNumber: string;
   role: string;
   secondaryRoles: string[];
+  resumeBusinessOnboarding?: boolean;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
   giftCardBalance: number;
@@ -100,9 +103,10 @@ function toSafeUser(user: UserWithAddresses): SafeUser {
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
-    phoneNumber: user.phoneNumber,
+    phoneNumber: user.phoneNumber || '',
     role: user.role,
     secondaryRoles: user.secondaryRoles,
+    resumeBusinessOnboarding: shouldResumeBusinessOnboarding(user),
     isEmailVerified: user.isEmailVerified,
     isPhoneVerified: user.isPhoneVerified,
     giftCardBalance: Number(user.giftCardBalance),
@@ -144,8 +148,9 @@ export class AuthService {
         email: data.email,
         phoneNumber: data.phoneNumber,
         passwordHash,
+        ...(data.businessName ? {businessOnboardingDraft:{name:data.businessName}} : {}),
         role: 'customer',
-        addresses: {
+        addresses: data.registrationAddress ? {
           create: [
             {
               recipientName: `${data.firstName} ${data.lastName || ''}`.trim(),
@@ -161,7 +166,7 @@ export class AuthService {
               isRegistration: true,
             },
           ],
-        },
+        } : undefined,
       },
       include: { addresses: true },
     });
@@ -186,6 +191,7 @@ export class AuthService {
 
     if (!user) throw new Error('Invalid credentials');
     if (user.isBanned) throw new Error('Account is banned');
+    if (user.supabaseAuthId) throw new Error('Sign in using your verified email');
     if (!user.passwordHash) throw new Error('Account does not have password authentication enabled');
 
     const isValidPassword = await bcrypt.compare(data.password, user.passwordHash);
@@ -194,6 +200,71 @@ export class AuthService {
     const { accessToken, refreshTokenData } = issueTokens(user);
 
     // Atomic insert of the new refresh token; prune expired ones separately.
+    await prisma.$transaction([
+      prisma.refreshToken.create({
+        data: {
+          userId: user.id,
+          hashedToken: refreshTokenData.hashedToken,
+          expiresAt: refreshTokenData.expiresAt,
+        },
+      }),
+      prisma.refreshToken.deleteMany({
+        where: { userId: user.id, expiresAt: { lt: new Date() } },
+      }),
+    ]);
+
+    return { user: toSafeUser(user), accessToken, refreshToken: refreshTokenData.token };
+  }
+
+  async loginWithGoogle(data: { providerAccountId: string; email: string; name?: string | null }): Promise<AuthResult> {
+    const provider = 'google';
+
+    const user = await prisma.$transaction(async (tx) => {
+      const existingIdentity = await tx.oAuthIdentity.findUnique({
+        where: { provider_providerAccountId: { provider, providerAccountId: data.providerAccountId } },
+        include: { user: { include: { addresses: true } } },
+      });
+
+      if (existingIdentity) return existingIdentity.user;
+
+      // An existing password account can use Google when Google verifies the
+      // same email address. The provider subject is saved on first use.
+      let account = await tx.user.findUnique({
+        where: { email: data.email },
+        include: { addresses: true },
+      });
+
+      if (!account) {
+        const nameParts = data.name?.trim().split(/\s+/).filter(Boolean) || [];
+        const firstName = nameParts[0] || data.email.split('@')[0] || 'Customer';
+        const lastName = nameParts.slice(1).join(' ') || null;
+        account = await tx.user.create({
+          data: {
+            firstName,
+            lastName,
+            email: data.email,
+            // Google does not return a phone number. It can be added in the
+            // profile or at checkout before it is needed for delivery.
+            phoneNumber: null,
+            isEmailVerified: true,
+          },
+          include: { addresses: true },
+        });
+      }
+
+      if (account.supabaseAuthId) throw new Error('Sign in using your verified email');
+      if (account.isBanned) throw new Error('Account is banned');
+
+      await tx.oAuthIdentity.create({
+        data: { userId: account.id, provider, providerAccountId: data.providerAccountId },
+      });
+
+      return account;
+    });
+
+    if (user.isBanned || user.supabaseAuthId) throw new Error('Account unavailable');
+
+    const { accessToken, refreshTokenData } = issueTokens(user);
     await prisma.$transaction([
       prisma.refreshToken.create({
         data: {
@@ -219,6 +290,7 @@ export class AuthService {
     });
 
     if (!existing) throw new Error('Invalid or expired refresh token');
+    if (existing.user.supabaseAuthId) throw new Error('Sign in using your verified email');
     if (existing.user.isBanned) throw new Error('Account is banned');
 
     const { accessToken, refreshTokenData } = issueTokens(existing.user);

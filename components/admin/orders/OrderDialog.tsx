@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 
 
 const schema = z.object({
@@ -51,6 +52,7 @@ type FormData = z.infer<typeof schema>;
 
 interface Order {
   _id?: string;
+  subscriptionDelivery?: { id: string } | null;
   status: FormData['status'];
   paymentStatus: FormData['paymentStatus'];
   trackingNumber?: string;
@@ -72,6 +74,7 @@ interface Order {
 }
 
 export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boolean; onOpenChange: (o: boolean) => void; order?: Order | null; onSave: () => void; }) {
+  const basketOrder = !!order?.subscriptionDelivery;
   const isEditing = !!order?._id;
   const [loading, setLoading] = useState(false);
   const form = useForm<FormData>({
@@ -161,7 +164,7 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
     const run = async () => {
       try {
         const params = new URLSearchParams({ limit: '20', ...(searchProducts && { search: searchProducts }) });
-        const res = await fetch(`/api/admin/products?${params}`, { credentials: 'include' });
+        const res = await authenticatedApiFetch(`/api/admin/products?${params}`);
         if (!res.ok) return;
         const data: unknown = await res.json();
         const anyObj = data as { products?: unknown };
@@ -208,11 +211,10 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
     if (!isEditing) return onOpenChange(false);
     try {
       setLoading(true);
-      const res = await fetch(`/api/admin/orders/${order!._id}`, {
+      const res = await authenticatedApiFetch(`/api/admin/orders/${order!._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
+        body: JSON.stringify(basketOrder ? { status: data.status, paymentStatus: data.paymentStatus, trackingNumber: data.trackingNumber, notes: data.notes, shippingAddress: data.shippingAddress, billingAddress: data.billingAddress } : {
           ...data,
           // Items & totals
           items: items.map((it) => ({
@@ -306,7 +308,7 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
 
             {/* Recurring Section */}
             {(isRecurringOrder) && (
-              <div className="mt-4 border rounded p-3 bg-slate-50">
+              <div className="mt-4 border rounded p-3 bg-secondary">
                 <h3 className="text-sm font-medium mb-2">Recurring Schedule Details</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
@@ -361,7 +363,7 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
                         return (
                           <div
                             key={day}
-                            className={`px-3 py-1 rounded text-sm cursor-pointer border ${isSelected ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300'}`}
+                            className={`px-3 py-1 rounded text-sm cursor-pointer border ${isSelected ? 'bg-primary text-white border-primary' : 'bg-background text-foreground border-border'}`}
                             onClick={() => {
                               const current = field.value || [];
                               const newDays = isSelected
@@ -384,11 +386,13 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
               </div>
             )}
 
+            {basketOrder && <p className="rounded-lg border p-3 text-sm leading-6">Basket contents and pricing are fixed for this delivery. Edit the subscription plan to change future baskets.</p>}
+            <fieldset disabled={basketOrder} className={basketOrder ? "opacity-70" : ""}>
             {/* Bag / Items summary */}
             <div className="mt-2 border rounded p-3">
               <h3 className="text-sm font-medium">Items</h3>
               {(order?.bagName || order?.bagId) && (
-                <div className="text-xs text-gray-600 mt-1 mb-2">
+                <div className="text-xs text-muted-foreground mt-1 mb-2">
                   Bag: <span className="font-medium">{order?.bagName || order?.bagId}</span>
                 </div>
               )}
@@ -419,7 +423,7 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
                       </TableRow>
                     ))}
                     {productResults.length === 0 && (
-                      <TableRow><TableCell colSpan={4} className="text-center text-sm text-gray-500">No products</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground">No products</TableCell></TableRow>
                     )}
                   </TableBody>
                 </Table>
@@ -437,8 +441,8 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {items.map((it) => (
-                    <TableRow key={it.productId}>
+                  {items.map((it, index) => (
+                    <TableRow key={`${it.productId}:${index}`}>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{it.name}</span>
@@ -456,7 +460,7 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
                     </TableRow>
                   ))}
                   {items.length === 0 && (
-                    <TableRow><TableCell colSpan={5} className="text-center text-sm text-gray-500">No items</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={5} className="text-center text-sm text-muted-foreground">No items</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>
@@ -465,10 +469,10 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
                 <div className="border rounded p-3">
                   <div className="space-y-2 text-sm">
-                    <div className="flex items-center justify-between"><span className="text-gray-600">Subtotal</span><span className="font-medium">Rs. {subtotal.toFixed(2)}</span></div>
-                    <div className="flex items-center justify-between"><span className="text-gray-600">Shipping</span><Input type="number" className="w-28" value={shippingFee} onChange={(e) => setShippingFee(Number(e.target.value || 0))} /></div>
-                    <div className="flex items-center justify-between"><span className="text-gray-600">Tax</span><Input type="number" className="w-28" value={tax} onChange={(e) => setTax(Number(e.target.value || 0))} /></div>
-                    <div className="flex items-center justify-between"><span className="text-gray-600">Discount</span><Input type="number" className="w-28" value={discount} onChange={(e) => setDiscount(Number(e.target.value || 0))} /></div>
+                    <div className="flex items-center justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-medium">Rs. {subtotal.toFixed(2)}</span></div>
+                    <div className="flex items-center justify-between"><span className="text-muted-foreground">Shipping</span><Input type="number" className="w-28" value={shippingFee} onChange={(e) => setShippingFee(Number(e.target.value || 0))} /></div>
+                    <div className="flex items-center justify-between"><span className="text-muted-foreground">Tax</span><Input type="number" className="w-28" value={tax} onChange={(e) => setTax(Number(e.target.value || 0))} /></div>
+                    <div className="flex items-center justify-between"><span className="text-muted-foreground">Discount</span><Input type="number" className="w-28" value={discount} onChange={(e) => setDiscount(Number(e.target.value || 0))} /></div>
                     <div className="flex items-center justify-between pt-2 border-t font-semibold"><span>Total</span><span>Rs. {computedTotal.toFixed(2)}</span></div>
                   </div>
                 </div>
@@ -476,6 +480,7 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
             </div>
 
             {/* Delivery Address Section */}
+            </fieldset>
             <div className="mt-4 border rounded p-3">
               <h3 className="text-sm font-medium">Delivery Address</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
@@ -488,7 +493,7 @@ export function OrderDialog({ open, onOpenChange, order, onSave }: { open: boole
                 <FormField name="shippingAddress.country" control={form.control} render={({ field }) => (<FormItem><FormLabel>Country</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
               </div>
               <div className="mt-3">
-                <div className="text-xs text-gray-600 mb-1">Billing address (optional)</div>
+                <div className="text-xs text-muted-foreground mb-1">Billing address (optional)</div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <FormField name="billingAddress.name" control={form.control} render={({ field }) => (<FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField name="billingAddress.street" control={form.control} render={({ field }) => (<FormItem className="md:col-span-2"><FormLabel>Street</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />

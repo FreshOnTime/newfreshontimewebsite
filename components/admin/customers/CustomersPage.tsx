@@ -23,6 +23,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { CustomerDialog } from './CustomerDialog';
 import { toast } from 'sonner';
+import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 
 // Admin Customer stored in our Customer collection
 type AdminCustomer = {
@@ -42,24 +43,7 @@ type AdminCustomer = {
   };
 };
 
-// Fallback user mapped from Users collection when Customer collection is empty
-type FallbackUserCustomer = {
-  _id: string;
-  name: string;
-  email: string;
-  phone?: string;
-  totalOrders?: number;
-  totalSpent?: number;
-  createdAt: string;
-  address?: {
-    city: string;
-    state: string;
-    country: string;
-  };
-  source: 'user';
-};
-
-type ListCustomer = (AdminCustomer & { source?: 'customer' }) | FallbackUserCustomer;
+type ListCustomer = AdminCustomer & { source?: 'user' | 'customer' };
 
 interface CustomersResponse {
   customers: ListCustomer[];
@@ -90,9 +74,7 @@ export function CustomersPage() {
         ...(search && { search }),
       });
 
-      const response = await fetch(`/api/admin/customers?${params}`, {
-        credentials: 'include',
-      });
+      const response = await authenticatedApiFetch(`/api/admin/customers?${params}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch customers');
@@ -119,13 +101,11 @@ export function CustomersPage() {
   };
 
   const handleEdit = (customer: ListCustomer) => {
-    if (customer.source === 'user') return; // cannot edit fallback users
     setEditingCustomer(customer);
     setIsDialogOpen(true);
   };
 
   const handleView = (customer: ListCustomer) => {
-    if (customer.source === 'user') return;
     setEditingCustomer(customer);
     setIsViewOpen(true);
   };
@@ -136,13 +116,13 @@ export function CustomersPage() {
     }
 
     try {
-      const response = await fetch(`/api/admin/customers/${customerId}`, {
+      const response = await authenticatedApiFetch(`/api/admin/customers/${customerId}`, {
         method: 'DELETE',
-        credentials: 'include',
       });
 
       if (!response.ok) {
-        throw new Error('Failed to delete customer');
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data?.error || 'Failed to delete customer');
       }
 
       toast.success('Customer deleted successfully');
@@ -164,9 +144,10 @@ export function CustomersPage() {
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-LK', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'LKR',
+      currencyDisplay: 'symbol',
     }).format(amount);
   };
 
@@ -174,10 +155,10 @@ export function CustomersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Customers</h1>
-          <p className="text-gray-600 mt-2">Manage your customer base</p>
+          <h1 className="text-3xl font-normal text-foreground">Customers</h1>
+          <p className="text-muted-foreground mt-2">Manage your customer base</p>
         </div>
-        <Button onClick={() => setIsDialogOpen(true)}>
+        <Button onClick={() => { setEditingCustomer(null); setIsDialogOpen(true); }}>
           <Plus className="h-4 w-4 mr-2" />
           Add Customer
         </Button>
@@ -193,7 +174,7 @@ export function CustomersPage() {
         <CardContent>
           <div className="flex items-center space-x-2 mb-6">
             <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search customers..."
                 value={search}
@@ -205,7 +186,7 @@ export function CustomersPage() {
 
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           ) : (
             <>
@@ -228,16 +209,14 @@ export function CustomersPage() {
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-2">
                           <span>{customer.name}</span>
-                          {customer.source === 'user' && (
-                            <Badge variant="outline">App user</Badge>
-                          )}
+                          <Badge variant="outline">Customer</Badge>
                         </div>
                       </TableCell>
                       <TableCell>{customer.email}</TableCell>
                       <TableCell>{customer.phone || '-'}</TableCell>
                       <TableCell>
-                        {customer.address ? 
-                          `${customer.address.city}, ${customer.address.state}` : 
+                        {customer.address ?
+                          `${customer.address.city}, ${customer.address.state}` :
                           '-'
                         }
                       </TableCell>
@@ -253,42 +232,36 @@ export function CustomersPage() {
                         {formatDate(customer.createdAt)}
                       </TableCell>
                       <TableCell>
-                        {customer.source !== 'user' ? (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleView(customer)}>
-                                <Eye className="h-4 w-4 mr-2" />
-                                View
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleView(customer)}>
+                              <Eye className="h-4 w-4 mr-2" />
+                              View
+                            </DropdownMenuItem>
+                            <Link href={`/admin/orders?customerId=${customer._id}`}>
+                              <DropdownMenuItem>
+                                <ListOrdered className="h-4 w-4 mr-2" />
+                                View Orders
                               </DropdownMenuItem>
-                              {'_id' in customer && (
-                                <Link href={`/admin/orders?customerId=${customer._id}`}>
-                                  <DropdownMenuItem>
-                                    <ListOrdered className="h-4 w-4 mr-2" />
-                                    View Orders
-                                  </DropdownMenuItem>
-                                </Link>
-                              )}
-                              <DropdownMenuItem onClick={() => handleEdit(customer)}>
-                                <Edit className="h-4 w-4 mr-2" />
-                                Edit
-                              </DropdownMenuItem>
-                              <DropdownMenuItem 
-                                onClick={() => handleDelete(customer._id)}
-                                className="text-red-600"
-                              >
-                                <Trash2 className="h-4 w-4 mr-2" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        ) : (
-                          <span className="text-gray-400 text-sm">—</span>
-                        )}
+                            </Link>
+                            <DropdownMenuItem onClick={() => handleEdit(customer)}>
+                              <Edit className="h-4 w-4 mr-2" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => handleDelete(customer._id)}
+                              className="text-red-600"
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -296,14 +269,14 @@ export function CustomersPage() {
               </Table>
 
               {customers.length === 0 && (
-                <div className="text-center py-8 text-gray-500">
+                <div className="text-center py-8 text-muted-foreground">
                   No customers found
                 </div>
               )}
 
               {pagination.pages > 1 && (
                 <div className="flex items-center justify-between mt-6">
-                  <div className="text-sm text-gray-700">
+                  <div className="text-sm text-foreground">
                     Showing {((pagination.page - 1) * pagination.limit) + 1} to{' '}
                     {Math.min(pagination.page * pagination.limit, pagination.total)} of{' '}
                     {pagination.total} customers

@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { ProductDialog } from '@/components/admin/products/ProductDialog';
 import { toast } from 'sonner';
+import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 
 interface Product {
   _id: string;
@@ -41,7 +44,7 @@ export function ProductsPage() {
     try {
       setLoading(true);
       const params = new URLSearchParams({ page: String(page), limit: '20', ...(search && { search }) });
-      const res = await fetch(`/api/admin/products?${params}`, { credentials: 'include' });
+      const res = await authenticatedApiFetch(`/api/admin/products?${params}`);
       if (!res.ok) throw new Error('Failed to fetch products');
       const data: ProductsResponse = await res.json();
       setItems(data.products);
@@ -60,25 +63,29 @@ export function ProductsPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this product?')) return;
     try {
-      const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE', credentials: 'include' });
-      if (!res.ok) throw new Error('Failed');
+      const res = await authenticatedApiFetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.error || 'Failed');
+      }
       toast.success('Product deleted');
       fetchItems();
-  } catch {
-      toast.error('Failed to delete product');
+  } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete product');
     }
   };
 
   const handleSaved = () => { setIsDialogOpen(false); setEditing(null); fetchItems(); };
 
-  const currency = (v: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v);
+  const currency = (v: number) => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' }).format(v);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Products</h1>
-          <p className="text-gray-600 mt-2">Manage products and inventory</p>
+          <h1 className="text-3xl font-normal text-foreground">Shop catalog</h1>
+          <Link href="/admin/product-listings" className="mt-2 inline-flex text-sm font-semibold text-brand-green underline">View listings submitted by businesses</Link>
+          <p className="text-muted-foreground mt-2">Manage products and inventory</p>
         </div>
   <Button onClick={() => { setEditing(null); setIsDialogOpen(true); }}>
           <Plus className="h-4 w-4 mr-2" />
@@ -94,13 +101,13 @@ export function ProductsPage() {
         <CardContent>
           <div className="flex items-center space-x-2 mb-6">
             <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input placeholder="Search products..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="pl-10" />
             </div>
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center py-8"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" /></div>
+            <div className="flex items-center justify-center py-8"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>
           ) : (
             <>
               <Table>
@@ -153,11 +160,11 @@ export function ProductsPage() {
                 </TableBody>
               </Table>
 
-              {items.length === 0 && <div className="text-center py-8 text-gray-500">No products found</div>}
+              {items.length === 0 && <div className="text-center py-8 text-muted-foreground">No products found</div>}
 
               {pagination.pages > 1 && (
                 <div className="flex items-center justify-between mt-6">
-                  <div className="text-sm text-gray-700">
+                  <div className="text-sm text-foreground">
                     Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} products
                   </div>
                   <div className="flex space-x-2">

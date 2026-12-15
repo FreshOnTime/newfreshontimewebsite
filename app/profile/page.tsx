@@ -1,280 +1,151 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useEffect, useState, useId } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, Check, Edit3, Loader2, Mail, Phone, Save, UserRound, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { User, Mail, Phone, MapPin, Edit2, Save, X } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
+import { AccountPage } from '@/components/account/AccountPage';
+
+const inputClass = 'h-11 rounded-lg border-border bg-background px-4 shadow-none focus-visible:ring-primary/20';
 
 export default function ProfilePage() {
-  const { user, loading } = useAuth();
+  const { user, loading, refreshAuth } = useAuth();
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
-  const [editedUser, setEditedUser] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phoneNumber: ''
-  });
+  const [isSaving, setIsSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [editedUser, setEditedUser] = useState({ firstName: '', lastName: '', email: '', phoneNumber: '' });
 
-  React.useEffect(() => {
-    if (!loading && !user) {
-      router.push('/auth/login');
-    }
-    if (user) {
-      setEditedUser({
-        firstName: user.firstName || '',
-        lastName: user.lastName || '',
-        email: user.email || '',
-        phoneNumber: user.phoneNumber || ''
-      });
-    }
+  useEffect(() => {
+    if (!loading && !user) router.push('/auth/login?redirect=/profile');
   }, [user, loading, router]);
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-green-600"></div>
+      <div className="min-h-0 bg-background px-5 py-12">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading your account…</div>
       </div>
     );
   }
 
-  if (!user) {
-    return null; // Will redirect to login
-  }
+  if (!user) return null;
 
-  // Defensive role handling: backend may momentarily return no role on refresh
-  const role = typeof user.role === 'string' && user.role ? user.role : 'customer';
-  const normalizedRole = role.toLowerCase();
-  const dashboardHref = normalizedRole === 'admin' ? '/admin' : '/dashboard';
-  const dashboardLabel = normalizedRole === 'admin' ? 'Admin Dashboard' : 'Open Dashboard';
-  // local alias to access possibly-absent fields without changing global types
-  const u = user as { isEmailVerified?: boolean; isPhoneVerified?: boolean };
+  const role = typeof user.role === 'string' && user.role ? user.role.toLowerCase() : 'customer';
+  const status = user as typeof user & { isEmailVerified?: boolean; isPhoneVerified?: boolean };
 
-  const handleEdit = () => {
-    setIsEditing(true);
-  };
-
-  const handleCancel = () => {
-    setIsEditing(false);
+  const resetForm = () => {
     setEditedUser({
       firstName: user.firstName || '',
       lastName: user.lastName || '',
       email: user.email || '',
-      phoneNumber: user.phoneNumber || ''
+      phoneNumber: user.phoneNumber || '',
     });
+    setError(null);
+    setMessage(null);
+  };
+
+  const handleCancel = () => {
+    resetForm();
+    setIsEditing(false);
   };
 
   const handleSave = async () => {
-    // TODO: Implement profile update API call
-    console.log('Saving profile:', editedUser);
-    setIsEditing(false);
-    // You would call an API here to update the user profile
-  };
+    try {
+      if (!isEditing || isSaving) return;
+      setIsSaving(true);
+      setError(null);
+      setMessage(null);
 
-  const getRoleBadgeColor = (role: string) => {
-    switch (role) {
-      case 'admin':
-        return 'bg-red-100 text-red-800';
-      case 'supplier':
-        return 'bg-green-100 text-green-800';
-      case 'manager':
-        return 'bg-blue-100 text-blue-800';
-      case 'customer':
-        return 'bg-green-100 text-green-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
+      const response = await authenticatedApiFetch('/api/profile', {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...editedUser, email: user?.managedAuth ? user.email : editedUser.email }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || 'Unable to update profile');
+
+      await refreshAuth();
+      setMessage('Your account details were updated.');
+      setIsEditing(false);
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'Unable to update profile');
+    } finally {
+      setIsSaving(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
-            <p className="mt-2 text-gray-600">Manage your account settings and preferences</p>
-          </div>
-          <Link href={dashboardHref}>
-            <Button className="bg-zinc-950 text-white hover:bg-emerald-800">
-              <User className="mr-2 h-4 w-4" />
-              {dashboardLabel}
-            </Button>
-          </Link>
+    <AccountPage title="Account details" description="Manage your login and contact details.">
+        <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
+          <form onSubmit={(event) => { event.preventDefault(); void handleSave(); }} className="ws-panel">
+            <div className="flex flex-wrap items-start justify-between gap-5 border-b border-border pb-6">
+              <div>
+                <h2 className="ws-panel-title">Personal information</h2>
+              </div>
+              {!isEditing ? (
+                <button type="button" onClick={() => { resetForm(); setIsEditing(true); }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-border hover:text-brand-green"><Edit3 className="h-3.5 w-3.5" /> Edit details</button>
+              ) : (
+                <div className="flex gap-2">
+                  <button type="button" onClick={handleCancel} disabled={isSaving} className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-xs font-semibold text-muted-foreground"><X className="h-3.5 w-3.5" /> Cancel</button>
+                  <button type="submit" disabled={isSaving} className="inline-flex items-center gap-2 rounded-md bg-brand-leaf px-4 py-2 text-xs font-semibold text-brand-ink hover:bg-brand-leaf/85 disabled:opacity-50">{isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save</button>
+                </div>
+              )}
+            </div>
+
+            {message && <div role="status" className="mt-5 flex items-center gap-2 rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-brand-green"><Check className="h-4 w-4" /> {message}</div>}
+            {error && <div role="alert" className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
+
+            <fieldset disabled={isSaving} className="mt-7 grid gap-6 md:grid-cols-2">
+              <ProfileField label="First name" icon={UserRound} editing={isEditing} value={editedUser.firstName} display={user.firstName} onChange={(value) => setEditedUser((current) => ({ ...current, firstName: value }))} />
+              <ProfileField label="Last name" icon={UserRound} editing={isEditing} value={editedUser.lastName} display={user.lastName || 'Not added'} onChange={(value) => setEditedUser((current) => ({ ...current, lastName: value }))} />
+              <div>
+                <ProfileField label="Email" icon={Mail} editing={isEditing && !user.managedAuth} value={editedUser.email} display={user.email || 'Not added'} type="email" onChange={(value) => setEditedUser((current) => ({ ...current, email: value }))} />
+                {isEditing && user.managedAuth && <p className="mt-2 text-xs text-muted-foreground"><Link href="/contact" className="font-semibold underline">Contact FreshPick</Link> to change your sign-in email.</p>}
+              </div>
+              <ProfileField label="Phone" icon={Phone} editing={isEditing} value={editedUser.phoneNumber} display={user.phoneNumber || 'Not added'} onChange={(value) => setEditedUser((current) => ({ ...current, phoneNumber: value }))} />
+            </fieldset>
+          </form>
+
+          <aside className="space-y-6">
+            <section className="ws-panel ws-panel-tint">
+              <h2 className="ws-panel-title">Account status</h2>
+              <div className="mt-5 space-y-4">
+                <StatusRow label="Email" value={user.email ? (status.isEmailVerified ? 'Verified' : 'Verification pending') : 'Not added'} verified={Boolean(status.isEmailVerified)} />
+                <StatusRow label="Phone" value={user.phoneNumber ? (status.isPhoneVerified ? 'Verified' : 'Verification pending') : 'Not added'} verified={Boolean(status.isPhoneVerified)} />
+                <StatusRow label="Account" value={role === 'supplier' ? 'Business owner' : role.replace(/_/g, ' ')} verified />
+              </div>
+            </section>
+
+            <section className="ws-panel">
+              <h2 className="ws-panel-title">Security and recovery</h2>
+              <AccountLink href="/auth/forgot" title="Password recovery" copy="Request a password reset link" />
+            </section>
+          </aside>
         </div>
+    </AccountPage>
+  );
+}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Profile Card */}
-          <div className="md:col-span-2">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <User className="w-5 h-5" />
-                    Personal Information
-                  </CardTitle>
-                  <CardDescription>
-                    Your account details and contact information
-                  </CardDescription>
-                </div>
-                {!isEditing ? (
-                  <Button variant="outline" size="sm" onClick={handleEdit}>
-                    <Edit2 className="w-4 h-4 mr-2" />
-                    Edit
-                  </Button>
-                ) : (
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={handleCancel}>
-                      <X className="w-4 h-4 mr-2" />
-                      Cancel
-                    </Button>
-                    <Button size="sm" onClick={handleSave}>
-                      <Save className="w-4 h-4 mr-2" />
-                      Save
-                    </Button>
-                  </div>
-                )}
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="firstName">First Name</Label>
-                    {isEditing ? (
-                      <Input
-                        id="firstName"
-                        value={editedUser.firstName}
-                        onChange={(e) => setEditedUser({ ...editedUser, firstName: e.target.value })}
-                      />
-                    ) : (
-                      <p className="mt-1 text-sm text-gray-900">{user.firstName}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label htmlFor="lastName">Last Name</Label>
-                    {isEditing ? (
-                      <Input
-                        id="lastName"
-                        value={editedUser.lastName}
-                        onChange={(e) => setEditedUser({ ...editedUser, lastName: e.target.value })}
-                      />
-                    ) : (
-                      <p className="mt-1 text-sm text-gray-900">{user.lastName || 'Not provided'}</p>
-                    )}
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div>
-                  <Label htmlFor="email" className="flex items-center gap-2">
-                    <Mail className="w-4 h-4" />
-                    Email Address
-                  </Label>
-                  {isEditing ? (
-                    <Input
-                      id="email"
-                      type="email"
-                      value={editedUser.email}
-                      onChange={(e) => setEditedUser({ ...editedUser, email: e.target.value })}
-                    />
-                  ) : (
-                    <p className="mt-1 text-sm text-gray-900">{user.email || 'Not provided'}</p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="phone" className="flex items-center gap-2">
-                    <Phone className="w-4 h-4" />
-                    Phone Number
-                  </Label>
-                  {isEditing ? (
-                    <Input
-                      id="phone"
-                      value={editedUser.phoneNumber}
-                      onChange={(e) => setEditedUser({ ...editedUser, phoneNumber: e.target.value })}
-                    />
-                  ) : (
-                    <p className="mt-1 text-sm text-gray-900">{user.phoneNumber}</p>
-                  )}
-                </div>
-
-                <Separator />
-
-                <div>
-                  <Label>User ID</Label>
-                  <p className="mt-1 text-sm text-gray-600 font-mono">{user.userId}</p>
-                </div>
-
-                <div>
-                  <Label>Account Role</Label>
-                  <div className="mt-1">
-                    <Badge className={getRoleBadgeColor(role)}>
-                      {String(role).charAt(0).toUpperCase() + String(role).slice(1)}
-                    </Badge>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Quick Actions */}
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Link href="/orders" className="block">
-                  <Button variant="outline" className="w-full justify-start">
-                    <MapPin className="w-4 h-4 mr-2" />
-                    Order History
-                  </Button>
-                </Link>
-                <Link href="/addresses" className="block">
-                  <Button variant="outline" className="w-full justify-start">
-                    <MapPin className="w-4 h-4 mr-2" />
-                    Manage Addresses
-                  </Button>
-                </Link>
-                <Link href={dashboardHref} className="block">
-                  <Button variant="outline" className="w-full justify-start">
-                    <User className="w-4 h-4 mr-2" />
-                    {dashboardLabel}
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-
-            {/* Account Status */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Account Status</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Email Verified</span>
-                  <Badge variant={u?.isEmailVerified ? "default" : "secondary"}>
-                    {u?.isEmailVerified ? "Verified" : "Not Verified"}
-                  </Badge>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Phone Verified</span>
-                  <Badge variant={u?.isPhoneVerified ? "default" : "secondary"}>
-                    {u?.isPhoneVerified ? "Verified" : "Not Verified"}
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </div>
+function ProfileField({ label, icon: Icon, editing, value, display, type = 'text', onChange }: { label: string; icon: typeof UserRound; editing: boolean; value: string; display: string; type?: string; onChange: (value: string) => void }) {
+  const id = useId();
+  return (
+    <div>
+      <Label htmlFor={id} className="flex items-center gap-2 text-xs font-semibold normal-case text-muted-foreground"><Icon className="h-3.5 w-3.5" /> {label}</Label>
+      {editing ? <Input id={id} type={type} value={value} onChange={(event) => onChange(event.target.value)} className={`mt-2 ${inputClass} `} /> : <p className="mt-3 text-base text-foreground">{display}</p>}
     </div>
   );
+}
+
+function StatusRow({ label, value, verified }: { label: string; value: string; verified: boolean }) {
+  return <div className="flex items-center justify-between gap-4 border-b border-border pb-4 last:border-0 last:pb-0"><span className="text-sm text-muted-foreground">{label}</span><span className={`text-xs font-medium capitalize ${verified ? 'text-brand-green' : 'text-muted-foreground'} `}>{value}</span></div>;
+}
+
+function AccountLink({ href, title, copy }: { href: string; title: string; copy: string }) {
+  return <Link href={href} className="group rounded-lg border border-border bg-background p-4 transition-colors hover:border-border"><div className="flex items-center justify-between gap-3"><span className="text-sm font-semibold text-foreground">{title}</span><ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-brand-green" /></div><p className="mt-1 text-xs font-normal leading-5 text-muted-foreground">{copy}</p></Link>;
 }

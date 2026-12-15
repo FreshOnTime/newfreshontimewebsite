@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { publishedJournalWhere } from '@/lib/journalService';
 
 export async function GET(
   request: NextRequest,
@@ -11,8 +12,7 @@ export async function GET(
     const blog = await prisma.blog.findFirst({
       where: {
         slug,
-        isDeleted: false,
-        published: true,
+        ...publishedJournalWhere,
       },
       include: {
         author: {
@@ -25,7 +25,6 @@ export async function GET(
       return NextResponse.json({ error: 'Blog not found' }, { status: 404 });
     }
 
-    // Increment view count
     await prisma.blog.update({
       where: { id: blog.id },
       data: { views: { increment: 1 } },

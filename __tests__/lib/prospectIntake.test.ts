@@ -1,0 +1,4 @@
+import {prospectIntake,normalizePublicSource} from '@/lib/prospectIntake';
+const base={name:'Example Bakery',category:'Bakery',area:'Colombo',products:'Bread',sourceUrl:'https://example.org/bakery',website:'',notes:'Review official source'};
+it('requires source and notes and forbids automatic publication',()=>{expect(prospectIntake.safeParse(base).success).toBe(true);expect(prospectIntake.safeParse({...base,reviewStatus:'approved'}).success).toBe(false);expect(prospectIntake.safeParse({...base,sourceUrl:'http://example.org'}).success).toBe(false);expect(prospectIntake.safeParse({...base,sourceUrl:'https://user:pass@example.org'}).success).toBe(false);});
+it('removes tracking parameters and fragments without removing meaningful query data',()=>expect(normalizePublicSource('https://example.org/shop?item=12&utm_source=test#section')).toBe('https://example.org/shop?item=12'));

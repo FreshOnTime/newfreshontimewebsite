@@ -1,92 +1,36 @@
-"use client";
 
-import React from "react";
-import PremiumPageHeader from "@/components/ui/PremiumPageHeader";
-import { AlertCircle, Clock, CheckCircle2 } from "lucide-react";
+import Link from 'next/link';
+import {pageMetadata} from '@/lib/seo';
+export const metadata={...pageMetadata({path:'/refund',title:'Previous FreshPick order support',description:'Support for historical FreshPick checkout orders.'}),robots:{index:false,follow:true}};
+import { Clock, CheckCircle2 } from 'lucide-react';
+import PremiumPageHeader from '@/components/ui/PremiumPageHeader';
+import { SUPPORT_EMAIL } from '@/lib/config/site';
 
 export default function RefundPage() {
-    return (
-        <div className="bg-white min-h-screen">
-            <PremiumPageHeader
-                title="Refund & Replacement Policy"
-                subtitle="We stand behind the freshness of our products."
-                backgroundImage="https://images.unsplash.com/photo-1627993079361-bd80b8577030?q=80&w=2670&auto=format&fit=crop"
-            />
-
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-
-                {/* Intro Alert */}
-                <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-6 mb-12 flex gap-4">
-                    <CheckCircle2 className="w-6 h-6 text-emerald-600 flex-shrink-0 mt-1" />
-                    <div>
-                        <h3 className="font-bold text-emerald-900 mb-1">Our Freshness Guarantee</h3>
-                        <p className="text-emerald-800 text-sm">
-                            If any perishable item you receive is not up to standard, we will replace it or refund it—no questions asked, provided you report it within 24 hours.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="prose prose-emerald max-w-none">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-12">
-                        <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                                <Clock className="w-5 h-5 text-gray-400" />
-                                Perishable Items
-                            </h2>
-                            <p className="text-gray-600 text-sm mb-4">
-                                (Vegetables, Fruits, Meat, Seafood, Dairy)
-                            </p>
-                            <ul className="list-disc pl-5 space-y-2 text-gray-600">
-                                <li>Must be reported within <strong>24 hours</strong> of delivery.</li>
-                                <li>Please provide a photo of the item if possible.</li>
-                                <li>We will offer a replacement in your next order or a store credit refund.</li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                                <Clock className="w-5 h-5 text-gray-400" />
-                                Non-Perishable Items
-                            </h2>
-                            <p className="text-gray-600 text-sm mb-4">
-                                (Packaged Foods, Household Items)
-                            </p>
-                            <ul className="list-disc pl-5 space-y-2 text-gray-600">
-                                <li>Returnable within <strong>7 days</strong> of delivery.</li>
-                                <li>Item must be unopened and in original packaging.</li>
-                                <li>Refunds will be processed to your original payment method or as store credit.</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div className="space-y-12 border-t border-gray-100 pt-12">
-                        <section>
-                            <h2 className="text-2xl font-bold text-gray-900 mb-4">How to Request a Refund</h2>
-                            <ol className="list-decimal pl-6 space-y-3 text-gray-600">
-                                <li>Take a photo of the item (for quality issues).</li>
-                                <li>Contact us via WhatsApp or Email at <a href="mailto:hello@freshpick.lk" className="text-primary hover:underline">hello@freshpick.lk</a>.</li>
-                                <li>Include your <strong>Order Number</strong> and details of the issue.</li>
-                                <li>Our team will respond within 24 hours to resolve it.</li>
-                            </ol>
-                        </section>
-
-                        <section>
-                            <h2 className="text-2xl font-bold text-gray-900 mb-4">Unavailable Items</h2>
-                            <p className="text-gray-600">
-                                If an item you ordered is out of stock at the time of packing, we will automatically refund that amount to your account or deduct it from your Cash on Delivery total.
-                            </p>
-                        </section>
-
-                        <section>
-                            <h2 className="text-2xl font-bold text-gray-900 mb-4">Late or Missing Refunds</h2>
-                            <p className="text-gray-600">
-                                If you haven’t received a refund yet, first check your bank account again. Then contact your credit card company, as it may take some time before your refund is officially posted.
-                                If you’ve done all of this and you still have not received your refund yet, please contact us.
-                            </p>
-                        </section>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+  return <main className="min-h-screen bg-background">
+    <PremiumPageHeader title="Previous FreshPick orders" subtitle="For a purchase arranged through WhatsApp, contact the maker in your original conversation. The guidance below covers orders previously placed through FreshPick checkout." backgroundImage="/images/home/tomatoes.webp"/>
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mb-8 flex gap-4 rounded-lg border border-border bg-secondary p-6">
+        <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-brand-green" aria-hidden="true"/>
+        <div><h2 className="font-semibold text-brand-green">Freshness and product quality</h2><p className="mt-2 text-sm leading-7 text-muted-foreground">If something is wrong with your order, report it promptly with your order number and details. FreshPick reviews eligible replacement or refund requests within the reporting windows below.</p></div>
+      </section>
+      <div className="grid gap-8 border-b border-border pb-9 md:grid-cols-2">
+        <section><h2 className="flex items-center gap-2 text-xl font-semibold text-brand-green"><Clock className="h-5 w-5" aria-hidden="true"/> Perishable items</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">Report quality issues with vegetables, fruit or other perishable foods within <strong>24 hours of delivery</strong>. Include a photo where possible. The team reviews the concern and advises on replacement or refund options.</p></section>
+        <section><h2 className="flex items-center gap-2 text-xl font-semibold text-brand-green"><Clock className="h-5 w-5" aria-hidden="true"/> Non-perishable items</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">Request a return of eligible packaged goods within <strong>7 days of delivery</strong>. They should be unopened and in original packaging except where a defect or an applicable legal right requires otherwise.</p></section>
+      </div>
+      <section className="py-9"><h2 className="font-serif text-3xl text-brand-green">How to request help</h2>
+        <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-muted-foreground">
+          <li>Open <Link href="/orders" className="text-brand-green underline underline-offset-4">your orders</Link> and note the order number.</li>
+          <li>Take clear photos when reporting missing, damaged or incorrect items.</li>
+          <li>Use <Link href="/contact?type=issue&source=support" className="text-brand-green underline underline-offset-4">the support form</Link> or email <a href={'mailto:' + SUPPORT_EMAIL} className="break-all text-brand-green underline underline-offset-4">{SUPPORT_EMAIL}</a>.</li>
+          <li>The FreshPick team reviews your request and confirms the appropriate next steps.</li>
+        </ol>
+      </section>
+      <section className="space-y-6 border-t border-border py-9"><h2 className="font-serif text-3xl text-brand-green">Refunds and unavailable products</h2>
+        <p className="text-sm leading-7 text-muted-foreground">If you used cash on delivery for a previous FreshPick order and need a refund, contact support with the order number so the team can confirm the appropriate arrangement.</p>
+        <p className="text-sm leading-7 text-muted-foreground">If an item becomes unavailable during packing, confirm a change, cancellation or payment adjustment with the team. No automatic bank transfer, credit or fixed resolution time is promised here. Applicable statutory consumer rights remain unaffected.</p>
+        <div className="flex flex-wrap gap-6"><Link href="/how-it-works" className="editorial-link">How FreshPick works</Link><Link href="/help" className="editorial-link">Get help</Link></div>
+      </section>
+    </div>
+  </main>;
 }

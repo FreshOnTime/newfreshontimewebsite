@@ -1,0 +1,2 @@
+ALTER TABLE "suppliers" ADD COLUMN "publicMapLatitude" DOUBLE PRECISION, ADD COLUMN "publicMapLongitude" DOUBLE PRECISION;
+ALTER TABLE "suppliers" ADD CONSTRAINT "public_map_coordinates_pair" CHECK (("publicMapLatitude" IS NULL AND "publicMapLongitude" IS NULL) OR ("publicMapLatitude" IS NOT NULL AND "publicMapLongitude" IS NOT NULL AND "publicMapLatitude" BETWEEN 5.8 AND 10 AND "publicMapLongitude" BETWEEN 79.4 AND 82.1));

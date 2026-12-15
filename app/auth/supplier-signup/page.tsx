@@ -1,11 +1,3 @@
-import { SupplierSignupForm } from '@/components/auth/SupplierSignupForm';
-
-export default function SupplierSignupPage() {
-  return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-3xl">
-        <SupplierSignupForm />
-      </div>
-    </main>
-  );
-}
+import {Suspense} from 'react';
+import {SupplierSignupForm} from '@/components/auth/SupplierSignupForm';
+export default function SupplierSignupPage(){return <Suspense fallback={<p>Loading business registration…</p>}><SupplierSignupForm/></Suspense>}

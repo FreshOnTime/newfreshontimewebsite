@@ -1,309 +1,121 @@
 'use client';
 
-import React, { useState } from 'react';
-import Image from 'next/image';
-import { Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
-import { useBag } from '@/contexts/BagContext';
-import { toast } from 'sonner';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight, ChevronRight, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { useBag } from '@/contexts/BagContext';
+import { useAuth } from '@/contexts/AuthContext';
+import BagItemRow from '@/components/cart/BagItemRow';
+import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+
+const money = (value: number) => value.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function BagsPage() {
-  const {
-    bags,
-    loading,
-    error,
-    createBag,
-    updateBagItem,
-    removeFromBag,
-    deleteBag
-  } = useBag();
+  const { bags, loading, updating, error, createBag, deleteBag, fetchBags } = useBag();
+  const { user, loading: authLoading } = useAuth();
+  const [showCreate, setShowCreate] = useState(false);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
-  const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [newBagName, setNewBagName] = useState("");
-  const [newBagDescription, setNewBagDescription] = useState("");
-
-  const handleCreateBag = async () => {
-    if (!newBagName.trim()) {
-      toast.error("Please enter a bag name");
-      return;
-    }
-
+  const create = async () => {
+    if (creating || !name.trim()) return;
+    setCreating(true);
     try {
-      await createBag(newBagName, newBagDescription);
-      toast.success(`Created new bag: ${newBagName}`);
-      setShowCreateDialog(false);
-      setNewBagName("");
-      setNewBagDescription("");
-    } catch (error) {
-      toast.error("Failed to create bag");
-      console.error("Error creating bag:", error);
-    }
+      await createBag(name.trim(), description.trim());
+      toast.success('Your new bag is ready');
+      setShowCreate(false);
+      setName('');
+      setDescription('');
+    } catch { toast.error('Could not create your bag. Please try again.'); }
+    finally { setCreating(false); }
   };
-
-  const updateQuantity = async (bagId: string, productId: string, newQuantity: number) => {
+  const removeBag = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
     try {
-      await updateBagItem(bagId, productId, newQuantity);
-    } catch (error) {
-      toast.error("Failed to update quantity");
-      console.error("Error updating quantity:", error);
-    }
+      await deleteBag(deleteTarget.id);
+      setDeleteTarget(null);
+      toast.success('Bag deleted');
+    } catch { toast.error('Could not delete this bag. Please try again.'); }
+    finally { setDeleting(false); }
   };
 
-  const removeItem = async (bagId: string, productId: string) => {
-    try {
-      await removeFromBag(bagId, productId);
-      toast.success("Item removed from bag");
-    } catch (error) {
-      toast.error("Failed to remove item");
-      console.error("Error removing item:", error);
-    }
-  };
-
-  const handleDeleteBag = async (bagId: string, bagName: string) => {
-    if (confirm(`Are you sure you want to delete "${bagName}"?`)) {
-      try {
-        await deleteBag(bagId);
-        toast.success("Bag deleted successfully");
-      } catch (error) {
-        toast.error("Failed to delete bag");
-        console.error("Error deleting bag:", error);
-      }
-    }
-  };
-
-  if (loading && bags.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading bags...</p>
-        </div>
-      </div>
-    );
+  if (authLoading || (loading && bags.length === 0 && !creating)) {
+    return <div role="status" className="mx-auto max-w-7xl px-5 py-14 md:px-8"><h1 className="text-3xl font-normal text-brand-green">Your shopping bags</h1><p className="mt-4 text-sm text-muted-foreground">Loading your bags…</p><div aria-hidden="true" className="mt-8 grid gap-6 md:grid-cols-2">{[0, 1].map((key) => <div key={key} className="h-64 animate-pulse rounded-lg bg-secondary motion-reduce:animate-none" />)}</div></div>;
   }
 
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-600 mb-4">{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
+  if (!user) {
+    return <section className="mx-auto max-w-lg px-5 py-16 text-center"><ShoppingBag strokeWidth={1.5} aria-hidden="true" className="mx-auto h-9 w-9 text-brand-green" /><h1 className="mt-6 text-3xl font-normal tracking-tight text-brand-green">Your groceries, organised.</h1><p className="mt-4 text-sm leading-7 text-muted-foreground">Sign in to save shopping bags and pick up where you left off.</p><Link href="/auth/login?redirect=%2Fbags" className="mt-7 inline-flex min-h-11 items-center rounded-lg bg-brand-leaf px-6 py-3 text-sm font-semibold text-brand-ink hover:bg-brand-leaf/85">Sign in to view your bags</Link><Link href="/products" className="mt-4 flex min-h-11 items-center justify-center text-sm text-brand-green hover:underline">Continue shopping</Link></section>;
   }
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex justify-between items-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">My Shopping Bags</h1>
-            <button
-              onClick={() => setShowCreateDialog(true)}
-              className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 flex items-center gap-2"
-            >
-              <Plus className="w-5 h-5" />
-              New Bag
-            </button>
+      <div className="bg-background">
+        <div className="mx-auto max-w-7xl px-5 py-6 md:px-8">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground"><Link href="/" className="inline-flex min-h-9 items-center hover:text-brand-green">Home</Link><ChevronRight aria-hidden="true" className="h-3 w-3" /><span aria-current="page">Shopping bags</span></nav>
+          <div className="mt-5 flex flex-col justify-between gap-5 border-b border-border pb-8 sm:flex-row sm:items-end">
+            <div><h1 className="text-3xl font-normal tracking-tight text-brand-green md:text-4xl">Your shopping bags</h1><p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">A place for this week’s groceries, everyday essentials, and your next meal.</p></div>
+            <Button disabled={loading || updating} onClick={() => setShowCreate(true)} className="h-11 rounded-lg bg-brand-leaf px-5 text-sm font-semibold hover:bg-brand-leaf/85"><Plus strokeWidth={1.75} aria-hidden="true" /> New bag</Button>
           </div>
-
+        </div>
+        <div className="mx-auto max-w-7xl px-5 pb-12 pt-2 md:px-8 md:pb-16">
+          {error && <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/20 px-4 py-3 text-sm"><p className="text-destructive">We couldn’t complete that request. Please try again.</p><button type="button" disabled={loading || updating} onClick={() => fetchBags()} className="min-h-11 font-medium text-brand-green underline underline-offset-4 disabled:opacity-50">Reload bags</button></div>}
           {bags.length === 0 ? (
-            <div className="text-center py-12">
-              <ShoppingBag className="w-24 h-24 text-gray-400 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-gray-600 mb-2">No bags found</h2>
-              <p className="text-gray-500 mb-6">Create your first shopping bag to get started</p>
-              <button
-                onClick={() => setShowCreateDialog(true)}
-                className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700"
-              >
-                Create Your First Bag
-              </button>
-            </div>
+            <section className="py-12 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-brand-green"><ShoppingBag strokeWidth={1.5} aria-hidden="true" className="h-7 w-7" /></div>
+              <h2 className="mt-6 text-2xl font-normal tracking-tight text-brand-green">{error ? 'Your bags are temporarily unavailable.' : 'Start with a fresh bag.'}</h2>
+              <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-muted-foreground">{error ? 'Reload your bags to continue shopping.' : 'Give your bag a name, then fill it with your favourites from the market.'}</p>
+              <Button disabled={loading} onClick={() => error ? fetchBags() : setShowCreate(true)} className="mt-6 h-11 rounded-lg bg-brand-leaf px-6 text-sm hover:bg-brand-leaf/85">{error ? 'Try again' : 'Create your first bag'}</Button>
+            </section>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {bags.map((bag) => (
-                <div key={bag.id} className="bg-white rounded-lg shadow-md p-6">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex-1">
-                      <Link href={`/bags/${bag.id}`} className="text-lg font-semibold text-gray-900 hover:underline">
-                        {bag.name}
-                      </Link>
-                      {bag.description && (
-                        <p className="text-sm text-gray-600 mt-1">{bag.description}</p>
-                      )}
-                    </div>
-                    <div className="text-right">
-                      <p className="text-lg font-bold text-green-600">
-                        Rs. {(bag.items?.reduce((total, item) => total + (item.product.price * item.quantity), 0) || 0).toFixed(2)}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {bag.items?.length || 0} item{(bag.items?.length || 0) !== 1 ? 's' : ''}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => handleDeleteBag(bag.id, bag.name)}
-                      className="ml-2 text-red-500 hover:text-red-700"
-                      title="Delete bag"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              {bags.map((bag) => {
+                const total = bag.items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+                const available = bag.items.every((item) => item.quantity <= item.product.stock);
+                const checkout = bag.items.length > 0 && available && !loading && !updating;
+                return <article key={bag.id} className="rounded-lg border border-border bg-background px-5 sm:px-6">
+                  <div className="flex items-start justify-between gap-4 border-b border-border py-5">
+                    <div className="min-w-0"><Link href={'/bags/' + encodeURIComponent(bag.id)}><h2 className="break-words text-xl font-normal tracking-tight text-brand-green hover:underline">{bag.name}</h2></Link><p className="mt-2 text-xs text-muted-foreground">{bag.items.length} {bag.items.length === 1 ? 'product' : 'products'}</p>{bag.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{bag.description}</p>}</div>
+                    <button type="button" disabled={loading || updating} aria-label={'Delete ' + bag.name} onClick={() => setDeleteTarget({ id: bag.id, name: bag.name })} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-destructive disabled:opacity-30"><Trash2 strokeWidth={1.75} aria-hidden="true" className="h-4 w-4" /></button>
                   </div>
-
-                  <div className="space-y-3">
-                    {bag.items?.map((item, idx) => {
-                      type Img = { url?: string; alt?: string } | string;
-                      const firstImg = (item.product.images?.[0] as Img) ?? undefined;
-                      const imgUrl = typeof firstImg === 'string' ? firstImg : firstImg?.url;
-                      const key = item.product.id ? `${bag.id}-${item.product.id}` : `${bag.id}-${idx}`;
-                      return (
-                        <div key={key} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                          <div className="w-12 h-12 bg-gray-200 rounded-lg flex-shrink-0 relative overflow-hidden">
-                            {imgUrl ? (
-                              <Image
-                                src={imgUrl}
-                                alt={(typeof firstImg !== 'string' ? firstImg?.alt : '') || item.product.name}
-                                fill
-                                className="object-cover rounded-lg"
-                              />
-                            ) : (
-                              <div className="w-full h-full bg-gray-300 rounded-lg"></div>
-                            )}
-                          </div>
-
-                          <div className="flex-grow">
-                            <h4 className="font-medium text-gray-900 text-sm">{item.product.name}</h4>
-                            <p className="text-sm text-gray-600">
-                              Rs. {item.product.price.toFixed(2)} / {item.product.unit || 'unit'}
-                            </p>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => updateQuantity(bag.id, item.product.id, item.quantity - 1)}
-                              className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300"
-                              disabled={item.quantity <= 1}
-                            >
-                              <Minus className="w-4 h-4" />
-                            </button>
-
-                            <span className="w-8 text-center font-medium">{item.quantity}</span>
-
-                            <button
-                              onClick={() => updateQuantity(bag.id, item.product.id, item.quantity + 1)}
-                              className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300"
-                              disabled={item.quantity >= (item.product.stock || 999)}
-                            >
-                              <Plus className="w-4 h-4" />
-                            </button>
-
-                            <button
-                              onClick={() => removeItem(bag.id, item.product.id)}
-                              className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center hover:bg-red-200 ml-2"
-                            >
-                              <Trash2 className="w-4 h-4 text-red-600" />
-                            </button>
-                          </div>
-                        </div>
-                      )
-                    }) || (
-                        <p className="text-gray-500 text-center py-4">No items in this bag</p>
-                      )}
+                  {bag.items.length ? <div className="divide-y divide-border">{bag.items.slice(0, 3).map((item) => <BagItemRow key={item.product.id} bagId={bag.id} item={item} compact />)}</div> : <div className="py-10 text-center"><p className="text-sm text-muted-foreground">Your bag is ready to fill.</p><Link href="/products" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-brand-green hover:underline">Shop the market <ArrowRight strokeWidth={1.75} aria-hidden="true" className="h-4 w-4" /></Link></div>}
+                  {bag.items.length > 3 && <Link href={'/bags/' + encodeURIComponent(bag.id)} className="inline-flex min-h-11 items-center text-sm text-brand-green hover:underline">View all {bag.items.length} products</Link>}
+                  {bag.tags.length > 0 && <div className="mb-4 flex flex-wrap gap-2">{bag.tags.map((tag) => <span key={tag} className="rounded-full bg-secondary px-3 py-1 text-xs text-brand-green">{tag}</span>)}</div>}
+                  <div className="border-t border-border py-5">
+                    {!available && <p className="mb-4 text-xs text-destructive">Update unavailable items before checking out.</p>}
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><p className="text-xs text-muted-foreground">Items total</p><p className="mt-1 text-xl font-semibold tabular-nums">Rs. {money(total)}</p></div>{checkout ? <Link href={{ pathname: '/checkout', query: { bagId: bag.id } }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-leaf px-5 py-3 text-sm font-semibold text-brand-ink hover:bg-brand-leaf/85">Checkout bag <ArrowRight strokeWidth={1.75} aria-hidden="true" className="h-4 w-4" /></Link> : <button disabled className="min-h-11 rounded-lg bg-secondary px-5 text-sm text-muted-foreground">Checkout bag</button>}</div>
+                    <Link href={'/bags/' + encodeURIComponent(bag.id)} className="mt-3 inline-flex min-h-11 items-center text-sm text-brand-green hover:underline">View and edit bag</Link>
                   </div>
-
-                  {bag.tags && bag.tags.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {bag.tags.map((tag, index) => (
-                        <span
-                          key={`${bag.id}-tag-${index}-${tag}`}
-                          className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <Link href={{ pathname: "/checkout", query: { bagId: bag.id } }} className="block text-center w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors">
-                      Checkout Bag
-                    </Link>
-                  </div>
-                </div>
-              ))}
+                </article>;
+              })}
             </div>
           )}
         </div>
       </div>
 
-      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Create New Bag</DialogTitle>
-            <DialogDescription>
-              Give your new shopping bag a name and description.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">
-                Name
-              </Label>
-              <Input
-                id="name"
-                value={newBagName}
-                onChange={(e) => setNewBagName(e.target.value)}
-                className="col-span-3"
-                placeholder="e.g., Weekly Groceries"
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="description" className="text-right">
-                Description
-              </Label>
-              <Input
-                id="description"
-                value={newBagDescription}
-                onChange={(e) => setNewBagDescription(e.target.value)}
-                className="col-span-3"
-                placeholder="Optional description"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowCreateDialog(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={handleCreateBag}
-              disabled={loading || !newBagName.trim()}
-            >
-              Create Bag
-            </Button>
-          </DialogFooter>
+      <Dialog open={showCreate} onOpenChange={(open) => { if (!creating) setShowCreate(open); }}>
+        <DialogContent className="max-w-[calc(100vw-32px)] rounded-lg sm:max-w-[460px]">
+          <form onSubmit={(event) => { event.preventDefault(); create(); }}>
+            <DialogHeader><DialogTitle className="text-2xl font-medium text-brand-green">Create a shopping bag</DialogTitle><DialogDescription>Name it for the way you shop.</DialogDescription></DialogHeader>
+            <div className="space-y-4 py-6"><div className="space-y-2"><Label htmlFor="bag-name">Bag name</Label><Input autoFocus id="bag-name" required maxLength={120} disabled={creating} value={name} onChange={(event) => setName(event.target.value)} placeholder="Weekly groceries" /></div><div className="space-y-2"><Label htmlFor="bag-description">Note <span className="text-muted-foreground">(optional)</span></Label><Input id="bag-description" maxLength={300} disabled={creating} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Anything you’d like to remember" /></div></div>
+            <DialogFooter className="gap-2"><Button type="button" variant="outline" disabled={creating} className="h-11 border text-sm normal-case" onClick={() => setShowCreate(false)}>Cancel</Button><Button type="submit" disabled={creating || !name.trim()} className="h-11 bg-brand-leaf text-sm hover:bg-brand-leaf/85">{creating ? 'Creating…' : 'Create bag'}</Button></DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
+      <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => { if (!open && !deleting) setDeleteTarget(null); }}>
+        <AlertDialogContent className="max-w-[calc(100vw-32px)] rounded-lg sm:max-w-md">
+          <AlertDialogHeader><AlertDialogTitle className="font-medium text-brand-green">Delete this bag?</AlertDialogTitle><AlertDialogDescription>“{deleteTarget?.name}” and its saved items will be removed from your bags.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter className="gap-2"><AlertDialogCancel disabled={deleting} className="h-11 border text-sm normal-case">Keep bag</AlertDialogCancel><AlertDialogAction disabled={deleting} onClick={(event) => { event.preventDefault(); removeBag(); }} className="h-11 bg-brand-green text-sm text-primary-foreground hover:bg-brand-green/90">{deleting ? 'Deleting…' : 'Delete bag'}</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

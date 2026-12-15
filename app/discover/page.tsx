@@ -1,0 +1,13 @@
+import {getPageConfig} from '@/lib/sitePages';
+import {nationwideArea} from '@/lib/foodDepartments';
+import {redirect} from 'next/navigation';
+import {foodIntent} from '@/lib/foodIntent';
+import {DiscoveryDirectory,type DirectoryParams} from '@/components/discovery/Directory';
+import {directoryMetadata} from '@/lib/seo';
+export const dynamic='force-dynamic';
+export async function generateMetadata({searchParams}:{searchParams:Promise<DirectoryParams>}){const q=await searchParams;return directoryMetadata('/discover','Find Food, Restaurants & Brands in Sri Lanka','Search Sri Lankan restaurants, cafés, dishes, food products, brands and practical food guides in one place.',{...q,area:nationwideArea(q.area??q.town),town:undefined});}
+export default async function Page({searchParams}:{searchParams:Promise<DirectoryParams>}){
+ const params=await searchParams;const intent=foodIntent(params.q);if(typeof params.q==='string'&&(intent.maxPrice||intent.area)){const q=new URLSearchParams();for(const key of ['kind','type','specialty','scope','dietary'] as const){const value=params[key];if(typeof value==='string'&&value)q.set(key,value);}if(intent.q)q.set('q',intent.q);const area=nationwideArea(params.area??params.town)||intent.area;if(area)q.set('area',area);const price=params.maxPrice||intent.maxPrice;if(price)q.set('maxPrice',price);redirect('/discover?'+q.toString());}const destinations:Record<string,string>={dining:'/eat-drink',makers:'/makers',products:'/food-products',gifting:'/gifting',guides:'/guides',live:'/live'};if(params.scope==='dishes'){const q=typeof params.q==='string'?params.q.trim().slice(0,100):'';redirect('/food-atlas'+(q?'?q='+encodeURIComponent(q):''));}const destination=typeof params.scope==='string'&&Object.prototype.hasOwnProperty.call(destinations,params.scope)?destinations[params.scope]:undefined;if(destination){const q=new URLSearchParams();for(const key of ['q','area','specialty','type','kind','maxPrice','dietary'] as const){const value=key==='area'?nationwideArea(params.area):params[key];if(typeof value==='string'&&value.trim())q.set(key,value.trim().slice(0,100));}redirect(destination+(q.toString()?'?'+q.toString():''));}
+ const c=await getPageConfig('explore');
+ return <DiscoveryDirectory mode="all" params={params} path="/discover" title="Find food in Sri Lanka" description="Search Sri Lankan restaurants, cafés, dishes, food products, brands and practical food guides in one place." eyebrow={c.eyebrow} photo="/images/editorial/kitchen-basket.webp"/>;
+}

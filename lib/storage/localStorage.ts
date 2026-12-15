@@ -2,15 +2,10 @@ import fs from 'fs';
 import path from 'path';
 
 /**
- * Local/Serverless Storage Service
- * 
- * For serverless environments (Netlify, Vercel):
- * - Stores images as base64 in MongoDB (since file system is ephemeral)
- * - Returns data URLs for immediate use
- * 
- * For containerized/traditional deployments:
- * - Stores images in public/uploads directory
- * - Returns public URLs
+ * Development-only local image storage.
+ *
+ * Production/serverless deployments use Supabase Storage. This fallback writes
+ * to public/uploads so local development can work without external credentials.
  */
 export class LocalStorageService {
   private uploadDir: string;
@@ -123,7 +118,9 @@ export class LocalStorageService {
 
 // Singleton instances for different storage containers
 let productImageStorage: LocalStorageService | null = null;
+let categoryImageStorage: LocalStorageService | null = null;
 let bannerImageStorage: LocalStorageService | null = null;
+let blogImageStorage: LocalStorageService | null = null;
 
 export function getProductImageStorage(): LocalStorageService {
   if (!productImageStorage) {
@@ -132,9 +129,23 @@ export function getProductImageStorage(): LocalStorageService {
   return productImageStorage;
 }
 
+export function getCategoryImageStorage(): LocalStorageService {
+  if (!categoryImageStorage) {
+    categoryImageStorage = new LocalStorageService('category-images');
+  }
+  return categoryImageStorage;
+}
+
 export function getBannerImageStorage(): LocalStorageService {
   if (!bannerImageStorage) {
     bannerImageStorage = new LocalStorageService('banner-images');
   }
   return bannerImageStorage;
+}
+
+export function getBlogImageStorage(): LocalStorageService {
+  if (!blogImageStorage) {
+    blogImageStorage = new LocalStorageService('blog-images');
+  }
+  return blogImageStorage;
 }

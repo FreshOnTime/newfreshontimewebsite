@@ -1,134 +1,65 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
-import {
-  LayoutDashboard,
-  Users,
-  Package,
-  ShoppingCart,
-  BarChart3,
-  Settings,
-  FileText,
-  Building2,
-  Tags,
-  Menu,
-  X,
-  BookOpen,
-  Bell,
-  Layers,
-  BriefcaseBusiness,
-} from 'lucide-react';
-
-const navigation = [
-  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { name: 'Customers', href: '/admin/customers', icon: Users },
-  { name: 'Users', href: '/admin/users', icon: Users },
-  { name: 'Suppliers', href: '/admin/suppliers', icon: Building2 },
-  { name: 'Supplier Uploads', href: '/admin/supplier-uploads', icon: FileText },
-  { name: 'Products', href: '/admin/products', icon: Package },
-  { name: 'Categories', href: '/admin/categories', icon: Tags },
-  { name: 'Subscriptions', href: '/admin/subscriptions', icon: Layers },
-  { name: 'B2B Leads', href: '/admin/business-leads', icon: BriefcaseBusiness },
-  { name: 'Notifications', href: '/admin/notifications', icon: Bell },
-  { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
-  { name: 'Blog Posts', href: '/admin/blogs', icon: BookOpen },
-  { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
-  { name: 'Audit Logs', href: '/admin/audit-logs', icon: FileText },
-  { name: 'Settings', href: '/admin/settings', icon: Settings },
+import { LayoutDashboard, Users, Package, Building2, BookOpen, Layers, ArrowUpRight, MessageSquare, Store, MapPin, Radio, ShieldCheck, Mail } from 'lucide-react';
+const groups = [
+  { name: 'Overview', items: [
+    { name: 'Control centre', href: '/admin', icon: LayoutDashboard },
+  ] },
+  { name: 'Businesses & listings', items: [
+    { name: 'Business directory', href: '/admin/suppliers', icon: Store },
+    { name: 'Business applications', href: '/admin/supplier-applications', icon: Building2 },
+    { name: 'Product listings', href: '/admin/product-listings', icon: Package },
+    { name: 'Independent listings', href: '/admin/discovery-prospects', icon: MapPin },
+    { name: 'Live vendors', href: '/admin/live-vendors', icon: Radio },
+  ] },
+  { name: 'Content management', items: [
+    { name: 'Journal articles', href: '/admin/blogs', icon: BookOpen },
+    { name: 'Newsletter Studio', href: '/admin/newsletter', icon: Mail },
+    { name: 'Food atlas, traditions & guides', href: '/admin/discovery-content', icon: BookOpen },
+    { name: 'Website pages & SEO', href: '/admin/site-pages', icon: Layers },
+  ] },
+  { name: 'Platform management', items: [
+    { name: 'User accounts & messages', href: '/admin/users', icon: Users },
+    { name: 'Growth & intelligence', href: '/admin/growth', icon: Building2 },
+    { name: 'Support inbox & email', href: '/admin/enquiries', icon: MessageSquare },
+    { name: 'Audit trail', href: '/admin/audit-logs', icon: ShieldCheck },
+  ] },
 ];
 
-export function AdminSidebar() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const pathname = usePathname();
+type NavItems = (typeof groups)[number]['items'];
 
+function isActive(pathname: string, href: string) {
+  return pathname === href || (href !== '/admin' && pathname.startsWith(href + '/'))
+    || (href === '/admin/subscriptions' && pathname === '/admin/subscription-deliveries');
+}
+
+export function adminSection(pathname: string) {
+  return groups.flatMap(group => group.items).find(item => isActive(pathname, item.href))?.name ?? 'Administration';
+}
+
+export function AdminSidebar({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
-    <>
-      {/* Mobile sidebar overlay */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="fixed inset-0 bg-gray-600 bg-opacity-75" onClick={() => setSidebarOpen(false)} />
-          <div className="relative flex w-full max-w-xs flex-1 flex-col bg-white">
-            <div className="absolute top-0 right-0 -mr-12 pt-2">
-              <button
-                type="button"
-                className="ml-1 flex h-10 w-10 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
-                onClick={() => setSidebarOpen(false)}
-              >
-                <X className="h-6 w-6 text-white" />
-              </button>
-            </div>
-            <SidebarContent pathname={pathname} />
-          </div>
-        </div>
-      )}
-
-      {/* Desktop sidebar */}
-      <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col">
-        <div className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-white px-6">
-          <SidebarContent pathname={pathname} />
-        </div>
-      </div>
-
-      {/* Mobile menu button */}
-      <div className="sticky top-0 z-40 flex items-center gap-x-6 bg-white px-4 py-4 shadow-sm sm:px-6 lg:hidden">
-        <button
-          type="button"
-          className="-m-2.5 p-2.5 text-gray-700 lg:hidden"
-          onClick={() => setSidebarOpen(true)}
-        >
-          <Menu className="h-6 w-6" />
-        </button>
-        <div className="flex-1 text-sm font-semibold leading-6 text-gray-900">
-          Admin Dashboard
-        </div>
-      </div>
-    </>
+    <nav aria-label="Admin navigation" className="ws-nav">
+      {groups.map(group => <div key={group.name}>
+        <p className="ws-rail-label">{group.name}</p>
+        <SidebarLinks items={group.items} pathname={pathname} onNavigate={onNavigate} />
+      </div>)}
+      <Link href="/" onClick={onNavigate} className="ws-nav-link">
+        <ArrowUpRight size={17} aria-hidden="true" /> View FreshPick
+      </Link>
+    </nav>
   );
 }
 
-function SidebarContent({ pathname }: { pathname: string }) {
-  return (
-    <>
-      <div className="flex h-16 shrink-0 items-center">
-        <Link href="/admin" className="flex items-center space-x-2">
-          <div className="h-8 w-8 bg-emerald-800 rounded-lg flex items-center justify-center">
-            <span className="text-white font-bold text-sm">FP</span>
-          </div>
-          <span className="font-bold text-xl text-gray-900">Fresh Pick</span>
-        </Link>
-      </div>
-      <nav className="flex flex-1 flex-col">
-        <ul role="list" className="flex flex-1 flex-col gap-y-7">
-          <li>
-            <ul role="list" className="-mx-2 space-y-1">
-              {navigation.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      pathname?.startsWith(item.href)
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'text-gray-700 hover:text-emerald-700 hover:bg-emerald-50',
-                      'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold'
-                    )}
-                  >
-                    <item.icon
-                      className={cn(
-                        pathname?.startsWith(item.href) ? 'text-emerald-700' : 'text-gray-400 group-hover:text-emerald-700',
-                        'h-6 w-6 shrink-0'
-                      )}
-                    />
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </li>
-        </ul>
-      </nav>
-    </>
-  );
+function SidebarLinks({ items, pathname, onNavigate }: {
+  items: NavItems; pathname: string; onNavigate?: () => void;
+}) {
+  return <ul>{items.map(({ href, name, icon: Icon }) => (
+    <li key={href}>
+      <Link href={href} onClick={onNavigate} aria-current={isActive(pathname, href) ? 'page' : undefined} className="ws-nav-link">
+        <Icon size={17} aria-hidden="true" />{name}
+      </Link>
+    </li>
+  ))}</ul>;
 }
