@@ -1,6 +1,5 @@
 import {pricePath} from '@/lib/foodMath';import {commodities} from '@/lib/marketPriceQueries';
 import {hasPublishedPrices} from '@/lib/marketPriceQueries';
-import {breakfastTrailPath} from '@/lib/breakfastTrail';
 import {seasonalPaths} from '@/lib/seasonalDiscovery';
 import {locationGuides} from '@/lib/searchDiscovery';
 import {foodDepartments,departmentPath} from '@/lib/foodDepartments';
@@ -41,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   if (failedSources === 7) throw new Error('All dynamic sitemap sources unavailable');
   const managed = new Set(managedGuides.map(row=>row.slug));
-  const paths = [breakfastTrailPath,...seasonalPaths,'/fresh','/drops','/newsletter','/countries','/explore','/site-map','/editorial-policy',...locationGuides.map(l=>l.path),...foodDepartments.map(d=>departmentPath(d.slug)),...content.map(c=>contentPath(c.kind,c.slug)),...fieldNotes.map(notePath), ...makerDestinations.filter(([path])=>path!=='/refund').map(([path])=>path), ...makers.flatMap(m=>[`/makers/${m.makerHandle}`,`/makers/${m.makerHandle}/menu`]), ...prospects.map(p=>`/places/${encodeURIComponent(p.id)}`),
+  const paths = [...seasonalPaths,'/fresh','/drops','/newsletter','/countries','/explore','/site-map','/editorial-policy',...locationGuides.map(l=>l.path),...foodDepartments.map(d=>departmentPath(d.slug)),...content.map(c=>contentPath(c.kind,c.slug)),...fieldNotes.map(notePath), ...makerDestinations.filter(([path])=>path!=='/refund').map(([path])=>path), ...makers.flatMap(m=>[`/makers/${m.makerHandle}`,`/makers/${m.makerHandle}/menu`]), ...prospects.map(p=>`/places/${encodeURIComponent(p.id)}`),
     ...items.map(i=>makerItemPath(i.supplier.makerHandle,i.slug)), ...stories.map(s=>`/makers/${s.supplier?.makerHandle}/stories/${s.slug}`),
     ...journal.map(j=>`/blog/${encodeURIComponent(j.slug)}`), ...editorialGuides.filter(g=>!managed.has(g.slug)).map(g => guidePath(g.slug))];
   paths.push('/food-resources','/food-prices/methodology');for(const {name,count} of await commodities().catch(()=>[])){const path=pricePath(name);if(path&&count>=2)paths.push(path)}

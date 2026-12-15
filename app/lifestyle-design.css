@@ -1,0 +1,7 @@
+/* Shared lifestyle tokens; keep brand artwork and legacy editorial layouts intact. */
+:root{--fp-lifestyle-charcoal:#171b18;--fp-lifestyle-black:#101010;--fp-lifestyle-action:#b9ed93;--fp-lifestyle-white:#fff;--fp-lifestyle-neutral:#f5f7f2;--fp-lifestyle-border:#dbe2d8}
+.fp-item-card,.fp-brand-portfolio-card{border-radius:16px;overflow:hidden}
+.fp-item-card :is(a,button):focus-visible,.fp-brand-portfolio-card :is(a,button):focus-visible{outline:3px solid #255b2d;outline-offset:2px}
+.ws-root :is(.ws-panel,.ws-quick-grid){border-color:var(--fp-lifestyle-border)}
+.ws-root .ws-panel{background:var(--fp-lifestyle-white);color:var(--fp-lifestyle-charcoal)}
+@media(prefers-reduced-motion:reduce){.fp-item-card,.fp-brand-portfolio-card{transition:none}}

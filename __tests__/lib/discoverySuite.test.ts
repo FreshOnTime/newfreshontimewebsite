@@ -28,7 +28,7 @@ it('accepts new public newsletter routes but excludes private following and pass
  for(const path of ['/food-feed','/ask-freshpick','/discover']){expect(isPublicSitemapPath(path)).toBe(true);expect(makerDestinations.some(([href])=>href===path)).toBe(true);}
  expect(isPublicSitemapPath('/food-passport')).toBe(false);
  expect(isPublicSitemapPath('/food-map')).toBe(false);
- expect(isPublicSitemapPath('/food-map/colombo-breakfast-trail')).toBe(true);
+ expect(isPublicSitemapPath('/food-map/colombo-breakfast-trail')).toBe(false);
 });
 it('keeps drop filters inside the database query, feed moderation, and the newsletter approval flow',()=>{
  const read=(path:string)=>readFileSync(path,'utf8');

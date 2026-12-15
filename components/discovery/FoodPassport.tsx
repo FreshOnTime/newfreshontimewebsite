@@ -88,28 +88,8 @@ export function usePassport() {
   }
   return { ready, entries: ready ? state.entries : [], remove, markTried, note, error };
 }
-export function TriedButton({ href, title }: { href: string; title: string }) {
-  const p = usePassport(),
-    tried = p.entries.some((e) => e.href === href);
-  return (
-    <span>
-      <button
-        className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-semibold"
-        type="button"
-        disabled={!p.ready}
-        aria-pressed={tried}
-        onClick={() => (tried ? p.remove(href) : p.markTried(href, title))}
-      >
-        {tried ? '✓ Tried' : 'Mark as tried'}
-      </button>
-      {p.error && (
-        <span role="alert" className="block text-sm">
-          {p.error}
-        </span>
-      )}
-    </span>
-  );
-}
+// Keep the legacy component API for old editorial routes; stamps are retired.
+export function TriedButton(_props:{href:string;title:string}){return null;}
 
 // Original line drawings for the three optional first stamps.
 const sketches = [

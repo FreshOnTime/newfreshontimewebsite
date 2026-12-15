@@ -78,13 +78,13 @@ function SharePick({pick}:{pick:Pick}){const [notice,setNotice]=useState('');asy
 export function SavedPicks(){
  const state=useSavedContext();const entries=state.picks;const known=new Set(entries.map(p=>p.href));const importCount=state.guest.filter(p=>!known.has(p.href)).length;
  return <>
- <PageBand title="Your saved picks." intro={state.account?'Your collection follows your account across devices.':'Keep your favourite food discoveries in this browser, or sign in to sync them.'}/>
+ <PageBand title="Your saved picks." intro={state.account?'Your collection follows your account across devices.':'Keep your favourite local discoveries in this browser, or sign in to sync them.'}/>
  <div className="editorial-wrap py-8 space-y-4">
  {state.error&&<div role="alert" className="border p-3">{state.error} <button type="button" className="underline" disabled={state.busy} onClick={state.reload}>Retry</button></div>}
  {!state.ready&&!state.error&&<p role="status">Loading your saved picks…</p>}
  {state.ready&&state.account&&importCount>0&&<div className="border p-4 space-y-2"><p>{importCount} pick(s) saved in this browser are not yet in your account. Only import them if they belong to you.</p><button type="button" className="maker-button" disabled={state.busy} onClick={()=>void state.importGuest()}>Import browser picks</button><p className="text-xs text-muted-foreground">Copies up to 100 at a time; browser picks remain on this device.</p></div>}
  {state.ready&&!state.account&&<Link className="fp26-textlink" href="/auth/login?redirect=/saved">Sign in to sync your collection</Link>}
  {state.ready&&state.account&&<NamedCollections picks={entries}/>}
- {state.ready&&(entries.length?<div className="fp-saved-list">{entries.map(p=><article key={p.href}><Link href={p.href}><span className="fp-kicker">{p.kind}</span><h2>{p.title}</h2></Link><div className="flex flex-wrap gap-3"><SavePick {...p}/><SharePick pick={p}/></div></article>)}</div>:<div className="fp-empty"><div><h2>Start your collection.</h2><p>Tap Save on a business, product or article and you’ll find it here.</p></div><Link className="maker-button" href="/stories">Explore the journal</Link></div>)}
+ {state.ready&&(entries.length?<div className="fp-saved-list">{entries.map(p=><article key={p.href}><Link href={p.href}><span className="fp-kicker">{p.kind}</span><h2>{p.title}</h2></Link><div className="flex flex-wrap gap-3"><SavePick {...p}/><SharePick pick={p}/></div></article>)}</div>:<div className="fp-empty"><div><h2>Start your collection.</h2><p>Tap the heart on a business, product or article and you’ll find it here.</p></div><Link className="maker-button" href="/stories">Explore the journal</Link></div>)}
  </div></>;
 }

@@ -20,6 +20,9 @@ import {DiscoveryChapters,SectionHeading} from '@/components/discovery/Editorial
 import {EditorialPicks,OccasionShelf,GiftCollectionLink,ConnectShelf} from '@/components/discovery/Curated';
 import {ProspectCard} from '@/components/discovery/Directory';
 import {publicMakerWhere} from '@/lib/makers';
+import {publicItemSelect} from '@/lib/makerQueries';
+import {publicDiscoveryItemWhere} from '@/lib/discoveryFreshness';
+import {MakerItemCard} from '@/components/makers/MakerCards';
 import {directoryProspectWhere,publicProspectSelect,diningCategories} from '@/lib/discovery';
 import {diningBusinessTypes,businessTypeLabel} from '@/lib/businessTypes';
 import prisma from '@/lib/prisma';
@@ -27,13 +30,14 @@ import {pageMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';
 export async function generateMetadata(){const config=await getPageConfig('home');return pageMetadata({path:'/',title:config.seoTitle,description:config.seoDescription});}
 export default async function Home(){
- const [config,venues,prospects,stories,choices,providers]=await Promise.all([
+ const [config,venues,prospects,stories,choices,providers,products]=await Promise.all([
  getPageConfig('home'),
  prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:[...diningBusinessTypes]}},take:4,orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage venues',e);return []}),
  prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,category:{in:diningCategories}},select:publicProspectSelect,take:4,orderBy:[{reviewedAt:'desc'},{id:'asc'}]}).catch(e=>{console.error('Homepage profiles',e);return []}),
  prisma.blog.findMany({where:{published:true,isDeleted:false,supplier:publicMakerWhere},take:3,orderBy:[{publishedAt:'desc'},{id:'asc'}],select:{id:true,title:true,slug:true,excerpt:true,supplier:{select:{name:true,makerHandle:true}}}}).catch(e=>{console.error('Homepage articles',e);return []}),
  publishedDishChoices().catch(()=>[]),
  prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:['maker','mobile_food']},makerItems:{some:{published:true,moderationBlocked:false}}},take:6,orderBy:[{makerHomepageFeatured:'desc'},{createdAt:'desc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true,businessCover:true,businessLogo:true,makerItems:{where:{published:true,moderationBlocked:false,image:{not:null}},orderBy:[{name:'asc'},{id:'asc'}],take:1,select:{image:true}}}}).catch(e=>{console.error('Homepage independent food providers',e);return []}),
+ prisma.makerItem.findMany({where:publicDiscoveryItemWhere,select:{...publicItemSelect,supplier:{select:{name:true,makerHandle:true,makerTown:true}}},take:8,orderBy:[{createdAt:'desc'},{id:'asc'}]}).catch(error=>{console.error('Homepage product catalogue unavailable',error);return []}),
  ]);
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
@@ -52,6 +56,7 @@ export default async function Home(){
      <Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link>
    </nav>
  </div>
+ <section className="fp-home-panel fp26-guide-section" data-home-section="catalogue"><SectionHeading title="Discover products" href="/food-products" label="Browse all products"/>{products.length?<div className="journal-item-grid">{products.map(item=><MakerItemCard key={item.id} handle={item.supplier.makerHandle} makerName={item.supplier.name} makerTown={item.supplier.makerTown} item={item}/>)}</div>:<p>Explore the published catalogue and discover local businesses. <Link className="fp26-textlink" href="/food-products">Browse products</Link></p>}</section>
  <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers"><SectionHeading title="Independent makers & local businesses" href="/discover?scope=providers" label="Explore all providers"/><p className="fp26-meta mb-4">Meet independent makers and small local businesses. Discover their products and contact them directly.</p>{providers.length>0?<div className="fp26-resultgrid">{providers.map(v=><article className="fp26-index" key={v.id}><div className="mb-3"><MakerPhoto image={v.businessCover||v.businessLogo||v.makerItems[0]?.image||null} name={v.name}/></div><p className="fp26-label">{businessTypeLabel(v.businessType)}{v.makerTown?' / '+v.makerTown:''}</p><h3><Link href={'/makers/'+v.makerHandle}>{v.name}<ArrowUpRight size={18}/></Link></h3>{v.makerBio&&<p className="line-clamp-3">{v.makerBio}</p>}<Link className="fp26-textlink" href={'/makers/'+v.makerHandle}>View business &amp; products <ArrowUpRight size={16}/></Link></article>)}</div>:<p>More independent makers will appear here as their listings are published. <Link className="fp26-textlink" href="/join">List your business</Link></p>}</section>
  {config.sections.filter(section=>section.enabled).map(section=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
  case 'trending': return <TrendingShelf key={section.id} title={section.title} intro={section.intro}/>;
