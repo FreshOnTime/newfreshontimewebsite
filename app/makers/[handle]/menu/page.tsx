@@ -2,17 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { findPublicMaker } from "@/lib/makerQueries";
-import { formatMakerPrice, makerItemPath } from "@/lib/makers";
+import { makerItemPath } from "@/lib/makers";
 import { pageMetadata, breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/config/site";
 import MenuActions from "@/components/makers/MenuActions";
 import ContactLinks from "@/components/makers/ContactLinks";
 import { makerContactLinks } from "@/lib/makerContacts";
 import { menuEnquiry } from "@/lib/storefrontShare";
-import {
-  DiscoveryView,
-  TrackedContact,
-} from "@/components/discovery/DiscoveryTracking";
+import { DiscoveryView } from "@/components/discovery/DiscoveryTracking";
+import VendorMenuOrder from "@/components/makers/VendorMenuOrder";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ handle: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -42,6 +40,7 @@ export default async function Page({ params }: Props) {
       kind: true,
       description: true,
       price: true,
+      image: true,
       contactWhatsApp: true,
       contactEmail: true,
       contactPhone: true,
@@ -122,50 +121,18 @@ export default async function Page({ params }: Props) {
         />
       </section>
       {!items.length && <p className="mt-6">No published offerings yet.</p>}
-      {kinds.map((kind) => (
-        <section key={kind} className="mt-8">
-          <h2 className="text-2xl font-semibold">{kind}</h2>
-          <ul className="mt-3 divide-y divide-border">
-            {items
-              .filter((i) => i.kind === kind)
-              .map((i) => {
-                const enquiry = menuEnquiry(m, handle, i);
-                return (
-                  <li
-                    key={i.id}
-                    className="flex items-start justify-between gap-4 py-4 break-inside-avoid"
-                  >
-                    <div className="min-w-0">
-                      <h3 className="font-semibold">
-                        <Link href={makerItemPath(handle, i.slug)}>
-                          {i.name}
-                        </Link>
-                      </h3>
-                      <p className="mt-1 text-sm text-muted-foreground print:text-black">
-                        {i.description}
-                      </p>
-                      {enquiry && (
-                        <TrackedContact
-                          supplierId={m.id}
-                          itemId={i.id}
-                          href={enquiry.href}
-                          aria-label={enquiry.label + " · " + i.name}
-                          className="mt-2 inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-semibold print:hidden"
-                          rel="noopener noreferrer nofollow"
-                        >
-                          {enquiry.label}
-                        </TrackedContact>
-                      )}
-                    </div>
-                    <p className="shrink-0 font-semibold">
-                      {i.price === null ? "Enquire" : formatMakerPrice(i.price)}
-                    </p>
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      ))}
+      <VendorMenuOrder
+        supplierId={m.id}
+        name={m.name}
+        phone={m.makerWhatsApp}
+        handle={handle}
+        url={absoluteUrl(menuPath)}
+        items={items.map((item) => ({
+          ...item,
+          price: item.price === null ? null : item.price.toString(),
+          enquiry: menuEnquiry(m, handle, item),
+        }))}
+      />
       <p className="mt-6 text-sm text-muted-foreground print:text-black">
         Prices and availability are business-published and may change. Contact
         the business directly. Up to 250 published offerings.
