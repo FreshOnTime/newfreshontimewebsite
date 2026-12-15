@@ -49,7 +49,7 @@ export default function VendorMenuOrder({items,supplierId,name,phone,handle,url}
         {!!count&&<p className="text-sm">{count} selected</p>}
       </div>
       {href?<TrackedContact supplierId={supplierId} href={href} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-green-deep px-5 font-semibold text-white">Continue order on WhatsApp</TrackedContact>:<button type="button" disabled className="min-h-12 w-full rounded-full border px-5 font-semibold opacity-50">Continue order on WhatsApp</button>}
-      {!destination&&<p className="mt-2 text-sm text-muted-foreground">WhatsApp: +94 XX XXX XXXX (not yet provided). Ordering will be available when the business adds its number.</p>}
+      {!destination&&<p className="mt-2 text-sm text-muted-foreground">Ordering coming soon. WhatsApp: +94 XX XXX XXXX (not yet provided). Ordering will be available when the business adds its number.</p>}
       <p className="mt-3 text-sm text-muted-foreground">The vendor confirms availability, price and pickup or delivery directly. No payment is collected here.</p>
     </section>}
   </div>;

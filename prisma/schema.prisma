@@ -300,6 +300,8 @@ model Supplier {
   businessCover     String?
   makerHandle      String?     @unique
   makerPublished   Boolean     @default(false)
+  makerAllowNoContact Boolean   @default(false)
+  makerHomepageFeatured Boolean @default(false)
   makerBio         String?
   makerTown        String?
   publicMapLatitude Float?

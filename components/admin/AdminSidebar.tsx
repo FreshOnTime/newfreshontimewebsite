@@ -7,6 +7,7 @@ const groups = [
     { name: 'Control centre', href: '/admin', icon: LayoutDashboard },
   ] },
   { name: 'Businesses & listings', items: [
+    { name: 'Manage vendors', href: '/admin/vendors', icon: Store },
     { name: 'Business directory', href: '/admin/suppliers', icon: Store },
     { name: 'Business applications', href: '/admin/supplier-applications', icon: Building2 },
     { name: 'Product listings', href: '/admin/product-listings', icon: Package },

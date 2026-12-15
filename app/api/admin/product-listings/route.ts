@@ -49,7 +49,7 @@ export const GET = requireAdminSimple(async request => {
           id: true, name: true, slug: true, kind: true, description: true, price: true,
           published: true, moderationBlocked:true, updatedAt: true,
           supplier: { select: {
-            id: true, name: true, makerHandle: true, makerPublished: true,
+            id: true, name: true, makerHandle: true, makerPublished: true, makerAllowNoContact:true,businessType:true,
             makerWhatsApp: true, businessPublicPhone:true,businessPublicEmail:true,businessWebsite:true,businessInstagram:true,businessFacebook:true,businessTikTok:true,status: true, applicationStatus: true,
           } },
         },
@@ -61,7 +61,7 @@ export const GET = requireAdminSimple(async request => {
       items: items.map(({ supplier, slug, ...item }) => {
         const publicPage = supplier.status === publicMakerWhere.status &&
           supplier.applicationStatus === publicMakerWhere.applicationStatus &&
-          supplier.makerPublished && supplier.makerHandle !== null && Object.values(resolveMakerContacts(supplier)).some(Boolean);
+          supplier.makerPublished && supplier.makerHandle !== null && (Object.values(resolveMakerContacts(supplier)).some(Boolean)||(supplier.makerAllowNoContact&&['maker','mobile_food'].includes(supplier.businessType)));
         return {
           ...item,
           price: item.price?.toString() ?? null,
