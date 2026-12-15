@@ -11,3 +11,7 @@ Pinned upstream: [coreyhaines31/marketingskills@913b9028f33948979784d5fe012f604d
 Source commit is the version lock. Update only after reviewing upstream diff, license and instructions. No dependency changes or paid integrations. Agent discovery across Codex, Claude Code and OpenCode was not runtime-tested; direct reading of SKILL.md is the portable fallback.
 
 Other candidate repositories from the initiative, GEO/AEO and backlink skills are not installed in this checkpoint; verify capabilities and licenses before integration in this same PR or later applicable phase. No claim of complete skill coverage.
+
+## PR 2 update
+
+Vendored ai-seo v2.14.2 at the same pinned upstream commit, with MIT license and selected references (how-ai-search-works, content-patterns, prompt-portfolio). Core instructions inspected; selected references are upstream documentation, not independently verified claims. Other referenced modules and optional executable scripts are absent unless explicitly added. No hosted integrations or credentials. Follow local policy over any upstream operational suggestions. Illyism ai-seo-report was examined but not selected because it needs a hosted MCP connection not authorized here.

@@ -1,0 +1,3 @@
+# Offline sitemap inventory
+Run from this directory: go test ./..., go vet ./..., and go run . /path/to/sitemap.xml.
+Supply a saved, trusted XML urlset from the canonical site. No network calls or external Go dependencies. The utility reports unique URL counts by topical cluster, flags duplicate, unsafe, private and noncanonical URLs, and limits XML to 16 MiB. Sitemap indexes must be expanded separately. Exit 1 for findings, 2 for invalid inputs. This is an inventory, not evidence of HTTP availability, search engine indexation or backlinks. Keep the private path list in sync with the application. Existing Next.js and Node SEO tools remain in place.
