@@ -263,11 +263,11 @@ async function main(){
             }
             if(name==='atlas-dish'){
               assert(await page.getByRole('heading',{name:'Kottu',exact:true}).isVisible());assert.equal(await page.locator('.fp-atlas-detail-photo').count(),0);
-              await page.getByRole('button',{name:'Save',exact:true}).click();
-              assert.equal(await page.getByRole('button',{name:'Saved',exact:true}).getAttribute('aria-pressed'),'true');
+              await page.getByRole('button',{name:'Save to favourites',exact:true}).click();
+              assert.equal(await page.getByRole('button',{name:'Remove from saved',exact:true}).getAttribute('aria-pressed'),'true');
               const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('freshpick:saved-maker-picks')||'[]'));
               assert(stored.some(p=>p.href==='/food-atlas/kottu'));
-              await page.getByRole('button',{name:'Saved',exact:true}).click();
+              await page.getByRole('button',{name:'Remove from saved',exact:true}).click();
               assert.equal(await page.getByRole('link',{name:'Find related dining discoveries'}).getAttribute('href'),'/eat-drink?q=kottu');
             }
             if(name==='item'){
@@ -504,9 +504,9 @@ async function main(){
           });
           await ready(member, new URL('/dashboard',base).href);
           await member.getByRole('heading', { name: 'What would you like to try?', exact: true }).waitFor();
-          const shortcuts = member.getByRole('navigation',{name:'Your food shortcuts'});
-          assert.equal(await shortcuts.getByRole('link',{name:/Food Passport/}).getAttribute('href'),'/food-passport');
-          assert.equal(await shortcuts.getByRole('link',{name:/Colombo Breakfast Trail/}).getAttribute('href'),'/food-map/colombo-breakfast-trail');
+          const shortcuts = member.getByRole('navigation',{name:'Your discovery shortcuts'});
+          assert.equal(await shortcuts.getByRole('link',{name:'Discover products',exact:true}).getAttribute('href'),'/food-products');
+          assert.equal(await shortcuts.getByRole('link',{name:'Explore businesses',exact:true}).getAttribute('href'),'/explore');
           await ready(member,new URL('/saved',base).href);
           await member.getByRole('button',{name:'Import browser picks',exact:true}).click();
           await member.getByRole('link',{name:/Saved Kottu/}).waitFor();

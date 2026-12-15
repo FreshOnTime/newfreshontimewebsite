@@ -14,18 +14,14 @@ import {
   Store,
   Heart,
   ClipboardList,
-  MapPin,
   CalendarDays,
   Sprout,
-  Ticket,
   Search,
 } from 'lucide-react';
 import { useSavedPicksStatus } from '@/components/makers/SavedPicks';
 import { WorkspaceHero, WorkspaceLinkRow, WorkspaceMetric } from '@/components/workspace/WorkspaceContent';
 import { readWorkspace } from '@/lib/api/workspace-read';
 import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
-import { usePassport } from '@/components/discovery/FoodPassport';
-import { breakfastStops, breakfastStopHref, breakfastTrailPath } from '@/lib/breakfastTrail';
 import {
   discoveryPreferenceKey,
   discoveryPreferencePath,
@@ -39,7 +35,6 @@ type Inbox = { unreadCount: number; data: Notice[] };
 export function MemberDashboard({ name, resumeBusiness }: { name: string; resumeBusiness?: boolean }) {
   const savedStatus = useSavedPicksStatus();
   const { picks } = savedStatus;
-  const passport = usePassport();
   const [area, setArea] = useState('');
   useEffect(() => {
     function restore() {
@@ -58,11 +53,6 @@ export function MemberDashboard({ name, resumeBusiness }: { name: string; resume
       window.removeEventListener('storage', restore);
     };
   }, []);
-  const remaining = breakfastStops.filter(
-    (stop) => !passport.entries.some((entry) => entry.href === breakfastStopHref(stop.id)),
-  );
-  const nextStop = remaining[0];
-  const continuing = nextStop && remaining.length < breakfastStops.length;
   const [notifications, setNotifications] = useState<Inbox | null>();
   const [messages, setMessages] = useState<number | null>();
   const [overview, setOverview] = useState<{
@@ -147,38 +137,15 @@ export function MemberDashboard({ name, resumeBusiness }: { name: string; resume
           icon={Store}
         />
       )}
-      <nav aria-label="Your food shortcuts" className="ws-quick-grid">
+      <nav aria-label="Your discovery shortcuts" className="ws-quick-grid">
         <WorkspaceLinkRow
           href="/saved"
           label="Saved picks"
-          detail="Places and food to try later"
+          detail="Products, businesses and places to revisit"
           icon={Bookmark}
         />
-        <WorkspaceLinkRow
-          href="/food-passport"
-          label="Food Passport"
-          detail={
-            passport.entries.length
-              ? passport.entries.length +
-                ' ' +
-                (passport.entries.length === 1 ? 'stamp' : 'stamps') +
-                ' · View tasting notes'
-              : 'Record what you’ve tried'
-          }
-          icon={Ticket}
-        />
-        <WorkspaceLinkRow
-          href={continuing ? breakfastStopHref(nextStop.id) : breakfastTrailPath}
-          label={continuing ? 'Continue breakfast trail' : 'Colombo Breakfast Trail'}
-          detail={
-            continuing
-              ? 'Next stop · ' + nextStop.name
-              : !nextStop
-                ? 'All three tried · Revisit the map'
-                : 'Explore three stops on the map'
-          }
-          icon={MapPin}
-        />
+        <WorkspaceLinkRow href="/food-products" label="Discover products" detail="Browse local products" icon={Compass}/>
+        <WorkspaceLinkRow href="/explore" label="Explore businesses" detail="Discover local makers and places" icon={Store}/>
       </nav>
       {(!savedStatus.ready || picks.length > 0) && (
         <section className="ws-panel" aria-labelledby="saved-title">

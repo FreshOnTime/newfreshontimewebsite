@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import {SavePick} from '@/components/makers/SavedPicks';
 import { formatMakerDate, formatMakerPrice, makerItemPath, makerWhatsAppLink } from '@/lib/makers';
 
 type Money = number | string | { toString(): string };
@@ -14,7 +15,7 @@ export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=fal
   menuItem?:boolean;
   item: { slug: string; name: string; kind: string; image: string | null; price: Money | null; madeToOrder: boolean };
 }) {
-  return <Link href={makerItemPath(handle, item.slug)} className="fp-item-card group block overflow-hidden rounded-2xl border border-[#dbe2d8] bg-white text-[#171b18] shadow-sm hover:shadow-md">
+  return <article className="fp-item-card group block overflow-hidden rounded-2xl border border-[#dbe2d8] bg-white text-[#171b18] shadow-sm hover:shadow-md"><Link href={makerItemPath(handle,item.slug)} className="block">
     <div className="journal-card-media"><MakerPhoto image={item.image} name={item.name} /></div>
     <div className="space-y-2 p-4">
       <p className="text-xs font-semibold text-muted-foreground">{menuItem?'Menu item':item.kind}{!menuItem&&item.madeToOrder ? ' · Made to order' : ''}</p>
@@ -24,7 +25,7 @@ export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=fal
       {makerName && <p className="journal-card-origin">{makerName}{makerTown ? ` · ${makerTown}` : ""}</p>}
       <p className="mt-1 font-semibold text-[#171b18]">{item.price != null ? formatMakerPrice(item.price) : "Enquire for price"}</p><span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#171b18] px-4 text-sm font-semibold text-[#b9ed93]">View {menuItem?"menu item":"product"} <ArrowUpRight size={15} aria-hidden="true"/></span>
     </div>
-  </Link>;
+  </Link><div className="px-4 pb-3 flex items-center justify-end">{handle&&<SavePick href={makerItemPath(handle,item.slug)} title={item.name} kind={menuItem?'Menu item':'Product'}/>}</div></article>;
 }
 
 export function BatchDetails({ batch, itemName, phone, itemPath }: {

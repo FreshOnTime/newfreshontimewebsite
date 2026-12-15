@@ -19,15 +19,15 @@ function PageLinks({path,page,more,filters}:{path:string;page:number;more:boolea
   </nav>;
 }
 function Empty({children}:{children:string}){
-  return <div className="border border-border p-6"><p>{children}</p><Link className="fp26-textlink mt-3" href="/food-products">Explore all food products <ArrowUpRight size={16}/></Link></div>;
+  return <div className="border border-border p-6"><p>{children}</p><Link className="fp26-textlink mt-3" href="/food-products">Explore all products <ArrowUpRight size={16}/></Link></div>;
 }
 export async function FreshProductShelf({title,intro,full=false,page=1}:ShelfProps){
   const items=await freshProducts(new Date(),full?FRESH_PAGE_SIZE+1:8,full?(page-1)*FRESH_PAGE_SIZE:0).catch(error=>{console.error('Fresh product shelf unavailable',error);return null;});
   if(!items?.length&&!full)return null;
   return <section className="fp-home-panel fp26-guide-section" data-home-section="freshProducts">
     <SectionHeading title={title} href={full?undefined:'/fresh'} label="See what's new"/>
-    <p className="fp26-meta mb-4">{intro||'Food products added in the past seven days by approved businesses. Contact makers directly to confirm availability.'}</p>
-    {items===null?<Empty>New products are temporarily unavailable.</Empty>:items.length===0?<div className="border border-border rounded-xl p-6"><h3 className="font-semibold">Explore food discoveries</h3><p>Browse published food products, discover independent makers and explore Sri Lankan food guides.</p><div className="flex flex-wrap gap-4 mt-3"><Link href="/food-products" className="fp26-textlink">Food products <ArrowUpRight size={16}/></Link><Link href="/makers" className="fp26-textlink">Food businesses <ArrowUpRight size={16}/></Link><Link href="/guides" className="fp26-textlink">Food guides <ArrowUpRight size={16}/></Link></div></div>:<div className={grid}>{items.slice(0,full?FRESH_PAGE_SIZE:8).map(item=><div key={item.id} className="min-w-0"><MakerItemCard handle={item.supplier.makerHandle} item={item} makerName={item.supplier.name} makerTown={item.supplier.makerTown}/><div className="px-3"><SavePick href={makerItemPath(item.supplier.makerHandle,item.slug)} title={item.name} kind="Product"/></div></div>)}</div>}
+    <p className="fp26-meta mb-4">{intro||'Products added in the past seven days by approved businesses. Contact makers directly to confirm availability.'}</p>
+    {items===null?<Empty>New products are temporarily unavailable.</Empty>:items.length===0?<div className="border border-border rounded-xl p-6"><h3 className="font-semibold">Explore local discoveries</h3><p>Browse published products, discover independent makers and explore Sri Lankan guides.</p><div className="flex flex-wrap gap-4 mt-3"><Link href="/food-products" className="fp26-textlink">Products <ArrowUpRight size={16}/></Link><Link href="/makers" className="fp26-textlink">Local businesses <ArrowUpRight size={16}/></Link><Link href="/guides" className="fp26-textlink">Food guides <ArrowUpRight size={16}/></Link></div></div>:<div className={grid}>{items.slice(0,full?FRESH_PAGE_SIZE:8).map(item=><div key={item.id} className="min-w-0"><MakerItemCard handle={item.supplier.makerHandle} item={item} makerName={item.supplier.name} makerTown={item.supplier.makerTown}/></div>)}</div>}
     {full&&items!==null&&<PageLinks path="/fresh" page={page} more={items.length>FRESH_PAGE_SIZE}/>}
   </section>;
 }

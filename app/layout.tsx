@@ -9,6 +9,7 @@ import "./discovery-hub.css";
 import "./discovery-experience.css";
 import "./workspaces.css";
 import "./vendor-order.css";
+import "./lifestyle-design.css";
 import { Toaster } from "@/components/ui/sonner";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import AdminChromeGuard from "../components/layout/AdminChromeGuard";
@@ -19,10 +20,10 @@ import { SITE_URL, SOCIAL_LINKS, SUPPORT_EMAIL, DISCOVERY_TITLE, DISCOVERY_DESCR
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL), applicationName: 'FreshPick',
   alternates:{types:{'application/rss+xml':'/feed.xml'}},
-  category: 'food',
+  category: 'lifestyle',
   title: { default: `${DISCOVERY_TITLE} | FreshPick`, template: '%s | FreshPick' },
   description: DISCOVERY_DESCRIPTION,
-  openGraph: { type: 'website', locale: 'en_LK', siteName: 'FreshPick', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'FreshPick Sri Lanka food discovery, dining, producers and events' }] },
+  openGraph: { type: 'website', locale: 'en_LK', siteName: 'FreshPick', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'FreshPick Sri Lanka local products, makers and lifestyle discovery' }] },
   twitter: { card: 'summary_large_image', images: ['/opengraph-image'] },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   formatDetection: { email: false, address: false, telephone: false },
@@ -42,7 +43,7 @@ const organizationJsonLd = {
       "description": DISCOVERY_DESCRIPTION,
       "sameAs": Object.values(SOCIAL_LINKS).filter(Boolean),
       "areaServed": {"@type":"Country","name":"Sri Lanka"},
-      "knowsAbout": ["Sri Lankan cuisine","Restaurants and cafés","Local food producers","Food products and gifts","Food events and culinary experiences","Food journalism"] 
+      "knowsAbout": ["Sri Lankan cuisine","Restaurants and cafés","Independent makers and local businesses","Lifestyle products and gifts","Food events and culinary experiences","Food journalism"] 
     },
     {
       "@type": "WebSite",
