@@ -3,12 +3,12 @@ import {contentPath,formatEventDate,publishedContentWhere,publicContentSelect,pu
 import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
 import {weeklyLinks} from '@/components/discovery/WeeklyDiscovery';
 import {TrendingShelf} from '@/components/discovery/TrendingShelf';
-import {FreshProductShelf,WeekendDropShelf,NewBusinessShelf} from '@/components/discovery/FreshShelves';
+import {FreshProductShelf,WeekendDropShelf,NewBusinessShelf,HomeBusinessCard} from '@/components/discovery/FreshShelves';
 import HomeNewsletter from '@/components/newsletter/HomeNewsletter';
-import {MakerPhoto} from '@/components/makers/MakerPhoto';
 import {LiveShelf} from '@/components/discovery/LiveShelf';
 import HomeCover from '@/components/discovery/HomeCover';
 import styles from '@/components/discovery/HomeCover.module.css';
+import homeStyles from '@/components/discovery/FreshHome.module.css';
 import {getPageConfig} from '@/lib/sitePages';
 import {GuideShelfFromCms} from '@/components/discovery/DiscoveryGuides';
 import Link from 'next/link';
@@ -48,19 +48,9 @@ export default async function Home(){
  <HomeCover pathsEnabled={pathsEnabled} title={config.title} eyebrow={config.eyebrow} description={config.description}>
    <QuickDiscoveryLinks/>
  </HomeCover>
- <div className={styles.tools}>
-   <details>
-     <summary>Personalise discovery</summary>
-     <DiscoveryPreferences/>
-   </details>
-   <DishPicker dishes={choices}/>
-   <nav aria-label="Discovery options">
-     <Link href="/for-businesses">List your business <ArrowUpRight size={16} aria-hidden="true"/></Link>
-     <Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link>
-   </nav>
- </div>
+
  {homeSections.filter(section=>section.id==='freshProducts'||section.id==='newBusinesses').map(section=>section.id==='freshProducts'?<FreshProductShelf key={section.id} title={section.title} intro={section.intro}/>:<NewBusinessShelf key={section.id} title={section.title==='New on FreshPick'?'New to FreshPick':section.title} intro={section.intro}/>)}
- {providers.length>0&&<section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers"><SectionHeading title="Explore businesses" href="/makers" label="Explore all businesses"/><p className="fp26-meta mb-4">Discover local brands, products and the people behind them.</p>{providers.length>0?<div className="fp26-resultgrid">{providers.map(v=><article className="fp26-index fp-premium-business-card" key={v.id}><div className="mb-3"><MakerPhoto image={v.businessCover||v.businessLogo||v.makerItems[0]?.image||null} name={v.name}/></div><p className="fp26-label">{businessTypeLabel(v.businessType)}{v.makerTown?' / '+v.makerTown:''}</p><h3>{v.name}</h3>{v.makerBio&&<p className="line-clamp-3">{v.makerBio}</p>}<Link className="fp26-textlink" href={'/makers/'+v.makerHandle}>View business portfolio <ArrowUpRight size={16}/></Link></article>)}</div>:<p>More independent makers will appear here as their listings are published. <Link className="fp26-textlink" href="/join">List your business</Link></p>}</section>}
+ {providers.length>0&&<section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers"><SectionHeading title="Explore businesses" href="/makers" label="Explore all businesses"/><p className="fp26-meta mb-4">Discover local brands, products and the people behind them.</p><div className={homeStyles.businessGrid}>{providers.map(v=><HomeBusinessCard key={v.id} name={v.name} handle={v.makerHandle} town={v.makerTown} typeLabel={businessTypeLabel(v.businessType)} bio={v.makerBio} image={v.businessCover||v.businessLogo||v.makerItems[0]?.image||null}/>)}</div></section>}
  <section className="fp-home-panel fp26-guide-section" data-home-section="lifestyle-products-events"><SectionHeading title="More to discover" href="/discover" label="Explore all"/><div className="grid gap-3 sm:grid-cols-2"><Link href="/food-products" className="flex min-h-24 items-center gap-4 border border-border bg-white p-5 hover:bg-[#f5f5f5]"><ShoppingBag size={25} aria-hidden="true"/><span className="flex-1 font-semibold">Discover products</span><ArrowUpRight size={18} aria-hidden="true"/></Link><Link href="/experiences" className="flex min-h-24 items-center gap-4 border border-border bg-white p-5 hover:bg-[#f5f5f5]"><CalendarDays size={25} aria-hidden="true"/><span className="flex-1 font-semibold">Food &amp; events</span><ArrowUpRight size={18} aria-hidden="true"/></Link></div>{events.length>0&&<div className="mt-5 grid gap-3 md:grid-cols-3">{events.map(event=><Link key={event.slug} href={contentPath(event.kind,event.slug)} className="block border border-border bg-white p-5 hover:underline"><p className="text-xs font-semibold text-muted-foreground">{event.startsAt?formatEventDate(event.startsAt):''} · {event.location}</p><h3 className="mt-2 text-xl">{event.title}</h3><p className="mt-2 text-sm text-muted-foreground line-clamp-2">{event.summary}</p></Link>)}</div>}</section>
  {homeSections.filter(section=>section.id!=='freshProducts'&&section.id!=='newBusinesses').map(section=>{const intro=section.intro?<p className="fp26-meta mb-4">{section.intro}</p>:null;switch(section.id){
  case 'trending': return <TrendingShelf key={section.id} title={section.title} intro={section.intro}/>;
@@ -94,6 +84,17 @@ export default async function Home(){
    <Link className="underline underline-offset-4" href="/discover">Explore all discoveries</Link>
    <details>
      <summary>Explore all FreshPick experiences</summary>
+ <div className={styles.tools}>
+   <details>
+     <summary>Personalise discovery</summary>
+     <DiscoveryPreferences/>
+   </details>
+   <DishPicker dishes={choices}/>
+   <nav aria-label="Discovery options">
+     <Link href="/for-businesses">List your business <ArrowUpRight size={16} aria-hidden="true"/></Link>
+     <Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link>
+   </nav>
+ </div>
      <StartHere/>
      <nav aria-label="Weekly discoveries">
        {weeklyLinks.filter(({href})=>!href.startsWith('/food-passport')&&!href.startsWith('/food-map')).map(({href,title})=><Link href={href} key={href}>{title}</Link>)}
