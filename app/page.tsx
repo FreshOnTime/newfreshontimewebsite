@@ -27,7 +27,7 @@ import {pageMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';
 export async function generateMetadata(){const config=await getPageConfig('home');return pageMetadata({path:'/',title:config.seoTitle,description:config.seoDescription});}
 export default async function Home(){
- const [config,venues,prospects,stories,choices,providers,events]=await Promise.all([
+ const [rawConfig,venues,prospects,stories,choices,providers,events]=await Promise.all([
  getPageConfig('home'),
  prisma.supplier.findMany({where:{...publicMakerWhere,businessType:{in:[...diningBusinessTypes]}},take:4,orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}}).catch(e=>{console.error('Homepage venues',e);return []}),
  prisma.discoveryProspect.findMany({where:{...directoryProspectWhere,category:{in:diningCategories}},select:publicProspectSelect,take:4,orderBy:[{reviewedAt:'desc'},{id:'asc'}]}).catch(e=>{console.error('Homepage profiles',e);return []}),
@@ -36,12 +36,16 @@ export default async function Home(){
  prisma.supplier.findMany({where:publicMakerWhere,take:6,orderBy:[{makerHomepageFeatured:'desc'},{createdAt:'desc'},{id:'asc'}],select:{id:true,name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true,businessCover:true,businessLogo:true,makerItems:{where:{published:true,moderationBlocked:false,image:{not:null}},orderBy:[{name:'asc'},{id:'asc'}],take:1,select:{image:true}}}}).catch(e=>{console.error('Homepage local businesses',e);return []}),
  prisma.discoveryContent.findMany({where:{...publishedContentWhere,kind:'event',endsAt:{gt:new Date()},startsAt:{not:null}},select:publicContentSelect,orderBy:[{startsAt:'asc'},{slug:'asc'}],take:3}).catch(()=>[]),
  ]);
+ // Preserve current legacy-copy fallback while passing the effective CMS content to the hero.
+ const config={...rawConfig,
+ title:['Good things are closer than you think.','Discover something worth experiencing.'].includes(rawConfig.title)?'Good food. Great finds. Local experiences.':rawConfig.title,
+ description:rawConfig.description==='Discover independent brands, local products, places to eat and the people behind them.'?'Explore fresh food, independent brands, local markets and experiences across Sri Lanka.':rawConfig.description};
  const pathsEnabled=config.sections.some(s=>s.id==='paths'&&s.enabled);
  const journalEnabled=config.sections.some(s=>s.id==='journal'&&s.enabled);
  const priority=['freshProducts','newBusinesses','weekendDrops','trending','live','profiles','dining','businessStories','journal','newsletter','business'];
- const homeSections=config.sections.filter(section=>section.enabled&&priority.includes(section.id)).sort((a,b)=>priority.indexOf(a.id)-priority.indexOf(b.id));
+ const homeSections=config.sections.filter(section=>section.enabled).filter(section=>priority.includes(section.id)).sort((a,b)=>priority.indexOf(a.id)-priority.indexOf(b.id));
  return <div className="fp26-home fp-discovery-home fp2-home"><div className="fp26-shell">
- <HomeCover pathsEnabled={pathsEnabled} title={['Good things are closer than you think.','Discover something worth experiencing.'].includes(config.title)?'Good food. Great finds. Local experiences.':config.title} eyebrow={config.eyebrow} description={config.description==='Discover independent brands, local products, places to eat and the people behind them.'?'Explore fresh food, independent brands, local markets and experiences across Sri Lanka.':config.description}>
+ <HomeCover pathsEnabled={pathsEnabled} title={config.title} eyebrow={config.eyebrow} description={config.description}>
    <QuickDiscoveryLinks/>
  </HomeCover>
  <div className={styles.tools}>
@@ -93,6 +97,7 @@ export default async function Home(){
      <StartHere/>
      <nav aria-label="Weekly discoveries">
        {weeklyLinks.filter(({href})=>!href.startsWith('/food-passport')&&!href.startsWith('/food-map')).map(({href,title})=><Link href={href} key={href}>{title}</Link>)}
+       <Link href="/discover?scope=providers">Independent makers &amp; local providers</Link>
        <Link href="/seasonal">Seasonal collections</Link>
        <Link href="/locations/colombo">Where to eat in Colombo</Link>
        <Link href="/countries">Explore countries</Link>
