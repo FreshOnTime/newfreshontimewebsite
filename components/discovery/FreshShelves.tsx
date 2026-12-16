@@ -7,6 +7,7 @@ import {MakerItemCard,MakerPhoto} from '@/components/makers/MakerCards';
 import {formatMakerDate,formatMakerPrice,makerItemPath} from '@/lib/makers';
 import {businessTypeLabel} from '@/lib/businessTypes';
 import {freshProducts,availableDrops,newBusinesses} from '@/lib/freshDiscoveryQueries';
+import homeStyles from './FreshHome.module.css';
 
 const grid='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4';
 type ShelfProps={title:string;intro?:string;full?:boolean;page?:number;filters?:{area?:string;kind?:string}};
@@ -54,15 +55,24 @@ export async function WeekendDropShelf({title,intro,full=false,page=1,filters}:S
     {full&&drops!==null&&<PageLinks path="/drops" page={page} more={drops.length>FRESH_PAGE_SIZE} filters={filters}/>}
   </section>;
 }
+type BusinessCardProps={name:string;handle:string|null;town:string|null;typeLabel:string;bio:string|null;image:string|null};
+export function HomeBusinessCard({name,handle,town,typeLabel,bio,image}:BusinessCardProps){
+  return <Link href={handle?'/makers/'+handle:'/makers'} className={homeStyles.businessCard}>
+    <div className={homeStyles.businessMedia}><MakerPhoto image={image} name={name}/></div>
+    <div className={homeStyles.businessBody}>
+      <p className={homeStyles.businessMeta}>{typeLabel}{town?' · '+town:''}</p>
+      <h3>{name}</h3>
+      {bio&&<p className={homeStyles.businessBio}>{bio}</p>}
+      <span className={homeStyles.businessAction}>View business <ArrowUpRight size={16} aria-hidden="true"/></span>
+    </div>
+  </Link>;
+}
 export async function NewBusinessShelf({title,intro}:ShelfProps){
   const businesses=await newBusinesses().catch(error=>{console.error('New businesses unavailable',error);return [];});
   if(!businesses.length)return null;
   return <section className="fp-home-panel fp26-guide-section" data-home-section="newBusinesses">
     <SectionHeading title={title} href="/makers" label="Explore businesses"/>
     <p className="fp26-meta mb-4">{intro||'Discover approved local businesses added to FreshPick in the past 30 days.'}</p>
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{businesses.map(b=><Link key={b.id} href={'/makers/'+b.makerHandle} className="group block overflow-hidden rounded-md border border-[#e4e4e7] bg-white text-[#090909] hover:border-[#a1a1aa] focus-visible:outline focus-visible:outline-2">
-      <div className="journal-card-media"><MakerPhoto image={b.businessCover||b.businessLogo} name={b.name}/></div>
-      <div className="space-y-3 p-5"><p className="text-xs font-semibold text-[#52525b]">{businessTypeLabel(b.businessType)}{b.makerTown?' · '+b.makerTown:''}</p><h3 className="font-serif text-2xl text-[#090909] break-words">{b.name}</h3>{b.makerBio&&<p className="text-sm line-clamp-2">{b.makerBio}</p>}<span className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#B9ED93] px-4 font-semibold text-[#152019]">View business <ArrowUpRight size={15}/></span></div>
-    </Link>)}</div>
+    <div className={homeStyles.businessGrid}>{businesses.map(b=><HomeBusinessCard key={b.id} name={b.name} handle={b.makerHandle} town={b.makerTown} typeLabel={businessTypeLabel(b.businessType)} bio={b.makerBio} image={b.businessCover||b.businessLogo}/>)}</div>
   </section>;
 }
