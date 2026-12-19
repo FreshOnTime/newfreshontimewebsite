@@ -68,11 +68,9 @@ export default async function MakerPage({ params }: Props) {
         <p className="mt-3 text-sm font-medium">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
       {!!maker.businessOfferingLabels?.length&&<p className="mt-4 text-sm">{maker.businessOfferingLabels.join(' · ')}</p>}
        {!!maker.businessSpecialties?.length && <ul aria-label="Business specialities" className="mt-4 flex flex-wrap gap-2">{maker.businessSpecialties.map(s=><li key={s}><Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-[#090909] hover:underline" href={'/discover?specialty='+encodeURIComponent(s)}>{specialtyLabel(s)}</Link></li>)}</ul>}
-      {maker.makerBio && <p className="mt-4 max-w-2xl whitespace-pre-wrap break-words leading-7 text-muted-foreground">{maker.makerBio}</p>}
       </div>{leadItem && <Link href={`/makers/${handle}/items/${leadItem.slug}`} className="lux-storefront-feature"><MakerPhoto image={leadItem.image} name={leadItem.name}/><span>Featured offering · {leadItem.name} <span aria-hidden="true">↗</span></span></Link>}
     </header>
     <nav className="fp-portfolio-nav" aria-label="Business portfolio sections">{items.length>0&&<a href="#maker-items">{presentation.navigation} ({items.length})</a>}<a href="#portfolio-about">About</a>{stories.length>0&&<a href="#maker-stories">Stories ({stories.length})</a>}<a href="#connect-business">Contact</a></nav>
-    {items.length===0&&<section className="fp-portfolio-empty"><h2 className="font-heading text-2xl">Offerings are coming soon.</h2><p>No products or menu items have been published yet. Use the public contact options to ask the business directly.</p></section>}
     {items.length>0&&<section id="maker-items">
       <div className="fp-section-head"><h2 className="editorial-title">{presentation.section}</h2><span className="fp-kicker">{items.length} {items.length === 1 ? "item" : "items"}</span></div>
       {[...new Set(items.map(item=>item.kind))].map(kind=><div key={kind} className="mt-6"><h3 className="mb-3 text-lg font-semibold text-[#090909]">{kind}</h3><div className="journal-item-grid">{items.filter(item=>item.kind===kind).map(item=><MakerItemCard key={item.id} handle={handle} item={item} menuItem={venue&&item.kind!=='Food gifts'}/>)}</div></div>)}

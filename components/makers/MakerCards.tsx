@@ -14,15 +14,16 @@ export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=fal
   menuItem?:boolean;
   item: { slug: string; name: string; kind: string; image: string | null; price: Money | null; madeToOrder: boolean };
 }) {
-  return <Link href={makerItemPath(handle, item.slug)} className="fp-item-card group block overflow-hidden rounded-md border border-[#e4e4e7] bg-white text-[#090909] hover:border-[#a1a1aa]">
-    <div className="journal-card-media"><MakerPhoto image={item.image} name={item.name} /></div>
-    <div className="space-y-2 p-4">
-      <p className="text-xs font-semibold text-muted-foreground">{menuItem?'Menu item':item.kind}{!menuItem&&item.madeToOrder ? ' · Made to order' : ''}</p>
-      <h3 className="mt-1 flex items-center justify-between gap-3 font-serif text-xl text-[#090909]">
-        {item.name}
-      </h3>
-      {makerName && <p className="journal-card-origin">{makerName}{makerTown ? ` · ${makerTown}` : ""}</p>}
-      <p className="mt-1 font-semibold text-[#090909]">{item.price != null ? formatMakerPrice(item.price) : "Enquire for price"}</p><span className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#B9ED93] px-4 text-sm font-semibold text-[#152019]">View {menuItem?"menu item":"product"} <ArrowUpRight size={15} aria-hidden="true"/></span>
+  return <Link href={makerItemPath(handle, item.slug)} className="fp-listing">
+    <div className="fp-listing-media"><MakerPhoto image={item.image} name={item.name} /></div>
+    <div className="fp-listing-body">
+      <p className="fp-listing-kind">{menuItem ? 'Menu item' : item.kind}{!menuItem && item.madeToOrder ? ' · Made to order' : ''}</p>
+      <h3>{item.name}</h3>
+      {makerName && <p>{makerName}{makerTown ? ' · ' + makerTown : ''}</p>}
+      <div className="fp-listing-bottom">
+        <strong>{item.price != null ? formatMakerPrice(item.price) : 'Enquire for price'}</strong>
+        <span className="fp-listing-action">View {menuItem ? 'menu item' : 'product'} <ArrowUpRight size={16} aria-hidden="true" /></span>
+      </div>
     </div>
   </Link>;
 }

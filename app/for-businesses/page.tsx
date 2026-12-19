@@ -19,9 +19,9 @@ export default function Businesses() {
       <section className="fp-business-hero">
         <div>
           <p className="fp26-label">FreshPick for Business</p>
-          <h1>Your business deserves to be discovered.</h1>
+          <h1>Give your business a local storefront.</h1>
           <p className="fp26-deck">
-            Give customers one storefront for your products, menu, prices and location. They can reach you directly on WhatsApp,
+            Share your location, hours and what you offer. They can reach you directly on WhatsApp,
             Instagram or your website.
           </p>
           <div className="flex flex-wrap gap-4 mt-6">
@@ -62,7 +62,7 @@ export default function Businesses() {
             [
               '03',
               'Publish your page',
-              'After approval, add a photo, your contact links and a menu or products in Business Studio.',
+              'After approval, add photos, contact links and any relevant listings in Business Studio.',
             ],
           ].map(([n, title, description]) => (
             <li key={n}>

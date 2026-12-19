@@ -1,3 +1,5 @@
+import { notificationEmail } from '@/lib/services/emailLayout';
+import { absoluteUrl } from '@/lib/config/site';
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
@@ -361,10 +363,11 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
     try {
       const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL;
       if (adminEmail) {
-        const html = `<p>Supplier uploaded product file: <strong>${originalName}</strong></p><p>Preview rows: ${JSON.stringify(
-          previewRows.slice(0, 3)
-        )}</p><p><a href="${process.env.FRONTEND_URL}/admin">Open admin dashboard</a></p>`;
-        await sendEmail(adminEmail, 'Supplier Product Upload', html).catch(err => console.error('admin notification error', err));
+        const subject = 'Supplier Product Upload';
+        const url = process.env.FRONTEND_URL ? new URL('/admin', process.env.FRONTEND_URL).href : absoluteUrl('/admin');
+        const message = `Supplier uploaded product file: ${originalName}\nPreview rows: ${JSON.stringify(previewRows.slice(0, 3))}`;
+        const html = notificationEmail(subject, 'New product file', message, {label:'Open admin dashboard',url});
+        await sendEmail(adminEmail, subject, html, message+'\n'+url).catch(err => console.error('admin notification error', err));
       }
     } catch (e) {
       console.warn('Notify admin error', e);

@@ -1,3 +1,4 @@
+import { notificationEmail } from '@/lib/services/emailLayout';
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -11,12 +12,6 @@ const leadSchema = z.object({
   requirement: z.string().trim().max(3000).optional().default(""),
 });
 
-function escapeHtml(value: string) {
-  return value.replace(/[&<>'"]/g, (character) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
-  }[character] || character));
-}
-
 export async function POST(request: Request) {
   try {
     const lead = leadSchema.parse(await request.json());
@@ -29,12 +24,10 @@ export async function POST(request: Request) {
       ["Email", lead.email],
       ["Phone", lead.phone],
       ["Partnership details", lead.requirement || "Not provided"],
-    ].map(([label, value]) => `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>`).join("");
-
+    ].map(([label, value]) => `${label}: ${value}`).join("\n");
+    const subject = `New FreshPick partnership application: ${lead.organizationName}`;
     await sendEmail(
-      recipient,
-      `New FreshPick partnership application: ${lead.organizationName}`,
-      `<h2>New supplier / partnership application</h2>${details}`
+      recipient, subject, notificationEmail(subject, "New partnership application", details), details
     ).catch((error) => {
       console.error("[Partnership applications] Notification email failed:", error);
     });
