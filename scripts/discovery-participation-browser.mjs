@@ -57,22 +57,16 @@ async function sync(p) {
 try {
   const guest = await browser.newContext({ viewport: { width: 360, height: 840 } });
   const home = await open(guest, '/');
-  await home.getByText(/Pick a dish ·/).click();
+  await home.getByText('Pick a dish', { exact:true }).click();
   await button(home, 'Something sweet').click();
   await home.getByRole('heading', { name: 'Watalappan' }).waitFor();
   await button(home, 'Next idea').click();
   await home.getByRole('heading', { name: 'Kalu dodol' }).waitFor();
-  await home.getByLabel(/Language \//).selectOption('2');
-  await home.getByRole('heading', { name: 'களு தொதல்' }).waitFor();
-  await home
-    .locator('details[open]')
-    .first()
-    .screenshot({ path: out + '/tamil.png' });
+  assert.equal(await home.getByLabel(/Language/).count(), 0);
   assert(await home.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await home.getByLabel(/Language \//).selectOption('1');
-  await button(home, 'උදේ කෑම').click();
-  await home.getByRole('heading', { name: 'ආප්ප' }).waitFor();
-  await home.getByRole('link', { name: 'වැඩි විස්තර' }).click();
+  await button(home, 'Breakfast').click();
+  await home.getByRole('heading', { name: /Hoppers/i }).waitFor();
+  await home.getByRole('link', { name: 'Read about it' }).click();
   await button(home, 'Mark as tried').click();
   await button(home, '✓ Tried').waitFor();
   await home.goto(base + '/food-passport');
@@ -89,7 +83,7 @@ try {
   assert.equal(await home.getByLabel('Your private tasting note').inputValue(), 'Extra chilli');
   await home.getByRole('link', { name: /Open trail map/ }).click();
   await home.getByRole('img', { name: /Street map of Colombo 7/ }).waitFor();
-  console.log('Guest picker, languages, mobile layout and stamp passed');
+  console.log('Guest picker, English controls, mobile layout and stamp passed');
   const directory = await open(guest, '/discover?q=visual');
   await directory.getByText(/Map of business results/).click();
   assert(

@@ -1,5 +1,3 @@
-import { discoveryLocale } from '@/lib/discoveryLocale';
-import LanguagePicker from '@/components/discovery/LanguagePicker';
 import { QuickDiscoveryLinks } from './StartHere';
 import { collectionJsonLd } from '@/lib/searchDiscovery';
 import { serializeJsonLd } from '@/lib/seo';
@@ -20,8 +18,7 @@ const categories = [
   ['Food events', '/experiences', 'gathering'],
 ].map(([name, href, image]) => ({name, href, image}));
 type CoverProps = { pathsEnabled: boolean; title: string; eyebrow: string; description: string };
-export default async function HomeCover({ pathsEnabled, title, eyebrow, description }: CoverProps) {
- const {lang}=await discoveryLocale();
+export default function HomeCover({ pathsEnabled, title, eyebrow, description }: CoverProps) {
  return <>
   {pathsEnabled && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(collectionJsonLd('/',title,description,categories.map(({name,href:path})=>({name,path}))))}}/>}
   <section className={styles.cover} aria-labelledby="home-headline">
@@ -29,8 +26,7 @@ export default async function HomeCover({ pathsEnabled, title, eyebrow, descript
       <p className={styles.kicker}>{eyebrow}</p>
       <h1 id="home-headline">{title}</h1>
       <p className={styles.deck}>{description}</p>
-      <ExploreSearch lang={lang}/>
-      <LanguagePicker lang={lang}/>
+      <ExploreSearch/>
       <QuickDiscoveryLinks/>
     </div>
     <Link href="/eat-drink" className={styles.art}>

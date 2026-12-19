@@ -1,5 +1,3 @@
-import { discoveryLocale } from '@/lib/discoveryLocale';
-import LanguagePicker from '@/components/discovery/LanguagePicker';
 import { availabilityLabel } from '@/lib/listingAvailability';
 import {correctionHref} from '@/lib/listingFeedback';
 import Link from "next/link";
@@ -33,7 +31,6 @@ export async function generateMetadata({ params }: Props) {
     : { title: "Menu unavailable", robots: { index: false } };
 }
 export default async function Page({ params }: Props) {
-  const {lang,t}=await discoveryLocale();
   const { handle } = await params,
     m = await findPublicMaker(handle);
   if (!m) notFound();
@@ -124,7 +121,7 @@ export default async function Page({ params }: Props) {
         className="fp-order-menu-contacts print:hidden"
         aria-label="Contact this business"
       >
-        <Link className="my-3 block text-sm font-medium underline underline-offset-4" href={correctionHref(`/makers/${handle}/menu`)} lang={lang}>{t("Report incorrect details")}</Link><LanguagePicker lang={lang}/>
+        <Link className="my-3 block text-sm font-medium underline underline-offset-4" href={correctionHref(`/makers/${handle}/menu`)}>Report incorrect details</Link>
         <ContactLinks
           links={makerContactLinks(m, m.name, "/makers/" + handle + "/menu")}
           supplierId={m.id}
@@ -139,7 +136,7 @@ export default async function Page({ params }: Props) {
         url={absoluteUrl(menuPath)}
         items={items.map((item) => ({
           ...item,
-          availability: t(availabilityLabel(item.availabilityConfirmedAt)),
+          availability: availabilityLabel(item.availabilityConfirmedAt),
           price: item.price === null ? null : item.price.toString(),
           enquiry: menuEnquiry(m, handle, item),
         }))}
