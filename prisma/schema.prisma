@@ -1034,6 +1034,7 @@ model MakerItem {
   contactPhone String?
   contactWebsite String?
   purchaseUrl String?
+  availabilityConfirmedAt DateTime?
   madeToOrder  Boolean        @default(false)
   published    Boolean        @default(true)
   moderationBlocked Boolean @default(false)

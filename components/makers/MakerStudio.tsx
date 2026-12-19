@@ -1,5 +1,6 @@
 'use client';
 
+import { availabilityLabel } from '@/lib/listingAvailability';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, BookOpen, Box, CheckCircle2, Circle, ClipboardList, Globe2, LayoutGrid, Plus, Radio, Store, BarChart3, CalendarDays, Share2 } from 'lucide-react';
@@ -36,7 +37,7 @@ type Profile = {
 };
 type OfferingFields = { id: string; name: string; description: string | null; price: string | null; image: string | null };
 type Item = OfferingFields & {
-  slug: string; kind: string; madeToOrder: boolean; published: boolean; updatedAt: string; moderationBlocked?:boolean;dietaryTags?:string[];
+  availabilityConfirmedAt?: string | null; slug: string; kind: string; madeToOrder: boolean; published: boolean; updatedAt: string; moderationBlocked?:boolean;dietaryTags?:string[];
   contactWhatsApp?:string|null;contactEmail?:string|null;contactPhone?:string|null;contactWebsite?:string|null;purchaseUrl?:string|null;
   batches: { id: string; readyAt: string; cutoff: string; soldOut: boolean }[];
 };
@@ -199,6 +200,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         action: 'item', requestId:item?undefined:(itemRequest.current??=crypto.randomUUID()), id: item?.id, updatedAt: item?.updatedAt, name: form.get('name'), description: form.get('description'),
         kind: form.get('kind'), price: form.get('price') ? Number(form.get('price')) : null, image,
         contactWhatsApp:form.get('contactWhatsApp'),contactEmail:form.get('contactEmail'),contactPhone:form.get('contactPhone'),contactWebsite:form.get('contactWebsite'),purchaseUrl:form.get('purchaseUrl'),
+        availability: form.get('availability') || undefined,
         dietaryTags:form.getAll('dietaryTags'),madeToOrder: form.has('madeToOrder'), published: form.has('published'),
       };
     }, 'Item saved.', () => { itemRequest.current=null;element.reset(); setItemEdit(null); });
@@ -376,6 +378,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         {visibleItems.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
           <div className="min-w-0">
             <p className="break-words font-semibold">{entry.name}</p>
+            <p className="text-sm text-muted-foreground">{availabilityLabel(entry.availabilityConfirmedAt)}</p>
             <span className={`ws-pill mt-1 ${entry.published && publicPage ? '' : 'ws-pill-quiet'}`}>{entry.moderationBlocked?'Restricted by FreshPick':!entry.published ? 'Unpublished' : publicPage ? 'Public' : 'Business page is private'}</span>
           </div>
           <div className="flex items-center gap-4">
@@ -398,6 +401,14 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           <fieldset className="md:col-span-2 rounded-lg border p-3 space-y-2"><legend className="font-semibold text-sm">Business-declared dietary attributes</legend><p className="text-xs text-muted-foreground">Only select accurate attributes. These do not certify allergy safety or absence of cross-contact.</p>{dietaryTags.map(tag=><label className="flex gap-2 text-sm" key={tag}><input type="checkbox" name="dietaryTags" value={tag} defaultChecked={item?.dietaryTags?.includes(tag)}/>{dietaryLabels[tag]}</label>)}</fieldset>
           <label className={label}>Photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className={fields} /></label>
           {sourceImage && <label className="flex items-center gap-2 text-sm md:col-span-2"><input name="removeImage" type="checkbox" /> Remove current photo</label>}
+          <label className={label}>Availability
+            <select className={fields} name="availability" defaultValue="">
+              <option value="">{item ? 'Keep current status' : 'Ask customers to confirm'}</option>
+              <option value="confirm">Confirm available today</option>
+              <option value="clear">Clear confirmation</option>
+            </select>
+            <span className="block text-sm font-normal">Customers see the confirmation date for seven days. Editing other details won’t renew it.</span>
+          </label>
           <label className="flex items-center gap-2 text-sm"><input name="madeToOrder" type="checkbox" defaultChecked={item?.madeToOrder ?? false} /> Accept enquiries any time (made to order)</label>
           <label className="flex items-center gap-2 text-sm"><input name="published" type="checkbox" disabled={item?.moderationBlocked} defaultChecked={item?.published ?? false} /> Publish item</label>
           <fieldset className="md:col-span-2 grid gap-4 md:grid-cols-2 rounded-xl border border-border p-4">

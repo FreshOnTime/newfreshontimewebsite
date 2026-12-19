@@ -1,3 +1,4 @@
+import { availabilityLabel } from '@/lib/listingAvailability';
 import {correctionHref} from '@/lib/listingFeedback';
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,6 +42,7 @@ export default async function Page({ params }: Props) {
       name: true,
       kind: true,
       description: true,
+      availabilityConfirmedAt: true,
       price: true,
       image: true,
       contactWhatsApp: true,
@@ -134,6 +136,7 @@ export default async function Page({ params }: Props) {
         url={absoluteUrl(menuPath)}
         items={items.map((item) => ({
           ...item,
+          availability: availabilityLabel(item.availabilityConfirmedAt),
           price: item.price === null ? null : item.price.toString(),
           enquiry: menuEnquiry(m, handle, item),
         }))}
