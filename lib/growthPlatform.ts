@@ -12,12 +12,14 @@ export const customerAction=z.discriminatedUnion('action',[
  z.object({action:z.literal('claim'),accountId,prospectId:id,evidence:text(2000)}).strict(),
 ]);
 export const businessAction=z.discriminatedUnion('action',[
+ z.object({action:z.literal('trial'),accountId,tier:z.enum(['growth','trade'])}).strict(),
  z.object({action:z.literal('quote'),accountId,requestId:id,version:z.string().datetime(),amount:money,terms:text(1500)}).strict(),
  z.object({action:z.literal('lead'),accountId,requestId:id,version:z.string().datetime(),stage:z.enum(['new','contacted','won','lost']),notes:z.string().trim().max(2000),followUpAt:z.string().datetime().nullable()}).strict(),
  z.object({action:z.literal('wholesale'),accountId,itemId:id,moq:z.number().int().positive().max(100000),unit:text(40),unitPrice:money.nullable(),leadDays:z.number().int().min(0).max(365),terms:text(1000),published:z.boolean()}).strict(),
 ]);
 export const adminAction=z.discriminatedUnion('action',[
  z.object({action:z.literal('claim'),id,version:z.string().datetime(),decision:z.enum(['verified','rejected']),notes:text(2000),confirmed:z.boolean()}).strict(),
+ z.object({action:z.literal('sponsor'),supplierId:id,expiresAt:z.string().datetime().nullable(),notes:text(500)}).strict(),
  z.object({action:z.literal('plan'),supplierId:id,tier:z.enum(['free','growth','trade']),expiresAt:z.string().datetime().nullable(),notes:text(500)}).strict(),
  z.object({action:z.literal('moderateTrade'),itemId:id,blocked:z.boolean(),notes:text(500)}).strict(),
 ]);

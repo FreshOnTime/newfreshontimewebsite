@@ -50,7 +50,7 @@ it('does not reactivate a paused schedule while editing recurrence notes', async
 });
 it('keeps a future start date when recalculating a weekday schedule', async () => {
   const future = new Date(Date.now() + 60 * 86400000);
-  db.order.findUnique.mockResolvedValue({ ...stored, recurrence: { startDate: future.toISOString(), daysOfWeek: [future.getDay()] } });
+  db.order.findUnique.mockResolvedValue({ ...stored, recurrence: { startDate: future.toISOString(), daysOfWeek: [future.getUTCDay()] } });
   const res = await PUT(request({ recurrence: { notes: 'Future schedule' } }), ctx);
   expect(res.status).toBe(200);
   expect(new Date((await res.json()).data.nextDeliveryAt).getTime()).toBe(future.getTime());

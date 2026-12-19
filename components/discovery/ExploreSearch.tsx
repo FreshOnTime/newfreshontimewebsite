@@ -1,12 +1,14 @@
 'use client';
 
+import { translate, type Language } from '@/lib/discoveryLanguage';
 import {useEffect, useRef} from 'react';
 import {Search, MapPin, ArrowRight} from 'lucide-react';
 import {discoveryPreferenceKey, normalizeDiscoveryPreference} from '@/lib/discoveryPreferences';
 import AreaSuggestions from './AreaSuggestions';
 import styles from './HomeCover.module.css';
 
-export default function ExploreSearch() {
+export default function ExploreSearch({lang='en'}:{lang?:Language}) {
+  const t=(label:string)=>translate(lang,label);
   const town = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const input = town.current;
@@ -24,19 +26,19 @@ export default function ExploreSearch() {
   }, []);
 
   return <div className="fp-explore-search">
-    <form action="/discover" role="search" className={styles.search}>
-      <label htmlFor="home-discover" className="sr-only">Find businesses, products or stories</label>
+    <form lang={lang} action="/discover" role="search" className={styles.search}>
+      <label htmlFor="home-discover" className="sr-only">{t("Find businesses, products or stories")}</label>
       <Search size={21} aria-hidden="true" className="fp-home-search-icon"/>
-      <input id="home-discover" name="q" maxLength={100} placeholder="Search products or businesses"/>
-      <label htmlFor="home-area" className="sr-only">Town or area</label>
+      <input id="home-discover" name="q" maxLength={100} placeholder={t("Search products or businesses")}/>
+      <label htmlFor="home-area" className="sr-only">{t("Town or area")}</label>
       <div className={styles.area}>
         <MapPin size={18} aria-hidden="true"/>
         <input ref={town} id="home-area" name="area" list="home-area-options" autoComplete="off"
-          maxLength={100} placeholder="All towns" onFocus={event => event.currentTarget.select()}/>
+          maxLength={100} placeholder={t("All towns")} onFocus={event => event.currentTarget.select()}/>
         <AreaSuggestions id="home-area-options"/>
       </div>
-      <button type="submit" aria-label="Search FreshPick">
-        <span className="fp-mobile-search-label">Search</span><ArrowRight size={20} aria-hidden="true"/>
+      <button type="submit" aria-label={t("Search FreshPick")}>
+        <span className="fp-mobile-search-label">{t("Search")}</span><ArrowRight size={20} aria-hidden="true"/>
       </button>
     </form>
   </div>;

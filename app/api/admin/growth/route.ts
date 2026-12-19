@@ -1,3 +1,4 @@
+import { sponsorshipDates } from '@/lib/sponsorship';
 import {activationStatus} from '@/lib/businessProgress';
 import prisma from '@/lib/prisma';
 import {publicMakerWhere} from '@/lib/makers';
@@ -16,7 +17,7 @@ export const GET=requireAdminSimple(async req=>{
   const [claims,profiles,trade,requests,activity,requestKinds,publicBusinesses,publicItems]=await Promise.all([
    prisma.businessClaim.findMany({where:{status:'pending'},include:{prospect:{select:{name:true,sourceUrl:true}},user:{select:{email:true,firstName:true}}},orderBy:[{createdAt:'asc'},{id:'asc'}],...window(pages.claims)}),
    prisma.supplier.findMany({where:{status:'active',applicationStatus:'approved'},select:{
-     id:true,name:true,growthPlan:true,makerHandle:true,makerTown:true,makerPublished:true,
+     id:true,name:true,growthPlan:true,sponsoredUntil:true,makerHandle:true,makerTown:true,makerPublished:true,
      makerWhatsApp:true,businessPublicPhone:true,businessPublicEmail:true,businessInstagram:true,
      businessWebsite:true,businessFacebook:true,businessTikTok:true,
      products:{where:{role:'supplier',isBanned:false},select:{id:true},take:1},
@@ -28,7 +29,7 @@ export const GET=requireAdminSimple(async req=>{
    prisma.supplier.count({where:publicMakerWhere}),
    prisma.makerItem.count({where:{published:true,moderationBlocked:false,supplier:publicMakerWhere}}),
   ]);
-  const plans=profiles.map(p=>({id:p.id,name:p.name,growthPlan:p.growthPlan,readiness:activationStatus(p)}));
+  const plans=profiles.map(p=>({id:p.id,name:p.name,growthPlan:p.growthPlan,sponsoredUntil:p.sponsoredUntil,readiness:activationStatus(p)}));
   const intelligence={periodDays:30,publicBusinesses,publicItems,activity:activity.map(a=>({kind:a.kind,count:a._count._all})),requestKinds:requestKinds.map(a=>({kind:a.kind,count:a._count._all}))};
   if(!paginated)return reply({claims,plans,trade,requests,intelligence});
   const c=adminGrowthSlice(claims,pages.claims),p=adminGrowthSlice(plans,pages.plans),t=adminGrowthSlice(trade,pages.trade);
@@ -45,6 +46,14 @@ export const POST=requireAdminSimple(async req=>{
     if(d.decision==='verified'&&!d.confirmed)return false;
     const changed=await tx.businessClaim.updateMany({where:{id:d.id,status:'pending',updatedAt:new Date(d.version)},data:{status:d.decision,reviewNotes:d.notes}});
     if(!changed.count)return false;
+   }else if(d.action==='sponsor'){
+    const dates = sponsorshipDates(d.expiresAt);
+    if (!dates) return false;
+    const changed = await tx.supplier.updateMany({
+      where: { id:d.supplierId, ...(d.expiresAt ? publicMakerWhere : {}) },
+      data: dates,
+    });
+    if (!changed.count) return false;
    }else if(d.action==='plan'){
     if(d.tier!=='free'&&(!d.expiresAt||new Date(d.expiresAt)<=new Date()))return false;
     if(!await tx.supplier.findFirst({where:{id:d.supplierId,status:'active',applicationStatus:'approved'},select:{id:true}}))return false;
@@ -53,7 +62,7 @@ export const POST=requireAdminSimple(async req=>{
    }else{
     const result=await tx.wholesaleListing.updateMany({where:{itemId:d.itemId},data:{blocked:d.blocked,published:false}});if(!result.count)return false;
    }
-   await tx.auditLog.create({data:{userId:req.user!.userId,action:'growth_'+d.action,resourceType:'growth_platform',resourceId:d.action==='claim'?d.id:d.action==='plan'?d.supplierId:d.itemId,after:d}});return true;
+   await tx.auditLog.create({data:{userId:req.user!.userId,action:'growth_'+d.action,resourceType:'growth_platform',resourceId:d.action==='claim'?d.id:(d.action==='plan'||d.action==='sponsor')?d.supplierId:d.itemId,after:d}});return true;
   });
   return changed?reply({ok:true}):reply({error:'Review conflict or missing confirmation.'},409);
  }catch{return reply({error:'Unable to complete review; another claim may already be verified.'},409);}

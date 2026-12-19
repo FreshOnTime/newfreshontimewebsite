@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { publicPageMetadata } from '@/lib/publicPages';
 import type { Metadata } from "next";
 import PremiumPageHeader from "@/components/ui/PremiumPageHeader";
@@ -31,6 +32,8 @@ export default function PrivacyPage() {
               <p className="mb-4 text-muted-foreground">When you register or place an order, information may include:</p>
               <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
                 <li><strong>Personal identification:</strong> Name, email address, and phone number.</li>
+                <li>Optional food categories and town saved on your account. Clear them from your dashboard at any time.</li>
+                <li>Listing views and contact clicks grouped by a browser tab identifier that is hashed separately for each business and UTC day. Businesses see aggregate engagement figures.</li>
                 <li><strong>Delivery details:</strong> Physical address and delivery instructions.</li>
                 <li><strong>Order information:</strong> Products, quantities, recurring-order settings, and order history.</li>
               </ul>
@@ -55,6 +58,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="mb-4 text-2xl font-normal text-foreground">4. Contact Us</h2>
               <p className="text-muted-foreground">
+                To request deletion, open <Link className="underline" href="/profile#account-privacy">your profile</Link> and choose “Request account data deletion”. The support team will review your request.
                 For privacy questions or account-data requests, contact <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-primary hover:underline">{SUPPORT_EMAIL}</a>.
               </p>
             </section>

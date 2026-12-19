@@ -1,3 +1,4 @@
+import { dailySessionKey } from '@/lib/contactSessions';
 import {createHash} from 'node:crypto';
 import type {NextRequest} from 'next/server';
 import prisma from '@/lib/prisma';
@@ -17,6 +18,6 @@ export async function POST(req:NextRequest){
   if(!valid)return Response.json({ok:false},{status:404});
   const day=new Date().toISOString().slice(0,10);
   const hash=createHash('sha256').update(JSON.stringify([session,day,supplierId,itemId||'',kind])).digest('hex');
-  await prisma.discoveryEvent.createMany({data:[{id:hash,supplierId,itemId,kind}],skipDuplicates:true});return Response.json({ok:true},{status:202,headers:{'Cache-Control':'no-store'}});
+  await prisma.discoveryEvent.createMany({data:[{id:hash,supplierId,itemId,kind,dailySession:dailySessionKey(session,supplierId,day)}],skipDuplicates:true});return Response.json({ok:true},{status:202,headers:{'Cache-Control':'no-store'}});
  }catch{return Response.json({ok:false},{status:503});}
 }

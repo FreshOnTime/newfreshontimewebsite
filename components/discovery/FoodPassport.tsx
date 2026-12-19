@@ -88,7 +88,7 @@ export function usePassport() {
   }
   return { ready, entries: ready ? state.entries : [], remove, markTried, note, error };
 }
-export function TriedButton({ href, title }: { href: string; title: string }) {
+export function TriedButton({ href, title, visit=false }: { href: string; title: string; visit?: boolean }) {
   const p = usePassport(),
     tried = p.entries.some((e) => e.href === href);
   return (
@@ -100,7 +100,7 @@ export function TriedButton({ href, title }: { href: string; title: string }) {
         aria-pressed={tried}
         onClick={() => (tried ? p.remove(href) : p.markTried(href, title))}
       >
-        {tried ? '✓ Tried' : 'Mark as tried'}
+        {visit ? (tried ? '✓ Visited' : 'Mark as visited') : tried ? '✓ Tried' : 'Mark as tried'}
       </button>
       {p.error && (
         <span role="alert" className="block text-sm">
