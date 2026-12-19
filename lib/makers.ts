@@ -1,7 +1,8 @@
 import type { Prisma } from '@prisma/client';
 import { absoluteUrl } from './config/site';
 
-export const makerKinds = ['Bakery', 'Prepared food', 'Pantry', 'Produce', 'Dairy & eggs', 'Drinks', 'Food gifts', 'Other', 'Home & living', 'Fashion & accessories', 'Beauty & wellness', 'Handmade goods', 'Gifts & occasions', 'Lifestyle products', 'Experiences'] as const;
+export const foodKinds = ['Bakery', 'Prepared food', 'Pantry', 'Produce', 'Dairy & eggs', 'Drinks'] as const;
+export const makerKinds = [...foodKinds, 'Food gifts', 'Other', 'Home & living', 'Fashion & accessories', 'Beauty & wellness', 'Handmade goods', 'Gifts & occasions', 'Lifestyle products', 'Experiences'] as const;
 export const fulfilmentOptions = ['Pickup', 'Maker delivery', 'Pickup or maker delivery', 'Market collection', 'Dine-in', 'Dine-in and takeaway', 'Direct enquiry'] as const;
 
 export const publicMakerWhere = {

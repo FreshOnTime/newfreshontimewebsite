@@ -1,7 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import {trackAcquisition} from '@/lib/acquisitionAnalytics';
-import {makerKinds} from '@/lib/makers';
+import {foodKinds as makerKinds} from '@/lib/makers';
 import {parseMenuText,type MenuDraft} from '@/lib/menuTextIntake';
 import {authenticatedApiFetch} from '@/lib/api/authenticated-fetch';
 export default function MenuTextImport({disabled,reload}:{disabled:boolean;reload:()=>void}){

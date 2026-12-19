@@ -23,8 +23,8 @@ it('addresses the official seller number and carries the exact item listing',()=
 });
 
 it('provides a label and explanatory examples for every selectable business type',()=>{
- expect(selectableBusinessTypes).toHaveLength(businessTypes.length-1);
- expect(selectableBusinessTypes).toEqual(expect.arrayContaining(['home_living','fashion','beauty_wellness','lifestyle_brand','gift_business','retailer','experience']));
+ expect(selectableBusinessTypes).toHaveLength(10);
+ for(const type of ['home_living','fashion','beauty_wellness','lifestyle_brand','gift_business','retailer','experience']) expect(selectableBusinessTypes).not.toContain(type);
  expect(selectableBusinessTypes).toEqual(expect.arrayContaining(['grocery','farm','mobile_food']));
  for(const type of selectableBusinessTypes){expect(businessTypeLabels[type]).toBeTruthy();expect(businessTypeDetails[type].description).toBeTruthy();expect(businessTypeDetails[type].examples).toBeTruthy();}
 });

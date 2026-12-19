@@ -108,7 +108,7 @@
 .freshpick-market main .fp-listing:hover { border-color:#799c62; }
 .freshpick-market main .fp-business-page :is(.fp-business-hero,.fp-business-final) { background:#18181b; color:#fff; }
 .freshpick-market>main[data-publication=true] .fp-business-page .fp-business-hero h1 {
-  font:700 clamp(2rem,4.5vw,4.75rem)/1.06 var(--font-heading);
+  font:500 clamp(2rem,4.5vw,4.75rem)/1.06 var(--font-heading);
   letter-spacing:-.045em;
   color:white;
   text-wrap:balance;
@@ -162,4 +162,21 @@
 .freshpick-market>main[data-publication=true] :is(.fp26-action,.fp26-search button,.fp-contact-submit):not(:hover) {
   background-color:var(--fp-action-light);
   color:var(--fp-ink-action);
+}
+
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero {
+  background:#f4f5e9;
+  border:0;
+  border-radius:24px;
+  overflow:hidden;
+  color:#173d2b;
+}
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero :is(h1,p,.fp26-textlink) {
+  color:#173d2b;
+}
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero .fp26-action {
+  color:white;
+  background:#174a34;
+  border-radius:28px;
+  border-color:#174a34;
 }

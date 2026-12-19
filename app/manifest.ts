@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#F8F7F2',
     theme_color: '#9b3921',
     orientation: 'portrait-primary',
-    categories: ['food', 'lifestyle', 'travel'],
+    categories: ['food', 'shopping'],
     icons: [72, 96, 128, 144, 152, 192, 384, 512].map(size => ({
       src: `/icons/icon-${size}x${size}.png`,
       sizes: `${size}x${size}`,

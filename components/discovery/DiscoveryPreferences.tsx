@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import {ArrowUpRight} from 'lucide-react';
 import {trackAcquisition} from '@/lib/acquisitionAnalytics';
 import {discoveryPreferenceKey as key,defaultDiscoveryPreference,normalizeDiscoveryPreference,discoveryPreferencePath,type DiscoveryPreference} from '@/lib/discoveryPreferences';
-const options=[['','Everything'],['dining','Restaurants & cafés'],['makers','Food businesses'],['products','Food products'],['gifting','Food gifts'],['guides','Food guides'],['live','Live vendors']] as const;
+const options=[['','Everything'],['dining','Restaurants & cafés'],['makers','Food businesses'],['products','Food products'],['guides','Food guides'],['live','Live vendors']] as const;
 export default function DiscoveryPreferences(){
  const [value,setValue]=useState<DiscoveryPreference>(defaultDiscoveryPreference),[remember,setRemember]=useState(false),[notice,setNotice]=useState('');
  const router=useRouter();

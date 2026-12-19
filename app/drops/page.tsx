@@ -1,6 +1,6 @@
 import {WeekendDropShelf} from '@/components/discovery/FreshShelves';
 import {parseFreshPage} from '@/lib/freshPagination';
-import {makerKinds} from '@/lib/makers';
+import {foodKinds as makerKinds} from '@/lib/makers';
 import Link from 'next/link';
 import {directoryMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';

@@ -23,7 +23,7 @@ import {businessSetup} from '@/lib/businessPresentation';
 import {businessArticleTopics} from '@/lib/businessSpecialties';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 import {readWorkspace} from '@/lib/api/workspace-read';
-import { fulfilmentOptions, makerImageSrc, makerItemPath, makerKinds, formatMakerDate } from '@/lib/makers';
+import { foodKinds, fulfilmentOptions, makerImageSrc, makerItemPath, formatMakerDate } from '@/lib/makers';
 
 import {selectableBusinessTypes,businessTypeLabels,businessTypeDetails,isVenueOnly,type BusinessType} from '@/lib/businessTypes';
 
@@ -238,7 +238,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     { id: 'Overview', title: 'Overview', icon: LayoutGrid },
     { id: 'Profile', title: 'Profile', icon: Store },
     ...(supplier.makerHandle ? [
-      { id: 'Items', title: venue ? 'Menu items & gifts' : 'Products & gifts', icon: Box },
+      { id: 'Items', title: venue ? 'Menu items' : 'Products', icon: Box },
       ...(!venue ? [{ id: 'Batches', title: 'Batches', icon: ClipboardList }] : []),
       { id: 'Stories', title: 'Articles', icon: BookOpen },
       { id: 'Live', title: 'Live', icon: Radio },
@@ -253,7 +253,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         {tab === 'Overview' && supplier.makerHandle && <button type="button" disabled={busy} className="ws-button ws-button-outline" onClick={() => {
           setTab('Items');
           setItemEdit('new');
-        }}><Plus size={16} aria-hidden="true" /> {venue ? 'Add menu item or gift' : 'Add product or gift'}</button>}
+        }}><Plus size={16} aria-hidden="true" /> {venue ? 'Add menu item' : 'Add product'}</button>}
       </>
     } />
     {notice && <div className={`ws-studio-notice rounded-lg border bg-background p-3 text-sm ${notice.error ? 'border-red-300 text-red-700' : 'border-border text-brand-green'}`}>
@@ -323,7 +323,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         <h2 className={heading}>Public profile</h2>
       </div>
       <form ref={profileForm} key={JSON.stringify([supplier.makerHandle,supplier.businessLogo,supplier.businessCover])} onSubmit={submitProfile} className="grid gap-4 md:grid-cols-2">
-        <label className={label}>Business type<select name="businessType" className={fields} defaultValue={supplier.businessType||"maker"}>{(supplier.businessType==='gift_creator'?[...selectableBusinessTypes,'gift_creator' as const]:selectableBusinessTypes).map(t=><option value={t} key={t}>{businessTypeLabels[t]}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose your main activity. All types can list food gifts and products.</span><details className="text-xs font-normal"><summary className="cursor-pointer">See category definitions</summary>{selectableBusinessTypes.map(t=><p key={t} className="mt-2"><strong>{businessTypeLabels[t]}:</strong> {businessTypeDetails[t].description}</p>)}</details></label>
+        <label className={label}>Business type<select name="businessType" className={fields} defaultValue={supplier.businessType||"maker"}>{(supplier.businessType&&!selectableBusinessTypes.includes(supplier.businessType)?[...selectableBusinessTypes,supplier.businessType]:selectableBusinessTypes).map(t=><option value={t} key={t}>{businessTypeLabels[t]}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose your main activity. List food products and menu items on your profile.</span><details className="text-xs font-normal"><summary className="cursor-pointer">See category definitions</summary>{selectableBusinessTypes.map(t=><p key={t} className="mt-2"><strong>{businessTypeLabels[t]}:</strong> {businessTypeDetails[t].description}</p>)}</details></label>
         <div className="md:col-span-2"><SpecialtyPicker initial={supplier.businessSpecialties}/></div>
         <div className="md:col-span-2 grid gap-4 sm:grid-cols-2"><MediaField name="logo" title="Business logo" current={supplier.businessLogo} hint="Square image recommended."/><MediaField name="cover" title="Business cover photo" current={supplier.businessCover} hint="Wide landscape photograph recommended."/></div>
         <label className={label}>Public handle
@@ -368,9 +368,9 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     {supplier.makerHandle && <>
       <section hidden={tab !== 'Items'} className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className={heading}>{venue ? 'Menu items and gifts' : 'Products and gifts'}</h2>
+          <h2 className={heading}>{venue ? 'Menu items' : 'Products'}</h2>
           <button type="button" disabled={busy || itemEdit === 'new'} className={primary} onClick={() => setItemEdit('new')}>
-            {venue ? 'Add menu item or gift' : 'Add product or gift'}
+            {venue ? 'Add menu item' : 'Add product'}
           </button>
         </div>
         <MenuTextImport disabled={busy} reload={()=>setLoadVersion(v=>v+1)}/>
@@ -389,11 +389,11 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         </div>)}
         {items.length>20&&<nav aria-label="Listing pages" className="flex gap-3 items-center"><button type="button" disabled={itemPage<=1} onClick={()=>setItemPage(p=>p-1)}>Previous</button><span>Page {Math.min(itemPage,Math.ceil(items.length/20))} of {Math.ceil(items.length/20)}</span><button type="button" disabled={itemPage>=Math.ceil(items.length/20)} onClick={()=>setItemPage(p=>p+1)}>Next</button></nav>}
         {(itemEdit === 'new' || item) && <div className="space-y-4 border-t border-border pt-5">
-          <h3 ref={itemEditorHeading} tabIndex={-1} className={heading}>{item ? `Edit ${item.name}` : venue ? 'New menu item or gift' : 'New product or gift'}</h3>
+          <h3 ref={itemEditorHeading} tabIndex={-1} className={heading}>{item ? `Edit ${item.name}` : venue ? 'New menu item' : 'New product'}</h3>
           <form key={itemEdit} onSubmit={submitItem} className="grid gap-4 md:grid-cols-2">
           <label className={label}>Item name<input name="name" className={fields} defaultValue={source?.name || ''} required minLength={2} maxLength={120} /></label>
           <label className={label}>Category
-            <select name="kind" className={fields} defaultValue={item?.kind || 'Bakery'}>{makerKinds.map(kind => <option key={kind}>{kind}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose the category that best describes your product or offering.</span>
+            <select name="kind" className={fields} defaultValue={item?.kind || 'Bakery'}>{(item && !foodKinds.some(k=>k===item.kind) ? [...foodKinds,item.kind] : foodKinds).map(kind => <option key={kind}>{kind}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose the category that best describes your product or offering.</span>
           </label>
           <label className={`${label} md:col-span-2`}>Description<textarea name="description" className={fields} defaultValue={source?.description || ''} rows={3} required minLength={2} maxLength={2000} /></label>
           <label className={label}>Price (LKR, optional)

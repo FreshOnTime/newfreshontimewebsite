@@ -8,6 +8,8 @@ import HomeCover from '@/components/discovery/HomeCover';
 import styles from '@/components/discovery/HomeCover.module.css';
 import HomeNewsletter from '@/components/newsletter/HomeNewsletter';
 import { getPageConfig } from '@/lib/sitePages';
+import { selectableBusinessTypes } from '@/lib/businessTypes';
+import { foodKinds } from '@/lib/makers';
 import { publicMakerWhere } from '@/lib/makers';
 import prisma from '@/lib/prisma';
 import { pageMetadata } from '@/lib/seo';
@@ -27,14 +29,14 @@ export default async function Home() {
   const newsletter = enabled.find(s => s.id === 'newsletter');
   const business = enabled.find(s => s.id === 'business');
   const providers = directory ? await prisma.supplier.findMany({
-    where: publicMakerWhere,
+    where: { ...publicMakerWhere, businessType: { in: selectableBusinessTypes } },
     take: 3,
     orderBy: [{ makerHomepageFeatured: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
     select: {
       id: true, name: true, makerHandle: true, makerTown: true, makerBio: true,
       businessType: true, businessCover: true, businessLogo: true,
       makerItems: {
-        where: { published: true, moderationBlocked: false, image: { not: null } },
+        where: { published: true, moderationBlocked: false, kind: { in: [...foodKinds] }, image: { not: null } },
         orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 1, select: { image: true },
       },
     },
@@ -46,10 +48,10 @@ export default async function Home() {
         <HomeCover
           pathsEnabled={enabled.some(s => s.id === 'paths')}
           title={['Good things are closer than you think.', 'Discover something worth experiencing.'].includes(config.title)
-            ? 'Find your next local favourite.' : config.title}
+            ? 'Good food, close to home.' : config.title}
           eyebrow={config.eyebrow === 'Discover local. Live better.' ? 'FreshPick · Sri Lanka' : config.eyebrow}
           description={config.description === 'Discover independent brands, local products, places to eat and the people behind them.'
-            ? 'Find places to eat, independent shops and makers across Sri Lanka. Contact each business directly.' : config.description}
+            ? 'Explore fresh groceries, local food brands and places to eat across Sri Lanka.' : config.description}
         />
         {providers.length > 0 && (
           <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers">
@@ -64,14 +66,14 @@ export default async function Home() {
         </section>}
         {business && <section className={styles.business} data-home-section="business">
           <div>
-            <h2>{business.title === 'Put your food on the map' ? 'Run a local business?' : business.title}</h2>
+            <h2>{business.title === 'Put your food on the map' ? 'Grow your food business' : business.title}</h2>
             <p>{business.intro || 'Create a free profile so customers can find and contact you.'}</p>
           </div>
           <Link className="fp26-action" href="/join">List your business <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </section>}
         <section className={styles.more} aria-labelledby="freshpick-discovery-title">
           <h2 id="freshpick-discovery-title">What is FreshPick?</h2>
-          <p>FreshPick is an independent directory of local businesses in Sri Lanka. Businesses manage their own profiles and handle orders, bookings and payments directly.</p>
+          <p>FreshPick is an independent directory of local food businesses in Sri Lanka. Businesses manage their own profiles and handle orders, bookings and payments directly.</p>
           <details>
             <summary>Explore all FreshPick experiences</summary>
             <StartHere/>

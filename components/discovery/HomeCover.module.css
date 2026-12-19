@@ -356,3 +356,18 @@
 
 .more details.preferences[open] { background:#f5f8f2; color:#18181b; }
 .more details.preferences section { margin:0; border:0; padding:0 0 16px; }
+
+.cover { border-radius:24px; background:#eff5e7; }
+.cover .copy h1 { color:#143b2e; }
+.cover .art::after { background:none; }
+.cover .art span { border-radius:28px; box-shadow:0 3px 12px #12352218; }
+.categorySection .categoryGrid { gap:12px; border:0; }
+.categorySection .categoryGrid a { border:0; border-radius:16px; font-weight:600; font-size:14px; color:#153a2c; }
+.categoryGrid img { border-radius:50%; width:min(100%,112px); aspect-ratio:1; object-fit:cover; }
+.categoryGrid a:hover img { outline:3px solid #56844b; outline-offset:2px; }
+@media(max-width:760px) {
+ .cover { grid-template-columns:minmax(0,1fr); border-radius:18px; }
+ .categorySection .categoryGrid { gap:6px; }
+ .categorySection .categoryGrid a { font-size:13px; padding:6px; gap:7px; }
+ .categoryGrid img { width:clamp(36px,11vw,64px); flex:none; }
+}
