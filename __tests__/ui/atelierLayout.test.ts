@@ -6,9 +6,9 @@ it('preserves progressive enhancement and real food discovery in the premium hom
   expect(source('components/discovery/ExploreSearch.tsx')).toContain('action="/discover"');
   expect(source('components/discovery/ExploreSearch.tsx')).toContain('name="q"');
   expect(page).toContain('href="/for-businesses"');
-  expect(page).toContain('supplier:publicMakerWhere');
+  expect(page).toContain('where: publicMakerWhere');
   expect(page).not.toContain('Taking preorders');
-  expect(page).toContain('venues.length>0');
+  expect(page).toContain('providers.length > 0');
 });
 it('keeps discovery navigation keyboard accessible and respects reduced motion', () => {
   const rail = source('components/makers/DiscoveryRail.tsx');

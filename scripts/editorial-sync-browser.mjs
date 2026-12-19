@@ -55,7 +55,7 @@ try{
  await page.locator('#discovery-results[data-query="Visual review fixture"]').waitFor();
  assert(await page.getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).isVisible(),'Search must return matching fixture business');
 
- await page.getByRole('link',{name:'View business portfolio',exact:true}).first().click();
+ await page.locator('#makers-results').getByRole('link',{name:/Visual review fixture — bakery/}).click();
  await page.waitForURL(url=>url.pathname==='/makers/visual-review-bakery');
  assert(await page.getByRole('navigation',{name:'Business portfolio sections'}).isVisible());
  assert(await page.getByRole('heading',{name:'About Visual review fixture — bakery',exact:true}).isVisible());

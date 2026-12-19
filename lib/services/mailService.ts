@@ -1,3 +1,4 @@
+import {notificationEmail} from './emailLayout';
 import prisma from '@/lib/prisma';
 import {authEmailTemplate} from './authEmailTemplates';
 import {processEmailOutbox} from './emailOutboxService';
@@ -31,5 +32,7 @@ export async function sendPasswordResetEmail(email: string, token: string) {
   await attemptAuthDelivery(queued.id);return queued;
 }
 export async function sendOrderEmail(to: string, order: { _id?: string; total?: number }, tx?: Prisma.TransactionClient) {
-  return sendEmail(to, `Order Confirmation #${order._id}`, `<p>Thank you for order #${order._id}.</p><p>Total: ${order.total}</p>`, `Order #${order._id} placed.`, { tx, dedupeKey: `order-confirmation:${order._id}` });
+  const subject = `Order Confirmation #${order._id}`;
+  const message = [`Thank you for order #${order._id}.`, order.total != null ? `Total: ${order.total}` : ''].filter(Boolean).join('\n');
+  return sendEmail(to, subject, notificationEmail(subject, 'Order received', message), message, { tx, dedupeKey: `order-confirmation:${order._id}` });
 }

@@ -12,13 +12,6 @@
 .freshpick-market{--fp-paper:#fff;--fp-ink:#090909;--fp-muted:#52525b;--fp-green:#244539;--fp-rule:#e4e4e7;--fp-soft:#f5f5f5;--fp-surface:#fff;--fp-amber-soft:#f5f5f5;--fp-r-control:6px;--fp-r-image:6px;--fp-r-panel:8px;}
 .freshpick-market>main[data-publication=true]{--fp-section-sage:#f5f5f5;--fp-section-white:#fff;--fp-focus:#315b29;background:#fff;}
 .freshpick-market>main[data-publication=true] .fp2-home .fp-home-panel {background:#fff;border:0;box-shadow:none;border-radius:0;padding-inline:0;border-bottom:1px solid #e4e4e7;}
-.freshpick-market>main[data-publication=true] .fp-premium-business-card{background:#fff;border:1px solid #e4e4e7;padding:0;overflow:hidden;border-radius:6px;box-shadow:none;display:flex;flex-direction:column;align-items:stretch;}
-.fp-premium-business-card>div:first-child{margin-bottom:0;overflow:hidden;}
-.fp-premium-business-card>div:first-child img{border-radius:0;}
-.fp-premium-business-card>:not(div:first-child){margin-inline:16px;}
-.fp-premium-business-card>p:first-of-type{margin-top:14px;color:#52525b;}
-.fp-premium-business-card>h3{margin-block:8px;}
-.fp-premium-business-card>.fp26-textlink{margin-block:auto 16px;min-height:44px;background:#B9ED93;color:#152019;padding:8px 14px;border-radius:4px;}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-about{background:#fff;border:1px solid #e4e4e7;border-radius:6px;}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .lux-storefront:not(.fp-menu-first-hero){background:white;border:1px solid #e4e4e7;border-radius:6px;}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero :is(.fp-storefront-back,.fp-kicker){color:#B9ED93;}
@@ -36,3 +29,137 @@
 .ws-rail,.ws-rail.ws-drawer{color:#fff;}
 .ws-rail-label{color:#d4d4d8;}
 .ws-button-primary:focus-visible,.fp26-action:focus-visible{outline:2px solid #315b29;outline-offset:3px;}
+
+/* Listings own their foreground and media frame, independent of editorial tiles. */
+.fp-listings,
+.freshpick-market main .journal-item-grid:has(> .fp-listing) {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));
+  gap:clamp(16px,2vw,26px);
+  align-items:stretch;
+}
+.fp-listings { grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr)); }
+.freshpick-market main .fp-listing {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  max-width:none;
+  overflow-wrap:anywhere;
+  background:#fff;
+  color:#111;
+  border:1px solid var(--fp-neutral-border);
+  border-radius:16px;
+  overflow:hidden;
+  text-decoration:none;
+}
+.fp-listing-media {
+  display:grid;
+  place-items:center;
+  position:relative;
+  width:100%;
+  aspect-ratio:4/3;
+  background:linear-gradient(125deg,#ecf8e5,#c9efa9);
+  overflow:hidden;
+}
+.fp-listings .fp-listing-media { aspect-ratio:16/10; }
+.fp-listing-media>span { color:#244539; font:600 3rem/1 var(--font-heading); }
+.freshpick-market main .fp-listing-media :is(img,.fp-monogram) {
+  margin:0;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:0;
+}
+.freshpick-market main .fp-listing-media img.fp-logo { object-fit:contain; padding:10%; background:white; }
+.freshpick-market main .fp-listing-media img.fp-badge {
+  inset:auto auto 12px 12px;
+  width:54px;
+  height:54px;
+  border-radius:12px;
+  background:white;
+  padding:4px;
+  object-fit:contain;
+}
+.fp-listing-body { display:flex; flex:1; flex-direction:column; gap:9px; padding:clamp(16px,1.6vw,22px); }
+.freshpick-market main .fp-listing h3 { margin:0; color:#111; font:650 clamp(20px,1.7vw,25px)/1.2 var(--font-heading); letter-spacing:-.03em; }
+.freshpick-market main .fp-listing p { margin:0; color:#52525b; font:400 15px/1.52 var(--font-sans); }
+.freshpick-market main .fp-listing p.fp-listing-kind { font-size:13px; font-weight:650; color:#27512c; }
+.fp-listing-town { display:flex; align-items:center; gap:6px; }
+.fp-listing svg { flex:none; }
+.fp-listing-bottom { margin-top:auto; display:flex; flex-direction:column; gap:14px; padding-top:8px; font-variant-numeric:tabular-nums; }
+.fp-listing-action {
+  margin-top:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  background:var(--fp-action-light);
+  color:#121612;
+  padding:10px 15px;
+  border-radius:9px;
+  font:600 14px/1.4 var(--font-sans);
+}
+.fp-listings .fp-listing-action { background:transparent; border-radius:0; border-top:1px solid #e4e4e7; padding:14px 0 0; }
+.fp-listings .fp-listing-action svg { background:var(--fp-action-light); padding:7px; width:34px; height:34px; border-radius:50%; }
+.fp-listing:focus-visible { outline:3px solid #315b29; outline-offset:3px; }
+.freshpick-market main .fp-listing:hover { border-color:#799c62; }
+.freshpick-market main .fp-business-page :is(.fp-business-hero,.fp-business-final) { background:#18181b; color:#fff; }
+.freshpick-market>main[data-publication=true] .fp-business-page .fp-business-hero h1 {
+  font:700 clamp(2rem,4.5vw,4.75rem)/1.06 var(--font-heading);
+  letter-spacing:-.045em;
+  color:white;
+  text-wrap:balance;
+}
+.freshpick-market>main[data-publication=true] .fp-business-page .fp-business-final :is(p,h2,.fp26-textlink) { color:white; }
+.fp-business-page :is(.fp-business-preview,.fp-business-hero,.fp-business-preview-title,.fp26-steps)>*,
+.fp-maker-profile .lux-storefront-copy { min-width:0; overflow-wrap:anywhere; }
+.fp-business-page .fp-business-type-card section { display:flex; flex-direction:column; flex:1; overflow-wrap:anywhere; }
+.fp-business-type-card .fp26-textlink { margin-top:auto; }
+.fp-business-page .fp-business-tabs button { flex-direction:column; text-align:center; padding:14px 8px; }
+.fp-business-page .fp-business-tabs button svg { flex:none; }
+.fp-business-page .fp-business-preview { border-radius:12px; background:white; }
+.fp-business-page .fp-business-previewcard { background:#f6f8f5; border-radius:12px; }
+.fp-business-page .fp-business-preview-title h3 { font-size:clamp(20px,2.2vw,30px); }
+.fp-business-page .fp-business-preview-title svg { flex:none; }
+@media(max-width:900px) {
+  .freshpick-market>main[data-publication=true] .fp-business-page :is(.fp-business-hero,.fp-business-preview,.fp-business-type-grid) { grid-template-columns:minmax(0,1fr); }
+  .fp-business-page .fp-business-hero figure { min-height:0; aspect-ratio:16/9; }
+  .freshpick-market>main[data-publication=true] .fp-business-page .fp-business-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+  .fp-business-page .fp-business-preview { padding:14px; }
+  .fp-business-page .fp-business-previewcard { padding:12px; }
+  .fp-business-page .fp-business-preview-title { flex-wrap:wrap; }
+  .fp-business-page .fp-business-preview .fp26-action { white-space:normal; max-width:100%; }
+  .freshpick-market>main[data-publication=true] .fp-business-page .fp-business-final { display:flex; flex-direction:column; align-items:start; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .fp-listing,.fp-business-type-card,.fp-business-tabs button { transition:background-color .18s ease,border-color .18s ease; }
+  .fp-listing-action svg { transition:transform .18s ease; }
+  .fp-listing:hover .fp-listing-action svg { transform:translate(2px,-2px); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .freshpick-market>main[data-publication=true] > :is(.fp26-shell,.fp2-home,.fp-maker-profile) { animation:fp-enter .2s ease-out; }
+  @keyframes fp-enter { from { opacity:.8; } to { opacity:1; } }
+}
+
+/* Use the full row for a single featured business or a pair. */
+@media(min-width:760px) {
+  .fp2-home .fp-listings { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .fp2-home .fp-listings:has(>:nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .freshpick-market main .fp-listings>.fp-listing:only-child {
+    display:grid;
+    grid-column:1/-1;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  }
+  .fp-listings>.fp-listing:only-child .fp-listing-media { aspect-ratio:auto; min-height:clamp(260px,26vw,380px); }
+  .fp-listings>.fp-listing:only-child .fp-listing-body { padding:clamp(24px,4vw,56px); gap:14px; }
+  .freshpick-market main .fp-listings>.fp-listing:only-child h3 { font-size:clamp(28px,3vw,46px); }
+}
+.freshpick-market>main[data-publication=true] :is(.fp26-action,.fp26-search button,.fp-contact-submit):not(:hover) {
+  background-color:var(--fp-action-light);
+  color:var(--fp-ink-action);
+}

@@ -19,7 +19,7 @@ export default function ProductGrid({
     <div
       className={
         className ??
-        "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4"
+        "grid grid-cols-1 gap-4 min-[500px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
       }
     >
       {products.map((p, index) => (

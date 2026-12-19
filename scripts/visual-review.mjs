@@ -154,11 +154,11 @@ async function main(){
             }
             if(name==='not-found'){assert.equal(await page.locator('main h1').count(),1);assert.equal(await page.getByRole('link',{name:'Discover food',exact:true}).getAttribute('href'),'/discover');}
             if(name==='account-choice'){assert(await page.getByRole('heading',{name:'Member account',exact:true}).isVisible());assert(await page.getByRole('heading',{name:'Business page',exact:true}).isVisible());}
-            if(name==='seasonal')assert.equal(await page.getByRole('link',{name:'Compare Christmas Hampers',exact:true}).getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
+            if(name==='seasonal')assert.equal(await page.getByRole('link',{name:'Seasonal collections',exact:true}).first().getAttribute('href'),'/seasonal');
             if(name==='homepage'){
               const journeys=page.getByText('Explore all FreshPick experiences',{exact:true});
               await journeys.click();
-              assert.equal(await page.getByRole('link',{name:'Compare Christmas Hampers',exact:true}).getAttribute('href'),'/seasonal/christmas-hampers#compare-hampers');
+              assert.equal(await page.getByRole('link',{name:'Seasonal collections',exact:true}).first().getAttribute('href'),'/seasonal');
               await journeys.click();
               assert.equal(await page.locator('input[type=email]').count(),1,'Only one homepage newsletter form');
               assert.equal(await page.locator('[aria-label="Breakfast trail stops"] a').count(),0);
@@ -169,7 +169,7 @@ async function main(){
                 assert.equal(await quick.getByRole('link',{name:'Products',exact:true}).getAttribute('href'),'/food-products');
               }
               assert((await page.locator('#home-headline').textContent())?.trim(),'Missing homepage headline');
-              assert.equal(await page.locator('.fp-hub-path[href="/experiences"]').count(),1);
+              assert.equal(await page.locator('nav[aria-label="Lifestyle categories"] a[href="/experiences"]').count(),1);
               await page.locator('main[data-studio-motion="active"]').waitFor({timeout:15000});
               await page.locator('.fp26-storytile').first().scrollIntoViewIfNeeded();
               const family=await page.locator('main h1').evaluate(node=>getComputedStyle(node).fontFamily);
@@ -188,17 +188,17 @@ async function main(){
               if(width>=1280){const contact=page.getByRole('navigation',{name:'Discover FreshPick',exact:true}).getByRole('link',{name:'Contact',exact:true});assert(await contact.isVisible());assert.equal(await contact.getAttribute('href'),'/contact');}
               if(phone){await page.getByRole('button',{name:'Open menu'}).click();await page.locator('#heritage-mobile-menu').waitFor();const mobileNav=page.getByRole('navigation',{name:'Mobile discovery navigation'});await mobileNav.locator('summary').filter({hasText:'Discover'}).click();assert(await mobileNav.getByRole('link',{name:'Explore categories',exact:true}).isVisible());await mobileNav.locator('summary').filter({hasText:'Journal & food culture'}).click();assert(await mobileNav.getByRole('link',{name:'Food guides & comparisons',exact:true}).isVisible());await mobileNav.locator('summary').filter({hasText:'Business & support'}).click();const contact=mobileNav.getByRole('link',{name:'Contact',exact:true});assert(await contact.isVisible());assert.equal(await contact.getAttribute('href'),'/contact');await mobileNav.locator('summary').filter({hasText:'Your account'}).click();assert(await mobileNav.getByRole('link',{name:'Saved picks',exact:true}).isVisible());await page.screenshot({path:out+'/current-mobile-menu-'+width+'.png',animations:'disabled'});await page.keyboard.press('Escape');await page.getByRole('button',{name:'Open menu'}).waitFor();await page.getByRole('button',{name:'Open search'}).click();await page.locator('#nav-search').waitFor();assert(await page.locator('#nav-search').isEditable());await page.getByRole('button',{name:'Close search'}).click();}
               assert.equal(await page.locator('form[role="search"][action="/discover"]').getAttribute('action'),'/discover');
-              assert.equal(await page.locator('.fp-hub-path').count(),6);
+              assert.equal(await page.locator('nav[aria-label="Lifestyle categories"] a').count(),8);
               if(await page.locator('[data-home-section="occasions"]').count())assert.equal(await page.locator('.fp-occasion-photo img').count(),4);
               if(await page.locator('[data-home-section="guides"]').count())assert.equal(await page.locator('.fp-home-panel[data-home-section="guides"] .fp-guide-feature-photo img').count(),1);
               assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(185, 237, 147)');
               const hero=page.locator('section[aria-labelledby="home-headline"]');
-              assert.equal(await hero.getByRole('link',{name:'Explore FreshPick',exact:true}).getAttribute('href'),'/explore');
-              assert.equal(await hero.getByRole('link',{name:'Discover businesses',exact:true}).getAttribute('href'),'/makers');
-              for(const label of ['Food & dining','Shopping','Fashion','Beauty & wellness','Gifts','Home & living','Events','Experiences']){const link=page.getByRole('navigation',{name:'Lifestyle categories'}).getByRole('link',{name:label,exact:true});assert(await link.isVisible());const box=await link.boundingBox();assert(box&&box.width>0&&box.x>=-1&&box.x+box.width<=width+1);}
+              assert.equal(await hero.getByRole('link',{name:/Explore food & dining/}).getAttribute('href'),'/eat-drink');
+              assert.equal(await hero.getByRole('search').count(),1);
+              for(const label of ['Food trucks','Products','Fashion','Beauty & wellness','Gifts','Home & living','Events','Experiences']){const link=page.getByRole('navigation',{name:'Lifestyle categories'}).getByRole('link',{name:label,exact:true});assert(await link.isVisible());const box=await link.boundingBox();assert(box&&box.width>0&&box.x>=-1&&box.x+box.width<=width+1);}
               assert.equal(await hero.locator('[aria-roledescription="carousel"]').count(),0);
-              assert.equal(await hero.locator('img').count(),3,'Hero must use curated market photography');
-              assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 244, 223)');
+              assert.equal(await hero.locator('img').count(),1,'Hero must have a single focal photo');
+              assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(238, 249, 230)');
               assert.equal(await page.getByRole('navigation',{name:'Lifestyle categories'}).getByRole('link',{name:'Events',exact:true}).getAttribute('href'),'/experiences');
               assert.equal(await page.locator('form[role="search"][action="/discover"] button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(185, 237, 147)');
               if(await page.locator('[data-home-section="gifts"]').count())assert.equal(await page.getByRole('link',{name:'Browse gift suppliers',exact:true}).getAttribute('href'),'/gifting');
@@ -216,12 +216,12 @@ async function main(){
               await page.locator('form[role="search"][action="/discover"] button').click();
               await page.waitForURL(url=>url.pathname==='/discover'&&url.searchParams.get('q')==='visual-no-match-000'&&url.searchParams.get('area')==='Galle');
               await page.locator('#main-content .fp26-resultbar[data-query="visual-no-match-000"]').waitFor();
-              await page.locator('#main-content').getByRole('heading',{name:'No matching FreshPick profiles yet.',exact:true}).waitFor();
+              await page.locator('#main-content').getByRole('heading',{name:'No matching listings yet.',exact:true}).waitFor();
             }
             if (name === 'departments') {
               await page.mouse.move(0, 0);
               const cards = page.locator('.fp-department-card');
-              assert.equal(await cards.count(), 12);
+              assert.equal(await cards.count(), 19);
               const surface = await cards.first().evaluate(async card => {
                 await Promise.allSettled(card.getAnimations().map(animation => animation.finished));
                 return getComputedStyle(card).backgroundColor;
@@ -292,7 +292,7 @@ async function main(){
               // Trial clicks move the pointer onto the control; assert the default
               // palette before that action so hover does not masquerade as a regression.
               await page.mouse.move(0,0);
-              await page.waitForFunction(()=>getComputedStyle(document.querySelector('.fp-contact-submit')).backgroundColor==='rgb(169, 219, 118)');
+              await page.waitForFunction(()=>getComputedStyle(document.querySelector('.fp-contact-submit')).backgroundColor==='rgb(185, 237, 147)');
               await assertAction(page,page.getByRole('button',{name:'Send enquiry'}),'Contact submit '+width);
             }
             if(name==='maker-profile'){
@@ -337,7 +337,7 @@ async function main(){
               await ready(page,new URL('/join',base).href);
             }
             if(name==='businesses'){
-              assert(await page.getByRole('heading',{name:'Your business deserves to be discovered.',exact:true}).isVisible());
+              assert(await page.getByRole('heading',{name:'Give your business a local storefront.',exact:true}).isVisible());
               assert(await page.getByRole('link',{name:'Get started for free',exact:true}).isVisible());
               assert.equal(await page.locator('.fp-business-type-card img').count(),3);
               await page.getByRole('button',{name:'Café',exact:true}).click();
@@ -362,7 +362,11 @@ async function main(){
             if(name==='discovery'){await page.getByRole('combobox',{name:'What are you looking for?',exact:true}).selectOption('dining');await page.locator('.fp26-filters input[name=q]').fill('coffee');await page.locator('.fp26-filters input[name=area]').fill('Colombo');await page.locator('.fp26-filters').getByRole('button',{name:'Search'}).click();await page.waitForURL(url=>url.pathname==='/eat-drink'&&url.searchParams.get('q')==='coffee'&&url.searchParams.get('area')==='Colombo');}
             if(name==='directory'){
               assert.equal(await page.locator('.fp-brand-switch').count(),0);
-              assert(await page.getByRole('heading',{name:'Products',exact:true}).isVisible());
+              assert.equal(await page.locator('main .journal-item-grid .fp-listing').count(),0,'No automatic product grid on business browse');
+              const label=page.locator('#makers-results .fp-listing-kind').first();
+              assert(await label.isVisible());
+              assert.equal(await label.evaluate(el=>getComputedStyle(el).color),'rgb(39, 81, 44)');
+              assert.equal(await label.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
               await page.getByRole('combobox',{name:'Food category',exact:true}).selectOption('Pantry');
               await page.getByRole('combobox',{name:'Business type',exact:true}).selectOption('food_brand');
               await page.locator('.fp-brand-filters').getByRole('button',{name:'Search'}).click();

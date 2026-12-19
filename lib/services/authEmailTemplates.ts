@@ -6,19 +6,19 @@ import {emailLayout,emailParagraph,emailButton,emailLink,emailNote} from './emai
  */
 const copy={
  verify:{
-  subject:'Verify your account',eyebrow:'ACCOUNT VERIFICATION',heading:'Welcome to FreshPick.',intro:'You’re one step away from discovering more of Sri Lanka’s food scene. Confirm your email address to finish setting up your FreshPick account.',
+  subject:'Verify your account',eyebrow:'ACCOUNT VERIFICATION',heading:'Welcome to FreshPick.',intro:'Confirm your email address to finish setting up your FreshPick account.',
   action:'Verify email address',security:'This verification link is valid for 24 hours. If you did not create a FreshPick account, you can safely ignore this email.',
   preheader:'Confirm your email address to finish setting up your FreshPick account.'
  },
  businessVerify:{
-  subject:'Verify your account',eyebrow:'FRESHPICK FOR BUSINESS',heading:'Good food deserves to be found.',intro:'Welcome to FreshPick for Business. Confirm your email address to continue setting up your business profile and introduce your food to people looking for something new.',
+  subject:'Verify your account',eyebrow:'FRESHPICK FOR BUSINESS',heading:'Verify your business email',intro:'Confirm your email address to continue setting up your business profile.',
   action:'Verify business email',security:'This verification link is valid for 24 hours. If you did not create a FreshPick account, you can safely ignore this email. Verification confirms your email address, not approval of your business listing.',
   preheader:'Verify your email and continue setting up your FreshPick business profile.'
  },
  reset:{
-  subject:'Reset your password',eyebrow:'ACCOUNT SECURITY',heading:'A fresh start.',intro:'We received a request to reset your FreshPick password. Use the secure button below to choose a new password and get back to your account.',
+  subject:'Reset your password',eyebrow:'ACCOUNT SECURITY',heading:'Reset your password',intro:'Use this private link to choose a new password for your FreshPick account.',
   action:'Reset password',security:'This reset link is valid for one hour. If you did not request a reset, ignore this email. Your password will remain unchanged.',
-  preheader:'Use your secure password reset link to choose a new password.'
+  preheader:'Your private reset link expires in one hour.'
  }
 } as const;
 const onboarding={

@@ -1,3 +1,4 @@
+import { notificationEmail } from './services/emailLayout';
 import {
   createHash,
   createHmac,
@@ -75,7 +76,7 @@ export async function issueCode(email: string) {
     const mail = await sendEmail(
       email,
       subject,
-      "<p>" + message + "</p>",
+      notificationEmail(subject, "Your quote inbox code", message),
       message,
       { tx, dedupeKey: "quote-code:" + challenge },
     );
@@ -349,9 +350,9 @@ export async function quoteAlert(tx: Tx, requestId: string) {
   return sendEmail(
     row.inbox.email,
     "A quotation is ready on FreshPick",
-    '<p>A business has responded. <a href="' +
-      url +
-      '">Open your private quote inbox</a> and verify your email if prompted.</p>',
+    notificationEmail("A quotation is ready on FreshPick", "Your quote is ready",
+      "A business has responded. Verify your email if prompted to read the quotation.",
+      { label: "Open your private quote inbox", url }),
     "A business has responded. Check your quotes at " + url,
     { tx, dedupeKey: "guest-quote:" + requestId },
   );

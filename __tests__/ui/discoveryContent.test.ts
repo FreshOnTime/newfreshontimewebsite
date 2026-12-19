@@ -10,7 +10,7 @@ it('uses real reading guides on sparse directories and removes the duplicate hom
  expect(read('components/discovery/Directory.tsx')).toContain('<GuideShelf');
  expect(read('app/page.tsx')).not.toContain('journal-first-note');
  expect(read('app/page.tsx')).not.toContain('studio-method');
- expect(read('app/page.tsx')).toContain('prospects.length>0');
+ expect(read('app/page.tsx')).toContain('providers.length > 0');
  expect(read('app/makers/page.tsx')).toContain('mode="makers"');
 });
 
@@ -36,7 +36,16 @@ it('keeps products separate from businesses and restaurants in the new discovery
  expect(directory).not.toContain('<GiftPlanner/>');
 });
 
-it('makes gifting and contact paths prominent without the repeated homepage navigation',()=>{const home=read('app/page.tsx');expect(home).toContain('<GiftCollectionLink title={section.title}/>');expect(home).toContain('<ConnectShelf title={section.title}/>');expect(home).not.toContain('<DiscoveryRail/>');expect(home).toContain('<EditorialPicks group="dining" feature={!journalEnabled} heading={section.title}/>');expect(home).toContain("case 'connections': if(pathsEnabled)return null;");expect(read('components/discovery/Curated.tsx')).toContain('Not FreshPick partners');});
+it('links gifts and dining without repeating discovery shelves', () => {
+ const home=read('app/page.tsx');
+ const cover=read('components/discovery/HomeCover.tsx');
+ expect(cover).toContain("href:'/explore/gift-business'");
+ expect(cover).toContain('href="/eat-drink"');
+ expect(home).toContain('contact you');
+ expect(home).not.toContain('<DiscoveryRail');
+ expect(home).not.toContain('<EditorialPicks');
+ expect(read('components/discovery/Curated.tsx')).toContain('Not FreshPick partners');
+});
 
 it('loads the premium public finish without changing admin chrome',()=>{expect(read('app/layout.tsx')).toContain('import "./discovery-polish.css"');expect(read('components/layout/AdminChromeGuard.tsx')).toContain('publication||authentication?"tasting-room":undefined');const css=read('app/discovery.css');for(const value of ['#F8F5EE','#244539','#F4971A','#61B547','--fp-footer:var(--fp-charcoal)','--fp-r-image:16px','--fp-r-panel:24px'])expect(css).toContain(value);expect(read('app/discovery-polish.css')).toContain('prefers-reduced-motion');});
 
@@ -46,7 +55,7 @@ it('separates dining from brands and removes newsletter and gift planner',()=>{e
 it('gives directory dropdowns stable accessible names independent of their options',()=>{const directory=read('components/discovery/Directory.tsx');for(const [field,label] of [['scope','What are you looking for?'],['type','Business type'],['kind','Food category']]){expect(directory).toContain('<span id="discovery-'+field+'-label">'+label+'</span>');expect(directory).toContain('aria-labelledby="discovery-'+field+'-label"');}expect(directory).toContain('key={JSON.stringify([path,q,area,kind,type,specialty,articlesOnly,providersOnly])}');});
 
 
-it('honours homepage CMS settings and avoids duplicate navigation',()=>{const home=read('app/page.tsx');expect(home).toContain('{config.description}');expect(home).toContain('{config.eyebrow}');expect(home).toContain('title:config.seoTitle,description:config.seoDescription');expect(home).toContain('<CultureShelf title={section.title}/>');expect(home).toContain('freshpick-discovery-title');expect(home).toContain('What is FreshPick?');expect(read('components/discovery/ExploreSearch.tsx')).not.toContain('fp-quick-links');});
+it('honours homepage CMS settings and avoids duplicate navigation',()=>{const home=read('app/page.tsx');expect(home).toContain('config.description');expect(home).toContain('config.eyebrow');expect(home).toContain('title: config.seoTitle, description: config.seoDescription');expect(home).toContain('journal && <section');expect(home).toContain('freshpick-discovery-title');expect(home).toContain('What is FreshPick?');expect(read('components/discovery/ExploreSearch.tsx')).not.toContain('fp-quick-links');});
 it('limits mixed menu and product results before splitting the current page',()=>{const directory=read('components/discovery/Directory.tsx');expect(directory).toContain('const visibleItems=items.slice(0,24)');expect(directory).toContain('const products=visibleItems.filter');expect(directory).toContain('const dishes=visibleItems.filter');expect(directory).toContain("href={filtered?path:'/contact'}");});
 
 it('uses the public footer contact in the organization schema', () => {

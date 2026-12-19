@@ -1,3 +1,4 @@
+import {emailLayout,emailParagraph,emailButton,emailLink} from './emailLayout';
 import prisma from '@/lib/prisma';
 import {publicMakerWhere} from '@/lib/makers';
 import {sendEmail} from '@/lib/services/mailService';
@@ -19,7 +20,12 @@ export async function queueDiscoveryDigests(now=new Date()){
    if(!updates.some(u=>u.firstPublishedAt!==null&&u.firstPublishedAt>=(follows.find(f=>f.supplierId===u.supplierId)?.createdAt||now)))continue;
    const url=absoluteUrl('/following'),prefs=absoluteUrl('/profile/notifications');
    const key='discovery-digest:'+row.userId+':'+encodeURIComponent(row.digestSince.toISOString())+':'+weekKey;
-   await sendEmail(row.user.email,'Your FreshPick discovery digest', '<p>New products are available from businesses you follow.</p><p><a href="'+url+'">See your following feed</a></p><p><a href="'+prefs+'">Manage email preferences or unsubscribe</a></p>', 'See new products: '+url+'\nManage preferences: '+prefs,{dedupeKey:key});queued++;
+   const subject='Your FreshPick discovery digest';
+   const intro='Businesses you follow have published new listings.';
+   const html=emailLayout({subject,eyebrow:'FOLLOWING',heading:'New from your favourites',preheader:intro,
+     bodyHtml:emailParagraph(intro)+emailButton('See your following feed',url),
+     footerHtml:emailLink('Manage email preferences or unsubscribe',prefs)});
+   await sendEmail(row.user.email,subject,html, 'See new products: '+url+'\nManage preferences: '+prefs,{dedupeKey:key});queued++;
   }
   if(rows.length<100)break;
  }
