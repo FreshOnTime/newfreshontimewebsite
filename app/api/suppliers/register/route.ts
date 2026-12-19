@@ -86,14 +86,22 @@ async function handleRegister(request: NextRequest) {
       if (user.supplierId) {
         const supplier = await tx.supplier.findUnique({ where: { id: user.supplierId } });
         if (!supplier) throw new RegistrationError('Your supplier link needs support. Contact FreshPick.', 409);
-        if (supplier.applicationStatus === 'pending') {
+        const resubmitting = supplier.applicationStatus === 'rejected';
+        if (resubmitting || supplier.applicationStatus === 'pending') {
+          if (resubmitting && body.reviewVersion === undefined) {
+            throw new RegistrationError('Reload the application before resubmitting.', 409);
+          }
           if (body.reviewVersion !== undefined && body.reviewVersion !== supplier.reviewVersion) throw new RegistrationError('Your application changed. Refresh before editing again.',409);
           const duplicate=await tx.supplier.findFirst({where:{id:{not:supplier.id},OR:[{phone:body.phone},...(email?[{email:{equals:email,mode:'insensitive' as const}}]:[])]},select:{id:true}});
           if(duplicate)throw new RegistrationError('These contact details are already registered. Contact FreshPick for help.',409);
           const updated = await tx.supplier.update({
-            where: { id: supplier.id, applicationStatus:'pending',reviewVersion:supplier.reviewVersion },
+            where: { id: supplier.id, applicationStatus:supplier.applicationStatus,reviewVersion:supplier.reviewVersion },
             data: {
               reviewVersion:{increment:1},
+              ...(resubmitting ? {
+                applicationStatus: 'pending', status: 'inactive', makerPublished: false,
+                reviewedAt: null, applicantFeedback: null,
+              } : {}),
               name: body.companyName,
               ...(body.businessType ? {businessType:body.businessType}:{}),
               ...(mapped !== undefined ? {businessSpecialties:mapped}:{}), ...(labels!==undefined?{businessOfferingLabels:labels}:{}),
@@ -139,7 +147,7 @@ async function handleRegister(request: NextRequest) {
       : result.updated
         ? 'Supplier application updated'
         : 'Supplier account already linked';
-    return NextResponse.json({ message, supplier: { ...result.supplier, _id: result.supplier.id } }, { status: result.created ? 201 : 200 });
+    return NextResponse.json({ message, supplier: { id: result.supplier.id, _id: result.supplier.id, name: result.supplier.name, applicationStatus: result.supplier.applicationStatus, reviewVersion: result.supplier.reviewVersion } }, { status: result.created ? 201 : 200 });
   } catch (error) {
     if (error instanceof RegistrationError) return NextResponse.json({ error: error.message }, { status: error.status });
     if (error instanceof SyntaxError) return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });

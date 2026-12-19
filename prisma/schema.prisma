@@ -283,6 +283,7 @@ model Supplier {
   notes        String?
   status       SupplierStatus @default(active)
   applicationStatus String @default("approved")
+  applicantFeedback String?
   reviewNotes String @default("")
   reviewedAt DateTime?
   reviewVersion Int @default(0)

@@ -304,3 +304,30 @@ it('requires explicit evidence before changing a pending business to approved',a
  });
 
 it('does not reactivate a disabled approved business when editing review notes',async()=>{db.supplier.findUnique.mockResolvedValue({id:'supplier-1',name:'Grower One',applicationStatus:'approved',status:'inactive',reviewVersion:2});db.supplier.updateMany.mockResolvedValue({count:1});const response=await reviewSupplierApplication(req('http://localhost/api/admin/supplier-applications','PATCH',{id:'supplier-1',version:2,status:'approved',notes:'Additional evidence'},{userId:'admin-1',role:'admin'}));expect(response.status).toBe(200);expect(await response.json()).toMatchObject({application:{applicationStatus:'approved',status:'inactive'}});expect(db.supplier.updateMany).toHaveBeenCalledWith(expect.objectContaining({data:expect.objectContaining({status:'inactive'})}));expect(db.notification.createMany).not.toHaveBeenCalled();});
+
+it('requires separate applicant guidance when rejecting a business', async () => {
+  const response = await reviewSupplierApplication(req(
+    'http://localhost/api/admin/supplier-applications', 'PATCH',
+    { id: 'supplier-1', version: 2, status: 'rejected', notes: 'Internal only', feedback: '  ' },
+    { userId: 'admin-1', role: 'admin' },
+  ));
+  expect(response.status).toBe(400);
+  expect(db.supplier.updateMany).not.toHaveBeenCalled();
+});
+
+it('keeps evidence separate from applicant feedback and disables publishing', async () => {
+  db.supplier.findUnique.mockResolvedValue({id:'supplier-1',name:'Grower',applicationStatus:'pending',reviewVersion:2});
+  db.supplier.updateMany.mockResolvedValue({count:1});
+  db.user.findMany.mockResolvedValue([]);
+  const response = await reviewSupplierApplication(req(
+    'http://localhost/api/admin/supplier-applications', 'PATCH',
+    { id: 'supplier-1', version: 2, status: 'rejected', notes: 'Internal only', feedback: 'Correct the town' },
+    { userId: 'admin-1', role: 'admin' },
+  ));
+  expect(response.status).toBe(200);
+  expect(db.supplier.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+    data: expect.objectContaining({
+      reviewNotes:'Internal only', applicantFeedback:'Correct the town', status:'inactive', makerPublished:false,
+    }),
+  }));
+});

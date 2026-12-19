@@ -174,3 +174,38 @@ it('returns a conflict rather than rewriting an application that was reviewed du
 it('rejects an equivalent legacy number on a different business',async()=>{(prisma.supplier.findMany as jest.Mock).mockResolvedValue([{id:'other',phone:'077 123 4567'}]);expect((await POST(request({...body,phone:'+94771234567'}))).status).toBe(409);expect(prisma.supplier.create).not.toHaveBeenCalled();});
 
 it('queues a receipt for the verified account rather than the submitted business contact',async()=>{(prisma.user.findUnique as jest.Mock).mockResolvedValue({id:'customer',role:'customer',supplierId:null,isBanned:false,email:'verified@example.invalid',isEmailVerified:true});expect((await POST(request())).status).toBe(201);expect(prisma.emailOutbox.upsert).toHaveBeenCalledWith(expect.objectContaining({where:{dedupeKey:'business-submitted:new-supplier:customer'},create:expect.objectContaining({recipient:'verified@example.invalid'})}));});
+
+describe('revising a rejected business application', () => {
+  beforeEach(() => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      id: 'customer', role: 'supplier', supplierId: 'own-supplier', isBanned: false,
+    });
+    (prisma.supplier.findUnique as jest.Mock).mockResolvedValue({
+      id: 'own-supplier', applicationStatus: 'rejected', reviewVersion: 4,
+    });
+  });
+
+  it.each([undefined, 3])('blocks missing or stale review version %s', async reviewVersion => {
+    expect((await POST(request({ ...body, reviewVersion }))).status).toBe(409);
+    expect(prisma.supplier.update).not.toHaveBeenCalled();
+  });
+
+  it('keeps the original supplier private and sends it back for review', async () => {
+    (prisma.supplier.update as jest.Mock).mockResolvedValue({
+      id: 'own-supplier', name: body.companyName, applicationStatus: 'pending',
+      reviewNotes: 'Private evidence', reviewVersion: 5,
+    });
+    const response = await POST(request({ ...body, reviewVersion: 4 }));
+    expect(response.status).toBe(200);
+    expect(prisma.supplier.update).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'own-supplier', applicationStatus: 'rejected', reviewVersion: 4 },
+      data: expect.objectContaining({
+        applicationStatus: 'pending', status: 'inactive', makerPublished: false,
+        applicantFeedback: null, reviewVersion: { increment: 1 },
+      }),
+    }));
+    expect((await response.json()).supplier).not.toHaveProperty('reviewNotes');
+    expect(prisma.supplier.create).not.toHaveBeenCalled();
+    expect(prisma.notification.createMany).toHaveBeenCalled();
+  });
+});

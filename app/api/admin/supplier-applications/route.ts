@@ -8,7 +8,7 @@ import { requireAdminSimple } from '@/lib/middleware/adminAuth';
 
 const statuses = ['pending','approved','rejected'] as const;
 const query = z.object({ page: z.coerce.number().int().min(1).max(100000).default(1), status: z.enum(statuses).optional(), id: z.string().min(1).max(100).optional() });
-const update = z.object({ id: z.string().min(1).max(100), version: z.number().int().min(0), status: z.enum(statuses), confirmed:z.boolean().optional(), notes: z.string().trim().max(5000).default('') });
+const update = z.object({ id: z.string().min(1).max(100), version: z.number().int().min(0), status: z.enum(statuses), feedback: z.string().trim().max(600).optional(), confirmed:z.boolean().optional(), notes: z.string().trim().max(5000).default('') });
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
 function proposedProducts(notes: string | null) {
@@ -32,7 +32,7 @@ export const GET = requireAdminSimple(async request => {
         take: 20,
         select: {
           id: true, name: true, contactName: true, email: true, phone: true, city: true,country:true,businessType:true,businessSpecialties:true,businessOfferingLabels:true,
-          notes: true, applicationStatus: true, reviewNotes: true,
+          notes: true, applicationStatus: true, reviewNotes: true, applicantFeedback: true,
           reviewVersion: true, reviewedAt: true, createdAt: true, status:true,makerPublished:true,products:{select:{isEmailVerified:true,isBanned:true}},
         },
       }),
@@ -56,7 +56,10 @@ export const GET = requireAdminSimple(async request => {
 
 export const PATCH = requireAdminSimple(async request => {
   try {
-    const { id, version, status, notes,confirmed } = update.parse(await request.json());
+    const { id, version, status, notes,confirmed,feedback } = update.parse(await request.json());
+    if (status === 'rejected' && !feedback) {
+      return json({ error: 'Explain what the applicant needs to correct.' }, 400);
+    }
     const outcome = await prisma.$transaction(async tx => {
       const current = await tx.supplier.findUnique({
         where: { id },
@@ -71,6 +74,7 @@ export const PATCH = requireAdminSimple(async request => {
         data: {
           applicationStatus: status,
           reviewNotes: notes,
+          applicantFeedback: status === 'rejected' ? feedback : null,
           reviewedAt: new Date(),
           reviewVersion: { increment: 1 },
           status: nextStatus,
@@ -98,7 +102,7 @@ export const PATCH = requireAdminSimple(async request => {
               message: approved
                 ? `${current.name} is approved. Open Business Studio to publish your profile, offerings and articles.`
                 : status === 'rejected'
-                  ? `${current.name} was not approved at this time. Open your dashboard or contact FreshPick for next steps.`
+                  ? `${current.name} was not approved at this time. Open Business Studio to read the feedback and resubmit.`
                   : `${current.name} has been moved back to pending review.`,
               type: approved ? 'success' as const : status === 'rejected' ? 'warning' as const : 'info' as const,
               targetUserId: account.id,
