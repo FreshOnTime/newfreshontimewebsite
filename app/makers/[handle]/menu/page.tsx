@@ -1,3 +1,4 @@
+import {correctionHref} from '@/lib/listingFeedback';
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
@@ -118,6 +119,7 @@ export default async function Page({ params }: Props) {
         className="fp-order-menu-contacts print:hidden"
         aria-label="Contact this business"
       >
+        <Link className="my-3 block text-sm font-medium underline underline-offset-4" href={correctionHref(`/makers/${handle}/menu`)}>Report incorrect details</Link>
         <ContactLinks
           links={makerContactLinks(m, m.name, "/makers/" + handle + "/menu")}
           supplierId={m.id}

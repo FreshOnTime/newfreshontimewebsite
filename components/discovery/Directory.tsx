@@ -14,6 +14,7 @@ import {businessSpecialties,specialtyLabels,specialtyLabel,giftSpecialties,match
 import {ArrowUpRight,Search,MapPin,ArrowLeft,ArrowRight} from 'lucide-react';
 import {EditorialHeader,GuideShelf,SectionHeading} from './Editorial';
 import {listProspects,searchText,pageNumber,publicLink,type DiscoveryMode,type PublicProspect} from '@/lib/discovery';
+import {withoutFilter} from '@/lib/listingFeedback';
 import {businessTypes,businessTypeLabels,businessTypeLabel,diningBusinessTypes,venueOnlyTypes,isVenueOnly,type BusinessType} from '@/lib/businessTypes';
 import {publicItemSelect} from '@/lib/makerQueries';
 import {MakerItemCard} from '@/components/makers/MakerCards';
@@ -82,6 +83,12 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  const guideMatches=mode==='all'&&!providersOnly&&!department&&page===1&&!specialty&&!type&&(q||articlesOnly)?matchGuides(await readPublishedContent('guide').catch(error=>{console.error('Guide search unavailable',error);return []}),q,area):[];
  const hasResults=prospects.length+makers.length+items.length+stories.length+notes.length+atlasMatches.length+guideMatches.length>0,more=[prospects,makers,items,stories].some(r=>r.length>24);
  const href=(extra:Record<string,string>)=>path+'?'+new URLSearchParams({...(q?{q}:{}),...(area?{area}:{}),...(!department&&kind?{kind}:{}),...(!department&&type?{type}:{}),...(specialty?{specialty}:{}),...(maxPrice?{maxPrice:String(maxPrice)}:{}),...(dietary?{dietary}:{}),...(articlesOnly?{scope:'articles'}:providersOnly?{scope:'providers'}:{}),...extra});
+ const activeFilters = [
+   ['q', q], ['area', area], ['kind', !department && kind],
+   ['type', !department && type && businessTypeLabels[type]], ['specialty', specialty],
+   ['maxPrice', maxPrice && 'Up to Rs. ' + maxPrice], ['dietary', dietary],
+   ['scope', articlesOnly ? 'Articles' : providersOnly ? 'Providers' : ''],
+ ] as const;
  const filtered=!!(dietary||maxPrice||q||area||(!department&&kind)||(!department&&type)||specialty||articlesOnly||providersOnly||page>1);
  const showEditorial=!providersOnly&&(!department||department.mode==='dining'||department.mode==='gifting'||department.mode==='makers'||department.type==='food_brand')&&page===1&&!kind&&!specialty&&!articlesOnly&&mode!=='products';
  const editorialCount=showEditorial?(((mode==='all'&&!department)||mode==='dining'?editorialMatches('dining',q,area,type).length:0)+((mode==='all'&&!department)||mode==='gifting'?editorialMatches('gifting',q,area,type).length:0)+(mode==='makers'||department?.type==='food_brand'?editorialMatches('makers',q,area,type).length:0)):0;
@@ -112,6 +119,17 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
 
  {!department&&mode==='makers'&&<p className="my-4"><Link className="fp26-textlink" href="/requests/guest">Request catering, bulk or custom food quotes</Link></p>}
  <div id="discovery-results" className={filtered?"fp26-resultbar scroll-mt-28":"sr-only"} data-query={q} data-kind={kind||''} data-type={type||''} data-specialty={specialty||''}>{filtered&&<p role="status">{q?'Search results for “'+q+'”':'Search results'}{area?' · '+area:''}{!hasResults&&editorialCount===0&&!unavailable?' · No matches':''}</p>}{filtered&&<Link href={path} prefetch={false} className="fp26-textlink">Clear filters</Link>}</div>
+ {filtered && activeFilters.some(([,value])=>value) && (
+   <nav aria-label="Remove a search filter" className="my-4 flex flex-wrap gap-2">
+     {activeFilters.map(([key,value])=>value ? (
+       <Link key={key} href={withoutFilter(href({}),key)} prefetch={false}
+         aria-label={'Remove '+value+' filter'}
+         className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-border px-4 text-sm hover:bg-secondary">
+         <span className="break-words">{value}</span><span aria-hidden="true">×</span>
+       </Link>
+     ):null)}
+   </nav>
+ )}
  {unavailable&&(hasResults||editorialCount>0)&&<p role="status" className="fp26-meta mt-4">Some results could not be loaded. <Link href={href({})} prefetch={false} className="underline">Retry search</Link></p>}{unavailable&&!hasResults&&editorialCount===0&&<section className="fp26-empty" role="status"><div><h2>Let’s try that search again.</h2><p>We couldn’t load your results right now. Refresh the page or explore the food guides.</p></div><Link href={href({})} prefetch={false} className="fp26-textlink">Retry search <ArrowUpRight size={16}/></Link><Link href="/guides" className="fp26-textlink">Food guides</Link></section>}
  {mode==='makers'&&!department&&page===1&&!filtered&&makerResult.status==='fulfilled'&&makers.length===0&&<section className="fp-brand-invitation"><div><p className="fp26-label">The owner-managed directory</p><h2 className="font-heading text-3xl">Your favourite brand could be here.</h2><p>No owner-managed food brand portfolios have been published in this directory yet. Explore the independently curated references below, or start your own free business page.</p></div><Link href="/join" className="fp26-action">Create a business portfolio <ArrowRight size={18}/></Link></section>}
  {!!pins.length&&<details className="mt-5 rounded-2xl border border-border p-5">

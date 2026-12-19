@@ -1,5 +1,6 @@
 "use client";
 
+import { listingPath } from '@/lib/listingFeedback';
 import { Suspense } from 'react';
 
 import { useEffect, useState, useRef } from "react";
@@ -24,6 +25,7 @@ function ContactPageContent() {
   const [orderId, setOrderId] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const searchParams = useSearchParams();
+  const listing = listingPath(searchParams.get("listing"));
   const source = searchParams.get("source") === "producers" ? "producers" : searchParams.get("source") === "support" ? "support" : "general";
   const [feedback, setFeedback] = useState("");
   const submission = useRef<{ key: string; id: string } | null>(null);
@@ -52,7 +54,12 @@ function ContactPageContent() {
     event.preventDefault();
     if (sending.current) return;
     setFeedback("");
-    const parsed = contactSchema.safeParse({ name, email, message, type, subject, priority, orderId, source });
+    const parsed = contactSchema.safeParse({
+      name, email, priority, orderId,
+      message: listing && message.trim() ? 'Listing: ' + listing + '\n' + message.trim() : message,
+      subject: listing ? ('Listing correction • ' + subject.trim()).slice(0,160) : subject,
+      type: listing ? 'issue' : type, source: listing ? 'support' : source,
+    });
     if (!parsed.success) { setStatus("error"); setFeedback(parsed.error.issues[0]?.message || "Check your enquiry."); return; }
     const key = JSON.stringify(parsed.data);
     if (submission.current?.key !== key) submission.current = { key, id: crypto.randomUUID() };
@@ -77,7 +84,12 @@ function ContactPageContent() {
 
       <section className="fp-contact-grid">
           <aside className="fp-contact-aside">{searchParams.get("topic")==="food-tip"&&<p className="mb-4">Our team reviews suggestions before publication. Include a public source and leave out private contact details.</p>}<p className="fp26-label">How can we help?</p><h2>Let’s talk.</h2><div className="fp-contact-options"><div><MessageSquare size={22} aria-hidden="true"/><h3>Platform help &amp; feedback</h3><p>Ask about your account, a listing, or suggest an improvement. Your enquiry goes to the FreshPick team.</p><a href={`mailto:${SUPPORT_EMAIL}`} className="break-all underline underline-offset-4">{SUPPORT_EMAIL}</a></div><div><ArrowUpRight size={22} aria-hidden="true"/><h3>For food businesses</h3><p>Discover how to publish your profile, menus, products and stories.</p><Link href="/for-businesses">Explore business features</Link></div><div><MapPin size={22} aria-hidden="true"/><h3>Contact a food business</h3><p>For availability, bookings and fulfilment, contact the relevant business directly using its public profile.</p><Link href="/discover">Find a business</Link></div></div><p className="fp-contact-region">Independent food discovery · Starting in Sri Lanka</p></aside>
-          <form onSubmit={handleSubmit}><fieldset disabled={status === "sending"} className="fp-contact-form grid min-w-0 grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2"><legend className="sr-only">Send an enquiry to FreshPick</legend><div className="md:col-span-2"><h2>Send us a message</h2><p className="fp-contact-form-hint">Your message goes directly to the FreshPick team. Include your email so we can get back to you.</p></div>
+          <form onSubmit={handleSubmit}>
+            {listing && <aside className="mb-4 rounded-xl bg-secondary p-4 text-sm">
+              <strong>Report incorrect listing details</strong>
+              <Link href={listing} className="my-2 block break-all underline">{listing}</Link>
+              Describe what needs correcting. We’ll send this page link to the FreshPick team with your report.
+            </aside>}<fieldset disabled={status === "sending"} className="fp-contact-form grid min-w-0 grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2"><legend className="sr-only">Send an enquiry to FreshPick</legend><div className="md:col-span-2"><h2>Send us a message</h2><p className="fp-contact-form-hint">Your message goes directly to the FreshPick team. Include your email so we can get back to you.</p></div>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
               Name
               <Input className={` ${fieldClass} mt-2`} autoComplete="name" maxLength={100} value={name} onChange={(event) => setName(event.target.value)} required />
@@ -88,7 +100,7 @@ function ContactPageContent() {
             </label>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground">
               What can we help with?
-              <select value={type} onChange={(event) => setType(event.target.value as EnquiryType)} className="fp-contact-field mt-2 h-12 w-full text-base font-normal">
+              <select disabled={!!listing} value={listing ? "issue" : type} onChange={(event) => setType(event.target.value as EnquiryType)} className="fp-contact-field mt-2 h-12 w-full text-base font-normal">
                 <option value="question">Question</option>
                 <option value="issue">Issue</option>
                 <option value="suggestion">Suggestion</option>
@@ -109,11 +121,11 @@ function ContactPageContent() {
             </label></div></details>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground md:col-span-2">
               Subject (optional)
-              <Input className={` ${fieldClass} mt-2`} maxLength={160} value={subject} onChange={(event) => setSubject(event.target.value)} />
+              <Input className={` ${fieldClass} mt-2`} maxLength={listing ? 139 : 160} value={subject} onChange={(event) => setSubject(event.target.value)} />
             </label>
             <label className="col-span-1 text-xs font-bold normal-case text-muted-foreground md:col-span-2">
               Message
-              <Textarea className="fp-contact-field mt-2 min-h-36 p-3 text-base font-normal" maxLength={5000} value={message} onChange={(event) => setMessage(event.target.value)} rows={6} required />
+              <Textarea className="fp-contact-field mt-2 min-h-36 p-3 text-base font-normal" maxLength={listing ? 4990 - listing.length : 5000} value={message} onChange={(event) => setMessage(event.target.value)} rows={6} required />
             </label>
 
             <div className="col-span-1 flex flex-wrap items-center gap-4 md:col-span-2">
