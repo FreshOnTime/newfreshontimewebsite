@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 import { AccountPage } from '@/components/account/AccountPage';
+import PrivacyRequest from '@/components/account/PrivacyRequest';
 
 const inputClass = 'h-11 rounded-lg border-border bg-background px-4 shadow-none focus-visible:ring-primary/20';
 
@@ -126,6 +127,7 @@ export default function ProfilePage() {
               <h2 className="ws-panel-title">Security and recovery</h2>
               <AccountLink href="/auth/forgot" title="Password recovery" copy="Request a password reset link" />
             </section>
+            <PrivacyRequest key={user._id || user.userId} accountId={user._id || user.userId || ""} />
           </aside>
         </div>
     </AccountPage>
