@@ -64,6 +64,7 @@
 .fp-listings .fp-listing-media { aspect-ratio:16/10; }
 .fp-listing-media>span { color:#244539; font:600 3rem/1 var(--font-heading); }
 .freshpick-market main .fp-listing-media :is(img,.fp-monogram) {
+  margin:0;
   position:absolute;
   inset:0;
   width:100%;
@@ -157,4 +158,8 @@
   .fp-listings>.fp-listing:only-child .fp-listing-media { aspect-ratio:auto; min-height:clamp(260px,26vw,380px); }
   .fp-listings>.fp-listing:only-child .fp-listing-body { padding:clamp(24px,4vw,56px); gap:14px; }
   .freshpick-market main .fp-listings>.fp-listing:only-child h3 { font-size:clamp(28px,3vw,46px); }
+}
+.freshpick-market>main[data-publication=true] :is(.fp26-action,.fp26-search button,.fp-contact-submit):not(:hover) {
+  background-color:var(--fp-action-light);
+  color:var(--fp-ink-action);
 }
