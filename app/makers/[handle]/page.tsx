@@ -1,3 +1,4 @@
+import { activePlacement } from '@/lib/sponsorship';
 import { discoveryLocale } from '@/lib/discoveryLocale';
 import LanguagePicker from '@/components/discovery/LanguagePicker';
 import {correctionHref} from '@/lib/listingFeedback';
@@ -7,6 +8,7 @@ import {formatMakerPrice} from '@/lib/makers';
 import {DiscoveryView} from '@/components/discovery/DiscoveryTracking';
 import BusinessMedia from '@/components/makers/BusinessMedia';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
+import { TriedButton } from '@/components/discovery/FoodPassport';
 import { SavePick } from '@/components/makers/SavedPicks';
 import Link from 'next/link';
 import { ArrowRight, ShoppingBag } from 'lucide-react';
@@ -39,7 +41,8 @@ export default async function MakerPage({ params }: Props) {
   const maker = await findPublicMaker(handle);
   if (!maker) notFound();
 
-  const [items, stories] = await Promise.all([
+  const [placement, items, stories] = await Promise.all([
+    prisma.supplier.findFirst({where:{id:maker.id,...activePlacement()},select:{id:true}}),
     prisma.makerItem.findMany({
       where: { supplierId: maker.id, published: true, moderationBlocked: false }, orderBy: { createdAt: 'desc' }, select: publicItemSelect,
     }),
@@ -64,9 +67,11 @@ export default async function MakerPage({ params }: Props) {
     <header className={`journal-storefront lux-storefront ${leadItem ? "lux-storefront-photo" : ""} ${menuFirst?"fp-menu-first-hero":""}`}><div className="lux-storefront-copy">
       <Link href={presentation.directory} className="fp-storefront-back block w-fit text-sm font-semibold text-[#090909] underline">{presentation.directoryLabel}</Link>
       {businessMediaSource(maker.businessLogo)&&<BusinessMedia src={maker.businessLogo} alt="" className="fp-business-logo"/>}
+      {placement && <p className="mt-4 font-semibold">Sponsored · This business pays for placement on Discover.</p>}
       <p className="fp-kicker mt-6">{menuFirst?"FreshPick storefront":"Independent business portfolio"} · {businessTypeLabel(maker.businessType)}</p><h1 className="mt-3 font-serif text-4xl text-[#090909] md:text-6xl">{maker.name}</h1>
       <div className="fp-order-hero-actions flex flex-wrap items-center gap-3">
         {items.length>0?<Link href={`/makers/${handle}/menu`} className="fp-order-primary"><ShoppingBag size={20} aria-hidden="true"/><span>{venue?'View menu & order':'Browse products & order'}</span><ArrowRight size={20} aria-hidden="true"/></Link>:hasContact?<a href="#connect-business" className="fp26-action">{presentation.action}</a>:null}
+        <TriedButton href={`/makers/${handle}`} title={maker.name} visit />
         <SavePick href={`/makers/${handle}`} title={maker.name} kind={businessTypeLabel(maker.businessType)}/>
       </div>
         <p className="mt-3 text-sm font-medium">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>

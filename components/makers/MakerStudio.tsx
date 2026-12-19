@@ -37,7 +37,7 @@ type Profile = {
 };
 type OfferingFields = { id: string; name: string; description: string | null; price: string | null; image: string | null };
 type Item = OfferingFields & {
-  availabilityConfirmedAt?: string | null; slug: string; kind: string; madeToOrder: boolean; published: boolean; updatedAt: string; moderationBlocked?:boolean;dietaryTags?:string[];
+  netGrams?: number | null; availabilityConfirmedAt?: string | null; slug: string; kind: string; madeToOrder: boolean; published: boolean; updatedAt: string; moderationBlocked?:boolean;dietaryTags?:string[];
   contactWhatsApp?:string|null;contactEmail?:string|null;contactPhone?:string|null;contactWebsite?:string|null;purchaseUrl?:string|null;
   batches: { id: string; readyAt: string; cutoff: string; soldOut: boolean }[];
 };
@@ -200,6 +200,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         action: 'item', requestId:item?undefined:(itemRequest.current??=crypto.randomUUID()), id: item?.id, updatedAt: item?.updatedAt, name: form.get('name'), description: form.get('description'),
         kind: form.get('kind'), price: form.get('price') ? Number(form.get('price')) : null, image,
         contactWhatsApp:form.get('contactWhatsApp'),contactEmail:form.get('contactEmail'),contactPhone:form.get('contactPhone'),contactWebsite:form.get('contactWebsite'),purchaseUrl:form.get('purchaseUrl'),
+        netGrams: form.get('netGrams') ? Number(form.get('netGrams')) : null,
         availability: form.get('availability') || undefined,
         dietaryTags:form.getAll('dietaryTags'),madeToOrder: form.has('madeToOrder'), published: form.has('published'),
       };
@@ -397,6 +398,10 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           <label className={`${label} md:col-span-2`}>Description<textarea name="description" className={fields} defaultValue={source?.description || ''} rows={3} required minLength={2} maxLength={2000} /></label>
           <label className={label}>Price (LKR, optional)
             <input name="price" type="number" min="0.01" step="0.01" max="9999999999.99" className={fields} defaultValue={source?.price && Number(source.price) > 0 ? source.price : ''} />
+          </label>
+          <label className={label}>Net weight per listed pack (grams)
+            <input name="netGrams" type="number" min="1" max="1000000" step="1" className={fields} defaultValue={item?.netGrams ?? ''} />
+            <span className="block text-sm font-normal">Optional. Use the weight covered by the price above. Leave blank for portions or volume only.</span>
           </label>
           <fieldset className="md:col-span-2 rounded-lg border p-3 space-y-2"><legend className="font-semibold text-sm">Business-declared dietary attributes</legend><p className="text-xs text-muted-foreground">Only select accurate attributes. These do not certify allergy safety or absence of cross-contact.</p>{dietaryTags.map(tag=><label className="flex gap-2 text-sm" key={tag}><input type="checkbox" name="dietaryTags" value={tag} defaultChecked={item?.dietaryTags?.includes(tag)}/>{dietaryLabels[tag]}</label>)}</fieldset>
           <label className={label}>Photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className={fields} /></label>

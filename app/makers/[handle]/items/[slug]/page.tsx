@@ -5,6 +5,8 @@ import {correctionHref} from '@/lib/listingFeedback';
 import {DiscoveryView,TrackedContact} from '@/components/discovery/DiscoveryTracking';
 import {ShareDiscovery} from '@/components/discovery/ShareDiscovery';
 import {absoluteUrl} from '@/lib/config/site';
+import { packLabel } from '@/lib/packPrice';
+import { TriedButton } from '@/components/discovery/FoodPassport';
 import { SavePick } from '@/components/makers/SavedPicks';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -64,9 +66,11 @@ export default async function MakerItemPage({ params }: Props) {
       <div className="space-y-4 journal-item-info">
         <p className="fp-kicker">{item.kind}</p><Link href={`/makers/${handle}`} className="journal-text-cta">{venue?"Served by":"Made by"} {maker.name}</Link>
         <h1 className="break-words font-serif text-4xl text-brand-green md:text-5xl">{item.name}</h1>
-        <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} /><ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
+        <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} /><TriedButton href={makerItemPath(handle,slug)} title={item.name} />
+        <ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
         <div className="journal-item-order lux-order-panel !bg-[#171b18] !text-white">
           <p className="journal-price !text-[#b9ed93]">{item.price != null ? formatMakerPrice(item.price) : t('Contact the business for a price')}</p>
+          {packLabel(item) && <p className="text-sm">{packLabel(item)}</p>}
           <p>{venue ? 'Menu item · ' : item.madeToOrder ? 'Made to order · ' : item.batches.length ? 'Open for preorders · ' : ''}{t(availabilityLabel(item.availabilityConfirmedAt))}</p>
           <p className="text-sm">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
           {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center !bg-[#b9ed93] !text-[#171b18] sm:w-auto">{gift?t("Enquire about this gift on WhatsApp"):t("Enquire on WhatsApp")}</TrackedContact>}

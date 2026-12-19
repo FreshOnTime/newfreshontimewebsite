@@ -62,6 +62,7 @@ const actions = z.discriminatedUnion('action', [
     kind: z.enum(makerKinds),
     dietaryTags:dietaryTagSchema.optional(),
     price: price.nullable(),
+    netGrams: z.number().int().min(1).max(1000000).nullable().optional(),
     image: z.string().max(2048).nullable().refine(value => value === null || !!makerImageSrc(value), 'Choose a valid item image'),
     contactWhatsApp: optionalPhone,
     contactEmail: optionalEmail,
@@ -205,6 +206,7 @@ export const POST = requireAuth(async request => {
         const { id: itemId, updatedAt, name, description, kind, price, image, madeToOrder, published } = data;
         const fields = { name, description, kind, price, image, madeToOrder, published,
           ...availabilityChange(data.availability),
+          ...(data.netGrams !== undefined ? {netGrams:data.netGrams} : {}),
           ...(data.dietaryTags!==undefined?{dietaryTags:data.dietaryTags}:{}),
           ...(data.contactWhatsApp!==undefined?{contactWhatsApp:normalizePhone(data.contactWhatsApp)}:{}),
           ...(data.contactEmail!==undefined?{contactEmail:data.contactEmail||null}:{}),

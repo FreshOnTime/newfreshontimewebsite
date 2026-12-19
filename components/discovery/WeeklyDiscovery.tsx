@@ -16,7 +16,7 @@ export const weeklyLinks=[
 ];
 export function WeeklyDiscoveryLinks(){return <section className="my-8 rounded-3xl bg-[#191c19] p-6 text-[#f5f8f0] sm:p-10" aria-labelledby="weekly-discovery-title"><p className="text-xs font-semibold uppercase tracking-widest text-[#a9db76]">A fresh reason to return</p><h2 id="weekly-discovery-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">Make good food part of your week.</h2><p className="mt-3 max-w-2xl text-[#c7d3c2]">Cook something new, grow your own ingredients, discover a local maker or plan your next food outing.</p><div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{weeklyLinks.map(({href,title,desc,icon:Icon})=><Link key={href} href={href} className="rounded-2xl border border-white/15 bg-[#242a24] p-5 hover:border-[#a9db76] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"><Icon className="text-[#a9db76]" size={25} aria-hidden="true"/><h3 className="mt-3 font-semibold">{title}</h3><p className="mt-2 text-sm text-[#c7d3c2]">{desc}</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#a9db76]">Explore <ArrowUpRight size={15}/></span></Link>)}</div></section>;}
 export async function getWeeklyBusiness(now=new Date()){
- const where={...publicMakerWhere,createdAt:{lt:localWeek(now).start}};
+ const where={...publicMakerWhere,NOT:{sponsoredFrom:{not:null,lte:now},sponsoredUntil:{not:null,gt:now}},createdAt:{lt:localWeek(now).start}};
  const count=await prisma.supplier.count({where});
  if(!count)return null;
  return prisma.supplier.findFirst({where,orderBy:[{createdAt:'asc'},{id:'asc'}],skip:weeklyIndex(localWeek(now).index,count),select:{name:true,makerHandle:true,makerTown:true,makerBio:true,businessType:true}});

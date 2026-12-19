@@ -270,6 +270,8 @@ model Address {
 // ----------------------------------------------------------------------------
 
 model Supplier {
+  sponsoredFrom DateTime?
+  sponsoredUntil DateTime?
   id           String         @id @default(uuid())
   name         String
   contactName  String
@@ -330,6 +332,7 @@ model Supplier {
   @@index([name])
   @@index([businessType])
   @@index([businessSpecialties], type: Gin)
+  @@index([sponsoredUntil])
   @@map("suppliers")
 }
 
@@ -1021,6 +1024,7 @@ model SupplyOffer {
 }
 
 model MakerItem {
+  netGrams Int?
   id           String         @id @default(uuid())
   supplierId   String
   supplier     Supplier       @relation(fields: [supplierId], references: [id], onDelete: Cascade)

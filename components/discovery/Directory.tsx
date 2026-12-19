@@ -1,3 +1,4 @@
+import SponsoredBusinesses from './SponsoredBusinesses';
 import { translate } from '@/lib/discoveryLanguage';
 import { discoveryLocale } from '@/lib/discoveryLocale';
 import LanguagePicker from '@/components/discovery/LanguagePicker';
@@ -142,6 +143,7 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
   <p className="my-3 text-sm">Only businesses with owner-published locations appear here.</p>
   <FoodMap pins={pins}/>
  </details>}
+ {path==='/discover'&&!filtered&&!unavailable&&<SponsoredBusinesses/>}
  {makers.length>0&&<section id="makers-results" className="fp26-guide-section"><SectionHeading title={providersOnly?'Independent food providers':mode==='dining'?'Restaurants, cafés & dining businesses':mode==='gifting'?'Businesses offering food gifts':'Owner-managed businesses'}/><div className="fp-listings">
    {makers.slice(0,24).map(m=><BusinessCard key={m.id} business={m}
      labels={[...new Set([...m.businessSpecialties.map(specialtyLabel),...m.businessOfferingLabels])]}/>)}

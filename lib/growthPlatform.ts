@@ -19,6 +19,7 @@ export const businessAction=z.discriminatedUnion('action',[
 ]);
 export const adminAction=z.discriminatedUnion('action',[
  z.object({action:z.literal('claim'),id,version:z.string().datetime(),decision:z.enum(['verified','rejected']),notes:text(2000),confirmed:z.boolean()}).strict(),
+ z.object({action:z.literal('sponsor'),supplierId:id,expiresAt:z.string().datetime().nullable(),notes:text(500)}).strict(),
  z.object({action:z.literal('plan'),supplierId:id,tier:z.enum(['free','growth','trade']),expiresAt:z.string().datetime().nullable(),notes:text(500)}).strict(),
  z.object({action:z.literal('moderateTrade'),itemId:id,blocked:z.boolean(),notes:text(500)}).strict(),
 ]);
