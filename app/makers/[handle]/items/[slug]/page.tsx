@@ -1,5 +1,3 @@
-import { discoveryLocale } from '@/lib/discoveryLocale';
-import LanguagePicker from '@/components/discovery/LanguagePicker';
 import { availabilityLabel } from '@/lib/listingAvailability';
 import {correctionHref} from '@/lib/listingFeedback';
 import {DiscoveryView,TrackedContact} from '@/components/discovery/DiscoveryTracking';
@@ -49,7 +47,6 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function MakerItemPage({ params }: Props) {
-  const {lang,t}=await discoveryLocale();
   const { handle, slug } = await params;
   const result = await findItem(handle, slug);
   if (!result) notFound();
@@ -69,15 +66,15 @@ export default async function MakerItemPage({ params }: Props) {
         <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} /><TriedButton href={makerItemPath(handle,slug)} title={item.name} />
         <ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
         <div className="journal-item-order lux-order-panel !bg-[#171b18] !text-white">
-          <p className="journal-price !text-[#b9ed93]">{item.price != null ? formatMakerPrice(item.price) : t('Contact the business for a price')}</p>
+          <p className="journal-price !text-[#b9ed93]">{item.price != null ? formatMakerPrice(item.price) : 'Contact the business for a price'}</p>
           {packLabel(item) && <p className="text-sm">{packLabel(item)}</p>}
-          <p>{venue ? 'Menu item · ' : item.madeToOrder ? 'Made to order · ' : item.batches.length ? 'Open for preorders · ' : ''}{t(availabilityLabel(item.availabilityConfirmedAt))}</p>
+          <p>{venue ? 'Menu item · ' : item.madeToOrder ? 'Made to order · ' : item.batches.length ? 'Open for preorders · ' : ''}{availabilityLabel(item.availabilityConfirmedAt)}</p>
           <p className="text-sm">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
-          {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center !bg-[#b9ed93] !text-[#171b18] sm:w-auto">{gift?t("Enquire about this gift on WhatsApp"):t("Enquire on WhatsApp")}</TrackedContact>}
+          {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center !bg-[#b9ed93] !text-[#171b18] sm:w-auto">{gift?"Enquire about this gift on WhatsApp":"Enquire on WhatsApp"}</TrackedContact>}
           <ContactLinks links={links} showWhatsApp={false} supplierId={maker.id} itemId={item.id}/>
-          <p className="text-xs text-[#d7e0d4]">{venue?"Confirm menu prices, availability and reservations directly with the venue.":t("Confirm price, availability, collection or delivery and refunds directly with the business. FreshPick does not take payment.")}</p>
+          <p className="text-xs text-[#d7e0d4]">{venue?"Confirm menu prices, availability and reservations directly with the venue.":"Confirm price, availability, collection or delivery and refunds directly with the business. FreshPick does not take payment."}</p>
         </div>
-        <Link className="my-3 block text-sm font-medium underline underline-offset-4" href={correctionHref(makerItemPath(handle, slug))} lang={lang}>{t("Report incorrect details")}</Link><LanguagePicker lang={lang}/>
+        <Link className="my-3 block text-sm font-medium underline underline-offset-4" href={correctionHref(makerItemPath(handle, slug))}>Report incorrect details</Link>
         <details open className="lux-detail"><summary>About this item</summary><p className="whitespace-pre-wrap break-words leading-7">{item.description}</p>{item.dietaryTags.length>0&&<div className="mt-3"><p className="text-sm font-semibold">Business-declared dietary attributes</p><p className="text-sm">{dietaryTags.filter(tag=>item.dietaryTags.includes(tag)).map(tag=>dietaryLabels[tag]).join(' · ')}</p><p className="text-xs text-muted-foreground">Confirm ingredients and cross-contact with the business. These attributes are not allergy certifications.</p></div>}</details>
         {!venue&&<details open className="lux-detail">
           <summary>Current batches</summary>

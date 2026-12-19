@@ -1,5 +1,4 @@
 import { dailySessionKey } from '@/lib/contactSessions';
-import { languageOf, translate } from '@/lib/discoveryLanguage';
 import { foodPreferenceInput, recommendationWhere } from '@/lib/foodPreferences';
 import { businessAction, effectiveTier, tradeLimit } from '@/lib/growthPlatform';
 
@@ -16,13 +15,6 @@ it('stores unique food interests and limits recommendations to eligible local li
   expect(foodPreferenceInput.safeParse({town:'%',kinds:[]}).success).toBe(false);
   expect(foodPreferenceInput.safeParse({town:'',kinds:['Other']}).success).toBe(false);
   expect(recommendationWhere({town:'',kinds:[]}).supplier).not.toHaveProperty('makerTown');
-});
-
-it('keeps seller names intact and falls back to English for unknown languages',()=>{
-  expect(languageOf('constructor')).toBe('en');
-  expect(translate('ta','Search')).toBe('தேடுக');
-  expect(translate('si','Search')).toBe('සොයන්න');
-  expect(translate('ta','Kandy Bakery')).toBe('Kandy Bakery');
 });
 
 it('groups contact events only for the same seller, tab and day',()=>{

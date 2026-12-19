@@ -22,7 +22,7 @@ export default function CookiesPage() {
           </section>
           <section>
             <h2 className="mb-3 text-xl font-normal text-brand-green">Analytics and Google sign-in</h2>
-            <p>The freshpick-language cookie remembers your search language for one year. Change the language on the search page or clear the cookie to reset it. A random tab identifier in session storage helps count listing views and contact clicks without storing your account ID in these events.</p>
+            <p>A random tab identifier in session storage helps count listing views and contact clicks without storing your account ID in these events.</p>
             <p>When Google Analytics is configured for the website, it loads Google’s analytics scripts to measure page visits. Those scripts may use their own cookies or browser storage. If you choose Google sign-in, Google also operates its own sign-in experience.</p>
           </section>
           <section>

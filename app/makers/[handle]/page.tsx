@@ -1,6 +1,4 @@
 import { activePlacement } from '@/lib/sponsorship';
-import { discoveryLocale } from '@/lib/discoveryLocale';
-import LanguagePicker from '@/components/discovery/LanguagePicker';
 import {correctionHref} from '@/lib/listingFeedback';
 import {Directions,FoodTip} from '@/components/discovery/DiscoveryLinks';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
@@ -36,7 +34,6 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function MakerPage({ params }: Props) {
-  const {lang,t}=await discoveryLocale();
   const { handle } = await params;
   const maker = await findPublicMaker(handle);
   if (!maker) notFound();
@@ -95,7 +92,7 @@ export default async function MakerPage({ params }: Props) {
         <FoodTip path={'/makers/'+handle}/>
       </div>
     </section>
-    <section id="connect-business" className="fp26-panel"><h2>{presentation.contact}</h2><p className="fp26-meta mb-4">{presentation.hint}</p><ContactLinks links={links} supplierId={maker.id}/><Link className="my-3 block text-sm font-medium underline underline-offset-4" href={correctionHref(`/makers/${handle}`)} lang={lang}>{t("Report incorrect details")}</Link><LanguagePicker lang={lang}/>{hasContact&&<Link className="fp26-textlink mt-4" href={'/requests?supplier='+encodeURIComponent(maker.id)}>Request a quotation</Link>}{!links.whatsappHref&&!links.phoneHref&&!links.emailHref&&!links.website&&!links.instagram&&!links.facebook&&!links.tiktok&&<p className="mt-3 text-sm">Ordering coming soon. This provider has not yet added public contact details.</p>}</section>
+    <section id="connect-business" className="fp26-panel"><h2>{presentation.contact}</h2><p className="fp26-meta mb-4">{presentation.hint}</p><ContactLinks links={links} supplierId={maker.id}/><Link className="my-3 block text-sm font-medium underline underline-offset-4" href={correctionHref(`/makers/${handle}`)}>Report incorrect details</Link>{hasContact&&<Link className="fp26-textlink mt-4" href={'/requests?supplier='+encodeURIComponent(maker.id)}>Request a quotation</Link>}{!links.whatsappHref&&!links.phoneHref&&!links.emailHref&&!links.website&&!links.instagram&&!links.facebook&&!links.tiktok&&<p className="mt-3 text-sm">Ordering coming soon. This provider has not yet added public contact details.</p>}</section>
     {stories.length > 0 && <section id="maker-stories">
       <div className="fp-section-head"><h2 className="editorial-title">Articles from the business</h2></div>
       <div className="mt-4 divide-y divide-border border-y border-border">
