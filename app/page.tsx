@@ -1,3 +1,5 @@
+import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
+import StartHere from '@/components/discovery/StartHere';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { BusinessCard } from '@/components/discovery/BusinessCard';
@@ -49,17 +51,6 @@ export default async function Home() {
           description={config.description === 'Discover independent brands, local products, places to eat and the people behind them.'
             ? 'Find places to eat, independent shops and makers across Sri Lanka. Contact each business directly.' : config.description}
         />
-        <details className="fp-home-options">
-          <summary>More ways to explore</summary>
-          <nav aria-label="More ways to explore">
-            <Link href="/explore">All categories</Link>
-            <Link href="/makers">Independent makers</Link>
-            {enabled.some(s => s.id === 'live') && <Link href="/live">Serving today</Link>}
-            {enabled.some(s => s.id === 'weekendDrops') && <Link href="/drops">Upcoming batches</Link>}
-            {enabled.some(s => s.id === 'freshProducts') && <Link href="/fresh">New products</Link>}
-            <Link href="/food-atlas">Sri Lankan dishes</Link>
-          </nav>
-        </details>
         {providers.length > 0 && (
           <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers">
             <SectionHeading title="Local businesses" href="/discover" label="Browse all businesses" />
@@ -76,8 +67,27 @@ export default async function Home() {
             <h2>{business.title === 'Put your food on the map' ? 'Run a local business?' : business.title}</h2>
             <p>{business.intro || 'Create a free profile so customers can find and contact you.'}</p>
           </div>
-          <Link className="fp26-action" href="/for-businesses">List your business <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link className="fp26-action" href="/join">List your business <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </section>}
+        <section className={styles.more} aria-labelledby="freshpick-discovery-title">
+          <h2 id="freshpick-discovery-title">What is FreshPick?</h2>
+          <p>FreshPick is an independent directory of local businesses in Sri Lanka. Businesses manage their own profiles and handle orders, bookings and payments directly.</p>
+          <details>
+            <summary>Explore all FreshPick experiences</summary>
+            <StartHere/>
+            <nav aria-label="Local guides and collections">
+              <Link href="/discover?scope=providers">Independent food providers</Link>
+              <Link href="/for-businesses">For businesses</Link>
+              <Link href="/locations/colombo">Where to eat in Colombo</Link>
+              <Link href="/seasonal">Seasonal collections</Link>
+              <Link href="/how-it-works">How FreshPick works</Link>
+            </nav>
+          </details>
+          <details className={styles.preferences}>
+            <summary>Personalise discovery</summary>
+            <DiscoveryPreferences/>
+          </details>
+        </section>
         {newsletter && <HomeNewsletter title={newsletter.title} intro={newsletter.intro} />}
       </div>
     </div>

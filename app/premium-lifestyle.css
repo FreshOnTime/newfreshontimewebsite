@@ -140,11 +140,21 @@
   .fp-listing-action svg { transition:transform .18s ease; }
   .fp-listing:hover .fp-listing-action svg { transform:translate(2px,-2px); }
 }
-.fp-home-options summary { width:fit-content; min-height:44px; cursor:pointer; font-weight:600; }
-.fp-home-options nav { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
-.fp-home-options a { padding:12px 16px; background:var(--fp-mint); border-radius:10px; }
-.fp-home-options a:hover { background:var(--fp-action-light); }
 @media(prefers-reduced-motion:no-preference) {
   .freshpick-market>main[data-publication=true] > :is(.fp26-shell,.fp2-home,.fp-maker-profile) { animation:fp-enter .2s ease-out; }
   @keyframes fp-enter { from { opacity:.8; } to { opacity:1; } }
+}
+
+/* Use the full row for a single featured business or a pair. */
+@media(min-width:760px) {
+  .fp2-home .fp-listings { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .fp2-home .fp-listings:has(>:nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .freshpick-market main .fp-listings>.fp-listing:only-child {
+    display:grid;
+    grid-column:1/-1;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  }
+  .fp-listings>.fp-listing:only-child .fp-listing-media { aspect-ratio:auto; min-height:clamp(260px,26vw,380px); }
+  .fp-listings>.fp-listing:only-child .fp-listing-body { padding:clamp(24px,4vw,56px); gap:14px; }
+  .freshpick-market main .fp-listings>.fp-listing:only-child h3 { font-size:clamp(28px,3vw,46px); }
 }

@@ -1,3 +1,4 @@
+import { QuickDiscoveryLinks } from './StartHere';
 import { collectionJsonLd } from '@/lib/searchDiscovery';
 import { serializeJsonLd } from '@/lib/seo';
 import Link from 'next/link';
@@ -26,6 +27,7 @@ export default function HomeCover({ pathsEnabled, title, eyebrow, description }:
       <h1 id="home-headline">{title}</h1>
       <p className={styles.deck}>{description}</p>
       <ExploreSearch/>
+      <QuickDiscoveryLinks/>
     </div>
     <Link href="/eat-drink" className={styles.art}>
       <Image src="/images/editorial/rice-and-curry.webp" alt="Sri Lankan rice and curry" fill sizes="(max-width:760px) 100vw, 46vw" priority/>

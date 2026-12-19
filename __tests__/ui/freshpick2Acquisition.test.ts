@@ -4,7 +4,7 @@ const read=(path:string)=>readFileSync(path,'utf8');
 it('keeps guest discovery and merchant acquisition accessible from the homepage',()=>{
  const home=read('app/page.tsx');
  expect(home).toContain('href="/join"');
- expect(home).toContain('href="/discover"');
+ expect(read('components/discovery/HomeCover.tsx')).toContain('href="/discover"');
  expect(home).toContain('<DiscoveryPreferences/>');
  const preferences=read('components/discovery/DiscoveryPreferences.tsx');
  expect(preferences).toContain('action="/discover"');

@@ -345,3 +345,14 @@
   .art img { transition:transform .35s ease; }
   .art:hover img { transform:scale(1.025); }
 }
+
+.cover .shortcuts svg { color:#315b29; }
+.cover .shortcuts { column-gap:16px; }
+@media(max-width:480px) {
+  .cover .shortcuts { justify-content:space-between; column-gap:6px; }
+  .cover .shortcuts a { font-size:13px; }
+  .cover .shortcuts svg { display:none; }
+}
+
+.more details.preferences[open] { background:#f5f8f2; color:#18181b; }
+.more details.preferences section { margin:0; border:0; padding:0 0 16px; }

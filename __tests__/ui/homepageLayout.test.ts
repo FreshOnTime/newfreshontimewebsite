@@ -6,8 +6,10 @@ it('opens discovery and maker publishing from the homepage', () => {
   const html = readFileSync('app/page.tsx', 'utf8');
   expect(readFileSync('components/discovery/ExploreSearch.tsx','utf8')).toContain('action="/discover"');
   expect(html).toContain('href="/for-businesses"');
-  expect(html).toContain('supplier:publicMakerWhere');
-  expect(html).toContain('<QuickDiscoveryLinks/>');
+  expect(html).toContain('where: publicMakerWhere');
+  expect(readFileSync('components/discovery/HomeCover.tsx','utf8')).toContain('<QuickDiscoveryLinks/>');
+  expect(html).not.toContain('<FreshProductShelf');
+  expect(html.match(/<BusinessCard /g)).toHaveLength(1);
   expect(html).toContain('<StartHere/>');
   const journeys=readFileSync('components/discovery/StartHere.tsx','utf8');
   for(const href of ['/discover','/food-feed','/ask-freshpick','/drops','/live','/food-atlas','/guides','/stories','/newsletter'])expect(journeys).toContain(href);

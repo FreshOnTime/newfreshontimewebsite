@@ -45,7 +45,10 @@ export default function Businesses() {
         </figure>
       </section>
 
-      <BusinessGuideNav />
+      <details className="my-6 rounded-xl border border-border px-5">
+        <summary className="cursor-pointer py-4 font-semibold">Find a setup guide for your business type</summary>
+        <BusinessGuideNav />
+      </details>
       <ListingLookup />
       <section className="fp26-guide-section" aria-labelledby="business-ready-title">
         <h2 id="business-ready-title" className="font-heading text-3xl">
