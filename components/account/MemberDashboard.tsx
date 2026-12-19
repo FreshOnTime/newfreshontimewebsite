@@ -24,6 +24,7 @@ import { useSavedPicksStatus } from '@/components/makers/SavedPicks';
 import { WorkspaceHero, WorkspaceLinkRow, WorkspaceMetric } from '@/components/workspace/WorkspaceContent';
 import { readWorkspace } from '@/lib/api/workspace-read';
 import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
+import FoodRecommendations from './FoodRecommendations';
 import { usePassport } from '@/components/discovery/FoodPassport';
 import { breakfastStops, breakfastStopHref, breakfastTrailPath } from '@/lib/breakfastTrail';
 import {
@@ -214,6 +215,7 @@ export function MemberDashboard({ name, resumeBusiness }: { name: string; resume
         <summary className="cursor-pointer font-semibold">Choose a town or change your food preferences</summary>
         <DiscoveryPreferences />
       </details>
+      <FoodRecommendations />
       {!!(messages || notifications?.unreadCount || overview?.following || overview?.requests || picks.length) && (
         <section aria-label="Your activity" className="ws-metrics ws-metrics-featured">
           <WorkspaceMetric

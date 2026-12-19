@@ -139,6 +139,7 @@ enum SubscriberSource {
 // ----------------------------------------------------------------------------
 
 model User {
+  foodPreferences FoodPreferences?
   id              String     @id @default(uuid())
   firstName       String
   lastName        String?
@@ -1243,6 +1244,7 @@ model DiscoveryNotificationPreference {
 }
 
 model DiscoveryEvent {
+  dailySession String?
   id String @id
   supplierId String
   supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
@@ -1411,4 +1413,14 @@ model MarketPriceObservation {
   @@unique([reportId, observedOn, market, commodity, variety, unit, basis], map:"market_price_observation_identity")
   @@index([commodity, observedOn])
   @@map("market_price_observations")
+}
+
+model FoodPreferences {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  town String @db.VarChar(100)
+  kinds String[]
+  updatedAt DateTime @updatedAt
+
+  @@map("food_preferences")
 }
