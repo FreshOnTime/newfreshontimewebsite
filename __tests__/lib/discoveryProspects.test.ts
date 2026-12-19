@@ -47,8 +47,8 @@ it('supports reviewed gift businesses without requiring a gift keyword',async()=
  expect(prisma.discoveryProspect.findMany).toHaveBeenLastCalledWith(expect.objectContaining({where:expect.objectContaining({AND:expect.arrayContaining([publicProspectWhere,{category:{in:['Food gifts','Gift hampers']}}])})}));
 });
 it('uses the mixed search page size and fetches one extra prospect for navigation', async () => {
-  await listProspects('all','cake','Kandy',3,{},6);
+  await listProspects('all','cake','Kandy',3,{},4);
   expect(prisma.discoveryProspect.findMany).toHaveBeenLastCalledWith(
-    expect.objectContaining({skip:12,take:7})
+    expect.objectContaining({skip:8,take:5})
   );
 });

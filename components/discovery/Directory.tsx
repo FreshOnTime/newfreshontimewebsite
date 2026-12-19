@@ -39,6 +39,8 @@ export function ProspectCard({business}:{business:PublicProspect}){return <artic
 export type DirectoryParams={q?:string|string[];area?:string|string[];town?:string|string[];page?:string|string[];kind?:string;type?:string;specialty?:string;scope?:string;maxPrice?:string;dietary?:string};
 const config={all:{search:'Search by name or keyword',placeholder:'Restaurants, coffee, stories…',guide:['a-table-for-two','the-bread-window'],list:'Independent business profiles'},makers:{search:'Business or speciality',placeholder:'Chocolate, tea, coffee…',guide:['the-bread-window','the-price-on-the-jar','a-gift-worth-opening'],list:'Independent food businesses'},dining:{search:'Place or cuisine',placeholder:'Café, restaurant, catering…',guide:['a-table-for-two'],list:'Independent dining profiles'},products:{search:'Product or producer',placeholder:'Coffee, tea, chocolate…',guide:['the-price-on-the-jar'],list:'Producers'},gifting:{search:'Gift or supplier',placeholder:'Hamper, cake, chocolate…',guide:['a-gift-worth-opening'],list:'Potential gift suppliers'}};
 const shareDirectory = concurrentReads();
+const shareGuides = concurrentReads();
+const shareDishes = concurrentReads();
 
 export async function DiscoveryDirectory({mode,params,path,title,description,eyebrow,photo,department}:{mode:DiscoveryMode;params:DirectoryParams;path:string;title:string;description:string;eyebrow:string;photo?:string;department?:FoodDepartment}){
  const {lang,t}=await discoveryLocale();
@@ -68,11 +70,20 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
    itemFilter:!!(kind || maxPrice || dietary),
  });
  // Mixed keyword searches can render four groups of cards in a single response.
- const pageSize=mode==="all"&&q&&showItems?6:24;
+ const pageSize=mode==='all'&&q&&showItems?4:24;
  const offset=(page-1)*pageSize;
  // Only public data depends on these normalized filters. Render language and
  // member controls separately for each request.
  const key=JSON.stringify([mode,department?.slug,q,area,page,kind,type,specialty,maxPrice,dietary,articlesOnly,providersOnly,showItems]);
+ const searchEditorial=mode==='all'&&!providersOnly&&!department&&page===1&&!specialty&&!type;
+ const guides=searchEditorial&&(q||articlesOnly)
+   ? shareGuides('published',()=>readPublishedContent('guide'))
+       .catch(error=>{console.error('Guide search unavailable',error);return [];})
+   : Promise.resolve([]);
+ const atlas=searchEditorial&&!articlesOnly&&q&&!area
+   ? shareDishes('published',getPublishedDishes)
+       .catch(error=>{console.error('Atlas search unavailable',error);return [];})
+   : Promise.resolve([]);
  const [prospectResult,makerResult,itemResult,storyResult]=await shareDirectory(key,()=>Promise.allSettled([
  mode==='products'?Promise.resolve([] as PublicProspect[]):specialty||articlesOnly||providersOnly?Promise.resolve([] as PublicProspect[]):listProspects(mode,q,area,page,{type,kind},pageSize),
  !articlesOnly&&['all','dining','makers','gifting'].includes(mode)?prisma.supplier.findMany({where:businessWhere,select:{id:true,name:true,makerTown:true,makerHandle:true,makerBio:true,businessType:true,businessSpecialties:true,businessOfferingLabels:true,businessLogo:true,businessCover:true,publicMapLatitude:true,publicMapLongitude:true},skip:offset,take:pageSize+1,orderBy:[{name:'asc'},{id:'asc'}]}):Promise.resolve([]),
@@ -91,8 +102,8 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  const notes=mode==='all'&&!providersOnly&&!department&&page===1&&!area&&!specialty&&!type&&(q||articlesOnly)?fieldNotes.filter(n=>[n.title,n.excerpt,n.category].some(v=>v.toLowerCase().includes(q.toLowerCase()))):[];
  const unavailable=[prospectResult,makerResult,itemResult,storyResult].some(r=>r.status==='rejected');
  for(const result of [prospectResult,makerResult,itemResult,storyResult])if(result.status==='rejected')console.error('Discovery query failed',result.reason);
- const atlasMatches=mode==='all'&&!providersOnly&&!department&&!articlesOnly&&page===1&&q&&!area&&!specialty&&!type?matchDishes(q,await getPublishedDishes().catch(error=>{console.error('Atlas search unavailable',error);return []})):[];
- const guideMatches=mode==='all'&&!providersOnly&&!department&&page===1&&!specialty&&!type&&(q||articlesOnly)?matchGuides(await readPublishedContent('guide').catch(error=>{console.error('Guide search unavailable',error);return []}),q,area):[];
+ const guideMatches=matchGuides(await guides,q,area);
+ const atlasMatches=q?matchDishes(q,await atlas):[];
  const hasResults=prospects.length+makers.length+items.length+stories.length+notes.length+atlasMatches.length+guideMatches.length>0,more=[prospects,makers,items,stories].some(r=>r.length>pageSize);
  const href=(extra:Record<string,string>)=>path+'?'+new URLSearchParams({...(q?{q}:{}),...(area?{area}:{}),...(!department&&kind?{kind}:{}),...(!department&&type?{type}:{}),...(specialty?{specialty}:{}),...(maxPrice?{maxPrice:String(maxPrice)}:{}),...(dietary?{dietary}:{}),...(articlesOnly?{scope:'articles'}:providersOnly?{scope:'providers'}:{}),...extra});
  const activeFilters = [
