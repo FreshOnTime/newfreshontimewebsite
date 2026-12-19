@@ -221,7 +221,9 @@ async function main(){
             if (name === 'departments') {
               await page.mouse.move(0, 0);
               const cards = page.locator('.fp-department-card');
-              assert.equal(await cards.count(), 19);
+              assert.equal(await cards.count(), 11);
+              assert.equal(await cards.locator('img').count(), 11);
+              assert.equal(await cards.filter({hasText: /fashion|beauty|gifts|home & living/i}).count(), 0);
               const surface = await cards.first().evaluate(async card => {
                 await Promise.allSettled(card.getAnimations().map(animation => animation.finished));
                 return getComputedStyle(card).backgroundColor;

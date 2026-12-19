@@ -69,7 +69,7 @@ try{
     const start=page.locator('main [data-discovery-start]:visible');check('six first-visit journeys',await start.locator('article').count()===6);
     for(const href of ['/discover','/food-feed','/makers','/ask-freshpick','/drops','/live','/food-atlas','/guides','/stories','/newsletter'])check('homepage discovery '+href,await start.locator('a[href="'+href+'"]:visible').count()===1);
     check('quick shortcuts',await page.getByRole('navigation',{name:'Quick discovery shortcuts'}).getByRole('link').count()===3);
-    const newsletter=page.locator('main [data-home-section="newsletter"]:visible');await newsletter.waitFor();check('homepage newsletter',await newsletter.count()===1);check('homepage newsletter consent',await newsletter.getByRole('checkbox').count()===1&&await newsletter.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('homepage newsletter details',await newsletter.getByRole('link',{name:'About the newsletter'}).getAttribute('href')==='/newsletter');check('explicit discovery model', /independent directory of local businesses in Sri Lanka/i.test(await page.locator('main [aria-labelledby="freshpick-discovery-title"]:visible').innerText()));
+    const newsletter=page.locator('main [data-home-section="newsletter"]:visible');await newsletter.waitFor();check('homepage newsletter',await newsletter.count()===1);check('homepage newsletter consent',await newsletter.getByRole('checkbox').count()===1&&await newsletter.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('homepage newsletter details',await newsletter.getByRole('link',{name:'About the newsletter'}).getAttribute('href')==='/newsletter');check('explicit discovery model', /independent directory of local food businesses in Sri Lanka/i.test(await page.locator('main [aria-labelledby="freshpick-discovery-title"]:visible').innerText()));
    }
    if(['/discover','/eat-drink','/makers','/food-products','/gifting'].includes(path)){const heading=page.locator('main #discovery-next-steps:visible');await heading.waitFor();check('answer-ready discovery',await heading.count()===1);check('related discovery links',await page.getByRole('navigation',{name:'Related food discoveries'}).getByRole('link').count()>=3);}
    if(['/explore/groceries','/explore/produce','/explore/farms','/locations/colombo'].includes(path)){const guides=page.locator('main section[aria-label="Grocery and produce buying guides"]:visible');await guides.waitFor();check('linked grocery guides',await guides.getByRole('link').count()>=3);}
@@ -78,7 +78,14 @@ try{
    if(path==='/newsletter'){const form=page.locator('main form');check('newsletter consent',await form.getByRole('checkbox').count()===1);check('newsletter submit gated by consent',await form.getByRole('button',{name:'Subscribe for free'}).isDisabled());check('newsletter signup email',await form.getByRole('textbox',{name:'Email address'}).count()===1);}
    if(path==='/how-it-works')check('clear delivery distinction',await page.getByRole('heading',{name:'Is FreshPick a grocery delivery service?',exact:true}).count()===1);
    await page.mouse.move(0,0);
-   const primary=await page.locator('main .fp26-action:visible,main .fp26-search button:visible,main .fp-contact-submit:visible').evaluateAll(els=>els.map(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})));check('primary action palette',primary.every(v=>v.bg==='rgb(185, 237, 147)'&&v.fg==='rgb(9, 9, 9)'));
+   const primary=await page.locator('main .fp26-action:visible,main .fp26-search button:visible,main .fp-contact-submit:visible').evaluateAll(els=>els.map(el=>({
+     businessHero: !!el.closest('.fp-business-hero'),
+     bg:getComputedStyle(el).backgroundColor,
+     fg:getComputedStyle(el).color,
+   })));
+   check('primary action palette',primary.every(v=>path==='/for-businesses'&&v.businessHero
+     ? v.bg==='rgb(23, 74, 52)'&&v.fg==='rgb(255, 255, 255)'
+     : v.bg==='rgb(185, 237, 147)'&&v.fg==='rgb(9, 9, 9)'));
    check('description',data.description?.trim());
    // The origin with or without a final slash denotes the same homepage URL.
    const expectedCanonical=canonicalBase+path;
