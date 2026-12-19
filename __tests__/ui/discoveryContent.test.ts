@@ -36,10 +36,11 @@ it('keeps products separate from businesses and restaurants in the new discovery
  expect(directory).not.toContain('<GiftPlanner/>');
 });
 
-it('links gifts and dining without repeating discovery shelves', () => {
+it('links groceries and dining without repeating discovery shelves', () => {
  const home=read('app/page.tsx');
  const cover=read('components/discovery/HomeCover.tsx');
- expect(cover).toContain("href:'/explore/gift-business'");
+ expect(cover).toContain("'/explore/groceries'");
+ expect(cover).not.toMatch(/gift-business|fashion|beauty-wellness|home-living|rice-and-curry/);
  expect(cover).toContain('href="/eat-drink"');
  expect(home).toContain('contact you');
  expect(home).not.toContain('<DiscoveryRail');

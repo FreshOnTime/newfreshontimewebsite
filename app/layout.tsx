@@ -20,7 +20,7 @@ import { SITE_URL, SOCIAL_LINKS, SUPPORT_EMAIL, DISCOVERY_TITLE, DISCOVERY_DESCR
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL), applicationName: 'FreshPick',
   alternates:{types:{'application/rss+xml':'/feed.xml'}},
-  category: 'lifestyle',
+  category: 'food',
   title: { default: `${DISCOVERY_TITLE} | FreshPick`, template: '%s | FreshPick' },
   description: DISCOVERY_DESCRIPTION,
   openGraph: { type: 'website', locale: 'en_LK', siteName: 'FreshPick', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'FreshPick Sri Lanka local businesses, dining and experiences' }] },

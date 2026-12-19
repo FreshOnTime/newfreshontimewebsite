@@ -68,3 +68,21 @@ Locally hosted WebP, cropped to 4:3. Width: 1200 px, except the countryside imag
 - Used on: The Journal introduction.
 
 The ready-meals page and homepage introduction reuse `../categories/cooked-food.webp`. See `../categories/CREDITS.md` for attribution.
+
+- grocer.webp — [Unsplash photo](https://images.unsplash.com/photo-1516594798947-e65505dbb29d) · [Unsplash License](https://unsplash.com/license)
+
+- market.webp — [Unsplash photo](https://images.unsplash.com/photo-1542838132-92c53300491e) · [Unsplash License](https://unsplash.com/license)
+
+- gathering.webp — [Unsplash photo](https://images.unsplash.com/photo-1511795409834-ef04bbd61622) · [Unsplash License](https://unsplash.com/license)
+
+- kitchen.webp — [Unsplash photo](https://images.unsplash.com/photo-1551218808-94e220e084d2) · [Unsplash License](https://unsplash.com/license)
+
+- dining.webp — [Unsplash photo](https://images.unsplash.com/photo-1555396273-367ea4eb4db5) · [Unsplash License](https://unsplash.com/license)
+
+- truck.webp — [Unsplash photo](https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb) · [Unsplash License](https://unsplash.com/license)
+
+- loaves.webp — [Unsplash photo](https://images.unsplash.com/photo-1509440159596-0249088772ff) · [Unsplash License](https://unsplash.com/license)
+
+- cafe.webp — [Unsplash photo](https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb) · [Unsplash License](https://unsplash.com/license)
+
+- salad.webp — [Unsplash photo](https://images.unsplash.com/photo-1543353071-087092ec393a) · [Unsplash License](https://unsplash.com/license)

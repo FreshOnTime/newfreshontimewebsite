@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { businessSpecialties, specialtyLabel } from "@/lib/businessSpecialties";
+import { foodSpecialties as businessSpecialties, specialtyLabel } from "@/lib/businessSpecialties";
 import { businessTypeLabel } from "@/lib/businessTypes";
 import { displayRequestStatus } from "@/lib/growthPlatform";
 import type { Criteria, GuestData, GuestRow, Match } from "@/lib/guestQuotes";

@@ -27,7 +27,7 @@ it('registers nine independent, sourced journal articles under three editorial t
 });
 it('keeps event inspiration separate from confirmed events and restores all published Atlas dishes',()=>{
  const page=readFileSync('app/experiences/page.tsx','utf8');
- expect(page).toContain('Outing inspiration, not scheduled events');
+ expect(page).toContain('These ideas have no scheduled dates');
  expect(page).toContain('No upcoming events published yet.');
  expect(page).toContain('styles.page');
  expect(readFileSync('app/food-atlas/page.tsx','utf8')).not.toContain("d.slug!=='kiribath'");

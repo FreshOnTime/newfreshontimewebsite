@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
   path: '/for-businesses',
   title: 'List Your Local Business in Sri Lanka',
   description:
-    'List your independent brand, shop, restaurant or creative business. Publish products and connect directly with customers.',
+    'List your restaurant, grocery store, farm or food brand. Publish products and connect directly with customers.',
 });
 export const dynamic = 'force-dynamic';
 export default function Businesses() {
@@ -19,9 +19,9 @@ export default function Businesses() {
       <section className="fp-business-hero">
         <div>
           <p className="fp26-label">FreshPick for Business</p>
-          <h1>Give your business a local storefront.</h1>
+          <h1>Put your food on the map.</h1>
           <p className="fp26-deck">
-            Share your location, hours and what you offer. They can reach you directly on WhatsApp,
+            Show customers your menu, prices and opening hours. Let them reach you directly on WhatsApp,
             Instagram or your website.
           </p>
           <div className="flex flex-wrap gap-4 mt-6">
@@ -36,8 +36,8 @@ export default function Businesses() {
         </div>
         <figure>
           <Image
-            src="/images/editorial/fish-buns.webp"
-            alt="Tray of golden Sri Lankan fish buns with one split open"
+            src="/images/editorial/kitchen.webp"
+            alt="A chef chopping herbs in a restaurant kitchen"
             fill
             priority
             sizes="(max-width:760px) 100vw,48vw"
@@ -87,15 +87,15 @@ export default function Businesses() {
             {
               title: 'Restaurants & cafés',
               desc: 'Browse places to eat and drink.',
-              image: '/images/editorial/kottu.webp',
-              alt: 'Chicken kottu with lime and a side of curry gravy',
+              image: '/images/editorial/dining.webp',
+              alt: 'Sunlit restaurant dining room',
               href: '/eat-drink',
             },
             {
               title: 'Bakers & independent makers',
               desc: 'Find bakers and small-batch sweet makers.',
-              image: '/images/editorial/sweet-plate.webp',
-              alt: 'Kokis, kalu dodol and kavum with tea',
+              image: '/images/editorial/loaves.webp',
+              alt: 'Freshly baked loaves',
               href: '/explore/bakeries',
             },
             {
@@ -136,7 +136,7 @@ export default function Businesses() {
           {[
             [
               'Who can list a business?',
-              'Restaurants, cafés, bakeries, food brands, homemade and artisan producers, grocery stores, farms, caterers, food trucks, pop-ups, lifestyle brands, retailers, artisans and other local businesses can apply. Create an account first, then choose your primary business type and multiple specialities in guided setup.',
+              'Restaurants, cafés, bakeries, food brands, homemade and artisan producers, grocery stores, farms, caterers, food trucks, pop-ups and other food businesses can apply. Create an account first, then choose your primary business type and multiple specialities in guided setup.',
             ],
             [
               'Can I publish articles?',

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowRight,ArrowLeft,CheckCircle,Utensils,Coffee,CakeSlice,Package,CookingPot,ShoppingBasket,Sprout,ChefHat,Truck,Store,Armchair,Shirt,Flower2,Gift,Palette} from 'lucide-react';
 import { useRouter,useSearchParams } from 'next/navigation';
-import {businessSpecialties,type BusinessSpecialty} from '@/lib/businessSpecialties';
+import {foodSpecialties as businessSpecialties,type BusinessSpecialty} from '@/lib/businessSpecialties';
 import { suggestionsFor,canonicalSpecialties,offeringSchema,isBusinessApplicant,offeringsFromSpecialties,type Offering } from '@/lib/businessOnboarding';
 import { specialtyLabels } from '@/lib/businessSpecialties';
 import {selectableBusinessTypes,businessTypeLabels,businessTypeDetails,type BusinessType} from '@/lib/businessTypes';
@@ -16,16 +16,16 @@ import {trackAcquisition} from '@/lib/acquisitionAnalytics';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 
 const typeCopy: Record<BusinessType,{description:string;name:string;town:string;image:string;alt:string}> = {
-  restaurant:{description:'Help diners discover your restaurant, menu, signature dishes and location.',name:'Restaurant name',town:'Restaurant town',image:'/images/editorial/rice-and-curry.webp',alt:'Rice, chicken curry, dhal, greens and sambol on a banana leaf'},
+  restaurant:{description:'Help diners discover your restaurant, menu, signature dishes and location.',name:'Restaurant name',town:'Restaurant town',image:'/images/editorial/dining.webp',alt:'Dining tables in a restaurant'},
   cafe:{description:'Introduce your café, coffee, drinks and signature dishes to people looking for their next favourite spot.',name:'Café name',town:'Café town',image:'/images/editorial/tea.webp',alt:'Milk tea and biscuits'},
   bakery:{description:'Showcase cakes, breads, pastries and custom bakes so customers can discover your creations.',name:'Bakery name',town:'Bakery town',image:'/images/editorial/fish-buns.webp',alt:'Tray of golden Sri Lankan fish buns with one split open'},
   maker:{description:'Introduce your handmade products, tell your story and connect directly with customers.',name:'Business name',town:'Town or base',image:'/images/editorial/sweet-plate.webp',alt:'Kokis, kalu dodol and kavum with tea'},
-  caterer:{description:'Showcase your catering menus, event services and the area you serve.',name:'Catering business name',town:'Service base town',image:'/images/editorial/rice-and-curry.webp',alt:'Rice, chicken curry, dhal, greens and sambol on a banana leaf'},
+  caterer:{description:'Showcase your catering menus, event services and the area you serve.',name:'Catering business name',town:'Service base town',image:'/images/editorial/gathering.webp',alt:'A table set for a catered celebration'},
   food_brand:{description:'Introduce your food brand, ingredients and product range to interested customers.',name:'Brand name',town:'Business base town',image:'/images/editorial/recipe-ingredients.webp',alt:'Food ingredients'},
   gift_creator:{description:'Showcase your food hampers, celebration gifts and custom creations.',name:'Gift business name',town:'Business base town',image:'/images/editorial/sweet-plate.webp',alt:'Kokis, kalu dodol and kavum with tea'},
   grocery:{description:'Showcase groceries and speciality ingredients from your store and help shoppers contact you directly.',name:'Store name',town:'Store town',image:'/images/editorial/pantry.webp',alt:'Bowls of lentils, rice and spices with cinnamon and curry leaves'},
   farm:{description:'Help shoppers discover your farm, fresh produce and seasonal availability.',name:'Farm or grower name',town:'Farm town',image:'/images/editorial/fruit.webp',alt:'Papaya, bananas, mangoes and rambutan'},
-  mobile_food:{description:'Showcase your mobile food menu and share serving stops through FreshPick Live after approval.',name:'Food truck or pop-up name',town:'Base town',image:'/images/editorial/kottu.webp',alt:'Chicken kottu with lime and a side of curry gravy'},
+  mobile_food:{description:'Showcase your mobile food menu and share serving stops through FreshPick Live after approval.',name:'Food truck or pop-up name',town:'Base town',image:'/images/editorial/truck.webp',alt:'A blue food truck'},
   home_living:{description:"Showcase homeware, ceramics and décor.",name:"Business name",town:'Business base town',image:'',alt:''},
   fashion:{description:"Introduce your clothing, jewellery and accessories.",name:"Brand name",town:'Business base town',image:'',alt:''},
   beauty_wellness:{description:"Showcase your personal care and wellness products.",name:"Brand name",town:'Business base town',image:'',alt:''},
@@ -35,7 +35,7 @@ const typeCopy: Record<BusinessType,{description:string;name:string;town:string;
   experience:{description:"Introduce your workshops and local experiences.",name:"Business name",town:'Business base town',image:'',alt:''},
   other:{description:'Introduce your independent food business and help customers find your offerings.',name:'Business name',town:'Business town',image:'/images/editorial/egg-hopper.webp',alt:'Egg hopper with lunu miris and a glass of tea'},
 };
-const defaultCopy = {description:'Show customers what you make, where to find you and how to get in touch. Start with your business name, town and phone number.',name:'Business name',town:'Town',image:'/images/editorial/rice-and-curry.webp',alt:'Rice, chicken curry, dhal, greens and sambol on a banana leaf'};
+const defaultCopy = {description:'Show customers what you make, where to find you and how to get in touch. Start with your business name, town and phone number.',name:'Business name',town:'Town',image:'/images/editorial/kitchen.webp',alt:'A chef preparing fresh vegetables'};
 
 const typeIcons:Record<BusinessType,typeof Store>={restaurant:Utensils,cafe:Coffee,bakery:CakeSlice,food_brand:Package,maker:CookingPot,grocery:ShoppingBasket,farm:Sprout,caterer:ChefHat,mobile_food:Truck,other:Store,gift_creator:Package,home_living:Armchair,fashion:Shirt,beauty_wellness:Flower2,lifestyle_brand:Package,gift_business:Gift,retailer:Store,experience:Palette};
 const preferredTypes:BusinessType[]=['restaurant','cafe','bakery','food_brand','maker','grocery','farm','caterer','mobile_food'];
@@ -46,7 +46,7 @@ export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
  const router=useRouter(),params=useSearchParams();
  const requestedType=params.get('type');
  const [selectedType,setSelectedType]=useState<BusinessType|''>(()=>requestedType==='gift_creator'?'maker':selectableBusinessTypes.find(t=>t===requestedType)||'');
- const [specialties]=useState<BusinessSpecialty[]>(()=>businessSpecialties.filter(s=>params.getAll('specialty').includes(s)||(requestedType==='gift_creator'&&s==='food-hampers')).slice(0,8));
+ const [specialties]=useState<BusinessSpecialty[]>(()=>businessSpecialties.filter(s=>params.getAll('specialty').includes(s)).slice(0,8));
  const [step,setStep]=useState<2|3>(2);
  const [offerings,setOfferings]=useState<Offering[]>(()=>offeringsFromSpecialties(specialties)),[custom,setCustom]=useState(''),[customCategory,setCustomCategory]=useState<BusinessSpecialty|''>('');
  const [draftLoaded,setDraftLoaded]=useState(false),[review,setReview]=useState(false),[submitted,setSubmitted]=useState(false);

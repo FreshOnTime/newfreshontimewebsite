@@ -1,9 +1,9 @@
 import { townName } from './foodDiscovery';
 import { z } from 'zod';
-import { makerKinds, publicMakerWhere } from './makers';
+import { foodKinds as catalogueKinds, makerKinds, publicMakerWhere } from './makers';
 import type { Prisma } from '@prisma/client';
 
-export const foodKinds = makerKinds.slice(0, 7);
+export const foodKinds: (typeof makerKinds[number])[] = [...catalogueKinds];
 export const foodPreferenceInput = z.object({
   town: z.string().trim().max(100).refine(town => !/[%_\\]/.test(town), 'Enter a town name'),
   kinds: z.array(z.enum(makerKinds).refine(kind => foodKinds.includes(kind)))

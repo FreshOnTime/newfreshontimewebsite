@@ -1,6 +1,9 @@
-export const businessSpecialties = [
+export const foodSpecialties = [
   'cakes-desserts','bread-pastries','chocolate-confectionery','tea-coffee','drinks',
   'pantry-specialities','fresh-produce','prepared-meals','event-catering',
+ ] as const;
+export const businessSpecialties = [
+  ...foodSpecialties,
   'food-hampers','corporate-gifts','wedding-favours','custom-food-gifts',
   'homeware','fashion-accessories','beauty-wellness','handmade-goods','lifestyle-products','personalised-gifts','workshops',
 ] as const;
