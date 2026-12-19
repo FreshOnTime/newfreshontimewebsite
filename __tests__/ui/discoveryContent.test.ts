@@ -56,7 +56,7 @@ it('gives directory dropdowns stable accessible names independent of their optio
 
 
 it('honours homepage CMS settings and avoids duplicate navigation',()=>{const home=read('app/page.tsx');expect(home).toContain('config.description');expect(home).toContain('config.eyebrow');expect(home).toContain('title: config.seoTitle, description: config.seoDescription');expect(home).toContain('journal && <section');expect(home).toContain('freshpick-discovery-title');expect(home).toContain('What is FreshPick?');expect(read('components/discovery/ExploreSearch.tsx')).not.toContain('fp-quick-links');});
-it('limits mixed menu and product results before splitting the current page',()=>{const directory=read('components/discovery/Directory.tsx');expect(directory).toContain('const visibleItems=items.slice(0,24)');expect(directory).toContain('const products=visibleItems.filter');expect(directory).toContain('const dishes=visibleItems.filter');expect(directory).toContain("href={filtered?path:'/contact'}");});
+it('limits mixed menu and product results before splitting the current page',()=>{const directory=read('components/discovery/Directory.tsx');expect(directory).toContain('const visibleItems=items.slice(0,pageSize)');expect(directory).toContain('const products=visibleItems.filter');expect(directory).toContain('const dishes=visibleItems.filter');expect(directory).toContain("href={filtered?path:'/contact'}");});
 
 it('uses the public footer contact in the organization schema', () => {
   expect(read('components/layout/Footer.tsx')).toContain('mailto:${SUPPORT_EMAIL}');
