@@ -1,3 +1,4 @@
+import { availabilityChange } from '@/lib/listingAvailability';
 import {menuAiConfig} from '@/lib/menuAiIntake';
 import {publicMapLocationSchema} from '@/lib/publicMapLocation';
 import { randomUUID } from 'node:crypto';
@@ -67,6 +68,7 @@ const actions = z.discriminatedUnion('action', [
     contactPhone: optionalPhone,
     contactWebsite: optionalWebsite(),
     purchaseUrl: optionalWebsite(),
+    availability: z.enum(['confirm','clear']).optional(),
     madeToOrder: z.boolean(),
     published: z.boolean(),
   }),
@@ -202,6 +204,7 @@ export const POST = requireAuth(async request => {
       case 'item': {
         const { id: itemId, updatedAt, name, description, kind, price, image, madeToOrder, published } = data;
         const fields = { name, description, kind, price, image, madeToOrder, published,
+          ...availabilityChange(data.availability),
           ...(data.dietaryTags!==undefined?{dietaryTags:data.dietaryTags}:{}),
           ...(data.contactWhatsApp!==undefined?{contactWhatsApp:normalizePhone(data.contactWhatsApp)}:{}),
           ...(data.contactEmail!==undefined?{contactEmail:data.contactEmail||null}:{}),

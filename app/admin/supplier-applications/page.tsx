@@ -29,11 +29,13 @@ interface Application {
   proposedProducts: string[];
   applicationStatus: string;
   reviewNotes: string;
+  applicantFeedback: string | null;
   reviewVersion: number;
   status?:string; makerPublished?:boolean; linkedAccounts?:number; verifiedAccounts?:number; reviewedAt?:string|null;
 }
 
 function ReviewCard({ application, saved }: { application: Application; saved: () => void }) {
+  const [feedback, setFeedback] = useState(application.applicantFeedback ?? '');
   const [notes, setNotes] = useState(application.reviewNotes);
   const [status, setStatus] = useState(application.applicationStatus);
   const [confirmed,setConfirmed]=useState(false);
@@ -43,7 +45,8 @@ function ReviewCard({ application, saved }: { application: Application; saved: (
   const approvalHintId = useId();
 
   const needsVerification = status === 'approved' && application.applicationStatus !== 'approved';
-  const unchanged = status === application.applicationStatus && notes.trim() === application.reviewNotes.trim();
+  const unchanged = status === application.applicationStatus && notes.trim() === application.reviewNotes.trim()
+    && (status !== 'rejected' || feedback.trim() === (application.applicantFeedback ?? ''));
   const approvalIncomplete = needsVerification && (!confirmed || !notes.trim());
   const isRejecting = status === 'rejected' && application.applicationStatus !== 'rejected';
 
@@ -59,7 +62,7 @@ function ReviewCard({ application, saved }: { application: Application; saved: (
     try {
       const response = await apiFetch('/api/admin/supplier-applications', {
         method: 'PATCH',
-        body: JSON.stringify({ id: application.id, version: application.reviewVersion, status, notes, confirmed }),
+        body: JSON.stringify({ id: application.id, version: application.reviewVersion, status, notes, confirmed, feedback: status === 'rejected' ? feedback : undefined }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data?.success || data.application?.applicationStatus !== status) throw new Error(data?.error || 'The review was not confirmed by the server. Refresh and try again.');
@@ -124,13 +127,19 @@ function ReviewCard({ application, saved }: { application: Application; saved: (
               Private review evidence / notes {needsVerification && <span className="text-destructive">(required for approval)</span>}
               <Textarea className="mt-2" maxLength={5000} value={notes} placeholder={needsVerification ? 'Record how you verified this business (e.g. owner contact and official page).' : 'Optional review notes'} onChange={event => { setNotes(event.target.value); setConfirmed(false); setError(''); }} />
             </label>
+            {status === 'rejected' && <label className="block text-sm">
+              Feedback visible to the applicant
+              <Textarea required maxLength={600} className="mt-2" value={feedback}
+                placeholder="Explain what to correct before resubmitting. Leave private evidence above."
+                onChange={event => { setFeedback(event.target.value); setError(''); }} />
+            </label>}
             {needsVerification&&<label className="flex min-h-11 gap-3 items-start rounded-lg border p-3 text-sm"><input className="mt-1 size-4 shrink-0" type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I checked the business identity, ownership and contact details and recorded the evidence above.</label>}<p className="text-xs leading-6 text-muted-foreground">
               Approval opens Business Studio for publishing. The business receives an in-app notification when the application status changes.
             </p>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             {approvalIncomplete && <p id={approvalHintId} role="status" className="text-sm text-muted-foreground">Add review evidence and confirm the identity, ownership and contact checks to enable approval.</p>}
             {unchanged && !busy && <p className="text-xs text-muted-foreground">Change the status or review notes to enable Save review.</p>}
-            <Button type="submit" variant={isRejecting?'destructive':'default'} className="w-full sm:w-auto" disabled={busy || unchanged || approvalIncomplete} aria-describedby={approvalIncomplete?approvalHintId:undefined}>
+            <Button type="submit" variant={isRejecting?'destructive':'default'} className="w-full sm:w-auto" disabled={busy || unchanged || approvalIncomplete || (status === 'rejected' && !feedback.trim())} aria-describedby={approvalIncomplete?approvalHintId:undefined}>
               {busy ? 'Saving…' : needsVerification ? 'Approve business' : isRejecting ? 'Reject business' : 'Save review'}
             </Button>
           </fieldset>

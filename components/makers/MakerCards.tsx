@@ -1,3 +1,4 @@
+import { availabilityLabel } from '@/lib/listingAvailability';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { formatMakerDate, formatMakerPrice, makerItemPath, makerWhatsAppLink } from '@/lib/makers';
@@ -12,7 +13,7 @@ export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=fal
   makerName?: string;
   makerTown?: string | null;
   menuItem?:boolean;
-  item: { slug: string; name: string; kind: string; image: string | null; price: Money | null; madeToOrder: boolean };
+  item: { availabilityConfirmedAt?: Date | string | null; slug: string; name: string; kind: string; image: string | null; price: Money | null; madeToOrder: boolean };
 }) {
   return <Link href={makerItemPath(handle, item.slug)} className="fp-listing">
     <div className="fp-listing-media"><MakerPhoto image={item.image} name={item.name} /></div>
@@ -20,6 +21,7 @@ export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=fal
       <p className="fp-listing-kind">{menuItem ? 'Menu item' : item.kind}{!menuItem && item.madeToOrder ? ' · Made to order' : ''}</p>
       <h3>{item.name}</h3>
       {makerName && <p>{makerName}{makerTown ? ' · ' + makerTown : ''}</p>}
+      {item.availabilityConfirmedAt && <p className="text-sm">{availabilityLabel(item.availabilityConfirmedAt)}</p>}
       <div className="fp-listing-bottom">
         <strong>{item.price != null ? formatMakerPrice(item.price) : 'Enquire for price'}</strong>
         <span className="fp-listing-action">View {menuItem ? 'menu item' : 'product'} <ArrowUpRight size={16} aria-hidden="true" /></span>

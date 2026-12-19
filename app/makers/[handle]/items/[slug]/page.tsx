@@ -1,3 +1,4 @@
+import { availabilityLabel } from '@/lib/listingAvailability';
 import {correctionHref} from '@/lib/listingFeedback';
 import {DiscoveryView,TrackedContact} from '@/components/discovery/DiscoveryTracking';
 import {ShareDiscovery} from '@/components/discovery/ShareDiscovery';
@@ -63,7 +64,7 @@ export default async function MakerItemPage({ params }: Props) {
         <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} /><ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
         <div className="journal-item-order lux-order-panel !bg-[#171b18] !text-white">
           <p className="journal-price !text-[#b9ed93]">{item.price != null ? formatMakerPrice(item.price) : 'Contact the business for a price'}</p>
-          <p>{venue?'Menu item · confirm current availability':item.madeToOrder ? 'Made to order' : item.batches.length ? 'Open for preorders' : 'Ask about current availability'}</p>
+          <p>{venue ? 'Menu item · ' : item.madeToOrder ? 'Made to order · ' : item.batches.length ? 'Open for preorders · ' : ''}{availabilityLabel(item.availabilityConfirmedAt)}</p>
           <p className="text-sm">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
           {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center !bg-[#b9ed93] !text-[#171b18] sm:w-auto">{gift?"Enquire about this gift on WhatsApp":"Enquire on WhatsApp"}</TrackedContact>}
           <ContactLinks links={links} showWhatsApp={false} supplierId={maker.id} itemId={item.id}/>

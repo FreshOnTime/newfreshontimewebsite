@@ -7,7 +7,7 @@ import { TrackedContact } from '@/components/discovery/DiscoveryTracking';
 import { formatMakerPrice } from '@/lib/makers';
 import { publicPhone } from '@/lib/makerContacts';
 import { orderLines, orderTotal, orderMessage, orderWhatsAppHref, type OrderItem } from '@/lib/makerOrder';
-type MenuItem=OrderItem & {slug:string;kind:string;description:string;image:string|null;enquiry:{href:string;label:string}|null};
+type MenuItem=OrderItem & {availability:string;slug:string;kind:string;description:string;image:string|null;enquiry:{href:string;label:string}|null};
 export default function VendorMenuOrder({items,supplierId,name,phone,handle,url}:{items:MenuItem[];supplierId:string;name:string;phone:string|null;handle:string;url:string}){
   const [quantities,setQuantities]=useState<Record<string,number>>({});
   const storageKey='freshpick:vendor-enquiry:'+supplierId;
@@ -37,6 +37,7 @@ export default function VendorMenuOrder({items,supplierId,name,phone,handle,url}
             <Link className="fp-order-item-title font-semibold text-lg" href={'/makers/'+handle+'/items/'+item.slug}>{item.name}</Link>
             <p className="mt-1 text-sm text-muted-foreground print:text-black">{item.description}</p>
             <p className="mt-2 font-semibold">{item.price===null?'Price on enquiry':formatMakerPrice(item.price)}</p>
+            <p className="mt-1 text-sm">{item.availability}</p>
             {eligible?<div className="fp-order-quantity mt-4 flex items-center gap-2 print:hidden">
               <button type="button" aria-label={'Decrease '+item.name+' quantity'} disabled={qty===0} onClick={()=>change(item.id,-1)} className="fp-order-minus h-11 w-11 rounded-full border disabled:opacity-40"><Minus size={20} aria-hidden="true"/></button>
               <output aria-label={item.name+' quantity'} className="w-10 text-center font-semibold tabular-nums">{qty}</output>

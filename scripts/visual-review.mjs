@@ -265,11 +265,11 @@ async function main(){
             }
             if(name==='atlas-dish'){
               assert(await page.getByRole('heading',{name:'Kottu',exact:true}).isVisible());assert.equal(await page.locator('.fp-atlas-detail-photo').count(),0);
-              await page.getByRole('button',{name:'Save',exact:true}).click();
-              assert.equal(await page.getByRole('button',{name:'Saved',exact:true}).getAttribute('aria-pressed'),'true');
+              await page.getByRole('button',{name:'Save to favourites',exact:true}).click();
+              assert.equal(await page.getByRole('button',{name:'Remove from saved',exact:true}).getAttribute('aria-pressed'),'true');
               const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('freshpick:saved-maker-picks')||'[]'));
               assert(stored.some(p=>p.href==='/food-atlas/kottu'));
-              await page.getByRole('button',{name:'Saved',exact:true}).click();
+              await page.getByRole('button',{name:'Remove from saved',exact:true}).click();
               assert.equal(await page.getByRole('link',{name:'Find related dining discoveries'}).getAttribute('href'),'/eat-drink?q=kottu');
             }
             if(name==='item'){
@@ -438,7 +438,7 @@ async function main(){
               const page=await context.newPage();
               await ready(page,new URL('/makers',base).href);
               await page.getByRole('heading',{name:'Independent food brands to explore'}).waitFor();
-              await page.getByRole('heading',{name:'Food & brands',exact:true}).waitFor();
+              await page.getByRole('heading',{name:'Independent brands & makers',level:1,exact:true}).waitFor();
               assert.equal(await page.locator('#makers-results').count(),0);
               await capture(page,'directory-launch-'+width);
             } finally { await context.close(); }
@@ -496,6 +496,8 @@ async function main(){
         assert(await approve.isDisabled(),'Editing review evidence must invalidate confirmation');
         await review.getByRole('combobox',{name:'Application status',exact:true}).selectOption('rejected');
         const reject=review.getByRole('button',{name:'Reject business',exact:true});
+        assert(await reject.isDisabled(),'Private notes alone must not allow rejection');
+        await review.getByRole('textbox',{name:'Feedback visible to the applicant'}).fill('Please correct the town on the test application.');
         assert(await reject.isEnabled());
         await assertAction(page,reject,'Admin reject action at 390px');
         await capture(page,'admin-application-actions-390');

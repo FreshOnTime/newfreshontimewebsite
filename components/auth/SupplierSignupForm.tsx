@@ -51,6 +51,7 @@ export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
  const [offerings,setOfferings]=useState<Offering[]>(()=>offeringsFromSpecialties(specialties)),[custom,setCustom]=useState(''),[customCategory,setCustomCategory]=useState<BusinessSpecialty|''>('');
  const [draftLoaded,setDraftLoaded]=useState(false),[review,setReview]=useState(false),[submitted,setSubmitted]=useState(false);
  const [name,setName]=useState(''),[town,setTown]=useState(''),[phone,setPhone]=useState('');
+ const [feedback,setFeedback]=useState('');
  const [reviewVersion,setReviewVersion]=useState<number|undefined>();
  const [draftStatus,setDraftStatus]=useState('');
  const queue=useRef<Promise<void>>(Promise.resolve());
@@ -64,7 +65,7 @@ export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
  const existing= user?.role==='supplier'&&params.get('complete')!=='1';
  const blocked=!!user&&!isBusinessApplicant(user.role,user.secondaryRoles);
  const userId=user?.userId;
- useEffect(()=>{if(!onboarding||!userId||blocked||existing)return;let active=true;authenticatedApiFetch('/api/suppliers/onboarding-draft').then(async res=>{if(!res.ok)throw Error('Unable to load your saved setup');const {draft}=await res.json();if(!active)return;if(draft){setName(draft.name||'');if(draft.type)setSelectedType(draft.type);if(draft.offerings)setOfferings(draft.offerings);setTown(draft.town||'');setPhone(draft.phone||'');if(draft.step===3&&draft.type)setStep(3);setReviewVersion(draft.reviewVersion);}if(!draft?.phone&&user?.phoneNumber)setPhone(user.phoneNumber);setDraftLoaded(true);}).catch(()=>{if(active){setError('Unable to load saved setup. Refresh to retry.');}});return()=>{active=false};},[onboarding,userId,blocked,existing,user?.phoneNumber]);
+ useEffect(()=>{if(!onboarding||!userId||blocked||existing)return;let active=true;authenticatedApiFetch('/api/suppliers/onboarding-draft').then(async res=>{if(!res.ok)throw Error('Unable to load your saved setup');const {draft,feedback}=await res.json();if(!active)return;setFeedback(feedback || '');if(draft){setName(draft.name||'');if(draft.type)setSelectedType(draft.type);if(draft.offerings)setOfferings(draft.offerings);setTown(draft.town||'');setPhone(draft.phone||'');if(draft.step===3&&draft.type)setStep(3);setReviewVersion(draft.reviewVersion);}if(!draft?.phone&&user?.phoneNumber)setPhone(user.phoneNumber);setDraftLoaded(true);}).catch(()=>{if(active){setError('Unable to load saved setup. Refresh to retry.');}});return()=>{active=false};},[onboarding,userId,blocked,existing,user?.phoneNumber]);
  function persist(next:2|3){
   const body=JSON.stringify({name:name.trim(),...(selectedType?{type:selectedType}:{}),offerings,town,phone,step:next,...(reviewVersion!==undefined?{reviewVersion}:{})});
   const work=queue.current.catch(()=>{}).then(async()=>{const res=await authenticatedApiFetch('/api/suppliers/onboarding-draft',{method:'PUT',body});if(!res.ok){const result=await res.json().catch(()=>null);throw Error(result?.error||'Unable to save your progress. Please retry.');}});
@@ -94,6 +95,9 @@ export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
  if(submitted)return <section className="editorial-wrap py-12"><CheckCircle size={36}/><h1 className="maker-headline">Application submitted!</h1><p className="my-4">Your business application is private while FreshPick reviews it. Track the status in your dashboard. After approval, open Business Studio, choose a page address and add a public contact. Your page stays private until you publish it.</p><Link href="/dashboard" className="fp-onboard-primary">View application status</Link></section>;
  if(!onboarding)return <div className="maker-hero fp-join fp-join-premium min-w-0"><div className="maker-hero-copy min-w-0">
  <p className="fp26-label">FreshPick for Business · Free registration</p><h1 className="maker-headline">Give your business a place of its own.</h1><p className="my-5 max-w-lg leading-7">{defaultCopy.description}</p>
+ {feedback && <aside className="my-4 rounded-xl bg-secondary p-4"><strong>Review feedback</strong>
+   <p className="whitespace-pre-wrap break-words">{feedback}</p>
+ </aside>}
  <div className="fp-onboard-step"><strong>Free to get started.</strong><span className="block mt-1 text-sm">No credit card required. We review your application before you publish.</span></div>
  <ol className="fp-join-steps my-5 grid gap-2 text-sm leading-6"><li><strong>01.</strong> Create your free account.</li><li><strong>02.</strong> Complete your business details.</li><li><strong>03.</strong> Submit your application for review.</li></ol>
  {loading?<p role="status">Loading account…</p>:existing?<Link href="/dashboard" className="fp-onboard-primary">View application or business studio</Link>:<div className="grid gap-4"><div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center"><Link className="fp-onboard-primary" href={user?joinPath:'/auth/signup/customer?redirect='+encodeURIComponent(joinPath)}>{user?'Continue to business setup':'Create a free business account'}<ArrowRight size={18}/></Link>{!user&&<Link className="inline-flex min-h-11 items-center underline" href={'/auth/login?redirect='+encodeURIComponent(joinPath)}>Already registered? Sign in</Link>}</div></div>}
