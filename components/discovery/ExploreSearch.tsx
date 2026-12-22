@@ -3,7 +3,7 @@
 import {useEffect, useRef} from 'react';
 import {Search, MapPin, ArrowRight} from 'lucide-react';
 import {discoveryPreferenceKey, normalizeDiscoveryPreference} from '@/lib/discoveryPreferences';
-import AreaSuggestions from './AreaSuggestions';
+import AreaCombobox from './AreaCombobox';
 import styles from './HomeCover.module.css';
 
 export default function ExploreSearch() {
@@ -31,9 +31,7 @@ export default function ExploreSearch() {
       <label htmlFor="home-area" className="sr-only">Town or area</label>
       <div className={styles.area}>
         <MapPin size={18} aria-hidden="true"/>
-        <input ref={town} id="home-area" name="area" list="home-area-options" autoComplete="off"
-          maxLength={100} placeholder="All towns" onFocus={event => event.currentTarget.select()}/>
-        <AreaSuggestions id="home-area-options"/>
+        <AreaCombobox ref={town} id="home-area" name="area"/>
       </div>
       <button type="submit" aria-label="Search FreshPick">
         <span className="fp-mobile-search-label">Search</span><ArrowRight size={20} aria-hidden="true"/>

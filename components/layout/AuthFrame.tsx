@@ -9,7 +9,7 @@ export default function AuthFrame({ children }: { children: ReactNode }) {
   const login = usePathname() === '/auth/login';
   return (
     <div className="fp-auth lux-auth account-form editorial-wrap fp-discovery-auth grid items-start gap-8 py-8 md:py-12 lg:grid-cols-[.95fr_1.05fr] lg:gap-12">
-      <aside className="fp-auth-editorial overflow-hidden">
+      <aside className="fp-auth-editorial overflow-hidden lg:sticky lg:top-24">
         <div className="relative h-44 sm:h-64 lg:h-[320px]">
           <Image
             src={login ? '/images/editorial/kottu.webp' : '/images/editorial/sweet-plate.webp'}

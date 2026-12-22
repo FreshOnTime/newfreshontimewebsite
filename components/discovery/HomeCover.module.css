@@ -363,11 +363,25 @@
 .cover .art span { border-radius:28px; box-shadow:0 3px 12px #12352218; }
 .categorySection .categoryGrid { gap:12px; border:0; }
 .categorySection .categoryGrid a { border:0; border-radius:16px; font-weight:600; font-size:14px; color:#153a2c; }
-.categoryGrid img { border-radius:50%; width:min(100%,112px); aspect-ratio:1; object-fit:cover; }
-.categoryGrid a:hover img { outline:3px solid #56844b; outline-offset:2px; }
+.categorySection .categoryGrid a { transition:background-color .2s ease,box-shadow .2s ease; }
+.categoryGrid img { border-radius:22px; width:min(100%,112px); aspect-ratio:1; object-fit:cover; box-shadow:0 4px 14px #12352222; transition:transform .2s ease,box-shadow .2s ease; }
+.categoryGrid a:hover img { transform:translateY(-3px); box-shadow:0 10px 22px #1235222e; }
+.categoryGrid a:active img { transform:scale(.97); }
+@media(prefers-reduced-motion:reduce) { .categoryGrid img,.categorySection .categoryGrid a { transition:none; } .categoryGrid a:hover img,.categoryGrid a:active img { transform:none; } }
 @media(max-width:760px) {
  .cover { grid-template-columns:minmax(0,1fr); border-radius:18px; }
  .categorySection .categoryGrid { gap:6px; }
  .categorySection .categoryGrid a { font-size:13px; padding:6px; gap:7px; }
- .categoryGrid img { width:clamp(36px,11vw,64px); flex:none; }
+ .categoryGrid img { width:clamp(40px,11vw,64px); border-radius:14px; flex:none; }
+}
+.combo { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.comboClear { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; color: #5c685f; background: transparent; }
+.comboClear:hover { background: #e4ecdf; color: #173b30; }
+.comboList { position: absolute; z-index: 20; top: calc(100% + 14px); right: 0; min-width: 220px; width: max-content; max-width: 90vw; max-height: 260px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: #fffef9; color: #173b30; border: 1px solid #cbdcc2; border-radius: 14px; box-shadow: 0 12px 32px #34532c29; }
+.comboList li { padding: 10px 12px; border-radius: 9px; font-size: 15px; cursor: pointer; }
+.comboList li[aria-selected="true"], .comboList li:hover { background: #e4f1d9; }
+.comboList .comboHint { cursor: default; color: #5c685f; font-size: 13px; }
+.comboList .comboHint:hover { background: transparent; }
+@media (max-width: 760px) {
+  .comboList { left: 0; right: 0; width: auto; max-width: none; top: calc(100% + 6px); max-height: 220px; }
 }

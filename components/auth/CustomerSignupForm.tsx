@@ -97,13 +97,14 @@ export function CustomerSignupForm({ requestedDestination, managed = false }: { 
 
           <div className="mt-6 border-b border-border pb-8">
             <span className="text-xs font-bold normal-case text-brand-green">{businessSignup?"FreshPick for Business · Step 1 of 3":"Create your FreshPick"}</span>
-            <h1 className="mt-4 font-serif text-4xl font-normal leading-tight text-foreground md:text-4xl">{businessSignup ? "Create your business account" : "Join FreshPick"}</h1>
+            {businessSignup&&<div className="fp-signup-steps" role="img" aria-label="Step 1 of 3"><span className="is-current"/><span/><span/></div>}
+            <h1 className="fp-signup-title mt-4 font-serif text-4xl font-normal leading-tight text-foreground md:text-4xl">{businessSignup ? "Create your business account" : "Join FreshPick"}</h1>
             <p className="mt-5 max-w-2xl text-sm font-normal leading-7 text-muted-foreground">{businessSignup ? "Create your login, then choose your business type and send your details for review. No credit card required." : "Save your favourite places, follow local businesses and sync your Food Passport across devices."}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className={businessSignup?"mt-9 space-y-8 fp-onboard-card":"mt-9 space-y-10"}>
+          <form onSubmit={handleSubmit} className={businessSignup?"mt-9 space-y-8 fp-onboard-card fp-signup-card":"mt-9 space-y-10"}>
             <section>
-              <div className="mb-5 flex items-end justify-between gap-4">
+              <div className="fp-signup-card-head mb-5 flex items-end justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold normal-case text-brand-green">01 · Account</p>
                   <h2 className="mt-2 font-serif text-2xl font-normal text-foreground">{businessSignup?'About you and your business':'About you'}</h2>

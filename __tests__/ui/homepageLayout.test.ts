@@ -24,3 +24,12 @@ it('maps previous public commerce and procurement links to maker workflows', asy
   }
   expect(redirects.some(rule => rule.source === '/orders/:path*' || rule.source === '/discover')).toBe(false);
 });
+
+it('styles homepage category images as rounded squares, not circles', () => {
+  const css = readFileSync('components/discovery/HomeCover.module.css', 'utf8');
+  const rules = css.match(/\.categoryGrid img \{[^}]*\}/g) ?? [];
+  expect(rules.length).toBeGreaterThan(0);
+  for (const rule of rules) expect(rule).not.toContain('border-radius:50%');
+  expect(css).toMatch(/\.categoryGrid img \{ border-radius:22px;/);
+  expect(css).toContain('prefers-reduced-motion:reduce');
+});
