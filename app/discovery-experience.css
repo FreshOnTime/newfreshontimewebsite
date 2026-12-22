@@ -371,3 +371,16 @@
 .fp-onboard-card progress{border-radius:999px;overflow:hidden}
 .fp-onboard-primary{border-radius:var(--fp-r-control,12px)}
 @media(max-width:767px){.fp-join-visual{border-radius:0 0 var(--fp-r-panel,24px) var(--fp-r-panel,24px)}.freshpick-market>main[data-publication=true] .fp-join-premium h1.maker-headline{max-width:none}.fp-join-premium .fp-onboard-primary{width:100%}.fp-join-ready li{padding:.5rem .75rem}}
+/* Business account step 1 polish (scoped to auth pages) */
+.fp-discovery-auth .fp-auth-editorial{border-radius:var(--fp-r-panel,24px);box-shadow:var(--fp-shadow,0 10px 30px -24px rgba(32,46,40,.35))}
+.fp-discovery-auth .fp-auth-editorial h2{font-family:var(--fp-serif,Georgia,serif);font-size:clamp(2rem,3.2vw,2.75rem);line-height:1.05;letter-spacing:-.02em}
+.fp-discovery-auth .fp-auth-editorial a:hover{text-decoration-thickness:2px}
+.freshpick-market>main .fp-discovery-auth h1.fp-signup-title{font-family:var(--fp-sans,system-ui,sans-serif);font-weight:700;font-size:clamp(2rem,3.4vw,2.75rem);line-height:1.08;letter-spacing:-.03em;overflow-wrap:normal;text-wrap:balance}
+.fp-signup-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:220px;margin-top:.9rem}
+.fp-signup-steps span{height:5px;border-radius:999px;background:var(--fp-rule,#DED8CA)}
+.fp-signup-steps span.is-current{background:var(--fp-green,#244539)}
+.fp-discovery-auth .fp-signup-card{background:#fff;border:1px solid var(--fp-rule,#DED8CA);padding:clamp(1.1rem,3vw,2rem)}
+.fp-discovery-auth .fp-signup-card-head{padding-bottom:1rem;border-bottom:1px solid var(--fp-rule,#DED8CA);margin-bottom:1.5rem}
+.fp-discovery-auth .fp-signup-card-head h2{font-family:var(--fp-sans,system-ui,sans-serif);font-weight:600;font-size:1.35rem;letter-spacing:-.015em}
+.fp-discovery-auth .fp-signup-card label{font-weight:600}
+@media(max-width:1023px){.freshpick-market>main .fp-discovery-auth h1.fp-signup-title{font-size:clamp(1.85rem,7vw,2.4rem)}}
