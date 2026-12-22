@@ -374,3 +374,14 @@
  .categorySection .categoryGrid a { font-size:13px; padding:6px; gap:7px; }
  .categoryGrid img { width:clamp(40px,11vw,64px); border-radius:14px; flex:none; }
 }
+.combo { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.comboClear { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; color: #5c685f; background: transparent; }
+.comboClear:hover { background: #e4ecdf; color: #173b30; }
+.comboList { position: absolute; z-index: 20; top: calc(100% + 14px); right: 0; min-width: 220px; width: max-content; max-width: 90vw; max-height: 260px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: #fffef9; color: #173b30; border: 1px solid #cbdcc2; border-radius: 14px; box-shadow: 0 12px 32px #34532c29; }
+.comboList li { padding: 10px 12px; border-radius: 9px; font-size: 15px; cursor: pointer; }
+.comboList li[aria-selected="true"], .comboList li:hover { background: #e4f1d9; }
+.comboList .comboHint { cursor: default; color: #5c685f; font-size: 13px; }
+.comboList .comboHint:hover { background: transparent; }
+@media (max-width: 760px) {
+  .comboList { left: 0; right: 0; width: auto; max-width: none; top: calc(100% + 6px); max-height: 220px; }
+}
