@@ -8,7 +8,7 @@ Checked 25 December 2026. Nothing has been merged or deployed.
 | --- | --- | --- |
 | 1 | [#304](https://github.com/FreshOnTime/newfreshontimewebsite/pull/304) Design system and public site | `main` |
 | 2 | [#305](https://github.com/FreshOnTime/newfreshontimewebsite/pull/305) Marketplace workflows and security updates | #304 |
-| 3 | PR3_LINK SEO, performance and quality | #305 |
+| 3 | [#306](https://github.com/FreshOnTime/newfreshontimewebsite/pull/306) SEO, performance and quality | #305 |
 
 GitHub's browser tests run only on pull requests into `main`. They passed on #304. For #305 and the third, the same suites passed locally on a clean database, and will run on GitHub once each is retargeted to `main`.
 
@@ -27,7 +27,7 @@ PASS means there is evidence from a test or measurement. PARTIAL means part is m
 | Business onboarding | PASS | Registration, draft and approval journeys |
 | Business dashboard | PASS | Add, edit and publish journeys |
 | Admin | PASS | 31 routes checked; approval journeys |
-| Authentication | PARTIAL | Email sign-in, simultaneous sign-in and permissions tested in a browser; sessions covered by unit tests. Google and phone sign-in need live credentials |
+| Authentication | PARTIAL | Email sign-in, simultaneous sign-in and permissions tested in a browser; sign-out was not tested in a browser. Google and phone sign-in need live credentials |
 | Email | PARTIAL | Templates and queue tested. No test inbox, so delivery and real mail apps are unchecked |
 | Analytics | PARTIAL | Events tested in a browser with a dummy ID. Google Analytics itself was not accessible |
 | SEO | PASS | 188 of 188 production sitemap pages pass; SEO score 100 |
