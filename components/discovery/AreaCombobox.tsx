@@ -2,6 +2,7 @@
 
 import {forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import {X} from 'lucide-react';
+import {trackEvent} from '@/lib/analytics';
 import {filterAreas} from '@/lib/areaOptions';
 import styles from './HomeCover.module.css';
 
@@ -30,6 +31,7 @@ const AreaCombobox = forwardRef<HTMLInputElement, {id: string; name: string}>(fu
   }
   function choose(option: string) {
     setValue(option === allTowns ? '' : option);
+    if (option !== allTowns) trackEvent('location_selected', { location: option });
     setOpen(false);
     setActive(-1);
     inner.current?.focus();

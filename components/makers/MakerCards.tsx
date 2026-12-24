@@ -1,5 +1,6 @@
 import { availabilityLabel } from '@/lib/listingAvailability';
 import Link from 'next/link';
+import { TrackedContact } from '@/components/discovery/DiscoveryTracking';
 import { ArrowUpRight } from 'lucide-react';
 import { formatMakerDate, formatMakerPrice, makerItemPath, makerWhatsAppLink } from '@/lib/makers';
 
@@ -13,9 +14,9 @@ export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=fal
   makerName?: string;
   makerTown?: string | null;
   menuItem?:boolean;
-  item: { availabilityConfirmedAt?: Date | string | null; slug: string; name: string; kind: string; image: string | null; price: Money | null; madeToOrder: boolean };
+  item: { id?: string; availabilityConfirmedAt?: Date | string | null; slug: string; name: string; kind: string; image: string | null; price: Money | null; madeToOrder: boolean };
 }) {
-  return <Link href={makerItemPath(handle, item.slug)} className="fp-listing">
+  return <Link href={makerItemPath(handle, item.slug)} className="fp-listing" data-track="select_item" data-track-item={item.id} data-track-category={item.kind}>
     <div className="fp-listing-media"><MakerPhoto image={item.image} name={item.name} /></div>
     <div className="fp-listing-body">
       <p className="fp-listing-kind">{menuItem ? 'Menu item' : item.kind}{!menuItem && item.madeToOrder ? ' · Made to order' : ''}</p>
@@ -30,7 +31,9 @@ export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=fal
   </Link>;
 }
 
-export function BatchDetails({ batch, itemName, phone, itemPath }: {
+export function BatchDetails({ batch, itemName, phone, itemPath, supplierId, itemId }: {
+  supplierId?: string;
+  itemId?: string;
   batch: { note: string; price: Money; cutoff: Date; readyAt: Date };
   itemName: string;
   phone: string | null;
@@ -43,8 +46,8 @@ export function BatchDetails({ batch, itemName, phone, itemPath }: {
       <p className="mt-1 text-muted-foreground">Ready {formatMakerDate(batch.readyAt)} · Preorder by {formatMakerDate(batch.cutoff)}</p>
     </div>
     {batch.note && <p className="whitespace-pre-wrap break-words">{batch.note}</p>}
-    {link && <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-action px-4 font-semibold text-brand-action-ink hover:bg-brand-action-hover">
+    {link && <TrackedContact supplierId={supplierId} itemId={itemId} href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-action px-4 font-semibold text-brand-action-ink hover:bg-brand-action-hover">
       Ask about this batch <ArrowUpRight size={15} aria-hidden="true" />
-    </a>}
+    </TrackedContact>}
   </div>;
 }

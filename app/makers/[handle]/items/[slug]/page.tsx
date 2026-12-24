@@ -57,10 +57,10 @@ export default async function MakerItemPage({ params }: Props) {
   const gift=item.kind==='Food gifts';
   const venue=isVenueOnly(maker.businessType)&&!gift;
   const links = makerContactLinks(maker, item.name, makerItemPath(handle,slug), item);
-  return <div className="fp-item-page editorial-wrap py-10 md:py-16"><DiscoveryView supplierId={maker.id} itemId={item.id}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:gift?"Food gifts":venue?"Eat & drink":"Food products",path:gift?"/gifting":venue?"/eat-drink":"/food-products"},{name:maker.name,path:"/makers/"+handle},{name:item.name,path:makerItemPath(handle,slug)}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(offeringJsonLd({path:makerItemPath(handle,slug),name:item.name,description:item.description,kind:item.kind,venue,makerHandle:handle,image:makerImageSrc(item.image)}))}}/>
+  return <div className="fp-item-page editorial-wrap py-10 md:py-16"><DiscoveryView supplierId={maker.id} itemId={item.id} category={item.kind}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:gift?"Food gifts":venue?"Eat & drink":"Food products",path:gift?"/gifting":venue?"/eat-drink":"/food-products"},{name:maker.name,path:"/makers/"+handle},{name:item.name,path:makerItemPath(handle,slug)}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(offeringJsonLd({path:makerItemPath(handle,slug),name:item.name,description:item.description,kind:item.kind,venue,makerHandle:handle,image:makerImageSrc(item.image),price:item.price}))}}/>
     <nav aria-label="Breadcrumb" className="journal-breadcrumb"><Link href={gift?"/gifting":venue?"/eat-drink":"/food-products"}>{gift?"Food gifts":venue?"Eat & drink":"Products"}</Link><span aria-hidden="true">/</span><Link href={`/makers/${handle}`}>{maker.name}</Link><span aria-hidden="true">/</span><span aria-current="page">{item.name}</span></nav>
     <div className="journal-item-layout mt-5 grid items-start gap-8 lg:grid-cols-2">
-      <div className="journal-item-photo lux-item-visual"><MakerPhoto image={item.image} name={item.name} /></div>
+      <div className="journal-item-photo lux-item-visual"><MakerPhoto image={item.image} name={item.name} priority /></div>
       <div className="space-y-4 journal-item-info">
         <p className="fp26-label">{item.kind}</p>
         <h1 className="break-words">{item.name}</h1>
@@ -77,14 +77,14 @@ export default async function MakerItemPage({ params }: Props) {
         <div className="fp-item-actions">
           <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} />
           <TriedButton href={makerItemPath(handle,slug)} title={item.name} />
-          <ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
+          <ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))} track={{event:'share_product',id:item.id}}/>
         </div>
         <details open className="lux-detail"><summary>About this item</summary><p className="whitespace-pre-wrap break-words leading-7">{item.description}</p>{item.dietaryTags.length>0&&<div className="mt-3"><p className="text-sm font-semibold">Business-declared dietary attributes</p><p className="text-sm">{dietaryTags.filter(tag=>item.dietaryTags.includes(tag)).map(tag=>dietaryLabels[tag]).join(' · ')}</p><p className="text-xs text-muted-foreground">Confirm ingredients and cross-contact with the business. These attributes are not allergy certifications.</p></div>}</details>
         {!venue&&item.batches.length>0&&<details open className="lux-detail">
           <summary>Current batches</summary>
           <div className="mt-3 grid gap-3">
             {item.batches.map(batch => <div key={batch.id} className="rounded-xl border border-border p-4">
-              <BatchDetails batch={batch} itemName={item.name} phone={links.whatsapp ?? null} itemPath={makerItemPath(handle,slug)} />
+              <BatchDetails batch={batch} itemName={item.name} phone={links.whatsapp ?? null} supplierId={maker.id} itemId={item.id} itemPath={makerItemPath(handle,slug)} />
             </div>)}
           </div>
         </details>}

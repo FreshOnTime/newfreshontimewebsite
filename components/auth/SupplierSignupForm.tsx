@@ -14,6 +14,7 @@ import {offeringModels,offeringModelLabels,offeringModelHints,type OfferingModel
 import { normalizeSriLankanPhone } from '@/lib/utils/validation';
 import { useAuth } from '@/contexts/AuthContext';
 import {trackAcquisition} from '@/lib/acquisitionAnalytics';
+import {trackEvent} from '@/lib/analytics';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 
 const typeCopy: Record<BusinessType,{description:string;name:string;town:string;image:string;alt:string}> = {
@@ -78,6 +79,8 @@ export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
  async function saveDraft(next:2|3){setBusy(true);setError('');try{await persist(next);setStep(next);setDraftStatus('Draft saved');return true;}catch(e){setError(e instanceof Error?e.message:'Unable to save');return false;}finally{setBusy(false);}}
  function toggleOffering(o:Offering){setOfferings(v=>v.some(x=>x.label.toLowerCase()===o.label.toLowerCase())?v.filter(x=>x.label.toLowerCase()!==o.label.toLowerCase()):v.length<8?[...v,o]:v);}
  function addCustom(){const parsed=offeringSchema.safeParse({label:custom,category:customCategory||null});if(!parsed.success){setError('Enter a short product or service specialty (2–60 characters).');return;}if(offerings.length>=8){setError('Choose up to eight specialties.');return;}if(offerings.some(x=>x.label.toLowerCase()===parsed.data.label.toLowerCase()))return;setOfferings(v=>[...v,parsed.data]);setCustom('');setCustomCategory('');setError('');}
+ const begun=useRef(false);
+ useEffect(()=>{if(!onboarding||!draftLoaded||blocked||existing||reviewVersion!==undefined||begun.current)return;begun.current=true;trackEvent('begin_business_registration');},[onboarding,draftLoaded,blocked,existing,reviewVersion]);
  useEffect(()=>{if(onboarding&&!loading&&!user)router.replace('/auth/login?redirect='+encodeURIComponent(joinPath));},[onboarding,loading,user,router,joinPath]);
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
@@ -90,7 +93,7 @@ export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
    const res=await authenticatedApiFetch('/api/suppliers/register',{method:'POST',body:JSON.stringify({businessType:selectedType,offeringModel,businessSpecialties:canonicalSpecialties(offerings),offerings,companyName:name,town,country:'Sri Lanka',phone:normalized,...(reviewVersion!==undefined?{reviewVersion}:{})})});
    const result=await res.json();
    if(!res.ok)throw new Error(result.error||'Unable to submit your business page.');
-   setSubmitted(true);trackAcquisition('business_application_submitted');try{await refreshAuth();}catch{ /* Submission is already committed. */ }
+   setSubmitted(true);if(res.status===201)trackEvent('complete_business_registration',{category:selectedType,offers:offeringModel});trackAcquisition('business_application_submitted');try{await refreshAuth();}catch{ /* Submission is already committed. */ }
   }catch(e){setError(e instanceof Error?e.message:'Please try again.');}finally{setBusy(false);}
  }
  if(blocked)return <section className="editorial-wrap py-12"><h1 className="maker-headline">Use a member account</h1><p className="my-4">You are signed in with a staff or administrator account. Switch accounts before registering a business.</p><button type="button" className="fp-onboard-primary" onClick={async()=>{await logout();router.push('/join')}}>Switch account</button><Link href="/dashboard" className="ml-4 underline">Back to dashboard</Link></section>;
@@ -104,9 +107,9 @@ export function SupplierSignupForm({onboarding=false}:{onboarding?:boolean}) {
  <ol className="fp-join-steps my-5 grid gap-2 text-sm leading-6"><li><strong>01.</strong> Create your free account.</li><li><strong>02.</strong> Complete your business details.</li><li><strong>03.</strong> Submit your application for review.</li></ol>
  {loading?<p role="status">Loading account…</p>:existing?<Link href="/dashboard" className="fp-onboard-primary">View application or business studio</Link>:<div className="grid gap-4"><div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center"><Link className="fp-onboard-primary" href={user?joinPath:'/auth/signup/customer?redirect='+encodeURIComponent(joinPath)}>{user?'Continue to business setup':'Create a free business account'}<ArrowRight size={18}/></Link>{!user&&<Link className="inline-flex min-h-11 items-center underline" href={'/auth/login?redirect='+encodeURIComponent(joinPath)}>Already registered? Sign in</Link>}</div></div>}
  </div><div className="maker-hero-photo fp-join-visual"><Image fill priority sizes="(max-width:767px) 100vw, 53vw" className="object-cover" src={defaultCopy.image} alt={defaultCopy.alt}/><div className="fp-join-photo-caption"><p>YOUR FRESHPICK PAGE</p><strong>Your products, prices and contact details in one place.</strong><span>Illustrative food image</span></div></div></div>;
- if(loading||!user)return <p role="status" className="editorial-wrap py-12">Opening your account…</p>;
- if(existing)return <div className="editorial-wrap py-10"><Link href="/dashboard" className="fp-onboard-primary">View application or business studio</Link></div>;
- if(!draftLoaded)return <section className="editorial-wrap py-12"><p role="status">{error||'Loading your saved setup…'}</p>{error&&<button type="button" onClick={()=>window.location.reload()}>Retry</button>}</section>;
+ if(loading||!user)return <section className="editorial-wrap py-12"><h1 className="font-serif text-3xl">Business setup</h1><p role="status">Opening your account…</p></section>;
+ if(existing)return <div className="editorial-wrap grid justify-items-start gap-4 py-10"><h1 className="font-serif text-3xl">Your business is already registered.</h1><Link href="/dashboard" className="fp-onboard-primary">View application or business studio</Link></div>;
+ if(!draftLoaded)return <section className="editorial-wrap py-12"><h1 className="font-serif text-3xl">Business setup</h1><p role="status">{error||'Loading your saved setup…'}</p>{error&&<button type="button" onClick={()=>window.location.reload()}>Retry</button>}</section>;
  return <div className="editorial-wrap py-6 md:py-10"><section className="mx-auto max-w-3xl fp-onboard-card">
  <p className="fp26-label">FreshPick for Business · Guided setup</p><h1 className="mt-3 font-serif text-3xl leading-tight md:text-4xl">{step===2?'Choose your business type.':'Introduce your business.'}</h1>
  <div className="fp-onboard-step my-5" aria-live="polite"><p className="text-xs font-semibold">Step {step} of 3</p><progress className="mt-2 h-2 w-full accent-fp-green" value={step} max={3} aria-label="Business setup progress"/><p className="mt-1 text-sm">Account created · {step===2?'Choose your business type':'Add business details'}</p></div>

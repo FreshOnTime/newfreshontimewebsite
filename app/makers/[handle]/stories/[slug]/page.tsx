@@ -1,3 +1,4 @@
+import { TrackedContact } from '@/components/discovery/DiscoveryTracking';
 import BusinessMedia from '@/components/makers/BusinessMedia';
 import {readArticleCover} from '@/lib/businessMedia';
 import { ShareDiscovery } from '@/components/discovery/ShareDiscovery';
@@ -80,8 +81,8 @@ export default async function MakerStoryPage({ params }: Props) {
             const enquiry = item.madeToOrder && makerWhatsAppLink(phone, item.name, undefined, itemPath);
             return <div key={item.id} className="space-y-3">
               <MakerItemCard handle={handle} item={item} />
-              {batch ? <div className="px-3"><BatchDetails batch={batch} itemName={item.name} phone={phone} itemPath={itemPath} /></div>
-                : enquiry && <a href={enquiry} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-brand-green underline">Ask on WhatsApp</a>}
+              {batch ? <div className="px-3"><BatchDetails batch={batch} itemName={item.name} phone={phone} itemPath={itemPath} supplierId={maker.id} itemId={item.id} /></div>
+                : enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-brand-green underline">Ask on WhatsApp</TrackedContact>}
             </div>;
           })}
         </div>

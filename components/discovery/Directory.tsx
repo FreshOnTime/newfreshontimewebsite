@@ -8,6 +8,7 @@ import {BusinessCard} from './BusinessCard';
 import {collectionJsonLd} from '@/lib/searchDiscovery';
 import {serializeJsonLd} from '@/lib/seo';
 import AreaSuggestions from './AreaSuggestions';
+import TrackView from '@/components/analytics/TrackView';
 import DirectoryFilters from './DirectoryFilters';
 import {directorySort,directorySortLabels,directorySorts,resultSummary} from '@/lib/directorySort';
 import {nationwideArea,type FoodDepartment} from '@/lib/foodDepartments';
@@ -97,7 +98,7 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  const activeFilters = [
    ['q', q], ['area', area], ['kind', !department && kind],
    ['type', !department && type && businessTypeLabels[type]], ['specialty', specialty],
-   ['maxPrice', maxPrice && 'Up to Rs. ' + maxPrice], ['dietary', dietary],
+   ['maxPrice', maxPrice && 'Up to LKR ' + maxPrice], ['dietary', dietary],
    ['sort', sort && directorySortLabels[sort]],
    ['scope', articlesOnly ? 'Articles' : providersOnly ? 'Providers' : ''],
  ] as const;
@@ -112,6 +113,8 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  return <div className="fp26-shell fp26-directory fp-charcoal-discovery">
  {links.length>0&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(collectionJsonLd(path,title,description,links))}}/>}
  <EditorialHeader eyebrow={eyebrow} title={title} description={description} photo={!filtered&&(mode!=='all'||department)?photo:undefined}/>
+ {!unavailable&&q&&<TrackView event="search" params={{list:path,results:(businessTotal||0)+(itemTotal||0),filtered:activeFilters.some(([key,value])=>key!=='q'&&!!value)}}/>}
+ {!unavailable&&visibleItems.length>0&&<TrackView event="view_item_list" params={{item_list_name:path,results:itemTotal,page}}/>}
  {department&&<DepartmentNav active={department.slug}/>}
 
  <DirectoryFilters key={JSON.stringify([path,q,area,kind,type,specialty,articlesOnly,providersOnly,maxPrice,dietary,sort])} path={path}

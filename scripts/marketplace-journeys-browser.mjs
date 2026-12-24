@@ -245,6 +245,29 @@ const journeys = {
     assert(await page.locator('main a[href="/discover"]').count(), 'Needs a reset link');
     await context.close();
   },
+  async 'analytics counts each action once and never sends private text'() {
+    const { page, context } = await open(phone);
+    // Builds without a measurement ID have no Analytics; there is nothing to check.
+    await visit(page, '/discover?q=journey%20077%201234567&sort=newest');
+    if (!process.env.NEXT_PUBLIC_GA_ID) { await context.close(); return 'skipped: NEXT_PUBLIC_GA_ID is not set for this build'; }
+    const events = () => page.evaluate(() => (window.dataLayer || []).map(entry => Array.from(entry)).filter(entry => entry[0] === 'event').map(entry => ({ name: entry[1], ...entry[2] })));
+    const count = async name => (await events()).filter(event => event.name === name).length;
+    await until(async () => await count('page_view') === 1 && await count('search') === 1, 'One page view and one search');
+    await visit(page, bakery);
+    await until(async () => await count('view_business') === 1 && await count('page_view') === 1, 'One business view');
+    await page.locator(`#maker-items a[href="${cake}"]`).first().click();
+    await page.waitForURL(url => url.pathname === cake);
+    await until(async () => await count('view_item') === 1 && await count('page_view') === 2, 'One product view after moving between pages');
+    assert.equal(await count('select_item'), 1);
+    await context.route('https://wa.me/**', route => route.abort());
+    const link = page.locator('.fp-enquiry').getByRole('link', { name: /WhatsApp/ });
+    await link.evaluate(element => element.addEventListener('click', event => event.preventDefault()));
+    await link.click();
+    assert.deepEqual([await count('whatsapp_click'), await count('product_enquiry'), await count('contact_business')], [1, 1, 0]);
+    const sent = JSON.stringify(await page.evaluate(() => (window.dataLayer || []).map(entry => Array.from(entry))));
+    assert.doesNotMatch(sent, /1234567|wa\.me|12025550|q=|@/, 'Private text reached Analytics');
+    await context.close();
+  },
   async 'a failed studio request can be retried without leaving the page'() {
     const { page, context } = await open(desktop, 'journey-bakery@example.invalid'); let fail = true;
     await page.route('**/api/suppliers/maker', route => fail && route.request().method() === 'GET' ? route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Unavailable"}' }) : route.continue());
@@ -259,7 +282,7 @@ let failed = 0;
 for (const [name, run] of Object.entries(journeys)) {
   if (only && !name.includes(only)) continue;
   const started = Date.now();
-  try { await run(); console.log('PASS', name, Date.now() - started + 'ms'); }
+  try { const skipped = await run(); console.log(skipped ? 'SKIP' : 'PASS', name, skipped || Date.now() - started + 'ms'); }
   catch (error) { failed++; console.error('FAIL', name, '\n    ', String(error.message).split('\n').slice(0, 6).join('\n     ')); }
 }
 await browser.close();

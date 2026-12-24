@@ -5,6 +5,7 @@ import { businessTypeLabel } from '@/lib/businessTypes';
 import { businessMediaSource } from '@/lib/businessMedia';
 
 type Profile = {
+  id?: string;
   name: string;
   makerHandle: string | null;
   makerBio: string | null;
@@ -24,7 +25,7 @@ export function BusinessCard({ business, labels, fallback }: {
   const nameOnly = makerHandle === 'meals-on-vehicles';
   const cover = businessMediaSource(businessCover) || businessMediaSource(fallback);
   return (
-    <Link className="fp-listing" href={'/makers/' + makerHandle}>
+    <Link className="fp-listing" data-track="select_business" data-track-business={business.id} data-track-category={businessType || undefined} href={'/makers/' + makerHandle}>
       <div className="fp-listing-media" aria-hidden="true">
         {nameOnly ? <span className="fp-listing-placeholder">{name}</span> : <>
           <span>{name.trim().slice(0, 1).toUpperCase()}</span>
