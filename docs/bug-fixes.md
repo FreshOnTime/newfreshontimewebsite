@@ -40,6 +40,19 @@ Businesses choose this during registration and can change it in Business Studio.
 
 No environment variables were added.
 
+## Security updates
+
+The installed Next.js 16.0.10 had 4 critical and 15 high published advisories, including remote code execution in the image optimiser. Production dependencies were updated within their current major versions:
+
+| | Critical | High |
+| --- | --- | --- |
+| Before | 5 | 24 |
+| After | 0 | 11 |
+
+Next.js is now 16.5.3. The remaining 11 high advisories come from Prisma 6, Firebase 11 and Zod 3, whose fixes need a major version, and from `xlsx`, which has no fix on npm. `xlsx` reads files uploaded by approved suppliers and administrators, so replacing it should come first.
+
+The update is its own commit, so it can be applied to `main` before the rest of this work.
+
 ## Known limits
 
 - An owner publishing a product in the same instant as they switch to services only could leave that one product published. Its page and the business page would still hide it, but Discover could list it until the next profile save.
