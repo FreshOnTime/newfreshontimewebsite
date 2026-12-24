@@ -61,31 +61,33 @@ export default async function MakerItemPage({ params }: Props) {
     <div className="journal-item-layout mt-5 grid items-start gap-8 lg:grid-cols-2">
       <div className="journal-item-photo lux-item-visual"><MakerPhoto image={item.image} name={item.name} /></div>
       <div className="space-y-4 journal-item-info">
-        <p className="fp-kicker">{item.kind}</p><Link href={`/makers/${handle}`} className="journal-text-cta">{venue?"Served by":"Made by"} {maker.name}</Link>
-        <h1 className="break-words font-serif text-4xl text-brand-green md:text-5xl">{item.name}</h1>
-        <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} /><TriedButton href={makerItemPath(handle,slug)} title={item.name} />
-        <ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
-        <div className="journal-item-order lux-order-panel !bg-[#171b18] !text-white">
-          <p className="journal-price !text-[#b9ed93]">{item.price != null ? formatMakerPrice(item.price) : 'Contact the business for a price'}</p>
+        <p className="fp26-label">{item.kind}</p>
+        <h1 className="break-words">{item.name}</h1>
+        <p className="fp-item-seller">{venue?"Served by":"Sold by"} <Link href={`/makers/${handle}`}>{maker.name}</Link></p>
+        <div className="journal-item-order lux-order-panel !bg-fp-charcoal !text-white">
+          <p className="journal-price !text-fp-leaf">{item.price != null ? formatMakerPrice(item.price) : 'Contact the business for a price'}</p>
           {packLabel(item) && <p className="text-sm">{packLabel(item)}</p>}
           <p>{venue ? 'Menu item · ' : item.madeToOrder ? 'Made to order · ' : item.batches.length ? 'Open for preorders · ' : ''}{availabilityLabel(item.availabilityConfirmedAt)}</p>
           <p className="text-sm">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
-          {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center !bg-[#b9ed93] !text-[#171b18] sm:w-auto">{gift?"Enquire about this gift on WhatsApp":"Enquire on WhatsApp"}</TrackedContact>}
+          {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center !bg-fp-leaf !text-fp-charcoal sm:w-auto">{gift?"Enquire about this gift on WhatsApp":"Enquire on WhatsApp"}</TrackedContact>}
           <ContactLinks links={links} showWhatsApp={false} supplierId={maker.id} itemId={item.id}/>
-          <p className="text-xs text-[#d7e0d4]">{venue?"Confirm menu prices, availability and reservations directly with the venue.":"Confirm price, availability, collection or delivery and refunds directly with the business. FreshPick does not take payment."}</p>
+          <p className="text-xs text-fp-on-dark-muted">{venue?"Confirm menu prices, availability and reservations directly with the venue.":"Confirm price, availability, collection or delivery and refunds directly with the business. FreshPick does not take payment."}</p>
         </div>
-        <Link className="my-3 block text-sm font-medium underline underline-offset-4" href={correctionHref(makerItemPath(handle, slug))}>Report incorrect details</Link>
+        <div className="fp-item-actions">
+          <SavePick href={makerItemPath(handle, slug)} title={item.name} kind={venue?"Menu item":"Product"} />
+          <TriedButton href={makerItemPath(handle,slug)} title={item.name} />
+          <ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))}/>
+        </div>
         <details open className="lux-detail"><summary>About this item</summary><p className="whitespace-pre-wrap break-words leading-7">{item.description}</p>{item.dietaryTags.length>0&&<div className="mt-3"><p className="text-sm font-semibold">Business-declared dietary attributes</p><p className="text-sm">{dietaryTags.filter(tag=>item.dietaryTags.includes(tag)).map(tag=>dietaryLabels[tag]).join(' · ')}</p><p className="text-xs text-muted-foreground">Confirm ingredients and cross-contact with the business. These attributes are not allergy certifications.</p></div>}</details>
-        {!venue&&<details open className="lux-detail">
+        {!venue&&item.batches.length>0&&<details open className="lux-detail">
           <summary>Current batches</summary>
-          {item.batches.length === 0 && <p className="mt-2 text-sm text-muted-foreground">There are no open batches right now.</p>}
           <div className="mt-3 grid gap-3">
             {item.batches.map(batch => <div key={batch.id} className="rounded-xl border border-border p-4">
               <BatchDetails batch={batch} itemName={item.name} phone={links.whatsapp ?? null} itemPath={makerItemPath(handle,slug)} />
             </div>)}
           </div>
         </details>}
-        {!venue&&<p className="text-sm text-muted-foreground">Ask {maker.name} about payment and collection or delivery.</p>}
+        <Link className="my-3 block text-sm font-medium underline underline-offset-4" href={correctionHref(makerItemPath(handle, slug))}>Report incorrect details</Link>
       </div>
     </div>
     {related.length > 0 && <section className="fp-section"><div className="fp-section-head"><h2>More from {maker.name}</h2><Link href={`/makers/${handle}`} className="fp-inline">{venue?"View venue":"View business"}</Link></div><div className="journal-item-grid">{related.map(entry => <MakerItemCard key={entry.id} handle={handle} item={entry} menuItem={isVenueOnly(maker.businessType)&&entry.kind!=='Food gifts'}/>)}</div></section>}

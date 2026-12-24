@@ -1,0 +1,124 @@
+/*
+ * FreshPick component layer. Loaded last, so shared components look the same on
+ * every page regardless of older route styles. Colours come from the tokens in
+ * globals.css; do not add literal colours here. See docs/design-system.md.
+ */
+
+/* Type: Instrument Serif ships one weight. Never synthesise a bold from it. */
+.freshpick-market main :is(h1, h2, h3), .fp-listing-media > span { font-synthesis: none; }
+.freshpick-market main .fp-listing h3 {
+  color: var(--c-charcoal);
+  font: 400 clamp(21px, 1.7vw, 25px)/1.18 var(--font-heading);
+  letter-spacing: -.015em;
+}
+
+/* Cards */
+.freshpick-market main .fp-listing { color: var(--c-charcoal); border-color: var(--c-line); border-radius: 12px; }
+.freshpick-market main .fp-listing:hover { border-color: var(--c-green); }
+.fp-listing-media, .freshpick-market main .fp-listing-media .fp-monogram { background: var(--c-mint); }
+.fp-listing-media > span, .freshpick-market main .fp-listing-media .fp-monogram span { color: var(--c-green-ink); font: 400 3.25rem/1 var(--font-heading); }
+.fp-listings .fp-listing-action { font-size: 14px; }
+
+/* Header */
+.fp-header-inline-search {
+  align-items: center;
+  gap: 8px;
+  max-width: 280px;
+  height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--c-muted);
+}
+.fp-header-inline-search:focus-within { border-color: var(--c-green-ink); outline: 2px solid var(--c-green-ink); outline-offset: 1px; }
+.fp-header-inline-search input { width: 100%; min-width: 0; height: 100%; background: transparent; color: var(--c-charcoal); font-size: 14px; outline: 0; }
+.fp-header-inline-search input:focus-visible { outline: 0; }
+.fp-header-inline-search input::placeholder { color: var(--c-muted); }
+.freshpick-market .heritage-header { background: #fff; border-color: var(--c-line); }
+.freshpick-market .heritage-header .fp-header-cta { min-height: 44px; margin-left: 6px; padding: 8px 16px; font-size: 14px; white-space: nowrap; }
+.freshpick-market .heritage-header .fp-header-cta:not(.xl\:inline-flex) { display: none; }
+@media (max-width: 1279px) { .freshpick-market .heritage-header .fp-header-cta { display: none; } }
+
+/* Directory finder */
+#main-content form.fp-finder {
+  display: block;
+  margin: 0 0 8px;
+  padding: 14px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: #fff;
+}
+#main-content .fp-finder .fp-finder-search { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+#main-content .fp-finder .fp-finder-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--c-line); }
+#main-content .fp-finder label { display: block; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; grid-column: auto; grid-row: auto; }
+#main-content .fp-finder label > span { display: block; margin: 0 0 6px; color: var(--c-muted); font: 600 13px/1.4 var(--font-sans); letter-spacing: 0; text-transform: none; }
+#main-content .fp-finder label > div,
+#main-content .fp-finder label > :is(select, input) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--c-charcoal);
+  font-size: 16px;
+}
+#main-content .fp-finder label > select { padding-right: 36px; background-position: right 12px center; }
+#main-content .fp-finder label > div { gap: 8px; }
+#main-content .fp-finder label > div svg { flex: none; color: var(--c-green-ink); }
+#main-content .fp-finder label > div input { width: 100%; min-width: 0; height: 46px; min-height: 46px; padding: 0; border: 0; background: transparent; color: var(--c-charcoal); font-size: 16px; }
+#main-content .fp-finder label > div:focus-within { outline: 2px solid var(--c-green-ink); outline-offset: 1px; }
+#main-content .fp-finder label > div input:focus-visible { outline: 0; }
+#main-content .fp-finder .fp26-action { width: auto; height: 48px; min-height: 48px; margin: 0; padding-inline: 22px; grid-column: auto; grid-row: auto; border-radius: 8px; }
+#main-content .fp-finder .fp26-action:disabled { opacity: .65; }
+#main-content .fp-finder .fp-finder-toggle { display: none; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; margin-top: 10px; border: 1px solid var(--c-line-strong); border-radius: 8px; background: #fff; color: var(--c-charcoal); font: 600 15px/1.3 var(--font-sans); }
+.fp-finder-count { display: grid; place-items: center; min-width: 22px; height: 22px; padding-inline: 6px; border-radius: 11px; background: var(--c-leaf); color: var(--c-charcoal); font-size: 12px; }
+@media (max-width: 767px) {
+  #main-content .fp-finder .fp-finder-search { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #main-content .fp-finder .fp26-action { width: 100%; }
+}
+/* Without scripting the panel simply stays visible. */
+@media (max-width: 767px) and (scripting: enabled) {
+  #main-content .fp-finder .fp-finder-toggle { display: flex; }
+  #main-content .fp-finder .fp-finder-panel[data-open="false"] { display: none; }
+}
+.freshpick-market > main .fp26-resultbar p { font-size: 15px; color: var(--c-charcoal); }
+
+/* Contact links work on light and charcoal surfaces */
+.fp-contact-link { display: inline-flex; min-height: 44px; align-items: center; padding-inline: 14px; border: 1px solid var(--c-line-strong); border-radius: 8px; color: var(--c-green-ink); font-size: 14px; font-weight: 600; }
+.fp-contact-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.freshpick-market > main .lux-order-panel .fp-contact-link { border-color: var(--c-line-strong); color: var(--c-on-dark); }
+
+/* Product detail */
+.freshpick-market > main[data-publication=true] .fp-item-page { padding-block: clamp(16px, 2.5vw, 36px) clamp(40px, 6vw, 80px); }
+.freshpick-market > main[data-publication=true] .fp-item-page h1 { font-size: clamp(2.2rem, 4vw, 3.75rem); line-height: 1.05; color: var(--c-charcoal); }
+.fp-item-seller { color: var(--c-muted); font-size: 16px; }
+.fp-item-seller a { color: var(--c-green-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.fp-item-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.fp-item-actions > * { min-width: 0; margin: 0; }
+.freshpick-market > main[data-publication=true] .fp-item-page .lux-order-panel { padding: clamp(18px, 2.4vw, 28px); border-radius: 12px; }
+
+/* Storefront */
+.freshpick-market > main[data-publication=true] .fp-maker-profile { padding-block: clamp(16px, 2.5vw, 36px) clamp(40px, 6vw, 80px); }
+.freshpick-market > main[data-publication=true] .fp-menu-first-hero h1 { font-size: clamp(2.4rem, 4.6vw, 4.5rem); }
+
+/* Section rhythm on the join page */
+.fp-join-landing .fp-join-ready { margin-bottom: clamp(28px, 4vw, 56px); }
+
+/* Join: keep caption and hero copy inside narrow screens */
+.fp-join-premium, .fp-join-premium > * { min-width: 0; max-width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fp26-action, .fp-contact-link, .fp-listing { transition: background-color .16s ease, border-color .16s ease; }
+}
+
+/* Compact share controls sit in one row beside save and tried */
+.fp-item-actions .fp-share-actions { display: flex; flex-wrap: nowrap; gap: 8px; width: auto; }
+.freshpick-market > main .fp-item-actions .fp-share-button { width: auto; min-height: 44px; padding: 8px 14px; white-space: nowrap; border: 1px solid var(--c-line-strong); border-radius: 8px; }
+.fp-item-actions .fp-share-feedback { width: auto; }
+.fp-item-actions .fp-share-feedback:empty { display: none; }

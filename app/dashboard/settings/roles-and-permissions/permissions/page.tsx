@@ -279,6 +279,7 @@ export default function PermissionsPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Edit ${permission.operation} ${permission.resource}`}
                           onClick={() => handleEdit(permission)}
                           disabled={permission.isSystem}
                         >
@@ -287,6 +288,7 @@ export default function PermissionsPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Delete ${permission.operation} ${permission.resource}`}
                           onClick={() => handleDelete(permission)}
                           disabled={permission.isSystem}
                         >

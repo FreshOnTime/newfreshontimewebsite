@@ -97,7 +97,7 @@ export default async function Stories({
         {feature && (
           <Link
             href={notePath(feature)}
-            className="relative isolate flex min-h-52 sm:min-h-64 items-end overflow-hidden rounded-2xl bg-[#193c30]"
+            className="relative isolate flex min-h-52 sm:min-h-64 items-end overflow-hidden rounded-2xl bg-fp-charcoal"
           >
             <Image
               src={feature.image}

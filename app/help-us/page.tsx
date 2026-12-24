@@ -37,7 +37,7 @@ export default function HelpUsPage() {
               </div>
               <h2 className="mt-8 max-w-md font-serif text-2xl font-normal leading-tight md:text-2xl">{title}</h2>
               <p className="mt-7 max-w-lg text-sm font-normal leading-7 text-muted-foreground">{copy}</p>
-              <Link href={href} className="mt-auto inline-flex w-fit items-center gap-4 border-b border-[#09090b] pb-2 pt-6 text-xs font-bold normal-case">
+              <Link href={href} className="mt-auto inline-flex w-fit items-center gap-4 border-b border-fp-charcoal pb-2 pt-6 text-xs font-bold normal-case">
                 {action}<ArrowRight className="h-4 w-4 stroke-1" />
               </Link>
             </article>

@@ -39,7 +39,7 @@ export default async function Page({ params }: Props) {
     groups.set(key, group);
   }
   return (
-    <main className="fp26-shell">
+    <div className="fp26-shell">
       <header className="fp26-article-title">
         <Link href="/food-prices">Food prices</Link>
         <h1 className="capitalize">{name} prices</h1>
@@ -81,6 +81,6 @@ export default async function Page({ params }: Props) {
           <Link href="/food-resources">Estimate grocery costs</Link>
         </p>
       </div>
-    </main>
+    </div>
   );
 }

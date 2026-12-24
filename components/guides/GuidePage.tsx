@@ -4,7 +4,7 @@ import type { Guide } from '@/lib/marketGuides';
 
 export default function GuidePage({ guide }: { guide: Guide }) {
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-secondary/40">
         <div className="editorial-wrap py-12 md:py-20">
           <Link href="/how-it-works" className="text-sm font-medium text-brand-green underline underline-offset-4">How FreshPick works</Link>
@@ -23,7 +23,7 @@ export default function GuidePage({ guide }: { guide: Guide }) {
           <nav aria-label={guide.label + ' contents'} className="mt-4 grid">
             {guide.steps.map((step, index) => (
               <a key={step.id} href={'#' + step.id} className="flex min-h-11 items-center gap-3 border-b border-border py-2 text-sm leading-6 text-muted-foreground hover:text-brand-green">
-                <span className="shrink-0 text-xs text-brand-clay">{String(index + 1).padStart(2, '0')}</span>{step.title}
+                <span className="shrink-0 text-xs text-brand-green">{String(index + 1).padStart(2, '0')}</span>{step.title}
               </a>
             ))}
             <a href="#questions" className="min-h-11 py-3 text-sm text-brand-green underline underline-offset-4">Common questions</a>
@@ -35,7 +35,7 @@ export default function GuidePage({ guide }: { guide: Guide }) {
             {guide.steps.map((step, index) => (
               <section key={step.id} id={step.id} className="scroll-mt-32 py-9 md:py-12" aria-labelledby={step.id + '-heading'}>
                 <div className="flex items-start gap-5">
-                  <span aria-hidden="true" className="pt-1 font-serif text-3xl text-brand-clay">{String(index + 1).padStart(2, '0')}</span>
+                  <span aria-hidden="true" className="pt-1 font-serif text-3xl text-brand-green">{String(index + 1).padStart(2, '0')}</span>
                   <div className="min-w-0">
                     <h2 id={step.id + '-heading'} className="font-serif text-2xl leading-tight text-brand-green md:text-3xl">{step.title}</h2>
                     <p className="mt-4 text-base leading-8">{step.summary}</p>
@@ -67,6 +67,6 @@ export default function GuidePage({ guide }: { guide: Guide }) {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

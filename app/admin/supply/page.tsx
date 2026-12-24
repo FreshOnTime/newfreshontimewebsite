@@ -50,7 +50,7 @@ export default function SupplyQueue() {
     if (publishRetry.current.body !== body) publishRetry.current = { body, id: crypto.randomUUID() };
     void save('POST', { ...fields, id: publishRetry.current.id }, event.currentTarget);
   }
-  return <main className="mx-auto max-w-5xl space-y-7 p-5">
+  return <div className="mx-auto max-w-5xl space-y-7 p-5">
     <h1 className="text-3xl font-semibold">Weekly supply</h1>
     {error && <div role="alert">{error} <button className="underline" onClick={() => { setError(''); void load().catch(e => setError(e.message)); }}>Refresh queue</button></div>}
     <form onSubmit={publish} className="grid gap-3 rounded-xl border p-5 sm:grid-cols-3">
@@ -91,5 +91,5 @@ export default function SupplyQueue() {
         <Button variant="outline" disabled={!data.more || busy} onClick={() => setOffset(offset + 25)}>Next</Button>
       </section>
     </>}
-  </main>;
+  </div>;
 }

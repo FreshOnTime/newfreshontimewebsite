@@ -88,8 +88,8 @@ export default async function FoodGuide() {
           ),
         }}
       />
-      <header className="rounded-3xl bg-[#163929] p-6 text-[#f5f8f0] sm:p-12">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#c6ee76]">FreshPick · Food guide</p>
+      <header className="rounded-3xl bg-fp-charcoal p-6 text-fp-on-dark sm:p-12">
+        <p className="text-xs font-semibold uppercase tracking-widest text-fp-leaf">FreshPick · Food guide</p>
         <h1 className="mt-4 font-heading text-5xl sm:text-7xl">Sri Lanka food guide</h1>
         <p className="mt-4 max-w-2xl text-lg leading-8">
           Start with hoppers for breakfast, try rice and curry for lunch and listen for the clatter of kottu on a
@@ -108,7 +108,7 @@ export default async function FoodGuide() {
         </div>
       </header>
       <MealGuide />
-      <section className="rounded-2xl bg-[#e7efdb] p-6 text-[#163929]">
+      <section className="rounded-2xl bg-fp-mint p-6 text-fp-charcoal">
         <h2 className="font-heading text-3xl">How do I find places to eat nearby?</h2>
         <p className="mt-3 max-w-3xl leading-7">
           Search by town and dish, then check the business’s own menu and opening hours before you visit. For a
@@ -138,19 +138,19 @@ export default async function FoodGuide() {
             <Link
               key={href}
               href={href}
-              className="rounded-2xl bg-[#242a24] p-6 text-[#f5f8f0] hover:bg-[#303830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+              className="rounded-2xl bg-fp-charcoal-raised p-6 text-fp-on-dark hover:bg-fp-charcoal-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
             >
-              <Icon className="text-[#a9db76]" size={25} aria-hidden="true" />
+              <Icon className="text-fp-leaf" size={25} aria-hidden="true" />
               <h3 className="mt-4 text-xl font-semibold">{title}</h3>
-              <p className="mt-2 text-sm text-[#c7d3c2]">{description}</p>
-              <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#a9db76]">
+              <p className="mt-2 text-sm text-fp-on-dark-muted">{description}</p>
+              <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-fp-leaf">
                 Explore <ArrowUpRight size={16} aria-hidden="true" />
               </span>
             </Link>
           ))}
         </div>
       </section>
-      <details className="rounded-2xl bg-[#163929] p-6 text-white">
+      <details className="rounded-2xl bg-fp-charcoal p-6 text-white">
         <summary className="cursor-pointer font-semibold">Search, saved picks and other tools</summary>
         <div className="mt-6 flex flex-wrap gap-3">
           {[
@@ -165,7 +165,7 @@ export default async function FoodGuide() {
             <Link
               key={href}
               href={href}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#a9db76] px-4 py-2 text-sm font-semibold text-[#a9db76] hover:bg-[#242a24] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-fp-leaf px-4 py-2 text-sm font-semibold text-fp-leaf hover:bg-fp-charcoal-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
             >
               <Icon size={18} aria-hidden="true" />
               {label}
@@ -239,7 +239,7 @@ export default async function FoodGuide() {
           </p>
         )}
       </section>
-      <section className="rounded-2xl bg-[#e8f4df] p-6 text-[#202e28]">
+      <section className="rounded-2xl bg-fp-mint p-6 text-fp-charcoal">
         <h2 className="text-xl font-semibold">Keep discovering</h2>
         <div className="mt-3 flex flex-wrap gap-4">
           {[

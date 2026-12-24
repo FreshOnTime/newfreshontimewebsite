@@ -34,10 +34,10 @@ export function BusinessCard({ business, labels, fallback }: {
       </div>
       <div className="fp-listing-body">
         <p className="fp-listing-kind">{businessTypeLabel(businessType)}</p>
-        <h3>{name}</h3>
+        <h3 className="line-clamp-2">{name}</h3>
         {makerTown && <p className="fp-listing-town"><MapPin size={16} aria-hidden="true" />{makerTown}</p>}
-        {!!labels?.length && <p>{labels.join(' · ')}</p>}
-        {makerBio && <p className="line-clamp-3">{makerBio}</p>}
+        {!!labels?.length && <p className="line-clamp-1">{labels.join(' · ')}</p>}
+        {makerBio && <p className="line-clamp-2">{makerBio}</p>}
         <span className="fp-listing-action">View business <ArrowUpRight size={17} aria-hidden="true" /></span>
       </div>
     </Link>

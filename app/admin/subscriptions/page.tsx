@@ -238,7 +238,7 @@ export default function SubscriptionsPage() {
                                         <TableHead>Frequency</TableHead>
                                         <TableHead>Subscribers</TableHead>
                                         <TableHead>Status</TableHead>
-                                        <TableHead className="w-[70px]" />
+                                        <TableHead className="w-[70px]"><span className="sr-only">Actions</span></TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -282,7 +282,7 @@ export default function SubscriptionsPage() {
                                                 <TableCell>
                                                     <DropdownMenu>
                                                         <DropdownMenuTrigger asChild>
-                                                            <Button variant="ghost" className="h-8 w-8 p-0 text-muted-foreground hover:text-brand-green">
+                                                            <Button variant="ghost" className="h-8 w-8 p-0 text-muted-foreground hover:text-brand-green" aria-label="Open row actions">
                                                                 <MoreHorizontal className="h-4 w-4" />
                                                             </Button>
                                                         </DropdownMenuTrigger>

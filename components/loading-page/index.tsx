@@ -5,7 +5,7 @@ export default function LoadingPage() {
     <div className="fixed inset-0 bg-white/80 z-50 flex flex-col items-center justify-center">
       <div className="flex flex-col items-center space-y-6 p-8 rounded-lg">
         <div className="relative">
-          <Spinner color="#173F2A" />
+          <Spinner color="#315b29" />
         </div>
         <div className="text-center space-y-2">
           <p className="text-sm text-muted-foreground">

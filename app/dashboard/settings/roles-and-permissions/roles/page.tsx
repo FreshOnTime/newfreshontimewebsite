@@ -368,6 +368,7 @@ export default function RolesPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Manage permissions for ${role.name}`}
                           onClick={() => openPermissionDialog(role)}
                         >
                           <Shield className="h-4 w-4" />
@@ -375,6 +376,7 @@ export default function RolesPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Edit ${role.name}`}
                           onClick={() => handleEdit(role)}
                         >
                           <Pencil className="h-4 w-4" />
@@ -382,6 +384,7 @@ export default function RolesPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Delete ${role.name}`}
                           onClick={() => handleDelete(role)}
                         >
                           <Trash2 className="h-4 w-4" />

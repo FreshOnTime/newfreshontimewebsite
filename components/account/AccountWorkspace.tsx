@@ -24,7 +24,7 @@ export function AccountWorkspace({ section, children }: { section: string; child
     if (!loading && !user) router.replace(accountLink('/auth/login', pathname + window.location.search));
   }, [loading, user, pathname, router]);
 
-  if (loading) return <div className="ws-loading" role="status">Opening your account…</div>;
+  if (loading) return <div className="ws-loading" role="status"><h1 className="sr-only">{section}</h1>Opening your account…</div>;
   if (!user) return null;
 
   const admin = user.role === 'admin' || user.secondaryRoles?.includes('admin');

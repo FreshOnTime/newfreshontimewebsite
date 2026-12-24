@@ -162,13 +162,15 @@ function PhoneAuthPageContent() {
         <div className="flex justify-center mb-8">
           <Image
             src="/fresh-pick.svg"
-            alt="Fresh vegetables background"
+            alt="FreshPick"
             width={160}
             height={48.5}
             className="object-cover"
             priority
           />
         </div>
+
+        <h1 className="mb-5 text-center font-serif text-3xl font-normal text-foreground">{isOtpState ? "Enter your verification code" : "Sign in with your phone"}</h1>
 
         {!isOtpState ? (
           <PhoneNumberInput

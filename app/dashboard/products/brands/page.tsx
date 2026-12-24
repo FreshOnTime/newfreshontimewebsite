@@ -293,6 +293,7 @@ export default function BrandPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Edit ${brand.name}`}
                           onClick={() => handleEdit(brand)}
                         >
                           <Pencil className="h-4 w-4" />
@@ -302,7 +303,8 @@ export default function BrandPage() {
                           variant="ghost"
                           size="icon"
                           disabled={true}
-                          title="Delete functionality is disabled"
+                          aria-label="Delete (unavailable)"
+                          title="Deleting is not available here"
                           onClick={() => {
                             /* handleDelete(brand) */
                           }}

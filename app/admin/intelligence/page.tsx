@@ -80,12 +80,13 @@ export default function AdminIntelligencePage() {
   }, [data, riskFilter]);
 
   if (loading) {
-    return <div className="flex min-h-[50vh] items-center justify-center gap-3 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Computing demand and availability…</div>;
+    return <div role="status" className="flex min-h-[50vh] items-center justify-center gap-3 text-sm text-muted-foreground"><h1 className="sr-only">Demand, stock and supplier health</h1><Loader2 className="h-5 w-5 animate-spin" /> Computing demand and availability…</div>;
   }
 
   if (error || !data) {
     return (
-      <div className="border border-rose-200 bg-background p-6">
+      <div role="alert" className="border border-rose-200 bg-background p-6">
+        <h1 className="mb-2 text-xl text-foreground">Demand, stock and supplier health</h1>
         <p className="text-sm text-rose-700">{error || "Unable to load intelligence."}</p>
         <button onClick={() => void load()} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-foreground"><RefreshCw className="h-4 w-4" /> Retry</button>
       </div>

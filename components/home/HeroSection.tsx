@@ -29,11 +29,11 @@ export default function HeroSection() {
       {/* Keep large live text readable without hiding the produce box. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[#081b11]/50 sm:bg-[#081b11]/40"
+        className="pointer-events-none absolute inset-0 bg-fp-charcoal/50 sm:bg-fp-charcoal/40"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081b11]/75 via-transparent to-[#081b11]/15"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-fp-charcoal/75 via-transparent to-fp-charcoal/15"
       />
 
       <div className="editorial-wrap relative z-10 flex min-h-[580px] flex-col items-center justify-center py-20 text-center sm:min-h-[650px] lg:min-h-[730px] lg:py-28">

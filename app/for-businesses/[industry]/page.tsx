@@ -52,7 +52,7 @@ export default async function OwnerGuide({ params }: Props) {
       />
       <section className="fp-business-hero">
         <div>
-          <Link className="fp26-label underline" href="/for-businesses">
+          <Link className="fp26-label !text-fp-green-ink underline" href="/for-businesses">
             FreshPick for Business
           </Link>
           <h1>{g.title}</h1>

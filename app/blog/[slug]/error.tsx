@@ -11,7 +11,7 @@ export default function BlogArticleError({ error, reset }: BlogArticleErrorProps
   console.error('[Blog article] Route render failed:', error);
 
   return (
-    <main className="min-h-[70vh] bg-background">
+    <div className="min-h-[70vh] bg-background">
       <section className="editorial-wrap py-16 md:py-24">
         <p className="editorial-label">FreshPick blog</p>
         <h1 className="mt-4 max-w-2xl font-heading text-4xl font-normal leading-tight md:text-5xl">
@@ -36,6 +36,6 @@ export default function BlogArticleError({ error, reset }: BlogArticleErrorProps
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

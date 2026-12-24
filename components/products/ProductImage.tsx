@@ -68,7 +68,7 @@ export default function ProductImage({
   const isDetail = variant === "detail";
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#efeee6]">
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-fp-canvas">
       {hasPhoto ? (
         <Image
           src={normalizedSrc}

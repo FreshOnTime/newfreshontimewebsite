@@ -7,7 +7,7 @@ import PremiumPageHeader from '@/components/ui/PremiumPageHeader';
 import { SUPPORT_EMAIL } from '@/lib/config/site';
 
 export default function RefundPage() {
-  return <main className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background">
     <PremiumPageHeader title="Previous FreshPick orders" subtitle="For a purchase arranged through WhatsApp, contact the maker in your original conversation. The guidance below covers orders previously placed through FreshPick checkout." backgroundImage="/images/home/tomatoes.webp"/>
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
       <section className="mb-8 flex gap-4 rounded-lg border border-border bg-secondary p-6">
@@ -32,5 +32,5 @@ export default function RefundPage() {
         <div className="flex flex-wrap gap-6"><Link href="/how-it-works" className="editorial-link">How FreshPick works</Link><Link href="/help" className="editorial-link">Get help</Link></div>
       </section>
     </div>
-  </main>;
+  </div>;
 }

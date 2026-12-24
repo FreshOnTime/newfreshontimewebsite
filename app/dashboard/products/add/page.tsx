@@ -256,7 +256,7 @@ export default function AddProduct() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             {/* Basic Info */}
             <section className="grid grid-cols-12 gap-6">
-              <h3 className="col-span-12 text-lg font-semibold">Basic Info</h3>
+              <h2 className="col-span-12 text-lg font-semibold">Basic Info</h2>
               {/* Removed SKU field */}
               <FormField
                 control={form.control}
@@ -384,7 +384,7 @@ export default function AddProduct() {
 
             {/* Details */}
             <section className="grid grid-cols-12 gap-6">
-              <h3 className="col-span-12 text-lg font-semibold">Details</h3>
+              <h2 className="col-span-12 text-lg font-semibold">Details</h2>
               <FormField
                 control={form.control}
                 name="description"
@@ -484,9 +484,9 @@ export default function AddProduct() {
 
             {/* Pricing & Measurement */}
             <section className="grid grid-cols-12 gap-6">
-              <h3 className="col-span-12 text-lg font-semibold">
+              <h2 className="col-span-12 text-lg font-semibold">
                 Pricing & Measurement
-              </h3>
+              </h2>
               <FormField
                 control={form.control}
                 name="isSoldAsUnit"
@@ -500,7 +500,7 @@ export default function AddProduct() {
                         }
                         defaultValue={field.value ? "true" : "false"}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Sell as Discrete Unit?">
                           <SelectValue placeholder="Select option" />
                         </SelectTrigger>
                         <SelectContent>
@@ -657,7 +657,7 @@ export default function AddProduct() {
               {/* Unit Options (Pack Sizes) */}
               <div className="col-span-12">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold">Pack Sizes / Unit Options (optional)</h3>
+                  <h2 className="text-lg font-semibold">Pack Sizes / Unit Options (optional)</h2>
                   <Button type="button" variant="outline" onClick={addDefaultOption}>
                     Add Option
                   </Button>
@@ -746,9 +746,9 @@ export default function AddProduct() {
 
             {/* Inventory & Sales */}
             <section className="grid grid-cols-12 gap-6">
-              <h3 className="col-span-12 text-lg font-semibold">
+              <h2 className="col-span-12 text-lg font-semibold">
                 Inventory & Sales
-              </h3>
+              </h2>
               <FormField
                 control={form.control}
                 name="stockQuantity"
@@ -796,7 +796,7 @@ export default function AddProduct() {
                         }
                         defaultValue={field.value ? "true" : "false"}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Out of Stock">
                           <SelectValue placeholder="Select status" />
                         </SelectTrigger>
                         <SelectContent>
@@ -822,7 +822,7 @@ export default function AddProduct() {
                         }
                         defaultValue={field.value ? "true" : "false"}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Featured Product">
                           <SelectValue placeholder="Select status" />
                         </SelectTrigger>
                         <SelectContent>

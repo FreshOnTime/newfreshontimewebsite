@@ -50,7 +50,7 @@ export default async function Profile({ params }: Props) {
     inDefinedTermSet: absoluteUrl("/ingredients"),
   };
   return (
-    <main className="fp26-shell">
+    <div className="fp26-shell">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
@@ -88,6 +88,6 @@ export default async function Profile({ params }: Props) {
         </p>
         <p>Updated {i.updatedAt.toISOString().slice(0, 10)}</p>
       </article>
-    </main>
+    </div>
   );
 }

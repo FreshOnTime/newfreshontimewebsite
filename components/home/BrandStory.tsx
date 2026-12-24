@@ -38,7 +38,7 @@ export function BusinessStory() {
         <div className="relative min-h-[270px] bg-secondary sm:min-h-[350px]">
           <Image src="/images/editorial/rice-and-curry.webp" alt="Rice, chicken curry, dhal, greens and sambol on a banana leaf" fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
         </div>
-        <div className="flex flex-col justify-center bg-[#e9eadf] px-6 py-11 sm:px-9 lg:px-14">
+        <div className="flex flex-col justify-center bg-fp-canvas px-6 py-11 sm:px-9 lg:px-14">
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-brand-green">FreshPick for business</p>
           <h2 id="business-title" className="mt-5 max-w-[17ch] font-heading text-[clamp(2rem,3.4vw,3.75rem)] font-semibold uppercase leading-[1.04] tracking-[-.055em] text-brand-green-deep">
             Great food starts with good ingredients.
