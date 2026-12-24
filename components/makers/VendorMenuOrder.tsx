@@ -8,7 +8,7 @@ import { formatMakerPrice } from '@/lib/makers';
 import { publicPhone } from '@/lib/makerContacts';
 import { orderLines, orderTotal, orderMessage, orderWhatsAppHref, type OrderItem } from '@/lib/makerOrder';
 type MenuItem=OrderItem & {availability:string;slug:string;kind:string;description:string;image:string|null;enquiry:{href:string;label:string}|null};
-export default function VendorMenuOrder({items,supplierId,name,phone,handle,url}:{items:MenuItem[];supplierId:string;name:string;phone:string|null;handle:string;url:string}){
+export default function VendorMenuOrder({items,supplierId,phone,handle,url}:{items:MenuItem[];supplierId:string;phone:string|null;handle:string;url:string}){
   const [quantities,setQuantities]=useState<Record<string,number>>({});
   const storageKey='freshpick:vendor-enquiry:'+supplierId;
   const [loadedKey,setLoadedKey]=useState('');
@@ -17,7 +17,7 @@ export default function VendorMenuOrder({items,supplierId,name,phone,handle,url}
   const destination=publicPhone(phone);
   const lines=orderLines(items,quantities,phone);
   const total=orderTotal(lines);
-  const message=orderMessage(name,lines,url);
+  const message=orderMessage(lines,url);
   const href=lines.length?orderWhatsAppHref(phone,message):undefined;
   function change(id:string,delta:number){
     setQuantities(previous=>({...previous,[id]:Math.min(999,Math.max(0,(previous[id]||0)+delta))}));

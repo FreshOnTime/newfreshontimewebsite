@@ -1,3 +1,4 @@
+import {sellsProducts} from '@/lib/offeringModel';
 import { activePlacement } from '@/lib/sponsorship';
 import {correctionHref} from '@/lib/listingFeedback';
 import {Directions,FoodTip} from '@/components/discovery/DiscoveryLinks';
@@ -40,7 +41,7 @@ export default async function MakerPage({ params }: Props) {
 
   const [placement, items, stories] = await Promise.all([
     prisma.supplier.findFirst({where:{id:maker.id,...activePlacement()},select:{id:true}}),
-    prisma.makerItem.findMany({
+    !sellsProducts(maker) ? [] : prisma.makerItem.findMany({
       where: { supplierId: maker.id, published: true, moderationBlocked: false }, orderBy: { createdAt: 'desc' }, select: publicItemSelect,
     }),
     prisma.blog.findMany({
@@ -51,7 +52,8 @@ export default async function MakerPage({ params }: Props) {
 
   const links = makerContactLinks(maker, maker.name, `/makers/${handle}`);
   const venue=isVenueOnly(maker.businessType);
-  const presentation=businessPresentation(maker.businessType);
+  const services=sellsProducts(maker)?[]:maker.businessOfferingLabels;
+  const presentation=businessPresentation(maker.businessType,maker.offeringModel);
   const prices=items.flatMap(item=>item.price==null?[]:[Number(item.price)]).sort((a,b)=>a-b);
   const labels=dietaryTags.filter(tag=>items.some(item=>item.dietaryTags.includes(tag)));
   const leadItem = items.find(item => item.image);
@@ -72,15 +74,16 @@ export default async function MakerPage({ params }: Props) {
         <SavePick href={`/makers/${handle}`} title={maker.name} kind={businessTypeLabel(maker.businessType)}/>
       </div>
         <p className="mt-3 text-sm font-medium">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
-      {!!maker.businessOfferingLabels?.length&&<p className="mt-4 text-sm">{maker.businessOfferingLabels.join(' · ')}</p>}
+      {!services.length&&!!maker.businessOfferingLabels?.length&&<p className="mt-4 text-sm">{maker.businessOfferingLabels.join(' · ')}</p>}
        {!!maker.businessSpecialties?.length && <ul aria-label="Business specialities" className="mt-4 flex flex-wrap gap-2">{maker.businessSpecialties.map(s=><li key={s}><Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-fp-charcoal hover:underline" href={'/discover?specialty='+encodeURIComponent(s)}>{specialtyLabel(s)}</Link></li>)}</ul>}
       </div>{leadItem && <Link href={`/makers/${handle}/items/${leadItem.slug}`} className="lux-storefront-feature"><MakerPhoto image={leadItem.image} name={leadItem.name}/><span>Featured offering · {leadItem.name} <span aria-hidden="true">↗</span></span></Link>}
     </header>
-    <nav className="fp-portfolio-nav" aria-label="Business portfolio sections">{items.length>0&&<a href="#maker-items">{presentation.navigation} ({items.length})</a>}<a href="#portfolio-about">About</a>{stories.length>0&&<a href="#maker-stories">Stories ({stories.length})</a>}<a href="#connect-business">Contact</a></nav>
+    <nav className="fp-portfolio-nav" aria-label="Business portfolio sections">{items.length>0&&<a href="#maker-items">{presentation.navigation} ({items.length})</a>}{services.length>0&&<a href="#business-services">Services</a>}<a href="#portfolio-about">About</a>{stories.length>0&&<a href="#maker-stories">Stories ({stories.length})</a>}<a href="#connect-business">Contact</a></nav>
     {items.length>0&&<section id="maker-items">
       <div className="fp-section-head"><h2 className="editorial-title">{presentation.section}</h2><span className="fp-kicker">{items.length} {items.length === 1 ? "item" : "items"}</span></div>
       {[...new Set(items.map(item=>item.kind))].map(kind=><div key={kind} className="mt-6"><h3 className="mb-3 text-lg font-semibold text-fp-charcoal">{kind}</h3><div className="journal-item-grid">{items.filter(item=>item.kind===kind).map(item=><MakerItemCard key={item.id} handle={handle} item={item} menuItem={venue&&item.kind!=='Food gifts'}/>)}</div></div>)}
     </section>}
+    {services.length>0&&<section id="business-services"><div className="fp-section-head"><h2 className="editorial-title">Services</h2></div><ul className="fp-services">{services.map(service=><li key={service}>{service}</li>)}</ul></section>}
     <section id="portfolio-about" className="fp-portfolio-about"><div><h2 className="font-heading text-3xl">About {maker.name}</h2><p>{maker.makerBio||"Explore this business’s public contact information and ask about its offerings directly."}</p></div><div><p className="fp26-label">Based in</p><p>{maker.makerTown||"Sri Lanka"}</p>{items.length>0&&<><p className="fp26-label mt-4">{presentation.navigation}</p><p>{items.length} published</p></>}{!!maker.makerFulfilment&&<><p className="fp26-label mt-4">How to buy or visit</p><p>{maker.makerFulfilment}</p></>}</div></section>
     <section className="rounded-2xl border border-fp-line bg-white p-5 text-fp-charcoal sm:p-7 space-y-3">
       <h2 className="font-serif text-3xl">{venue?'Plan your visit':items.length?'Before you order':'Before you get in touch'}</h2>

@@ -122,3 +122,20 @@
 .freshpick-market > main .fp-item-actions .fp-share-button { width: auto; min-height: 44px; padding: 8px 14px; white-space: nowrap; border: 1px solid var(--c-line-strong); border-radius: 8px; }
 .fp-item-actions .fp-share-feedback { width: auto; }
 .fp-item-actions .fp-share-feedback:empty { display: none; }
+
+/* Product enquiry */
+.fp-enquiry { display: grid; gap: 12px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--c-muted); }
+.fp-enquiry-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.fp-enquiry-row strong { font-size: 18px; }
+.fp-stepper { display: flex; border: 1px solid var(--c-line-strong); border-radius: 8px; }
+.fp-stepper button { display: grid; place-items: center; width: 44px; height: 44px; color: inherit; }
+.fp-stepper button:disabled { opacity: .45; }
+.fp-stepper input { width: 52px; height: 44px; border-inline: 1px solid var(--c-line-strong); background: transparent; color: inherit; font-size: 16px; font-weight: 600; text-align: center; }
+.freshpick-market > main .lux-order-panel :is(.fp-stepper button, .fp-stepper input):focus-visible { outline: 2px solid var(--c-leaf); outline-offset: 2px; }
+
+/* Services */
+.fp-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 20px; }
+.fp-services li { padding: 18px; border: 1px solid var(--c-line); border-radius: 12px; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.fp-onboard-radio { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 12px 14px; border: 1px solid var(--c-line-strong); border-radius: 8px; cursor: pointer; }
+.fp-onboard-radio input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--c-green-ink); }
+.fp-onboard-radio:has(input:checked) { border-color: var(--c-green-ink); background: var(--c-mint); }

@@ -1,4 +1,5 @@
 'use client';
+import { offeringModelLabels, type OfferingModel } from '@/lib/offeringModel';
 import { Suspense, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
@@ -19,6 +20,7 @@ interface Application {
   name: string;
   businessType?:string;
   businessSpecialties?:string[];
+  offeringModel?:OfferingModel;
   businessOfferingLabels?:string[];
   contactName: string;
   city?: string | null;
@@ -87,6 +89,7 @@ function ReviewCard({ application, saved }: { application: Application; saved: (
           </p>
         </div>
 
+        {application.offeringModel&&<p className="text-sm"><strong>Offers:</strong> {offeringModelLabels[application.offeringModel]}</p>}
         {!!application.businessOfferingLabels?.length && <section className="rounded-lg border border-border bg-secondary/40 p-4"><h3 className="text-sm font-semibold text-foreground">Declared offerings</h3><p className="mt-2 text-sm break-words">{application.businessOfferingLabels.join(" · ")}</p><p className="mt-2 text-xs text-muted-foreground">Review these specialties before approving the business.</p></section>}
 
         {!!application.notes && <section className="rounded-lg border border-border bg-secondary/40 p-4">

@@ -292,6 +292,7 @@ model Supplier {
   reviewVersion Int @default(0)
 
   businessType     String      @default("maker")
+  offeringModel    String      @default("both") // products | services | both, enforced by a check constraint
   businessSpecialties String[] @default([])
   businessOfferingLabels String[] @default([])
   businessWebsite  String?

@@ -1,6 +1,6 @@
 import { availabilityLabel } from '@/lib/listingAvailability';
 import {correctionHref} from '@/lib/listingFeedback';
-import {DiscoveryView,TrackedContact} from '@/components/discovery/DiscoveryTracking';
+import {DiscoveryView} from '@/components/discovery/DiscoveryTracking';
 import {ShareDiscovery} from '@/components/discovery/ShareDiscovery';
 import {absoluteUrl} from '@/lib/config/site';
 import { packLabel } from '@/lib/packPrice';
@@ -11,10 +11,12 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { BatchDetails, MakerPhoto, MakerItemCard } from '@/components/makers/MakerCards';
 import { findPublicMaker, publicItemSelect } from '@/lib/makerQueries';
+import ProductEnquiry from '@/components/makers/ProductEnquiry';
 import ContactLinks from '@/components/makers/ContactLinks';
 import { makerContactLinks } from '@/lib/makerContacts';
 import { formatMakerPrice, makerImageSrc, makerItemPath, openBatches } from '@/lib/makers';
 import prisma from '@/lib/prisma';
+import {sellsProducts} from '@/lib/offeringModel';
 import {isVenueOnly} from '@/lib/businessTypes';
 import { pageMetadata,serializeJsonLd,breadcrumbJsonLd } from '@/lib/seo';
 import {offeringJsonLd} from '@/lib/searchDiscovery';
@@ -24,7 +26,7 @@ export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ handle: string; slug: string }> };
 const findItem = cache(async (handle: string, slug: string) => {
   const maker = await findPublicMaker(handle);
-  if (!maker) return null;
+  if (!maker || !sellsProducts(maker)) return null;
   const item = await prisma.makerItem.findFirst({
     where: { supplierId: maker.id, slug, published: true, moderationBlocked: false },
     select: {
@@ -54,8 +56,7 @@ export default async function MakerItemPage({ params }: Props) {
   const related = await prisma.makerItem.findMany({ where: {supplierId: maker.id, published: true, moderationBlocked: false, slug: {not: slug}}, orderBy: [{createdAt: 'desc'}, {id:'asc'}], take: 3, select: publicItemSelect });
   const gift=item.kind==='Food gifts';
   const venue=isVenueOnly(maker.businessType)&&!gift;
-  const links = makerContactLinks(maker, `${item.name} from ${maker.name}`, makerItemPath(handle,slug), item);
-  const enquiry = links.whatsappHref;
+  const links = makerContactLinks(maker, item.name, makerItemPath(handle,slug), item);
   return <div className="fp-item-page editorial-wrap py-10 md:py-16"><DiscoveryView supplierId={maker.id} itemId={item.id}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:gift?"Food gifts":venue?"Eat & drink":"Food products",path:gift?"/gifting":venue?"/eat-drink":"/food-products"},{name:maker.name,path:"/makers/"+handle},{name:item.name,path:makerItemPath(handle,slug)}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(offeringJsonLd({path:makerItemPath(handle,slug),name:item.name,description:item.description,kind:item.kind,venue,makerHandle:handle,image:makerImageSrc(item.image)}))}}/>
     <nav aria-label="Breadcrumb" className="journal-breadcrumb"><Link href={gift?"/gifting":venue?"/eat-drink":"/food-products"}>{gift?"Food gifts":venue?"Eat & drink":"Products"}</Link><span aria-hidden="true">/</span><Link href={`/makers/${handle}`}>{maker.name}</Link><span aria-hidden="true">/</span><span aria-current="page">{item.name}</span></nav>
     <div className="journal-item-layout mt-5 grid items-start gap-8 lg:grid-cols-2">
@@ -69,8 +70,8 @@ export default async function MakerItemPage({ params }: Props) {
           {packLabel(item) && <p className="text-sm">{packLabel(item)}</p>}
           <p>{venue ? 'Menu item · ' : item.madeToOrder ? 'Made to order · ' : item.batches.length ? 'Open for preorders · ' : ''}{availabilityLabel(item.availabilityConfirmedAt)}</p>
           <p className="text-sm">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
-          {enquiry && <TrackedContact supplierId={maker.id} itemId={item.id} href={enquiry} target="_blank" rel="noopener noreferrer" className="maker-button w-full justify-center !bg-fp-leaf !text-fp-charcoal sm:w-auto">{gift?"Enquire about this gift on WhatsApp":"Enquire on WhatsApp"}</TrackedContact>}
-          <ContactLinks links={links} showWhatsApp={false} supplierId={maker.id} itemId={item.id}/>
+          <ProductEnquiry supplierId={maker.id} itemId={item.id} name={item.name} price={item.price?.toString()??null} path={makerItemPath(handle,slug)} whatsapp={links.whatsapp} email={links.email} label={gift?"Enquire about this gift":"Enquire"}/>
+          <ContactLinks links={{...links,emailHref:undefined}} showWhatsApp={false} supplierId={maker.id} itemId={item.id}/>
           <p className="text-xs text-fp-on-dark-muted">{venue?"Confirm menu prices, availability and reservations directly with the venue.":"Confirm price, availability, collection or delivery and refunds directly with the business. FreshPick does not take payment."}</p>
         </div>
         <div className="fp-item-actions">

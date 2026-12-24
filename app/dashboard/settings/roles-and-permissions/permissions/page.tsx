@@ -178,6 +178,7 @@ export default function PermissionsPage() {
   const handleDelete = async (permission: Permission) => {
     if (permission.isSystem)
       return toast.error("Cannot delete system permission");
+    if (!window.confirm(`Delete the permission “${permission.operation} ${permission.resource}”? Roles that use it lose this access. This cannot be undone.`)) return;
     try {
       const response = await fetch(`/api/permissions/${permission._id}`, {
         method: "DELETE",

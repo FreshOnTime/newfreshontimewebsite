@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import { absoluteUrl } from './config/site';
+import { formatLkr, productEnquiry, whatsAppHref } from './enquiry';
 
 export const foodKinds = ['Bakery', 'Prepared food', 'Pantry', 'Produce', 'Dairy & eggs', 'Drinks'] as const;
 export const makerKinds = [...foodKinds, 'Food gifts', 'Other', 'Home & living', 'Fashion & accessories', 'Beauty & wellness', 'Handmade goods', 'Gifts & occasions', 'Lifestyle products', 'Experiences'] as const;
@@ -20,7 +20,7 @@ export const publicMakerWhere = {
 
 export const makerSummarySelect = {
   id: true, name: true, makerHandle: true, makerBio: true, makerTown: true,
-  makerWhatsApp: true, makerFulfilment: true, businessType:true, businessSpecialties:true,businessOfferingLabels:true, businessWebsite:true, businessInstagram:true, businessPublicEmail:true, businessPublicPhone:true, businessFacebook:true, businessTikTok:true, businessLogo:true, businessCover:true,
+  makerWhatsApp: true, makerFulfilment: true, businessType:true, offeringModel:true, businessSpecialties:true,businessOfferingLabels:true, businessWebsite:true, businessInstagram:true, businessPublicEmail:true, businessPublicPhone:true, businessFacebook:true, businessTikTok:true, businessLogo:true, businessCover:true,
 } satisfies Prisma.SupplierSelect;
 
 export function openBatches(now = new Date()) {
@@ -36,19 +36,15 @@ export function formatMakerDate(date: Date | string) {
 }
 
 export function formatMakerPrice(price: number | string | { toString(): string }) {
-  return `Rs. ${Number(price.toString()).toLocaleString('en-LK', { maximumFractionDigits: 2 })}`;
+  return formatLkr(Number(price.toString()));
 }
 
 export function makerItemPath(handle: string | null, slug: string) {
   return `/makers/${handle}/items/${slug}`;
 }
 
-export function makerWhatsAppLink(phone: string | null, item: string, batch?: { readyAt: Date }, itemPath?: string) {
-  if (!phone || !/^\+[1-9]\d{7,14}$/.test(phone)) return undefined;
-  const when = batch ? ` Would it be available for ${formatMakerDate(batch.readyAt)} Sri Lanka time?` : '';
-  const listing = itemPath ? ` Listing: ${absoluteUrl(itemPath)}` : '';
-  const message = `Hi! I found ${item} on FreshPick and would like to enquire.${when}${listing}`;
-  return `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(message)}`;
+export function makerWhatsAppLink(phone: string | null, item: string, batch?: { readyAt: Date; price?: number | string | { toString(): string } | null }, itemPath = '/') {
+  return whatsAppHref(phone, productEnquiry([{ name: item, unitPrice: batch?.price }], itemPath, batch && formatMakerDate(batch.readyAt) + ' (Sri Lanka time)'));
 }
 
 export function makerImageSrc(image: string | null) {

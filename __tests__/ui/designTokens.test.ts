@@ -55,3 +55,10 @@ it('uses tokens instead of arbitrary colour utilities in components', () => {
     [...readFileSync(path, 'utf8').matchAll(/(?:bg|text|border|from|to|via|ring|fill|stroke|accent|outline|decoration)-\[#[0-9a-fA-F]{3,8}\]/g)].map(m => `${path} ${m[0]}`));
   expect([...new Set(arbitrary)]).toEqual([]);
 });
+
+it('keeps email colours equal to the CSS tokens', () => {
+  const allowed = new Set(Object.values(tokens));
+  for (const file of ['lib/services/emailLayout.ts', 'lib/newsletterEditorial.ts']) {
+    for (const [hex] of readFileSync(file, 'utf8').matchAll(/#[0-9a-f]{6}\b/gi)) expect({ file, hex, known: allowed.has(hex.toLowerCase()) }).toEqual({ file, hex, known: true });
+  }
+});

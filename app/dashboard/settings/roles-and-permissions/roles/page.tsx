@@ -210,6 +210,7 @@ export default function RolesPage() {
   };
 
   const handleDelete = async (role: Role) => {
+    if (!window.confirm(`Delete the role “${role.name}”? People with this role lose its permissions. This cannot be undone.`)) return;
     try {
       const response = await fetch(`/api/roles/${role._id}`, {
         method: "DELETE",

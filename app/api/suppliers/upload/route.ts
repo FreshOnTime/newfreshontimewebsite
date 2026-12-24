@@ -1,3 +1,4 @@
+import { sellsProducts, servicesOnlyMessage } from '@/lib/offeringModel';
 import { notificationEmail } from '@/lib/services/emailLayout';
 import { absoluteUrl } from '@/lib/config/site';
 import { randomUUID } from 'crypto';
@@ -35,8 +36,9 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
       return NextResponse.json({ error: 'User is not linked to a supplier account' }, { status: 403 });
     }
 
-    const approved = await prisma.supplier.findUnique({ where: { id: resolvedSupplierId }, select: { applicationStatus: true, status: true } });
+    const approved = await prisma.supplier.findUnique({ where: { id: resolvedSupplierId }, select: { applicationStatus: true, status: true, offeringModel: true } });
     if (!approved || approved.applicationStatus !== 'approved' || approved.status !== 'active') return NextResponse.json({ error: 'Your supplier application needs approval before catalogue upload' }, { status: 403 });
+    if (!sellsProducts(approved)) return NextResponse.json({ error: servicesOnlyMessage }, { status: 403 });
 
     // Support two upload modes:
     // 1) JSON body containing { fileName, fileData } where fileData is base64 (recommended for all runtimes)
@@ -48,20 +50,15 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
     // Try JSON first (recommended path)
     if (contentType.includes('application/json')) {
       try {
-        console.log('[DEBUG] /api/suppliers/upload - Parsing JSON body');
         const bodyJson = await request.json();
         const maybeData = bodyJson?.fileData || bodyJson?.data || bodyJson?.file;
         const maybeName = bodyJson?.fileName || bodyJson?.originalName || bodyJson?.name;
         const maybeMimeType = bodyJson?.mimeType || bodyJson?.type || '';
 
-        console.log('[DEBUG] /api/suppliers/upload - File name:', maybeName, 'has data:', !!maybeData);
-
         if (typeof maybeData === 'string' && maybeData.length > 0) {
           // Expect a base64 string (possibly with data:<mime>;base64,...)
           const base64 = maybeData.replace(/^data:.*;base64,/, '');
           const buf = Buffer.from(base64, 'base64');
-
-          console.log('[DEBUG] /api/suppliers/upload - Decoded buffer size:', buf.length);
 
           // Create a file-like object that works in Node.js (no Blob constructor in Node)
           // Instead, create an object with the properties we need
@@ -72,7 +69,6 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
             arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)
           } as unknown as Blob & { name?: string; type?: string; buffer?: Buffer };
 
-          console.log('[DEBUG] /api/suppliers/upload - File object created:', file.name, file.type);
         }
       } catch (e) {
         console.error('[ERROR] /api/suppliers/upload - parsing JSON base64 failed:', e);
@@ -98,8 +94,6 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
       console.error('[ERROR] /api/suppliers/upload - No usable file found in request. content-type:', request.headers.get('content-type'));
       return NextResponse.json({ error: 'File is required (field name should be "file"). If your runtime does not support multipart/form-data, POST JSON with { fileName, fileData (base64) }.' }, { status: 400 });
     }
-
-    console.log('[DEBUG] /api/suppliers/upload - File object type check:', typeof file);
 
     // Determine upload directory based on environment
     // In hosted production environments (including Kubernetes), /tmp is temporary;
@@ -160,10 +154,8 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
     let buffer: Buffer;
     const fileWithBuffer = file as { buffer?: Buffer };
     if (fileWithBuffer.buffer && Buffer.isBuffer(fileWithBuffer.buffer)) {
-      console.log('[DEBUG] /api/suppliers/upload - Using direct buffer');
       buffer = fileWithBuffer.buffer;
     } else if (typeof (file as Blob).arrayBuffer === 'function') {
-      console.log('[DEBUG] /api/suppliers/upload - Using arrayBuffer method');
       const arrayBuffer = await (file as Blob).arrayBuffer();
       buffer = Buffer.from(arrayBuffer);
     } else {
@@ -213,7 +205,6 @@ export const POST = requireAuth(async (request: NextRequest & { user?: { mongoId
     if (!shouldStoreInDB) {
       try {
         await fs.promises.writeFile(destPath, buffer);
-        console.log('[DEBUG] /api/suppliers/upload - File written to:', destPath);
       } catch (writeErr) {
         console.error('[ERROR] /api/suppliers/upload - Failed to write file:', writeErr);
         throw new Error('Failed to write file to disk: ' + (writeErr instanceof Error ? writeErr.message : String(writeErr)));

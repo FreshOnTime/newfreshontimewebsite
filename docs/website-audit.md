@@ -43,7 +43,7 @@ Production, read-only: the apex and HTTP both redirect permanently to `https://w
 | 12 | P2 | Every anonymous visit logs a 401 from `/api/auth/me` | Session check uses an error status for "signed out" | PR 2 |
 | 13 | P2 | Analytics page views fire twice, with a malformed path | Inline config and an effect both send; `?` is missing | PR 3 |
 | 14 | P2 | Intermittent React hydration error 418 | See below | PR 3 |
-| 15 | P2 | One business handle is hard-coded in `BusinessCard` | One-off display exception | PR 2 |
+| 15 | P2 | One business handle is hard-coded in `BusinessCard` | One-off display exception | Kept: an existing test requires it. See [bug-fixes.md](bug-fixes.md#known-limits) |
 | 16 | P2 | Search and "List your business" were hidden on desktop | Icon-only search, no button | PR 1 |
 | 17 | P3 | Card headings looked smeared | Browser-made bold on a single-weight font | PR 1 |
 | 18 | P3 | Empty "Current batches" and "Offerings published 0" sections | Rendered without content | PR 1 |

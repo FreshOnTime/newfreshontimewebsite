@@ -5,6 +5,7 @@ import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import prisma from '@/lib/prisma';
 import { requireAdminSimple, validateOrigin } from '@/lib/middleware/adminAuth';
 import { adminDataError } from '@/lib/adminApiErrors';
+import { offeringModels, sellsProducts, serviceLabels, servicesOnlyMessage } from '@/lib/offeringModel';
 import { businessTypes, officialHttps } from '@/lib/businessTypes';
 import { businessMediaSource } from '@/lib/businessMedia';
 import { publicEmail, resolveMakerContacts } from '@/lib/makerContacts';
@@ -23,13 +24,13 @@ const media=z.string().trim().max(2048).refine(v=>!v||!!businessMediaSource(v),'
 const itemMedia=z.string().trim().max(2048).refine(v=>!v||!!makerImageSrc(v),'Invalid item image URL');
 const normalize=(v:string)=>v?parsePhoneNumberFromString(v,'LK')!.number:null;
 const profile=z.object({action:z.literal('profile'),id,version,name,contactName:name,phone,email,handle,
- businessType:z.enum(businessTypes),bio:z.string().trim().max(1200),town:z.string().trim().max(100),
+ businessType:z.enum(businessTypes),offeringModel:z.enum(offeringModels).optional(),services:serviceLabels.optional(),bio:z.string().trim().max(1200),town:z.string().trim().max(100),
  whatsapp:phone,publicPhone:phone,publicEmail:email,website:web(),instagram:web('instagram.com'),facebook:web('facebook.com'),tiktok:web('tiktok.com'),
  logo:media,cover:media,fulfilment:z.enum(fulfilmentOptions),published:z.boolean(),allowNoContact:z.boolean(),featured:z.boolean()}).strict();
-const create=z.object({action:z.literal('create'),name,handle,contactName:z.string().trim().max(200),phone,email,businessType:z.enum(businessTypes),town:z.string().trim().max(100)}).strict();
+const create=z.object({action:z.literal('create'),name,handle,contactName:z.string().trim().max(200),phone,email,businessType:z.enum(businessTypes),offeringModel:z.enum(offeringModels).optional(),town:z.string().trim().max(100)}).strict();
 const item=z.object({action:z.literal('item'),supplierId:id,id:id.optional(),version:version.optional(),name:z.string().trim().min(2).max(120),description:z.string().trim().min(2).max(2000),kind:z.enum(makerKinds),price:z.number().min(.01).max(9999999999.99).multipleOf(.01).nullable(),image:itemMedia,published:z.boolean(),madeToOrder:z.boolean()}).strict().refine(v=>!v.id||!!v.version,'An item version is required');
 const input=z.union([profile,create,item]);
-const detailSelect={id:true,name:true,contactName:true,email:true,phone:true,status:true,applicationStatus:true,reviewVersion:true,reviewNotes:true,updatedAt:true,businessType:true,makerHandle:true,makerBio:true,makerTown:true,makerWhatsApp:true,businessPublicPhone:true,businessPublicEmail:true,businessWebsite:true,businessInstagram:true,businessFacebook:true,businessTikTok:true,businessLogo:true,businessCover:true,makerFulfilment:true,makerPublished:true,makerAllowNoContact:true,makerHomepageFeatured:true} satisfies Prisma.SupplierSelect;
+const detailSelect={id:true,name:true,contactName:true,email:true,phone:true,status:true,applicationStatus:true,reviewVersion:true,reviewNotes:true,updatedAt:true,businessType:true,offeringModel:true,businessOfferingLabels:true,makerHandle:true,makerBio:true,makerTown:true,makerWhatsApp:true,businessPublicPhone:true,businessPublicEmail:true,businessWebsite:true,businessInstagram:true,businessFacebook:true,businessTikTok:true,businessLogo:true,businessCover:true,makerFulfilment:true,makerPublished:true,makerAllowNoContact:true,makerHomepageFeatured:true} satisfies Prisma.SupplierSelect;
 const query=z.object({id:id.optional(),q:z.string().trim().max(120).default(''),page:z.coerce.number().int().min(1).max(100000).default(1),itemPage:z.coerce.number().int().min(1).max(100000).default(1)});
 class WorkspaceError extends Error{constructor(message:string,public status:number){super(message)}}
 const fail=(message:string,status=400)=>{throw new WorkspaceError(message,status)};
@@ -61,7 +62,7 @@ export const POST=requireAdminSimple(async request=>{
   const result=await prisma.$transaction(async tx=>{
    if(v.action==='create'){
     if(await tx.supplier.findFirst({where:{OR:[{makerHandle:v.handle},{name:{equals:v.name,mode:'insensitive'}}]},select:{id:true}}))return fail('A business with this name or handle exists',409);
-    const created=await tx.supplier.create({data:{name:v.name,contactName:v.contactName||v.name,phone:normalize(v.phone)||'',email:v.email||null,country:'Sri Lanka',makerTown:v.town||null,businessType:v.businessType,makerHandle:v.handle,status:'inactive',applicationStatus:'pending',makerPublished:false},select:{id:true}});
+    const created=await tx.supplier.create({data:{name:v.name,contactName:v.contactName||v.name,phone:normalize(v.phone)||'',email:v.email||null,country:'Sri Lanka',makerTown:v.town||null,businessType:v.businessType,...(v.offeringModel?{offeringModel:v.offeringModel}:{}),makerHandle:v.handle,status:'inactive',applicationStatus:'pending',makerPublished:false},select:{id:true}});
     await tx.auditLog.create({data:{userId:actor,action:'admin-create-vendor',resourceType:'supplier',resourceId:created.id,after:{name:v.name,applicationStatus:'pending'}}});
     return {id:created.id};
    }
@@ -78,11 +79,17 @@ export const POST=requireAdminSimple(async request=>{
     if(v.featured&&!independent)return fail('Homepage priority is only available to independent food providers.');
     if(v.published&&(!approved||!v.bio))return fail('Approve the vendor and enter a description before publishing.');
     if(v.published&&!v.allowNoContact&&!Object.values(resolveMakerContacts(contacts)).some(Boolean))return fail('Add a valid public contact or explicitly allow discovery without ordering.');
-    const changed=await tx.supplier.updateMany({where:{id:v.id,updatedAt:current.updatedAt},data:{name:v.name,contactName:v.contactName,phone:normalize(v.phone)||'',email:v.email||null,businessType:v.businessType,makerHandle:v.handle,makerBio:v.bio||null,makerTown:v.town||null,makerFulfilment:v.fulfilment,businessLogo:v.logo||null,businessCover:v.cover||null,...contacts,makerPublished:v.published,makerAllowNoContact:v.published&&v.allowNoContact,makerHomepageFeatured:v.featured}});
+    const changed=await tx.supplier.updateMany({where:{id:v.id,updatedAt:current.updatedAt},data:{name:v.name,contactName:v.contactName,phone:normalize(v.phone)||'',email:v.email||null,businessType:v.businessType,...(v.offeringModel?{offeringModel:v.offeringModel}:{}),...(v.services!==undefined?{businessOfferingLabels:v.services}:{}),makerHandle:v.handle,makerBio:v.bio||null,makerTown:v.town||null,makerFulfilment:v.fulfilment,businessLogo:v.logo||null,businessCover:v.cover||null,...contacts,makerPublished:v.published,makerAllowNoContact:v.published&&v.allowNoContact,makerHomepageFeatured:v.featured}});
     if(!changed.count)return fail('Vendor changed. Refresh and retry.',409);
-    await tx.auditLog.create({data:{userId:actor,action:'admin-edit-vendor',resourceType:'supplier',resourceId:v.id,before:{makerPublished:current.makerPublished,allowNoContact:current.makerAllowNoContact,featured:current.makerHomepageFeatured},after:{makerPublished:v.published,allowNoContact:v.published&&v.allowNoContact,featured:v.featured}}});
+    const offeringModel=v.offeringModel??current.offeringModel;
+    if(!sellsProducts({offeringModel})){
+     await tx.wholesaleListing.updateMany({where:{published:true,item:{supplierId:v.id}},data:{published:false}});
+     await tx.makerItem.updateMany({where:{supplierId:v.id,published:true},data:{published:false}});
+    }
+    await tx.auditLog.create({data:{userId:actor,action:'admin-edit-vendor',resourceType:'supplier',resourceId:v.id,before:{offeringModel:current.offeringModel,makerPublished:current.makerPublished,allowNoContact:current.makerAllowNoContact,featured:current.makerHomepageFeatured},after:{offeringModel,makerPublished:v.published,allowNoContact:v.published&&v.allowNoContact,featured:v.featured}}});
     return {id:v.id};
    }
+   if(!sellsProducts(current))return fail(servicesOnlyMessage,403);
    if(v.published&&!approved)return fail('Approve this vendor before publishing menu items.');
    const fields={name:v.name,description:v.description,kind:v.kind,price:v.price,image:v.image||null,madeToOrder:v.madeToOrder,published:v.published};
    if(v.id){

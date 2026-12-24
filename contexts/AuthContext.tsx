@@ -121,18 +121,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const checkAuth = async () => {
       try {
         setLoading(true);
-        const response = await apiFetch('/api/auth/me');
+        const response = await apiFetch('/api/auth/me?optional=1');
 
         if (response.ok) {
-          const data = await response.json();
-          setUser(data.user);
-        } else if (response.status === 401) {
-          const data = await response.json().catch(() => null) as { canRefresh?: boolean } | null;
-          if (data?.canRefresh) {
-            await refreshAuth();
-          } else {
-            setUser(null);
-          }
+          const data = await response.json() as { user: User | null; canRefresh?: boolean };
+          if (!data.user && data.canRefresh) await refreshAuth();
+          else setUser(data.user);
         }
       } catch (error) {
         console.error('Auth check failed:', error);

@@ -1,3 +1,4 @@
+import {sellsProducts,servicesOnlyMessage} from '@/lib/offeringModel';
 import {contactSessions} from '@/lib/contactSessions';
 import {processEmailOutbox} from '@/lib/services/emailOutboxService';
 import {quoteAlert} from '@/lib/guestQuoteService';
@@ -85,7 +86,8 @@ export const POST=requireAuth(async req=>{
    return changed.count?reply({ok:true}):reply({error:'Request expired or changed. Refresh before sending a quotation.'},409);
   }
   const outcome=await prisma.$transaction(async tx=>{
-   const item=await tx.makerItem.findFirst({where:{id:d.itemId,supplierId},select:{id:true,published:true,moderationBlocked:true,wholesale:true}});if(!item)return 'missing';
+   const item=await tx.makerItem.findFirst({where:{id:d.itemId,supplierId},select:{id:true,published:true,moderationBlocked:true,wholesale:true,supplier:{select:{offeringModel:true}}}});if(!item)return 'missing';
+   if(d.published&&item.supplier&&!sellsProducts(item.supplier))return 'services';
    if(d.published&&(!item.published||item.moderationBlocked))return 'missing';
    if(item.wholesale?.blocked&&d.published)return 'blocked';
    if(d.published&&!item.wholesale?.published){
@@ -95,6 +97,6 @@ export const POST=requireAuth(async req=>{
    const fields={moq:d.moq,unit:d.unit,unitPrice:d.unitPrice,leadDays:d.leadDays,terms:d.terms,published:d.published};
    await tx.wholesaleListing.upsert({where:{itemId:d.itemId},create:{itemId:d.itemId,...fields},update:fields});return 'ok';
   },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
-  return outcome==='ok'?reply({ok:true}):reply({error:outcome==='limit'?'Your current plan listing limit is reached.':outcome==='blocked'?'Listing restricted by FreshPick.':'Item unavailable.'},409);
+  return outcome==='ok'?reply({ok:true}):reply({error:outcome==='services'?servicesOnlyMessage:outcome==='limit'?'Your current plan listing limit is reached.':outcome==='blocked'?'Listing restricted by FreshPick.':'Item unavailable.'},409);
  }catch{return reply({error:'Unable to save business changes. Please retry.'},503);}
 });

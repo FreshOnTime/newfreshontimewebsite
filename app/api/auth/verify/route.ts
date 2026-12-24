@@ -20,7 +20,10 @@ export const GET = async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url);
     const token = searchParams.get('token');
-    if (!token) return NextResponse.json({ error: 'Token required' }, { status: 400 });
+    if (!token || token.length > 1024) return NextResponse.json({ error: 'Token required' }, { status: 400 });
+    // Each attempt compares against every open token, so it needs the same limit as the POST route.
+    const ip = request.headers.get('x-forwarded-for') || 'unknown';
+    if (isRateLimited(makeKey('email-verify', ip), 20, 600000)) return NextResponse.json({ error: 'Too many attempts' }, { status: 429 });
 
     const tokens = await prisma.emailToken.findMany({ where: { type: 'verify', expiresAt: { gt: new Date() } } });
     let matched: (typeof tokens[number]) | null = null;

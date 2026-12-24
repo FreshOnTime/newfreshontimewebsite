@@ -13,6 +13,7 @@ import prisma from '@/lib/prisma';
 import {businessSpecialties,businessArticleTopics} from '@/lib/businessSpecialties';
 import {businessMediaSource} from '@/lib/businessMedia';
 import {businessTypes,officialHttps} from '@/lib/businessTypes';
+import {offeringModels,sellsProducts,serviceLabels,servicesOnlyMessage} from '@/lib/offeringModel';
 
 import { publicEmail, resolveMakerContacts } from '@/lib/makerContacts';
 
@@ -36,6 +37,8 @@ const actions = z.discriminatedUnion('action', [
     action: z.literal('profile'),
     publicMapLocation:publicMapLocationSchema.optional(),
     businessType:z.enum(businessTypes).optional(),
+    offeringModel:z.enum(offeringModels).optional(),
+    services:serviceLabels.optional(),
     businessSpecialties:z.array(z.enum(businessSpecialties)).max(8).transform(values=>[...new Set(values)]).optional(),
     website:z.string().trim().max(2048).optional().refine(v=>!v||!!officialHttps(v),'Enter a valid HTTPS website'),
     instagram:z.string().trim().max(2048).optional().refine(v=>!v||!!officialHttps(v,'instagram.com'),'Enter a valid Instagram profile URL'),
@@ -141,6 +144,7 @@ export const POST = requireAuth(async request => {
   if (!supplier) return approvalRequired();
   const body=await request.json().catch(()=>null);
   if(body?.action==='importDrafts'){
+    if(!sellsProducts(supplier))return fail(servicesOnlyMessage,403);
     if(!supplier.makerHandle)return fail('Save your business profile first.',409);
     if(!checkRateLimit('maker-import:'+user.userId,5,60000))return fail('Too many imports.',429);
     const batch=productDraftBatch.safeParse({rows:body.rows});if(!batch.success)return fail('Import requires 1–30 valid products.',400);
@@ -177,10 +181,13 @@ export const POST = requireAuth(async request => {
         businessTikTok:data.tiktok!==undefined?data.tiktok:supplier.businessTikTok,
       });
       if(data.published&&!Object.values(contacts).some(Boolean))return fail('Add at least one valid public contact method before publishing.',400);
-      const updated = await prisma.supplier.updateMany({
+      const servicesOnly = !sellsProducts({ offeringModel: data.offeringModel ?? supplier.offeringModel });
+      const change = {
         where: { id: supplierId, status:'active',applicationStatus:'approved', OR: [{ makerHandle: null }, { makerHandle: data.handle }] },
         data: {
           ...(data.businessType?{businessType:data.businessType}:{}),
+          ...(data.offeringModel?{offeringModel:data.offeringModel}:{}),
+          ...(data.services!==undefined?{businessOfferingLabels:data.services}:{}),
           ...(data.businessSpecialties!==undefined?{businessSpecialties:data.businessSpecialties}:{}),
           ...(data.website!==undefined?{businessWebsite:officialHttps(data.website)||null}:{}),
           ...(data.instagram!==undefined?{businessInstagram:officialHttps(data.instagram,"instagram.com")||null}:{}),
@@ -194,12 +201,23 @@ export const POST = requireAuth(async request => {
           makerHandle: data.handle, makerBio: data.bio, makerTown: data.town,
           makerWhatsApp: phone?.number??null, makerFulfilment: data.fulfilment, makerPublished: data.published, makerAllowNoContact: false,
         },
-      });
+      } satisfies Prisma.SupplierUpdateManyArgs;
+      // Becoming service-only hides products in the same transaction. They stay in the studio as drafts.
+      const updated = servicesOnly ? await prisma.$transaction(async tx => {
+        const result = await tx.supplier.updateMany(change);
+        if (result.count) {
+          await tx.wholesaleListing.updateMany({ where: { published: true, item: { supplierId } }, data: { published: false } });
+          await tx.makerItem.updateMany({ where: { supplierId, published: true }, data: { published: false } });
+        }
+        return result;
+      }) : await prisma.supplier.updateMany(change);
       if (!updated.count) return fail('Your business approval or public handle changed. Refresh your studio before saving.', 409);
       return Response.json({ ok: true });
     }
 
     if (!supplier.makerHandle) return fail('Save your business profile first.', 409);
+
+    if (!sellsProducts(supplier) && (data.action === 'item' || data.action === 'batch' || data.action === 'batch-status')) return fail(servicesOnlyMessage, 403);
 
     switch (data.action) {
       case 'item': {

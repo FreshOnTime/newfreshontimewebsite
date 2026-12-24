@@ -6,10 +6,10 @@ describe('vendor menu ordering',()=>{
     const lines=orderLines(items,{h:10,d:2,s:1},phone);
     expect(lines.map(l=>l.quantity)).toEqual([10,2,1]);
     expect(orderTotal(lines)).toBeNull();
-    const message=orderMessage('Meals on Vehicles',lines,'https://freshpick.lk/makers/meals-on-vehicles/menu');
+    const message=orderMessage(lines,'https://freshpick.lk/makers/meals-on-vehicles/menu');
     expect(message).toContain('10 × String hoppers');
     expect(message).toContain('2 × Dhal curry');
-    expect(message).not.toContain('Estimated total');
+    expect(message).not.toMatch(/estimated total/i);
     expect(decodeURIComponent(orderWhatsAppHref(phone,message)!)).toContain('1 × Pol sambol');
   });
   it('calculates priced items only when all selected prices are known',()=>{

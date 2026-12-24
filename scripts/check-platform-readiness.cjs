@@ -30,7 +30,7 @@ require('esbuild-register');
    checks.migrationChecksumsMatch=mismatches.length===0;if(mismatches.length)console.error('Migration checksum mismatch:',mismatches.join(', '));
    const columns=await prisma.$queryRaw`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema=current_schema() AND table_name IN ('suppliers','maker_items','discovery_prospects','discovery_content','discovery_collections','business_request_leads')`;
    const present=new Set(columns.map(row=>row.table_name+'.'+row.column_name));
-   const missing=['suppliers.publicMapLatitude','suppliers.publicMapLongitude','maker_items.dietaryTags','maker_items.firstPublishedAt','discovery_prospects.canonicalSupplierId','discovery_content.publishedAt','discovery_collections.id','business_request_leads.requestId'].filter(name=>!present.has(name));
+   const missing=['suppliers.publicMapLatitude','suppliers.publicMapLongitude','suppliers.offeringModel','maker_items.dietaryTags','maker_items.firstPublishedAt','discovery_prospects.canonicalSupplierId','discovery_content.publishedAt','discovery_collections.id','business_request_leads.requestId'].filter(name=>!present.has(name));
    checks.criticalSchemaPresent=missing.length===0;if(missing.length)console.error('Missing critical schema fields:',missing.join(', '));}
   catch{checks.platformMigration=false;checks.databaseRead=false;checks.allRepositoryMigrationsApplied=false;}
   finally{await prisma.$disconnect();}
