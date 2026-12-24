@@ -106,7 +106,7 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
         </label>
         <QueueFeedback loading={businesses.loading} error={businesses.error} retry={businesses.reload} />
         {!businesses.loading && !businesses.error && businesses.items.length === 0 && <p className="text-sm text-muted-foreground">No businesses match your search.</p>}
-        {!businesses.loading && !businesses.error && (businessPage > 1 || businesses.pages > 1) && <QueuePager page={businessPage} pages={businesses.pages} change={setBusinessPage} />}
+        {!businesses.loading && !businesses.error && (businessPage > 1 || businesses.pages > 1) && <QueuePager label="Business pages" page={businessPage} pages={businesses.pages} change={setBusinessPage} />}
       </div>
       <form className="flex flex-wrap items-end gap-3" onSubmit={event => {
         event.preventDefault();
@@ -152,7 +152,7 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
         </div>}
       </article>)}
       </div>
-      {(page > 1 || queue.pages > 1) && <QueuePager page={page} pages={queue.pages} change={setPage} />}
+      {(page > 1 || queue.pages > 1) && <QueuePager label="Listing pages" page={page} pages={queue.pages} change={setPage} />}
     </section>}
 
     <ConfirmAction

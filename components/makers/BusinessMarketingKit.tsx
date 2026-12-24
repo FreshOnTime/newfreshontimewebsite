@@ -1,4 +1,5 @@
 "use client";
+import { trackEvent } from "@/lib/analytics";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { menuQr } from "@/lib/menuQr";
@@ -27,6 +28,7 @@ export default function BusinessMarketingKit({
     try {
       await navigator.clipboard.writeText(value);
       setNotice(label + " copied.");
+      trackEvent("share_business", { method: "copy" });
     } catch {
       setNotice("Select the text above to copy it manually.");
     }
@@ -39,6 +41,7 @@ export default function BusinessMarketingKit({
         text: target.text,
         url: target.url,
       });
+      trackEvent("share_business", { method: "native" });
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       await copy(target.url, "Link");

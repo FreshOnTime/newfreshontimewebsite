@@ -140,7 +140,7 @@ export default function AdminIntelligencePage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" aria-label="Product stock and sales" tabIndex={0}>
           <table className="min-w-full text-sm">
             <thead className="bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
               <tr>

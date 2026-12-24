@@ -59,10 +59,10 @@ export default async function MakerPage({ params }: Props) {
   const leadItem = items.find(item => item.image);
   const menuFirst=items.length>0&&!venue;
   const hasContact=!!(links.whatsappHref||links.emailHref||links.phoneHref||links.website||links.instagram||links.facebook||links.tiktok);
-  return <div className="fp-maker-profile fp2-storefront editorial-wrap space-y-10 py-10 md:py-16" data-business-type={maker.businessType}><DiscoveryView supplierId={maker.id}/>
+  return <div className="fp-maker-profile fp2-storefront editorial-wrap space-y-10 py-10 md:py-16" data-business-type={maker.businessType}><DiscoveryView supplierId={maker.id} category={maker.businessType}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(businessJsonLd(maker))}}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:presentation.directoryLabel,path:presentation.directory},{name:maker.name,path:`/makers/${handle}`}]))}}/>
-    {businessMediaSource(maker.businessCover)&&<BusinessMedia src={maker.businessCover} alt="" className="fp-business-cover"/>}
+    {businessMediaSource(maker.businessCover)&&<BusinessMedia src={maker.businessCover} alt="" className="fp-business-cover" priority/>}
     <header className={`journal-storefront lux-storefront ${leadItem ? "lux-storefront-photo" : ""} ${menuFirst?"fp-menu-first-hero":""}`}><div className="lux-storefront-copy">
       <Link href={presentation.directory} className="fp-storefront-back block w-fit text-sm font-semibold text-fp-charcoal underline">{presentation.directoryLabel}</Link>
       {businessMediaSource(maker.businessLogo)&&<BusinessMedia src={maker.businessLogo} alt="" className="fp-business-logo"/>}
@@ -76,7 +76,7 @@ export default async function MakerPage({ params }: Props) {
         <p className="mt-3 text-sm font-medium">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
       {!services.length&&!!maker.businessOfferingLabels?.length&&<p className="mt-4 text-sm">{maker.businessOfferingLabels.join(' · ')}</p>}
        {!!maker.businessSpecialties?.length && <ul aria-label="Business specialities" className="mt-4 flex flex-wrap gap-2">{maker.businessSpecialties.map(s=><li key={s}><Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-fp-charcoal hover:underline" href={'/discover?specialty='+encodeURIComponent(s)}>{specialtyLabel(s)}</Link></li>)}</ul>}
-      </div>{leadItem && <Link href={`/makers/${handle}/items/${leadItem.slug}`} className="lux-storefront-feature"><MakerPhoto image={leadItem.image} name={leadItem.name}/><span>Featured offering · {leadItem.name} <span aria-hidden="true">↗</span></span></Link>}
+      </div>{leadItem && <Link href={`/makers/${handle}/items/${leadItem.slug}`} className="lux-storefront-feature"><MakerPhoto image={leadItem.image} name={leadItem.name} priority={!businessMediaSource(maker.businessCover)}/><span>Featured offering · {leadItem.name} <span aria-hidden="true">↗</span></span></Link>}
     </header>
     <nav className="fp-portfolio-nav" aria-label="Business portfolio sections">{items.length>0&&<a href="#maker-items">{presentation.navigation} ({items.length})</a>}{services.length>0&&<a href="#business-services">Services</a>}<a href="#portfolio-about">About</a>{stories.length>0&&<a href="#maker-stories">Stories ({stories.length})</a>}<a href="#connect-business">Contact</a></nav>
     {items.length>0&&<section id="maker-items">

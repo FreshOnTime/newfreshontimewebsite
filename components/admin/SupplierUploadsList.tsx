@@ -158,10 +158,10 @@ export default function SupplierUploadsList() {
     <>
       <div className="bg-background rounded-lg shadow-sm border border-border">
         <div className="p-4 border-b border-border flex justify-between items-center bg-secondary/50">
-          <h3 className="font-semibold text-foreground flex items-center gap-2">
+          <h2 className="font-semibold text-foreground flex items-center gap-2">
             <FileSpreadsheet className="h-4 w-4 text-brand-green" />
             Uploaded Files
-          </h3>
+          </h2>
           <span className="text-xs text-muted-foreground font-mono bg-secondary px-2 py-1 rounded-full">{uploads.length} files</span>
         </div>
 

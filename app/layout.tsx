@@ -74,6 +74,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-LK">
+      <head>
+        {/* Used by every page heading. Without this it is found only after the stylesheets load. */}
+        <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-screen bg-background font-sans antialiased">
         <AdminChromeGuard footer={<Footer />}>{children}</AdminChromeGuard>
         <Toaster />

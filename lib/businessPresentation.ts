@@ -15,7 +15,7 @@ function presentationFor(type?:string|null){
  if(type==='caterer')return {section:'Explore catering offerings',navigation:'Catering offerings',contact:'Discuss your occasion',action:'Contact the caterer',hint:'Ask about menus, guest numbers, dietary needs, dates and service areas directly with the business.',directory:'/eat-drink',directoryLabel:'Explore dining',schema:'Organization'};
  return {section:'Explore their products',navigation:'Products',contact:'Get in touch',action:'Contact the business',hint:'Ask the business about products, availability and fulfilment.',directory:'/makers',directoryLabel:'Explore local businesses',schema:'Organization'};
 }
-type PublicBusiness={name:string;makerHandle:string|null;businessType?:string|null;makerTown?:string|null;makerBio?:string|null;businessSpecialties?:string[];businessWebsite?:string|null;businessInstagram?:string|null};
+type PublicBusiness={name:string;makerHandle:string|null;businessType?:string|null;makerTown?:string|null;makerBio?:string|null;businessSpecialties?:string[];offeringModel?:string|null;businessOfferingLabels?:string[];businessWebsite?:string|null;businessInstagram?:string|null};
 export function businessDescription(b:PublicBusiness){
  const summary=[businessTypeLabel(b.businessType),b.makerTown,b.businessSpecialties?.map(specialtyLabel).join(', '),b.makerBio?.trim()].filter(Boolean).join(' · ');
  return (summary||b.name).slice(0,155);
@@ -24,7 +24,7 @@ export function businessJsonLd(b:PublicBusiness){
  const path='/makers/'+b.makerHandle;
  const sameAs=[officialHttps(b.businessWebsite),officialHttps(b.businessInstagram,'instagram.com')].filter(Boolean);
  // Town alone is not a verified street address; do not assert location-based rich-result eligibility.
- return {'@context':'https://schema.org','@type':'ProfilePage','@id':absoluteUrl(path)+'#profile',url:absoluteUrl(path),name:b.name,inLanguage:'en-LK',mainEntity:{'@type':'Organization','@id':absoluteUrl(path)+'#business',name:b.name,url:absoluteUrl(path),description:businessDescription(b),...(b.makerTown?{location:{'@type':'Place',name:b.makerTown}}:{}),...(sameAs.length?{sameAs}:{}),...(b.businessSpecialties?.length?{knowsAbout:b.businessSpecialties.map(specialtyLabel)}:{})}};
+ return {'@context':'https://schema.org','@type':'ProfilePage','@id':absoluteUrl(path)+'#profile',url:absoluteUrl(path),name:b.name,inLanguage:'en-LK',mainEntity:{'@type':'Organization','@id':absoluteUrl(path)+'#business',name:b.name,url:absoluteUrl(path),description:businessDescription(b),...(b.makerTown?{location:{'@type':'Place',name:b.makerTown}}:{}),...(sameAs.length?{sameAs}:{}),...(b.businessSpecialties?.length?{knowsAbout:b.businessSpecialties.map(specialtyLabel)}:{}),...(!sellsProducts(b)&&b.businessOfferingLabels?.length?{makesOffer:b.businessOfferingLabels.map(name=>({'@type':'Offer',itemOffered:{'@type':'Service',name}}))}:{})}};
 }
 type SetupProfile = Parameters<typeof resolveMakerContacts>[0] & {
   makerHandle?: string | null;

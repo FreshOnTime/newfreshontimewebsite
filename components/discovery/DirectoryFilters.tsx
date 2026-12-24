@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { trackEvent } from '@/lib/analytics';
 import { ArrowRight, SlidersHorizontal } from 'lucide-react';
 
 /**
@@ -25,6 +26,17 @@ export default function DirectoryFilters({ path, className, search, filters, act
     const query = new URLSearchParams();
     for (const [name, value] of new FormData(event.currentTarget)) {
       if (typeof value === 'string' && value.trim()) query.set(name, value.trim());
+    }
+    const before = new URLSearchParams(window.location.search);
+    for (const name of ['type', 'specialty']) {
+      const value = query.get(name);
+      if (value && value !== before.get(name)) trackEvent('category_selected', { category: value });
+    }
+    const area = query.get('area');
+    if (area && area !== before.get('area')) {
+      // The field accepts typed text. Only names from the published town list are sent.
+      const listed = [...event.currentTarget.querySelectorAll<HTMLOptionElement>('#directory-area-options option')].some(option => option.value === area);
+      trackEvent('location_selected', { location: listed ? area : 'other' });
     }
     const target = path + (query.size ? '?' + query.toString() : '') + '#discovery-results';
     startTransition(() => router.push(target));

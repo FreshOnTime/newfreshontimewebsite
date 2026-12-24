@@ -19,6 +19,8 @@ export const departmentAnswers:Record<string,{question:string;answer:string;link
 export function collectionJsonLd(path:string,title:string,description:string,links:readonly {name:string;path:string}[]=[]){
  return {'@context':'https://schema.org','@type':'CollectionPage','@id':absoluteUrl(path)+'#page',url:absoluteUrl(path),name:title,description,inLanguage:'en-LK',isPartOf:{'@id':absoluteUrl('/#website')},...(links.length?{mainEntity:{'@type':'ItemList',itemListElement:links.map((l,i)=>({'@type':'ListItem',position:i+1,name:l.name,url:absoluteUrl(l.path)}))}}:{})};
 }
-export function offeringJsonLd({path,name,description,kind,venue,makerHandle,image}:{path:string;name:string;description:string;kind:string;venue:boolean;makerHandle:string;image?:string|null}){
- return {'@context':'https://schema.org','@type':venue?'MenuItem':'Product','@id':absoluteUrl(path)+'#item',url:absoluteUrl(path),name,description,category:kind,...(image?{image:absoluteUrl(image)}:{}),...(!venue?{manufacturer:{'@id':absoluteUrl('/makers/'+makerHandle)+'#business'}}:{} )};
+export function offeringJsonLd({path,name,description,kind,venue,makerHandle,image,price}:{path:string;name:string;description:string;kind:string;venue:boolean;makerHandle:string;image?:string|null;price?:{toString():string}|null}){
+ // A price the business published is a fact. Stock and ratings are unknown, so they are never stated.
+ const amount=price==null?NaN:Number(price.toString()),listed=Number.isFinite(amount)&&amount>0;
+ return {'@context':'https://schema.org','@type':venue?'MenuItem':'Product','@id':absoluteUrl(path)+'#item',url:absoluteUrl(path),name,description,category:kind,...(image?{image:absoluteUrl(image)}:{}),...(listed?{offers:{'@type':'Offer',url:absoluteUrl(path),price:amount.toFixed(2),priceCurrency:'LKR',seller:{'@id':absoluteUrl('/makers/'+makerHandle)+'#business'}}}:{}),...(!venue?{manufacturer:{'@id':absoluteUrl('/makers/'+makerHandle)+'#business'}}:{} )};
 }
