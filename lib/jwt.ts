@@ -39,7 +39,8 @@ export function signRefreshToken(payload: Omit<TokenPayload, 'type'>): RefreshTo
   const token = jwt.sign(
     { ...payload, type: 'refresh' },
     getJwtSecret(),
-    { expiresIn: JWT_REFRESH_EXPIRES as jwt.SignOptions['expiresIn'] }
+    // Without a unique id, two sign-ins in the same second produce the same token and the second one fails.
+    { expiresIn: JWT_REFRESH_EXPIRES as jwt.SignOptions['expiresIn'], jwtid: crypto.randomUUID() }
   );
 
   // Hash the token for storage in database

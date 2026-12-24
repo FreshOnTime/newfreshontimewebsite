@@ -31,7 +31,7 @@ export const GET = requireAdminSimple(async request => {
         skip: (page-1)*20,
         take: 20,
         select: {
-          id: true, name: true, contactName: true, email: true, phone: true, city: true,country:true,businessType:true,businessSpecialties:true,businessOfferingLabels:true,
+          id: true, name: true, contactName: true, email: true, phone: true, city: true,country:true,businessType:true,offeringModel:true,businessSpecialties:true,businessOfferingLabels:true,
           notes: true, applicationStatus: true, reviewNotes: true, applicantFeedback: true,
           reviewVersion: true, reviewedAt: true, createdAt: true, status:true,makerPublished:true,products:{select:{isEmailVerified:true,isBanned:true}},
         },

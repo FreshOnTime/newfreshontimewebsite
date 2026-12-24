@@ -8,11 +8,13 @@ import { businessPhoneSchema, normalizeSriLankanPhone } from '@/lib/utils/valida
 import { businessSpecialties } from '@/lib/businessSpecialties';
 import { businessTypes } from '@/lib/businessTypes';
 import { offeringsSchema,canonicalSpecialties,isBusinessApplicant } from '@/lib/businessOnboarding';
+import { offeringModels } from '@/lib/offeringModel';
 import { withRateLimit } from '@/lib/utils/rateLimit';
 
 const supplierSchema = z.object({
   businessType: z.enum(businessTypes).optional(),
   businessSpecialties: z.array(z.enum(businessSpecialties)).max(8).transform(values=>[...new Set(values)]).optional(),
+  offeringModel: z.enum(offeringModels).optional(),
   offerings: offeringsSchema.optional(),
   companyName: z.string().trim().min(1).max(150),
   contactName: z.string().trim().min(1).max(100).optional(),
@@ -104,6 +106,7 @@ async function handleRegister(request: NextRequest) {
               } : {}),
               name: body.companyName,
               ...(body.businessType ? {businessType:body.businessType}:{}),
+              ...(body.offeringModel ? {offeringModel:body.offeringModel}:{}),
               ...(mapped !== undefined ? {businessSpecialties:mapped}:{}), ...(labels!==undefined?{businessOfferingLabels:labels}:{}),
               contactName,
               email,
@@ -124,7 +127,7 @@ async function handleRegister(request: NextRequest) {
       const existing = await tx.supplier.findFirst({ where: { OR: [{ phone: body.phone }, ...(email ? [{ email: { equals:email,mode:'insensitive' as const } }] : [])] } });
       if (existing) throw new RegistrationError('A supplier with these contact details already exists. Contact FreshPick to link your account.', 409);
       const supplier = await tx.supplier.create({ data: {
-        name: body.companyName, ...(body.businessType?{businessType:body.businessType}:{}), ...(mapped!==undefined?{businessSpecialties:mapped}:{}), ...(labels!==undefined?{businessOfferingLabels:labels}:{}), contactName, email,
+        name: body.companyName, ...(body.businessType?{businessType:body.businessType}:{}), ...(body.offeringModel?{offeringModel:body.offeringModel}:{}), ...(mapped!==undefined?{businessSpecialties:mapped}:{}), ...(labels!==undefined?{businessOfferingLabels:labels}:{}), contactName, email,
         phone: body.phone, street: body.address?.addressLine1, city: body.town || body.address?.city, makerTown: body.town,
         state: body.address?.province, zipCode: body.address?.postalCode, country: body.country || body.address?.country,
         status: 'inactive', applicationStatus: 'pending', paymentTerms: 'net_30', notes: productNotes,

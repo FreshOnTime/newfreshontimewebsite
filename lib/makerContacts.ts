@@ -1,6 +1,5 @@
 import { officialHttps } from './businessTypes';
-import { absoluteUrl } from './config/site';
-import { makerWhatsAppLink } from './makers';
+import { businessEnquiry, emailHref, productEnquiry, whatsAppHref } from './enquiry';
 
 type BusinessContacts = {
   makerWhatsApp?: string | null;
@@ -38,14 +37,14 @@ export function resolveMakerContacts(business: BusinessContacts, item: ItemConta
     purchase: officialHttps(item.purchaseUrl),
   };
 }
-export function makerContactLinks(business: BusinessContacts, title: string, path: string, item: ItemContacts = {}) {
+/** Pass an item for a product enquiry. Without one, the message is about the business. */
+export function makerContactLinks(business: BusinessContacts, title: string, path: string, item?: ItemContacts) {
   const contact = resolveMakerContacts(business, item);
-  const price=item.price==null?'':`\nListed price: LKR ${item.price.toString()}`;
-  const body = `Hi! I found ${title} on FreshPick and would like to enquire.${price}\nListing: ${absoluteUrl(path)}\nPlease confirm availability and ordering details.`;
+  const message = item ? productEnquiry([{ name: title, quantity: 1, unitPrice: item.price }], path) : businessEnquiry(path);
   return {
     ...contact,
-    whatsappHref: item.price==null?makerWhatsAppLink(contact.whatsapp ?? null,title,undefined,path):contact.whatsapp?`https://wa.me/${contact.whatsapp.slice(1)}?text=${encodeURIComponent(body)}`:undefined,
-    emailHref: contact.email ? `mailto:${encodeURIComponent(contact.email).replace('%40','@')}?subject=${encodeURIComponent('FreshPick enquiry: '+title)}&body=${encodeURIComponent(body)}` : undefined,
+    whatsappHref: whatsAppHref(contact.whatsapp, message),
+    emailHref: contact.email ? emailHref(contact.email, title, message) : undefined,
     phoneHref: contact.phone ? 'tel:'+contact.phone : undefined,
   };
 }

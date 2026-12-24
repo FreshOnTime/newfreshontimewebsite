@@ -6,6 +6,14 @@ import prisma from '@/lib/prisma';
 import { managedPasswordLogin, managedSessionResponse, managedError, supabaseAuthEnabled } from '@/lib/supabaseAuth';
 import { ACCESS_SECONDS, newSessionDeadline } from '@/lib/sessionPolicy';
 
+/** The only sign-in errors a visitor should read. */
+const signInRefusals = new Set([
+  'Invalid credentials',
+  'Account is banned',
+  'Sign in using your verified email',
+  'Account does not have password authentication enabled',
+]);
+
 export async function handleLogin(request: NextRequest) {
   try {
     const body = await request.json();
@@ -51,19 +59,16 @@ export async function handleLogin(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error('Login error:', error);
-    
-    if (error instanceof Error) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 401 }
-      );
+    if (error instanceof Error && signInRefusals.has(error.message)) {
+      return NextResponse.json({ error: error.message }, { status: 401 });
     }
+    if (error instanceof SyntaxError) return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
 
+    // Anything else is our fault, not a wrong password. Never return its text to the visitor.
+    console.error('Login error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: 'Sign in is temporarily unavailable. Please try again.' },
+      { status: 503 }
     );
   }
 }
-

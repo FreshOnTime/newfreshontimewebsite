@@ -19,6 +19,7 @@ import BusinessMarketingKit from './BusinessMarketingKit';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
 import {businessMediaSource,readArticleCover} from '@/lib/businessMedia';
 import {resolveMakerContacts} from '@/lib/makerContacts';
+import {offeringModels,offeringModelLabels,sellsProducts,type OfferingModel} from '@/lib/offeringModel';
 import {businessSetup} from '@/lib/businessPresentation';
 import {businessArticleTopics} from '@/lib/businessSpecialties';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
@@ -30,6 +31,7 @@ import {selectableBusinessTypes,businessTypeLabels,businessTypeDetails,isVenueOn
 type Profile = {
   publicMapLatitude?:number|null;publicMapLongitude?:number|null;
   businessLogo?:string|null;businessCover?:string|null;
+  offeringModel?:OfferingModel;businessOfferingLabels?:string[];
   businessType?:BusinessType;businessSpecialties?:string[];businessWebsite?:string|null;businessInstagram?:string|null;
   businessPublicEmail?:string|null;businessPublicPhone?:string|null;businessFacebook?:string|null;businessTikTok?:string|null;
   makerHandle: string | null; makerBio: string | null; makerTown: string | null;
@@ -138,6 +140,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
 
   const { supplier, items, stories } = studio;
   const venue = isVenueOnly(supplier.businessType);
+  const products = sellsProducts(supplier);
   const publicPage = supplier.makerPublished && !!supplier.makerHandle && Object.values(resolveMakerContacts(supplier)).some(Boolean);
   const item = items.find(entry => entry.id === itemEdit);
   const story = stories.find(entry => entry.id === storyEdit);
@@ -160,7 +163,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     setTab('Profile');
     const field = {
       identity: 'handle', description: 'bio', contact: supplier.makerTown?.trim() ? 'phone' : 'town',
-      photo: 'cover', visibility: 'published', offerings: 'handle',
+      photo: 'cover', visibility: 'published', offerings: 'handle', services: 'services',
     }[key];
     requestAnimationFrame(() => {
       const input = profileForm.current?.elements.namedItem(field);
@@ -172,9 +175,10 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     event.preventDefault();
     const element=event.currentTarget;
     const form = new FormData(element);
+    if (products && form.get('offeringModel') === 'services' && openItems.length && !window.confirm(`Switch to services only? ${openItems.length === 1 ? 'Your published listing' : `Your ${openItems.length} published listings`} will be hidden from customers and kept as drafts.`)) return;
     void save(async () => ({
       logo:await uploadedMedia(form,'logo',supplier.businessLogo),cover:await uploadedMedia(form,'cover',supplier.businessCover),
-      action: 'profile', businessType:form.get('businessType'),businessSpecialties:form.getAll('businessSpecialties'),website:form.get('website'),instagram:form.get('instagram'), handle: form.get('handle'), bio: form.get('bio'), town: form.get('town'),
+      action: 'profile', offeringModel:form.get('offeringModel'), services:String(form.get('services')||'').split('\n').map(line=>line.trim()).filter(Boolean), businessType:form.get('businessType'),businessSpecialties:form.getAll('businessSpecialties'),website:form.get('website'),instagram:form.get('instagram'), handle: form.get('handle'), bio: form.get('bio'), town: form.get('town'),
       publicMapLocation:form.has('publishMapPin')?{latitude:String(form.get('mapLat')||'').trim()?Number(form.get('mapLat')):null,longitude:String(form.get('mapLon')||'').trim()?Number(form.get('mapLon')):null,consent:true}:null,
       publicEmail:form.get('publicEmail'),publicPhone:form.get('publicPhone'),facebook:form.get('facebook'),tiktok:form.get('tiktok'),
       phone: form.get('phone'), fulfilment: form.get('fulfilment'), published: form.has('published'),
@@ -238,19 +242,19 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     { id: 'Overview', title: 'Overview', icon: LayoutGrid },
     { id: 'Profile', title: 'Profile', icon: Store },
     ...(supplier.makerHandle ? [
-      { id: 'Items', title: venue ? 'Menu items' : 'Products', icon: Box },
-      ...(!venue ? [{ id: 'Batches', title: 'Batches', icon: ClipboardList }] : []),
+      ...(products ? [{ id: 'Items', title: venue ? 'Menu items' : 'Products', icon: Box }] : []),
+      ...(products && !venue ? [{ id: 'Batches', title: 'Batches', icon: ClipboardList }] : []),
       { id: 'Stories', title: 'Articles', icon: BookOpen },
       { id: 'Live', title: 'Live', icon: Radio },
     ] : []),
   ];
 
   return <div className="ws-stack" aria-busy={busy}>
-    <WorkspaceHero title="Business studio" description={(businessName ? businessName+' · ' : '') + (publicPage ? 'Your page is live. Keep prices and contact details current.' : 'Your page is private. Add your details and choose when to publish.')} action={
+    <WorkspaceHero title="Business studio" description={(businessName ? businessName+' · ' : '') + (publicPage ? `Your page is live. Keep ${products ? 'prices' : 'services'} and contact details current.` : 'Your page is private. Add your details and choose when to publish.')} action={
       <>
          {publicPage ? <Link href={profilePath} className="ws-button ws-button-primary">View business portfolio <ArrowUpRight size={16} aria-hidden="true" /></Link> :
           tab !== 'Profile' && <button type="button" className="ws-button ws-button-primary" onClick={() => setTab('Profile')}>Set up your page</button>}
-        {tab === 'Overview' && supplier.makerHandle && <button type="button" disabled={busy} className="ws-button ws-button-outline" onClick={() => {
+        {tab === 'Overview' && products && supplier.makerHandle && <button type="button" disabled={busy} className="ws-button ws-button-outline" onClick={() => {
           setTab('Items');
           setItemEdit('new');
         }}><Plus size={16} aria-hidden="true" /> {venue ? 'Add menu item' : 'Add product'}</button>}
@@ -276,7 +280,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     </nav>
 
     {tab === 'Overview' && <>
-      {publicPage && <BusinessEngagementSummary/>}
+      {publicPage && <BusinessEngagementSummary products={products}/>}
       <div className="ws-columns">
         <section className="ws-panel ws-panel-tint" aria-labelledby="public-page-status">
           <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -308,9 +312,10 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         </section>
       </div>
       {publicPage && <section aria-label="Studio totals" className={`ws-metrics ${venue ? 'ws-metrics-three' : ''}`}>
-        <WorkspaceMetric label={venue ? 'Public menu items' : 'Public products'} value={openItems.length} icon={Globe2} />
+        {products && <><WorkspaceMetric label={venue ? 'Public menu items' : 'Public products'} value={openItems.length} icon={Globe2} />
         <WorkspaceMetric label="Total listings" value={items.length} icon={Box} />
-        {!venue && <WorkspaceMetric label="Open batches" value={openItems.reduce((sum, entry) => sum + entry.batches.filter(batch => !batch.soldOut&&new Date(batch.cutoff).getTime()>Date.now()).length, 0)} icon={ClipboardList} />}
+        </>}
+        {products && !venue && <WorkspaceMetric label="Open batches" value={openItems.reduce((sum, entry) => sum + entry.batches.filter(batch => !batch.soldOut&&new Date(batch.cutoff).getTime()>Date.now()).length, 0)} icon={ClipboardList} />}
         <WorkspaceMetric label="Public articles" value={publicStories} icon={BookOpen} />
       </section>}
 
@@ -324,6 +329,16 @@ export default function MakerStudio({ businessName }: { businessName: string | n
       </div>
       <form ref={profileForm} key={JSON.stringify([supplier.makerHandle,supplier.businessLogo,supplier.businessCover])} onSubmit={submitProfile} className="grid gap-4 md:grid-cols-2">
         <label className={label}>Business type<select name="businessType" className={fields} defaultValue={supplier.businessType||"maker"}>{(supplier.businessType&&!selectableBusinessTypes.includes(supplier.businessType)?[...selectableBusinessTypes,supplier.businessType]:selectableBusinessTypes).map(t=><option value={t} key={t}>{businessTypeLabels[t]}</option>)}</select><span className="text-xs font-normal text-muted-foreground">Choose your main activity. List food products and menu items on your profile.</span><details className="text-xs font-normal"><summary className="cursor-pointer">See category definitions</summary>{selectableBusinessTypes.map(t=><p key={t} className="mt-2"><strong>{businessTypeLabels[t]}:</strong> {businessTypeDetails[t].description}</p>)}</details></label>
+        <label className={label}>What you offer
+          <select name="offeringModel" className={fields} defaultValue={supplier.offeringModel || 'both'} aria-describedby="offering-model-hint">
+            {offeringModels.map(model => <option key={model} value={model}>{offeringModelLabels[model]}</option>)}
+          </select>
+          <span id="offering-model-hint" className="text-xs font-normal text-muted-foreground">Choose “Services only” if customers contact you for work, such as event catering. Your page then shows services and no product list.</span>
+        </label>
+        <label className={`${label} md:col-span-2`}>Services or specialities, one per line (optional)
+          <textarea name="services" className={fields} rows={3} defaultValue={supplier.businessOfferingLabels?.join('\n') || ''} placeholder={'Wedding catering\nCorporate lunches'} />
+          <span className="text-xs font-normal text-muted-foreground">Up to eight short names. Shown on your public page.</span>
+        </label>
         <div className="md:col-span-2"><SpecialtyPicker initial={supplier.businessSpecialties}/></div>
         <div className="md:col-span-2 grid gap-4 sm:grid-cols-2"><MediaField name="logo" title="Business logo" current={supplier.businessLogo} hint="Square image recommended."/><MediaField name="cover" title="Business cover photo" current={supplier.businessCover} hint="Wide landscape photograph recommended."/></div>
         <label className={label}>Public handle
@@ -366,7 +381,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     </section>
 
     {supplier.makerHandle && <>
-      <section hidden={tab !== 'Items'} className={panel}>
+      {products && <><section hidden={tab !== 'Items'} className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className={heading}>{venue ? 'Menu items' : 'Products'}</h2>
           <button type="button" disabled={busy || itemEdit === 'new'} className={primary} onClick={() => setItemEdit('new')}>
@@ -453,6 +468,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
         </div>))}
       </section>
 
+      </>}
       <section hidden={tab !== 'Stories'} className={panel}>
         <h2 className={heading}>{story ? 'Edit article' : 'Write an article'}</h2>
         <form key={(story?.id || 'new-story')+':'+editorVersion} onSubmit={submitStory} className="grid gap-4">
@@ -461,7 +477,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
           <label className={label}>Short summary<textarea name="excerpt" className={fields} rows={2} defaultValue={story?.excerpt || ''} required minLength={3} maxLength={300} /></label>
           <MediaField name="articleCover" title="Article cover image" current={readArticleCover(story?.featuredImage)?.url} hint="Use a landscape photo relevant to the article."/><label className={label}>Cover image description<input name="articleCoverAlt" maxLength={200} className={fields} defaultValue={readArticleCover(story?.featuredImage)?.alt||""} placeholder="Describe what appears in the image"/></label>
           <ArticleEditor initial={story?.content||""} fieldClass={fields}/>
-          {items.length > 0 && <fieldset className="space-y-2">
+          {products && items.length > 0 && <fieldset className="space-y-2">
             <legend className="mb-2 text-sm font-semibold">Link up to 10 offerings (optional)</legend>
             {items.map(entry => <label key={entry.id} className="flex items-center gap-2 text-sm">
               <input name="itemIds" type="checkbox" value={entry.id} defaultChecked={story?.makerItems.some(tag => tag.itemId === entry.id)} /> {entry.name}{!entry.published && ' (hidden item)'}

@@ -46,3 +46,10 @@ test('rejects invalid and expired tokens with configured secret', () => {
   const expired = jwt.sign({ ...payload, type: 'access' }, process.env.JWT_SECRET, { expiresIn: -1 });
   expect(() => auth.verifyToken(expired)).toThrow('Token has expired');
 });
+
+test('two sign-ins in the same second get different refresh tokens', () => {
+  process.env.JWT_SECRET = 'test-secret';
+  const [first, second] = [auth.signRefreshToken(payload), auth.signRefreshToken(payload)];
+  expect(first.hashedToken).not.toBe(second.hashedToken);
+  expect(auth.verifyToken(first.token)).toMatchObject({ ...payload, type: 'refresh' });
+});

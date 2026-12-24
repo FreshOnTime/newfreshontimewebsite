@@ -2,6 +2,7 @@ import { notificationEmail } from '@/lib/services/emailLayout';
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
+import { isRateLimited, makeKey } from "@/lib/middleware/rateLimiter";
 import { sendEmail } from "@/lib/services/mailService";
 
 const leadSchema = z.object({
@@ -13,6 +14,8 @@ const leadSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+  if (isRateLimited(makeKey('partnership-lead', ip), 5, 600000)) return NextResponse.json({ ok: false, error: 'Too many applications from this connection. Please try again in a few minutes.' }, { status: 429 });
   try {
     const lead = leadSchema.parse(await request.json());
     const savedLead = await prisma.businessLead.create({ data: lead });

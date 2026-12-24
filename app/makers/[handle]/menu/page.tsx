@@ -1,7 +1,8 @@
 import { availabilityLabel } from '@/lib/listingAvailability';
 import {correctionHref} from '@/lib/listingFeedback';
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { sellsProducts } from "@/lib/offeringModel";
 import prisma from "@/lib/prisma";
 import { findPublicMaker } from "@/lib/makerQueries";
 import { makerItemPath } from "@/lib/makers";
@@ -34,6 +35,7 @@ export default async function Page({ params }: Props) {
   const { handle } = await params,
     m = await findPublicMaker(handle);
   if (!m) notFound();
+  if (!sellsProducts(m)) redirect("/makers/" + handle);
   const items = await prisma.makerItem.findMany({
     where: { supplierId: m.id, published: true, moderationBlocked: false },
     select: {
@@ -130,7 +132,6 @@ export default async function Page({ params }: Props) {
       {!items.length && <p className="mt-6">No published offerings yet.</p>}
       <VendorMenuOrder
         supplierId={m.id}
-        name={m.name}
         phone={m.makerWhatsApp}
         handle={handle}
         url={absoluteUrl(menuPath)}

@@ -71,6 +71,8 @@ jobs:
           node scripts/editorial-sync-browser.mjs || { cat /tmp/visual-server.log; exit 1; }
           node scripts/seo-browser-audit.mjs || { cat /tmp/visual-server.log; exit 1; }
           node scripts/visual-review.mjs || { cat /tmp/visual-server.log; exit 1; }
+          node scripts/marketplace-journeys-seed.mjs
+          node scripts/marketplace-journeys-browser.mjs || { cat /tmp/visual-server.log; exit 1; }
       - name: Upload screenshots (isolated test data)
         if: always()
         uses: actions/upload-artifact@v4

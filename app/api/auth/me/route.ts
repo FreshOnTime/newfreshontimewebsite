@@ -6,10 +6,11 @@ import { readRefreshSession } from '@/lib/sessionPolicy';
 export async function GET(req: NextRequest) {
   const session = readRefreshSession(req.cookies.get('refreshToken')?.value);
   const canRefresh = Boolean(session);
-  const unauthenticated = () => NextResponse.json(
-    { error: 'User not authenticated', canRefresh },
-    { status: 401 }
-  );
+  // Public pages ask whether anyone is signed in. For them "no" is a normal answer, not an error.
+  const optional = new URL(req.url).searchParams.get('optional') === '1';
+  const unauthenticated = () => optional
+    ? NextResponse.json({ user: null, canRefresh }, { headers: { 'Cache-Control': 'no-store' } })
+    : NextResponse.json({ error: 'User not authenticated', canRefresh }, { status: 401 });
 
   try {
     const accessToken = req.cookies.get('accessToken')?.value;

@@ -1,9 +1,14 @@
 import {businessTypeLabel, officialHttps} from './businessTypes';
 import {absoluteUrl} from './config/site';
 import {resolveMakerContacts} from './makerContacts';
+import {sellsProducts} from './offeringModel';
 import {specialtyLabel} from './businessSpecialties';
 
-export function businessPresentation(type?:string|null){
+export function businessPresentation(type?:string|null,offeringModel?:string|null){
+ const base=presentationFor(type);
+ return sellsProducts({offeringModel})?base:{...base,section:'Services',navigation:'Services',...(type==='caterer'?{}:{hint:'Ask about dates, prices, service areas and availability directly with the business.'})};
+}
+function presentationFor(type?:string|null){
  if(type==='restaurant'||type==='cafe')return {section:'Explore the menu',navigation:'Menu',contact:'Plan your visit',action:'Contact the venue',hint:'Confirm opening hours, menus, seating and reservations directly with the venue.',directory:'/eat-drink',directoryLabel:'Explore dining',schema:type==='cafe'?'CafeOrCoffeeShop':'Restaurant'};
  if(type==='gift_creator')return {section:'Explore gift collections',navigation:'Gift collections',contact:'Discuss your gift',action:'Ask about a gift',hint:'Ask about customisation, occasion, quantities, lead times and collection or delivery directly with the creator.',directory:'/gifting',directoryLabel:'Explore food gifts',schema:'Organization'};
  if(type==='bakery')return {section:'Explore baked creations',navigation:'Baked creations',contact:'Enquire about your order',action:'Contact the bakery',hint:'Confirm flavours, sizes, custom orders, availability and collection directly with the bakery.',directory:'/makers',directoryLabel:'Explore local businesses',schema:'Bakery'};
@@ -28,17 +33,22 @@ type SetupProfile = Parameters<typeof resolveMakerContacts>[0] & {
   makerPublished?: boolean;
   businessCover?: string | null;
   businessSpecialties?: string[];
+  businessOfferingLabels?: string[];
+  offeringModel?: string | null;
 };
 
 // Recommendations only. The profile form and API enforce publication requirements.
-export function businessSetup(p: SetupProfile, publicItems: number) {
+type SetupStep = { key: 'identity' | 'description' | 'contact' | 'photo' | 'offerings' | 'services' | 'visibility'; label: string; complete: boolean };
+export function businessSetup(p: SetupProfile, publicItems: number): SetupStep[] {
   const contact = Object.values(resolveMakerContacts(p)).some(Boolean);
   return [
     { key: 'identity', label: 'Choose a page address', complete: !!p.makerHandle },
     { key: 'description', label: 'Introduce your business', complete: !!p.makerBio?.trim() },
     { key: 'contact', label: 'Add your town and a public contact', complete: !!p.makerTown?.trim() && contact },
     { key: 'photo', label: 'Add a cover photo of your business', complete: !!p.businessCover },
-    { key: 'offerings', label: 'Publish a menu item or product', complete: publicItems > 0 },
+    sellsProducts(p)
+      ? { key: 'offerings', label: 'Publish a menu item or product', complete: publicItems > 0 }
+      : { key: 'services', label: 'List the services you offer', complete: !!p.businessOfferingLabels?.length },
     { key: 'visibility', label: 'Make your page public', complete: !!p.makerPublished && !!p.makerHandle && contact },
-  ] as const;
+  ];
 }
