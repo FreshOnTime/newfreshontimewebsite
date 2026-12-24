@@ -80,7 +80,7 @@ export function CategoriesPage() {
                     <TableHead>Slug</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Sort</TableHead>
-                    <TableHead className="w-[70px]" />
+                    <TableHead className="w-[70px]"><span className="sr-only">Actions</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -93,7 +93,7 @@ export function CategoriesPage() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
+                            <Button variant="ghost" className="h-8 w-8 p-0" aria-label="Open row actions"><MoreHorizontal className="h-4 w-4" /></Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => { setEditing(c); setIsViewOpen(true);} }>

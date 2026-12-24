@@ -84,8 +84,8 @@ try{
      fg:getComputedStyle(el).color,
    })));
    check('primary action palette',primary.every(v=>path==='/for-businesses'&&v.businessHero
-     ? v.bg==='rgb(23, 74, 52)'&&v.fg==='rgb(255, 255, 255)'
-     : v.bg==='rgb(185, 237, 147)'&&v.fg==='rgb(9, 9, 9)'));
+     ? v.bg==='rgb(25, 28, 25)'&&v.fg==='rgb(255, 255, 255)'
+     : v.bg==='rgb(185, 237, 147)'&&v.fg==='rgb(25, 28, 25)'));
    check('description',data.description?.trim());
    // The origin with or without a final slash denotes the same homepage URL.
    const expectedCanonical=canonicalBase+path;

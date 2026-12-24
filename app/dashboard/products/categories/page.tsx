@@ -295,6 +295,7 @@ export default function CategoryPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Edit ${category.description || category.code}`}
                           onClick={() => handleEdit(category)}
                         >
                           <Pencil className="h-4 w-4" />
@@ -304,7 +305,8 @@ export default function CategoryPage() {
                           variant="ghost"
                           size="icon"
                           disabled={true}
-                          title="Delete functionality is disabled"
+                          aria-label="Delete (unavailable)"
+                          title="Deleting is not available here"
                           onClick={() => {
                             /* handleDelete(category) */
                           }}

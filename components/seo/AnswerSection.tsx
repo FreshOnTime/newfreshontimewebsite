@@ -44,7 +44,7 @@ export default function AnswerSection({
           <div className="divide-y divide-brand-green/15 border-y border-brand-green/15">
             {questions.map((item, index) => (
               <article key={item.question} className="grid gap-3 py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-5">
-                <span className="pt-1 font-mono text-xs font-semibold text-brand-clay" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <span className="pt-1 font-mono text-xs font-semibold text-brand-green" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <div className="min-w-0">
                   <h3 className="text-lg font-semibold leading-snug tracking-[-.025em] text-brand-green-deep sm:text-xl">{item.question}</h3>
                   <p className="mt-3 text-sm leading-7 text-foreground/75 sm:text-base sm:leading-8">{item.answer}</p>

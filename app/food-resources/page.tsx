@@ -37,7 +37,7 @@ export default async function Resources() {
       cost: r.priceLkr.toFixed(2),
     }));
   return (
-    <main className="fp26-shell">
+    <div className="fp26-shell">
       <header className="fp26-article-title">
         <Link href="/guides/food-prices-sri-lanka">Food price guide</Link>
         <h1>Plan your food costs</h1>
@@ -59,6 +59,6 @@ export default async function Resources() {
           <p>No upcoming events have been published.</p>
         )}
       </div>
-    </main>
+    </div>
   );
 }

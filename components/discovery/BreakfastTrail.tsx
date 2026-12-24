@@ -139,8 +139,8 @@ export default function BreakfastTrail() {
                     className={
                       'absolute -translate-x-1/2 -translate-y-1/2 rounded-full size-11 border-[3px] border-white text-lg font-bold shadow-md ' +
                       (selected === stop.id
-                        ? 'bg-[#c6ee76] text-[#163929] ring-4 ring-[#163929]/40'
-                        : 'bg-[#163929] text-white')
+                        ? 'bg-fp-leaf text-fp-charcoal ring-4 ring-fp-green-ink/40'
+                        : 'bg-fp-charcoal text-white')
                     }
                   >
                     {i + 1}
@@ -180,7 +180,7 @@ export default function BreakfastTrail() {
                 id={'stop-' + stop.id}
                 className={
                   'scroll-mt-32 rounded-2xl border ' +
-                  (active ? 'bg-[#f5f8ed] text-[#163929] border-[#86a378]' : 'border-border')
+                  (active ? 'bg-fp-mint text-fp-charcoal border-fp-line-strong' : 'border-border')
                 }
               >
                 <h2>
@@ -195,7 +195,7 @@ export default function BreakfastTrail() {
                     <span
                       className={
                         'grid shrink-0 place-items-center rounded-full size-8 text-sm ' +
-                        (active ? 'bg-[#c6ee76] text-[#163929]' : 'bg-[#163929] text-white')
+                        (active ? 'bg-fp-leaf text-fp-charcoal' : 'bg-fp-charcoal text-white')
                       }
                     >
                       {i + 1}
@@ -234,7 +234,7 @@ export default function BreakfastTrail() {
                       disabled={!saved.ready || saved.busy}
                       aria-pressed={isSaved}
                       onClick={() => void toggle(stop)}
-                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-[#839684] px-3 font-semibold disabled:opacity-60"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-fp-line-strong px-3 font-semibold disabled:opacity-60"
                     >
                       <Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} />
                       {isSaved ? 'Saved · remove' : 'Save stop'}
@@ -244,7 +244,7 @@ export default function BreakfastTrail() {
                       disabled={!passport.ready || tried}
                       aria-pressed={tried}
                       onClick={() => stamp(stop)}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#163929] px-4 font-semibold text-[#c6ee76] disabled:opacity-80"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-fp-charcoal px-4 font-semibold text-fp-leaf disabled:opacity-80"
                     >
                       {tried && <Check size={16} />} {tried ? 'Tried' : 'Mark as tried'}
                     </button>
@@ -260,14 +260,14 @@ export default function BreakfastTrail() {
       </div>
       <section
         aria-label="Your trail progress"
-        className="my-5 rounded-2xl bg-[#163929] text-white p-5 sm:p-6 flex flex-wrap gap-5 items-center justify-between"
+        className="my-5 rounded-2xl bg-fp-charcoal text-white p-5 sm:p-6 flex flex-wrap gap-5 items-center justify-between"
       >
         <div>
           <div className="flex items-center flex-wrap gap-3">
             <Link href="/food-passport" className="font-heading text-3xl underline underline-offset-4">
               My Food Passport
             </Link>
-            <p role="status" className="font-semibold text-[#c6ee76]">
+            <p role="status" className="font-semibold text-fp-leaf">
               {passport.ready ? count + ' of 3 tried' : 'Loading progress…'}
             </p>
           </div>
@@ -286,7 +286,7 @@ export default function BreakfastTrail() {
               className={
                 'grid place-items-center size-11 rounded-full border-2 ' +
                 (passport.entries.some((e) => e.href === breakfastStopHref(s.id))
-                  ? 'bg-[#c6ee76] border-[#c6ee76] text-[#163929]'
+                  ? 'bg-fp-leaf border-fp-leaf text-fp-charcoal'
                   : 'border-dashed border-white/50')
               }
             >
@@ -298,7 +298,7 @@ export default function BreakfastTrail() {
       <section aria-label="Share this trail" className="flex flex-wrap items-center gap-x-5 text-sm">
         <button
           type="button"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#c6ee76] px-5 font-semibold text-[#191c19]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-fp-leaf px-5 font-semibold text-fp-charcoal"
           onClick={() => void share()}
         >
           <Share2 size={18} />

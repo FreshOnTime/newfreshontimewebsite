@@ -41,7 +41,7 @@ export function BusinessPreview({ category }: { category: string }) {
     }
   }, [ready, carry, name, town]);
   return (
-    <details className="my-4 rounded-2xl border border-border bg-white p-4 text-left text-[#19271f]">
+    <details className="my-4 rounded-2xl border border-border bg-white p-4 text-left text-fp-charcoal">
       <summary className="cursor-pointer font-semibold">
         Preview your page before signing up
       </summary>
@@ -66,7 +66,7 @@ export function BusinessPreview({ category }: { category: string }) {
           />
         </label>
       </div>
-      <div className="my-4 rounded-xl bg-[#eff7e6] p-5 [overflow-wrap:anywhere]">
+      <div className="my-4 rounded-xl bg-fp-mint p-5 [overflow-wrap:anywhere]">
         <p className="text-xs font-semibold uppercase tracking-widest">
           Private preview
         </p>

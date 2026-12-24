@@ -66,7 +66,7 @@ try{
  assert.equal(await page.locator('main [data-feed-entry]:not([data-feed-kind="Product"])').count(),0);
  assert.equal(await page.getByText('Visual review hidden cake',{exact:true}).count(),0);
  const feedCard=page.locator('main [data-feed-entry]').first();
- assert.equal(await feedCard.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 242, 223)');
+ assert.equal(await feedCard.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 244, 223)');
  await page.goto(new URL('/food-feed?kind=Product&area=No%20such%20fixture%20town',base).href);
  assert.equal(await page.locator('main [data-feed-entry]').count(),0);
  await page.goto(new URL('/join',base).href);

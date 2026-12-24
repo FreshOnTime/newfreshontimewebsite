@@ -174,7 +174,7 @@ export default function ProductCardActions({ id, sku, name, image, price, isOutO
           onClick={toggleWishlist}
           className={cn(
             "flex h-11 w-11 shrink-0 rounded-lg items-center justify-center sm:w-11 border border-border bg-transparent text-brand-green transition-colors hover:bg-secondary",
-            isWishlisted && "text-[#8b2635]"
+            isWishlisted && "text-destructive"
           )}
           aria-label={isWishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
         >

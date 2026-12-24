@@ -148,7 +148,7 @@ export function ProductListingsPage({ business, initialVisibility }: { business:
         {item.description && <details className="text-sm"><summary className="cursor-pointer font-medium">Description</summary><p className="mt-2 whitespace-pre-wrap text-muted-foreground">{item.description}</p></details>}
         {<div className="flex flex-wrap gap-2">
           {item.publicUrl && <Button variant="outline" asChild><Link href={item.publicUrl}>View public listing <ArrowUpRight size={16} aria-hidden="true" /></Link></Button>}
-          <Button variant="outline" onClick={() => { setWriteError(''); setSelected(item); }} aria-label={`${item.moderationBlocked?'Restore':'Restrict'} ${item.name}`}>{item.moderationBlocked?'Restore publishing access':'Restrict listing'}</Button>
+          <Button variant="outline" onClick={() => { setWriteError(''); setSelected(item); }} aria-label={`${item.moderationBlocked?'Restore publishing access':'Restrict listing'}: ${item.name}`}>{item.moderationBlocked?'Restore publishing access':'Restrict listing'}</Button>
         </div>}
       </article>)}
       </div>

@@ -144,7 +144,7 @@ export default function ProfileAssistant({
           </>
         )}
         {draft && (
-          <div className="bg-[#eff7e6] text-[#19271f] rounded-lg p-4 space-y-2">
+          <div className="bg-fp-mint text-fp-charcoal rounded-lg p-4 space-y-2">
             <strong>{draft.ai ? "AI suggestion" : "Local draft"}</strong>
             <p>{draft.text}</p>
             <p>Check each detail before using this text.</p>

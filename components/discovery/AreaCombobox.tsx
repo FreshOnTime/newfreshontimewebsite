@@ -64,7 +64,8 @@ const AreaCombobox = forwardRef<HTMLInputElement, {id: string; name: string}>(fu
     if (active >= 0) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({block: 'nearest'});
   }, [active, listId]);
 
-  return <div ref={box} className={styles.combo}>
+  return <div ref={box} className={styles.combo}
+    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setActive(-1); } }}>
     <input ref={setRefs} id={id} name={name} role="combobox" aria-expanded={open} aria-controls={listId}
       aria-autocomplete="list" aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
       autoComplete="off" maxLength={100} placeholder={allTowns}

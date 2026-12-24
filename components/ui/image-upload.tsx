@@ -76,7 +76,7 @@ export function ImageUpload({
           disabled && "cursor-not-allowed opacity-60"
         )}
       >
-        <input {...getInputProps()} />
+        <input {...getInputProps({ "aria-label": "Upload an image" })} />
         <div className="flex flex-col items-center justify-center gap-2 text-center">
           <ImagePlus className="h-8 w-8 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">Drag & drop or click to upload an image</p>

@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 const read=(p:string)=>readFileSync(p,'utf8');
 it('shares charcoal and leaf palette tokens with workspace metrics',()=>{
- expect(read('app/globals.css')).toContain('--fp-charcoal: #191c19');
+ expect(read('app/globals.css')).toMatch(/--c-charcoal: #191c19;[\s\S]*--fp-charcoal: var\(--c-charcoal\)/);
  expect(read('app/workspaces.css')).toContain('--ws-dark: var(--fp-charcoal)');
  expect(read('app/workspaces.css')).toContain('.ws-metrics-featured');
 });

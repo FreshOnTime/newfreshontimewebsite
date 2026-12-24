@@ -37,7 +37,7 @@ export default async function Page() {
           <Link href="/food-atlas" className="inline-flex items-center gap-2 font-semibold min-h-11 underline">
             Explore all dishes <ArrowUpRight size={16} />
           </Link>
-          <div className="mt-3 border-t border-[#d9d2b9] pt-4 text-sm">
+          <div className="mt-3 border-t border-fp-line pt-4 text-sm">
             <PassportSync />
           </div>
         </div>

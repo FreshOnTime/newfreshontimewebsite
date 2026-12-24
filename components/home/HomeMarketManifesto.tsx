@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 /** A quiet editorial moment, based on the genuine website journey, not unverified sourcing claims. */
 export default function HomeMarketManifesto() {
   return (
-    <section aria-labelledby="manifesto-title" className="border-y border-brand-green-deep/15 bg-[#e9eadf]">
+    <section aria-labelledby="manifesto-title" className="border-y border-brand-green-deep/15 bg-fp-canvas">
       <div className="editorial-wrap grid gap-7 py-14 md:grid-cols-[1fr_1.35fr] md:items-end md:gap-16 md:py-20">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-brand-green">The FreshPick idea</p>

@@ -48,7 +48,7 @@ export default function SubscriptionPlanCard({ plan }: SubscriptionPlanCardProps
                     : 'z-10 border-brand-green/10 bg-white/80 text-foreground hover:border-brand-green/25'
             )}
         >
-            {isFeatured && <div className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-brand-amber" />}
+            {isFeatured && <div className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-fp-green" />}
 
             <div className="relative z-10 mb-8 text-left">
                 <h3 className={cn('mb-3 font-heading text-2xl font-semibold tracking-[-.04em] text-brand-green-deep md:text-3xl', isFeatured ? 'text-foreground' : 'text-foreground')}>

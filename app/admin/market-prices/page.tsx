@@ -72,7 +72,7 @@ export default function Desk() {
     setActive((await request("?id=" + id)).report);
   }
   return (
-    <main className="space-y-6 p-6 [&_button]:rounded [&_button]:border [&_button]:px-3 [&_button]:py-2 [&_input]:border [&_input]:p-2">
+    <div className="space-y-6 p-6 [&_button]:rounded [&_button]:border [&_button]:px-3 [&_button]:py-2 [&_input]:border [&_input]:p-2">
       <h1 className="text-2xl font-semibold">Market intelligence</h1>
       <p>
         Find the original report{" "}
@@ -247,6 +247,6 @@ export default function Desk() {
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 }

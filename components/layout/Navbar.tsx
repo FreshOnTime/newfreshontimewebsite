@@ -19,8 +19,8 @@ const mobileShortcuts = [
 const contactLink = {label:"Contact",href:"/contact"};
 const cultureLinks=[{label:'Food guides & comparisons',href:'/guides'},{label:'Food Atlas',href:'/food-atlas'},{label:'Food traditions',href:'/traditions'},{label:'Food events & experiences',href:'/experiences'}];
 type HeaderDropdown = "journal" | "account";
-const headerDropdownClass = "z-[60] max-h-[min(var(--radix-dropdown-menu-content-available-height),calc(100dvh-90px))] max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-xl border-[#d5d6c7] bg-[#F8F5EE] p-2 text-[#191c19] shadow-lg";
-const headerItemClass = "min-h-11 cursor-pointer rounded-lg px-3 py-2 text-[#191c19] focus:bg-[#e8eadf] focus:text-[#173e2b]";
+const headerDropdownClass = "z-[60] max-h-[min(var(--radix-dropdown-menu-content-available-height),calc(100dvh-90px))] max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-xl border-fp-line bg-fp-canvas p-2 text-fp-charcoal shadow-lg";
+const headerItemClass = "min-h-11 cursor-pointer rounded-lg px-3 py-2 text-fp-charcoal focus:bg-fp-canvas focus:text-fp-charcoal";
 const iconButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-green transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green";
 
 export function Navbar() {
@@ -85,14 +85,19 @@ export function Navbar() {
   }
 
   return (
-    <header className="heritage-header sticky top-0 z-50 border-b border-brand-green/10 bg-[#F8F5EE]">
+    <header className="heritage-header sticky top-0 z-50 border-b border-brand-green/10 bg-fp-canvas">
       <div className="fp-header-inner editorial-wrap flex h-[72px] items-center justify-between gap-2 sm:gap-5 lg:h-[76px]">
         <Link href="/" aria-label="FreshPick home" className="shrink-0"><Wordmark className="text-[26px] sm:text-[30px] lg:text-[30px]" /></Link>
           <nav aria-label="Discover FreshPick" className="hidden h-full items-center gap-3 2xl:gap-5 xl:flex">
             {links.map((link) => { if(link.href==="/stories")return <DropdownMenu key={link.href} modal={false} open={openDropdown === "journal"} onOpenChange={open => changeDropdown("journal", open)}><DropdownMenuTrigger asChild><button type="button" className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap border-b text-[13px] font-medium ${isJournalRoute(pathname)?"border-brand-green text-brand-green":"border-transparent text-foreground hover:border-brand-green"}`} aria-label="Journal and food culture">Journal <ChevronDown aria-hidden="true" size={14} className={`shrink-0 transition-transform ${openDropdown === "journal" ? "rotate-180" : ""}`}/></button></DropdownMenuTrigger><DropdownMenuContent align="start" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("journal", event)} className={`${headerDropdownClass} w-64`}>{[{label:"Journal",href:"/stories"},...cultureLinks, ...MARKET_NAVIGATION.filter(link=>link.href!=="/stories" && link.href!=="/discover")].map(item=><DropdownMenuItem key={item.href} asChild onSelect={() => closeForNavigation("journal")}><Link href={item.href} onClick={() => closeForNavigation("journal")} className={headerItemClass} aria-current={pathname === item.href || pathname.startsWith(item.href + "/") ? "page" : undefined}>{item.label}</Link></DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>; const active = isMarketRouteActive(pathname,link.href); return <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap border-b text-[13px] font-medium tracking-normal transition-colors ${active ? "border-brand-green text-brand-green" : "border-transparent text-foreground hover:border-brand-green"}`}>{link.label}</Link>; })}
           </nav>
+          <form onSubmit={search} role="search" aria-label="Site search" className="fp-header-inline-search hidden min-w-0 flex-1 xl:flex">
+            <Search size={17} aria-hidden="true" className="shrink-0" />
+            <label htmlFor="nav-search-inline" className="sr-only">Search FreshPick</label>
+            <input id="nav-search-inline" type="search" maxLength={100} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search FreshPick" />
+          </form>
           <div className="flex shrink-0 items-center gap-0 sm:gap-1">
-            <button type="button" aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} aria-controls="header-search" onClick={() => { setSearchOpen((open) => !open); setMenuOpen(false); setOpenDropdown(null); }} className={iconButton}><Search strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" /></button>
+            <button type="button" aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} aria-controls="header-search" onClick={() => { setSearchOpen((open) => !open); setMenuOpen(false); setOpenDropdown(null); }} className={`${iconButton} xl:hidden`}><Search strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" /></button>
             <DropdownMenu modal={false} open={openDropdown === "account"} onOpenChange={open => changeDropdown("account", open)}>
               <DropdownMenuTrigger asChild><button type="button" aria-label="Open account menu" className={`${iconButton} ${user?"fp-signed-in-account":""}`}>{user?<span aria-hidden="true" className="text-sm font-bold">{(user.firstName?.trim().slice(0,1)||"A").toUpperCase()}</span>:<UserRound strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" />}</button></DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={8} collisionPadding={12} onCloseAutoFocus={event => restoreFocus("account", event)} className={`${headerDropdownClass} w-56`}>
@@ -104,6 +109,7 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
             <Link href="/saved" aria-label="Saved picks" aria-current={pathname === '/saved' ? 'page' : undefined} className={`${iconButton} fp-header-saved`}><Heart strokeWidth={1.5} aria-hidden="true" className={`h-5 w-5 ${pathname === '/saved' ? 'fill-brand-green/15' : ''}`} /></Link>
+            {!maker && <Link href="/join" className="fp26-action fp-header-cta hidden xl:inline-flex">List your business</Link>}
             <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="heritage-mobile-menu" onClick={() => { setMenuOpen((open) => !open); setSearchOpen(false); setOpenDropdown(null); }} className={`${iconButton} xl:hidden`}>{menuOpen ? <X strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" /> : <Menu strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" />}</button>
           </div>
       </div>
@@ -111,7 +117,7 @@ export function Navbar() {
         <nav aria-label="Quick navigation" className="flex justify-evenly border-t border-brand-green/10 xl:hidden">
           {mobileShortcuts.map(({href,label}) => (
             <Link key={href} href={href} aria-current={pathname === href.split('#')[0] ? 'page' : undefined}
-              aria-label={label === 'You' ? 'Your account' : undefined}
+              aria-label={label === 'You' ? 'You: your account' : undefined}
               className="inline-flex min-h-11 min-w-11 items-center justify-center border-b-2 border-transparent px-1 text-xs font-semibold text-brand-green aria-[current=page]:border-brand-green sm:px-4 sm:text-sm">
               {label}
             </Link>

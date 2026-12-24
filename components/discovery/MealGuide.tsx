@@ -45,7 +45,7 @@ export default async function MealGuide() {
             <h3 className="my-3 font-heading text-3xl">{meal.question}</h3>
             <p className="leading-7">{meal.answer}</p>
             {meal.dishes.length > 0 && (
-              <ul className="my-5 space-y-3 rounded-xl bg-[#e7efdb] p-4 text-[#163929]">
+              <ul className="my-5 space-y-3 rounded-xl bg-fp-mint p-4 text-fp-charcoal">
                 {meal.dishes.map((dish) => (
                   <li key={dish.slug}>
                     <Link className="block underline font-semibold underline-offset-4" href={dish.path}>

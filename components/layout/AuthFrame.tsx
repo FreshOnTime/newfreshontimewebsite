@@ -21,12 +21,12 @@ export default function AuthFrame({ children }: { children: ReactNode }) {
           />
         </div>
         <div className="bg-brand-green-deep p-6 text-white lg:p-8">
-          <p className="text-xs uppercase tracking-widest text-[#d3efa8]">FreshPick · Sri Lanka</p>
+          <p className="text-xs uppercase tracking-widest text-fp-leaf">FreshPick · Sri Lanka</p>
           <h2 className="mt-3 text-4xl font-normal">Find your next favourite.</h2>
           <p className="mt-3 text-base leading-6">
             Explore Sri Lankan dishes, check menus and contact local restaurants, cafés and home bakers directly.
           </p>
-          <div className="mt-5 flex flex-wrap gap-x-5 text-sm font-semibold text-[#d3efa8]">
+          <div className="mt-5 flex flex-wrap gap-x-5 text-sm font-semibold text-fp-leaf">
             <Link
               className="inline-flex items-center gap-1 min-h-11 underline underline-offset-4"
               href="/discover"

@@ -10,6 +10,7 @@ import "./discovery-experience.css";
 import "./workspaces.css";
 import "./vendor-order.css";
 import "./premium-lifestyle.css";
+import "./design-system.css";
 import { Toaster } from "@/components/ui/sonner";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import AdminChromeGuard from "../components/layout/AdminChromeGuard";

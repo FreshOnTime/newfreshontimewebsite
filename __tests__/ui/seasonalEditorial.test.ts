@@ -20,5 +20,5 @@ it('retains real data, seasonal gating and honest empty states',()=>{
  expect(s).toContain('referencesFor(topic?.slug)');
  expect(s).toContain('No matching seasonal products');
  expect(s).toContain('aria-current={current===t.slug');
- const css=read('app/discovery-polish.css');expect(css).toContain('--season-ink:#181c19');expect(css).toContain('--season-leaf:#c8edaa');expect(css).toContain('prefers-reduced-motion:reduce');
+ const css=read('app/discovery-polish.css');expect(css).toContain('--season-ink:var(--c-charcoal)');expect(css).toContain('--season-leaf:var(--c-leaf)');expect(css).toContain('prefers-reduced-motion:reduce');
 });

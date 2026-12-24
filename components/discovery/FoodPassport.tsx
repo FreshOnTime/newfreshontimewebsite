@@ -113,9 +113,9 @@ export function TriedButton({ href, title, visit=false }: { href: string; title:
 
 // Original line drawings for the three optional first stamps.
 const sketches = [
-  { slug: 'hoppers', color: 'text-[#ad4822]' },
-  { slug: 'kottu', color: 'text-[#21624a]' },
-  { slug: 'kiribath', color: 'text-[#315a7f]' },
+  { slug: 'hoppers', color: 'text-fp-green-ink' },
+  { slug: 'kottu', color: 'text-fp-green-ink' },
+  { slug: 'kiribath', color: 'text-fp-muted' },
 ];
 function DishSketch({ slug }: { slug: string }) {
   return (
@@ -133,17 +133,17 @@ function DishSketch({ slug }: { slug: string }) {
       <circle cx="40" cy="40" r="33" strokeWidth="1" />
       {slug === 'hoppers' ? (
         <g transform="rotate(-13 40 40)">
-          <path d="M14 36q9 29 26 27t26-27" fill="#f4cb83" />
-          <ellipse cx="40" cy="36" rx="26" ry="17" fill="#ffedc7" />
+          <path d="M14 36q9 29 26 27t26-27" fill="#b9ed93" />
+          <ellipse cx="40" cy="36" rx="26" ry="17" fill="#e8f4df" />
           <path d="M25 37c1-6 6-5 9-8s10-5 14 0 10 2 10 10-13 10-18 8-17 0-15-10Z" fill="white" />
-          <circle cx="42" cy="36" r="7" fill="#ffb22d" />
+          <circle cx="42" cy="36" r="7" fill="#61b547" />
           <path d="M21 32l3-3m30-2 3 2M30 25l2-1" />
         </g>
       ) : slug === 'kottu' ? (
         <g>
           <path d="M32 23q-5-3 0-8m8 8q-5-3 0-8m8 8q-5-3 0-8" />
-          <path d="M17 41l4-6 6-1 2-5 6 2 6-4 5 5 7-2 3 5 6 1 2 6" fill="#f7c675" />
-          <path d="M26 39l4-3 4 2m5-3 3 3 4-2m5 0 4 3M15 42h50q-3 14-18 17v4H33v-4q-15-3-18-17Z" fill="#fcebd0" />
+          <path d="M17 41l4-6 6-1 2-5 6 2 6-4 5 5 7-2 3 5 6 1 2 6" fill="#b9ed93" />
+          <path d="M26 39l4-3 4 2m5-3 3 3 4-2m5 0 4 3M15 42h50q-3 14-18 17v4H33v-4q-15-3-18-17Z" fill="#e8f4df" />
           <path d="M19 48h42" />
         </g>
       ) : (
@@ -176,7 +176,7 @@ export function PassportList({ dishes }: { dishes: DishChoice[] }) {
           {starters.length > 0 ? (
             <>
               <p className="mt-2">Already tried one of these Sri Lankan dishes?</p>
-              <ul className="my-5 divide-y divide-dashed divide-[#c7c4ad] sm:grid sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
+              <ul className="my-5 divide-y divide-dashed divide-fp-line sm:grid sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
                 {starters.map((dish) => (
                   <li key={dish.slug} className="flex items-center gap-2 py-2 sm:flex-col sm:text-center">
                     <span className={dish.color}>
@@ -192,7 +192,7 @@ export function PassportList({ dishes }: { dishes: DishChoice[] }) {
                         setSaved('');
                         p.markTried(atlasHref(dish.slug), dish.name);
                       }}
-                      className="inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-[#193c30] text-[#ddf9ab] px-3 text-sm font-semibold ml-auto sm:ml-0 sm:mt-auto"
+                      className="inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-fp-charcoal text-fp-leaf px-3 text-sm font-semibold ml-auto sm:ml-0 sm:mt-auto"
                     >
                       <Plus size={14} className="hidden min-[360px]:block" aria-hidden />
                       Mark as tried
@@ -226,7 +226,7 @@ export function PassportList({ dishes }: { dishes: DishChoice[] }) {
               </select>
             )}
           </div>
-          <ul className="divide-y divide-dashed divide-[#c7c4ad] max-h-[65vh] overflow-y-auto my-3">
+          <ul className="divide-y divide-dashed divide-fp-line max-h-[65vh] overflow-y-auto my-3">
             {rows.map((e) => {
               const kind = passportKind(e.href);
               const sketch = sketches.find((d) => atlasHref(d.slug) === e.href);
@@ -241,7 +241,7 @@ export function PassportList({ dishes }: { dishes: DishChoice[] }) {
                     ) : (
                       <div
                         aria-hidden
-                        className="flex shrink-0 size-16 items-center justify-center border-4 border-double border-[#ac4824] text-[#ac4824] rounded-full -rotate-12"
+                        className="flex shrink-0 size-16 items-center justify-center border-4 border-double border-fp-line-strong text-fp-green-ink rounded-full -rotate-12"
                       >
                         <Icon size={30} />
                       </div>
@@ -280,7 +280,7 @@ export function PassportList({ dishes }: { dishes: DishChoice[] }) {
                         defaultValue={e.note || ''}
                         onChange={() => setSaved('')}
                         placeholder="What would you order again?"
-                        className="mt-1 w-full rounded-lg border border-[#c7c4ad] bg-white/60 p-3"
+                        className="mt-1 w-full rounded-lg border border-fp-line bg-white/60 p-3"
                         rows={2}
                       />
                     </label>

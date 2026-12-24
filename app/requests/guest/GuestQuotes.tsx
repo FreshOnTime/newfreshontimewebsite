@@ -8,7 +8,7 @@ import type { Criteria, GuestData, GuestRow, Match } from "@/lib/guestQuotes";
 const panel =
   "fp-growth-panel space-y-4 min-w-0 border border-border bg-background p-5 md:p-7 rounded-2xl";
 const field =
-  "mt-1 block w-full min-w-0 min-h-12 rounded-lg border border-border bg-white text-base text-[#19271f] px-3 py-2 font-normal";
+  "mt-1 block w-full min-w-0 min-h-12 rounded-lg border border-border bg-white text-base text-fp-charcoal px-3 py-2 font-normal";
 const action = "fp-growth-action px-5 min-h-12 disabled:opacity-60";
 const secondary = "min-h-11 underline text-sm font-semibold";
 const endpoint = "/api/growth/guest";

@@ -240,7 +240,7 @@ export default function BundlesPage() {
                                         <TableHead>Cost</TableHead>
                                         <TableHead>Items</TableHead>
                                         <TableHead>Stock</TableHead>
-                                        <TableHead className="w-[70px]" />
+                                        <TableHead className="w-[70px]"><span className="sr-only">Actions</span></TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -270,7 +270,7 @@ export default function BundlesPage() {
                                             <TableCell>
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" className="h-8 w-8 p-0">
+                                                        <Button variant="ghost" className="h-8 w-8 p-0" aria-label="Open row actions">
                                                             <MoreHorizontal className="h-4 w-4" />
                                                         </Button>
                                                     </DropdownMenuTrigger>
@@ -421,7 +421,7 @@ export default function BundlesPage() {
                                             className="w-16 h-8 text-center"
                                             {...register(`bundleItems.${index}.quantity` as const)}
                                         />
-                                        <Button type="button" size="icon" variant="ghost" className="h-8 w-8 text-red-500" onClick={() => remove(index)}>
+                                        <Button type="button" size="icon" variant="ghost" className="h-8 w-8 text-red-500" aria-label="Remove item" onClick={() => remove(index)}>
                                             <Trash2 className="w-4 h-4" />
                                         </Button>
                                     </div>

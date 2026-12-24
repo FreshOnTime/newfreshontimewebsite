@@ -122,7 +122,7 @@ export default function AuditLogsPage() {
             <div className="md:col-span-1">
               <label className="text-xs text-muted-foreground">Resource Type</label>
         <Select value={resourceTypeSelectValue} onValueChange={(v) => setResourceType(v === 'all' ? '' : v)}>
-                <SelectTrigger><SelectValue placeholder="All"/></SelectTrigger>
+                <SelectTrigger aria-label="Filter by action"><SelectValue placeholder="All"/></SelectTrigger>
                 <SelectContent>
           <SelectItem value="all">All</SelectItem>
                   <SelectItem value="user">User</SelectItem>

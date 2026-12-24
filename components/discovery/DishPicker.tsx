@@ -48,7 +48,7 @@ export default function DishPicker({ dishes }: { dishes: DishChoice[] }) {
   return (
     <details>
       <summary>Pick a dish</summary>
-      <section className="mb-4 space-y-5 rounded-2xl bg-[#163929] p-5 text-[#f7f6eb] sm:p-8">
+      <section className="mb-4 space-y-5 rounded-2xl bg-fp-charcoal p-5 text-fp-on-dark sm:p-8">
         <div className="flex flex-wrap justify-between items-center gap-3">
           <h2 className="font-serif text-3xl sm:text-4xl">{words.title}</h2>
         </div>
@@ -63,7 +63,7 @@ export default function DishPicker({ dishes }: { dishes: DishChoice[] }) {
               }}
               className={
                 'rounded-full border px-4 min-h-11 ' +
-                (mood === m.id ? 'bg-[#c6ee76] border-transparent text-[#163929]' : 'border-white/40')
+                (mood === m.id ? 'bg-fp-leaf border-transparent text-fp-charcoal' : 'border-white/40')
               }
             >
               {m.labels[0]}
@@ -78,7 +78,7 @@ export default function DishPicker({ dishes }: { dishes: DishChoice[] }) {
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-sm text-[#c6ee76]">
+                <p className="text-sm text-fp-leaf">
                   {words.why[choice.rank]} · {choice.menu.labels[0]}
                 </p>
                 <h3 className="my-2 text-2xl font-semibold">

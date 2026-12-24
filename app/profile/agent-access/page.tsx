@@ -83,7 +83,7 @@ export default function AgentAccessPage() {
   }
 
   if (loading || !user) return <div className="mx-auto max-w-5xl px-5 py-12 text-muted-foreground">Loading agent access…</div>;
-  return <AccountPage title="AI shopping assistants" description="Let an assistant prepare your bags. Only you can finish checkout." action={<Link className="inline-flex items-center gap-2 text-sm text-brand-green" href="/profile"><ArrowLeft className="h-4 w-4" /> Account</Link>}>
+  return <AccountPage title="AI shopping assistants" description="Let an assistant prepare your bags. Only you can finish checkout." action={<Link className="ws-button ws-button-outline" href="/profile"><ArrowLeft className="h-4 w-4" /> Account</Link>}>
     <div className="max-w-3xl space-y-6">
       {oauth?.configured && <section className="rounded-lg border border-border bg-background p-6">
         <h2 className="text-lg font-medium text-brand-green">Connect ChatGPT securely</h2>

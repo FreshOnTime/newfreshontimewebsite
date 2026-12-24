@@ -30,7 +30,7 @@ function EnquiryCard({ enquiry, onSaved }: { enquiry: Enquiry; onSaved: () => vo
   }
   return <Card>
     <CardHeader className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3"><p className="text-xs font-semibold text-brand-clay">{enquiryReference(enquiry.id)} · {enquirySourceLabels[enquiry.source]}</p><span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-brand-green">{enquiryStatusLabels[enquiry.status]}</span></div>
+      <div className="flex flex-wrap items-start justify-between gap-3"><p className="text-xs font-semibold text-brand-green">{enquiryReference(enquiry.id)} · {enquirySourceLabels[enquiry.source]}</p><span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-brand-green">{enquiryStatusLabels[enquiry.status]}</span></div>
       <CardTitle className="break-words text-xl leading-7">{enquiry.subject || 'General enquiry'}</CardTitle>
       <div className="space-y-1 text-sm text-muted-foreground"><p className="break-words">{enquiry.name} · <a href={`mailto:${encodeURIComponent(enquiry.email)}`} className="break-all text-brand-green underline underline-offset-4">{enquiry.email}</a></p><p>{new Date(enquiry.createdAt).toLocaleString('en-LK', { dateStyle: 'medium', timeStyle: 'short' })} · {enquiry.type} · {enquiry.priority} priority</p>{enquiry.orderId && <p className="break-all">Order reference: {enquiry.orderId}</p>}</div>
     </CardHeader>

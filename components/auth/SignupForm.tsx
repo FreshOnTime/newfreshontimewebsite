@@ -31,7 +31,7 @@ export function SignupForm({ requestedDestination }: { requestedDestination?: st
           <Link
             key={href}
             href={accountLink(href, requestedDestination)}
-            className="group block rounded-2xl border border-[#bbc8ae] bg-[#f4f8ee] p-5 text-[#173b30] transition-colors hover:border-[#226546] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#417139]"
+            className="group block rounded-2xl border border-fp-line bg-fp-mint p-5 text-fp-charcoal transition-colors hover:border-fp-green-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fp-green-ink"
           >
             <div className="flex items-center gap-3">
               <Icon size={20} aria-hidden />

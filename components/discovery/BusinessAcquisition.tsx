@@ -40,7 +40,7 @@ export function ListingLookup({ join = "/join" }: { join?: string }) {
   }
   return (
     <section
-      className="my-8 grid gap-5 rounded-2xl bg-[#eff7e6] p-5 sm:p-8 lg:grid-cols-2 items-start text-[#19271f]"
+      className="my-8 grid gap-5 rounded-2xl bg-fp-mint p-5 sm:p-8 lg:grid-cols-2 items-start text-fp-charcoal"
       aria-labelledby="lookup-title"
     >
       <div>

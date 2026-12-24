@@ -200,7 +200,7 @@ export function CustomersPage() {
                     <TableHead>Orders</TableHead>
                     <TableHead>Total Spent</TableHead>
                     <TableHead>Join Date</TableHead>
-                    <TableHead className="w-[70px]"></TableHead>
+                    <TableHead className="w-[70px]"><span className="sr-only">Actions</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -234,7 +234,7 @@ export function CustomersPage() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
+                            <Button variant="ghost" className="h-8 w-8 p-0" aria-label="Open row actions">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>

@@ -32,13 +32,13 @@ export default function BannerGrid() {
               />
               <div className="absolute inset-0    to-transparent opacity-90 transition-opacity duration-700 group-hover:opacity-70" />
 
-              <div className="absolute inset-0 m-4 flex flex-col items-start justify-end border border-white/15 p-8 transition-colors duration-700 group-hover:border-[#6ee7b7]/50 md:p-12">
+              <div className="absolute inset-0 m-4 flex flex-col items-start justify-end border border-white/15 p-8 transition-colors duration-700 group-hover:border-fp-leaf/50 md:p-12">
                 <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.3em] text-white/80">
                   {b.sub}
                 </p>
                 <h3 className="mb-8 font-serif text-4xl font-normal leading-none text-white transition-transform duration-500 group- md:text-5xl">{b.title}</h3>
 
-                <span className="inline-flex border-b border-white/40 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white transition-all group-hover:border-[#6ee7b7] group-hover:text-[#d1fae5]">
+                <span className="inline-flex border-b border-white/40 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white transition-all group-hover:border-fp-leaf group-hover:text-fp-on-dark-muted">
                   Discover
                 </span>
               </div>

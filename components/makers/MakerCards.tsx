@@ -19,8 +19,8 @@ export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=fal
     <div className="fp-listing-media"><MakerPhoto image={item.image} name={item.name} /></div>
     <div className="fp-listing-body">
       <p className="fp-listing-kind">{menuItem ? 'Menu item' : item.kind}{!menuItem && item.madeToOrder ? ' · Made to order' : ''}</p>
-      <h3>{item.name}</h3>
-      {makerName && <p>{makerName}{makerTown ? ' · ' + makerTown : ''}</p>}
+      <h3 className="line-clamp-2">{item.name}</h3>
+      {makerName && <p className="line-clamp-1">{makerName}{makerTown ? ' · ' + makerTown : ''}</p>}
       {item.availabilityConfirmedAt && <p className="text-sm">{availabilityLabel(item.availabilityConfirmedAt)}</p>}
       <div className="fp-listing-bottom">
         <strong>{item.price != null ? formatMakerPrice(item.price) : 'Enquire for price'}</strong>

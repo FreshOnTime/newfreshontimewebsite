@@ -46,9 +46,9 @@
  .freshpick-market>main[data-publication=true] .fp26-filters label{grid-column:1/-1;min-width:0;padding:0;border:0}
  .freshpick-market>main[data-publication=true] .fp26-filters label+label{border:0}
  .freshpick-market>main[data-publication=true] .fp26-filters label>span{font-size:.81rem;line-height:1.4;margin-bottom:5px}
- .freshpick-market>main[data-publication=true] .fp26-filters label>div{min-height:48px;padding:0 10px;border:1px solid #BDB9AC;border-radius:8px;background:var(--fp-surface);gap:8px}
+ .freshpick-market>main[data-publication=true] .fp26-filters label>div{min-height:48px;padding:0 10px;border:1px solid var(--c-line);border-radius:8px;background:var(--fp-surface);gap:8px}
  .freshpick-market>main[data-publication=true] .fp26-filters :is(input,select){min-height:46px;font-size:16px;width:100%;min-width:0}
- .freshpick-market>main[data-publication=true] .fp26-filters .fp-filter-select select{border-color:#BDB9AC;padding-inline:10px}
+ .freshpick-market>main[data-publication=true] .fp26-filters .fp-filter-select select{border-color:var(--c-line);padding-inline:10px}
  .freshpick-market>main[data-publication=true] .fp26-filters button{grid-column:1/-1;grid-row:auto;width:100%;height:48px;min-height:48px}
  .freshpick-market>main[data-publication=true] .fp26-topicnav{gap:6px;margin-bottom:.85rem;padding-bottom:.8rem}
  .freshpick-market>main[data-publication=true] .fp26-topicnav a{min-height:44px;white-space:normal;font-size:.83rem;padding:.55rem .7rem}

@@ -69,8 +69,8 @@ export function PhoneNumberInput({
 
       onSubmit(parseNumber);
     } catch {
-      toast.error("An error occured", {
-        description: "An error occured while parsing the phone number",
+      toast.error("That number did not work", {
+        description: "Check the phone number and try again.",
       });
     }
   };
@@ -93,7 +93,7 @@ export function PhoneNumberInput({
                       onValueChange={field.onChange}
                       defaultValue={field.value}
                     >
-                      <SelectTrigger showArrow={false}>
+                      <SelectTrigger showArrow={false} aria-label="Country code, Sri Lanka +94">
                         <SelectValue placeholder="Code" />
                       </SelectTrigger>
                       <SelectContent>
@@ -123,7 +123,8 @@ export function PhoneNumberInput({
                 <FormItem className="flex-1">
                   <FormControl>
                     <Input
-                      placeholder="Phone Number"
+                      aria-label="Phone number"
+                      placeholder="077 123 4567"
                       {...field}
                       type="tel"
                       autoComplete="tel"

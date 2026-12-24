@@ -13,6 +13,17 @@ const routes = [
   ['journal','/stories'],['journal-dining','/stories?topic=Dining%20guide'],['dining-guide','/stories/a-table-for-two'],['buying-guide','/stories/the-price-on-the-jar'],['gifting-guide','/stories/a-gift-worth-opening'],['about','/about'],['how-it-works','/how-it-works'],['join','/join'],['saved','/saved'],['help','/help'],['contact','/contact'],['login','/auth/login'],['account-choice','/auth/signup'],['not-found','/freshpick-visual-missing-page-404'],['signup','/auth/signup/customer'],['forgot','/auth/forgot'],
 ];
 const out = process.env.VISUAL_OUTPUT_DIR || 'visual-review';
+// CI runs every width. A local run may split them across processes, e.g. VISUAL_WIDTHS=390.
+const selectedWidths = process.env.VISUAL_WIDTHS?.split(',').map(Number);
+const widths = [320,390,430,768,1440].filter(width => !selectedWidths || selectedWidths.includes(width));
+/** On phones the secondary filters start collapsed; open them as a visitor would. */
+async function openFilters(page){
+  const toggle=page.locator('.fp-finder-toggle:visible');
+  if(!await toggle.count())return;
+  if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  assert(await page.locator('.fp-finder-panel').isVisible(),'Filters must open');
+}
 async function ready(page,path,expectedStatus=200) {
   const response = await page.goto(path,{waitUntil:'domcontentloaded',timeout:60000});
   assert(response && response.status()===expectedStatus, 'Unexpected status for '+path+': '+response?.status());
@@ -105,6 +116,12 @@ async function checkJournalNavigation(page,width){
   assert.deepEqual(await unlocked(),before,'Account dropdown must not lock the document either');
   await page.keyboard.press('Escape');
   await page.getByRole('menu').waitFor({state:'hidden'});
+  if((page.viewportSize()?.width||0)>=1280){
+    assert(await page.locator('#nav-search-inline').isVisible(),'Desktop search must be visible without a click');
+    assert(await page.locator('#nav-search-inline').isEditable());
+    assert(await page.getByRole('banner').getByRole('link',{name:'List your business',exact:true}).isVisible());
+    return;
+  }
   await page.getByRole('button',{name:'Open search'}).click();
   await page.locator('#nav-search').waitFor();
   assert(await page.locator('#nav-search').isEditable());
@@ -115,14 +132,14 @@ async function main(){
   const browser=await chromium.launch({headless:true});
   const errors=[];
   try{
-    for(const width of [320,390,430,768,1440]){
+    for(const width of widths){
       const phone=width<768;
       const context=await browser.newContext({viewport:{width,height:phone?844:900},deviceScaleFactor:1,...(phone?{isMobile:true,hasTouch:true}:{})});
       const page=await context.newPage();
       try{
         for(const [name,path] of routes){
           if((width===320||width===430)&&!['homepage','seasonal-hampers','departments','department-bakery','department-coffee','department-produce','live','food-feed','atlas','atlas-dish','experiences','traditions','guides','guide-detail','tradition-detail','event-detail','discovery','ask','dining','food-products','directory','businesses','maker-profile','item','journal','field-note','join','login','signup','account-choice','not-found','contact'].includes(name))continue;
-          try{await ready(page,new URL(path,base).href,name==='not-found'?404:200);await capture(page,name+'-'+width);
+          try{await ready(page,new URL(path,base).href,name==='not-found'?404:200);await capture(page,name+'-'+width);await openFilters(page);
             if(phone)await checkMobile(page,name+'-'+width);
             if(name==='seasonal-hampers'){
               const panel=page.locator('#compare-hampers');
@@ -176,8 +193,8 @@ async function main(){
               assert(family.includes('Instrument Serif'),'Unexpected homepage font: '+family);
               const finish=await page.evaluate(()=>({paper:getComputedStyle(document.querySelector('main')).backgroundColor,search:parseFloat(getComputedStyle(document.querySelector('form[role="search"][action="/discover"]')).borderTopLeftRadius),image:parseFloat(getComputedStyle(document.querySelector('section[aria-labelledby="home-headline"]')).borderTopLeftRadius),button:parseFloat(getComputedStyle(document.querySelector('[data-home-section="business"] .fp26-action')).borderTopLeftRadius)}));
               assert.equal(finish.paper,'rgb(255, 255, 255)');
-              assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(24, 24, 27)');
-              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){if(!await page.locator(selector).count())continue;const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert(['rgb(185, 233, 140)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
+              assert.equal(await page.locator('.heritage-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');
+              for(const selector of ['.fp-gift-collection','.fp-return-shelf']){if(!await page.locator(selector).count())continue;const styles=await page.locator(selector).evaluate(el=>({background:getComputedStyle(el).backgroundColor,heading:getComputedStyle(el.querySelector('h2')).color,button:getComputedStyle(el.querySelector('.fp26-action')).borderTopColor}));assert.equal(styles.background,'rgb(25, 28, 25)');assert.equal(styles.heading,'rgb(255, 255, 255)');assert(['rgb(185, 237, 147)','rgba(0, 0, 0, 0)'].includes(styles.button),'Unexpected CTA border '+styles.button);assert(await page.locator(selector+' .fp26-action').isVisible());}
               assert.equal(await page.locator('.fp-footer-explore-list').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
               assert(finish.search>=4&&finish.image>=4&&finish.button>=4&&finish.button<=12,'Premium radius tokens not applied: '+JSON.stringify(finish));
               await page.evaluate(()=>window.scrollTo(0,0));
@@ -198,9 +215,9 @@ async function main(){
               for(const label of ['Groceries','Fresh produce','Bakeries','Dining','Coffee & cafés','Food brands','Food trucks','Food events']){const link=page.getByRole('navigation',{name:'Food categories'}).getByRole('link',{name:label,exact:true});assert(await link.isVisible());const box=await link.boundingBox();assert(box&&box.width>0&&box.x>=-1&&box.x+box.width<=width+1);}
               assert.equal(await hero.locator('[aria-roledescription="carousel"]').count(),0);
               assert.equal(await hero.locator('img').count(),1,'Hero must have a single focal photo');
-              assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(239, 245, 231)');
+              assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 244, 223)');
               assert.equal(await page.getByRole('navigation',{name:'Food categories'}).getByRole('link',{name:'Food events',exact:true}).getAttribute('href'),'/experiences');
-              assert.equal(await page.locator('form[role="search"][action="/discover"] button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(185, 237, 147)');
+              assert.equal(await page.locator('form[role="search"][action="/discover"] button[type=submit]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(185, 237, 147)');
               if(await page.locator('[data-home-section="gifts"]').count())assert.equal(await page.getByRole('link',{name:'Browse gift suppliers',exact:true}).getAttribute('href'),'/gifting');
               assert.equal(await page.locator('.fp-department-card').count(),0,'Homepage should not duplicate discovery paths with the department grid');
               assert.equal(await page.locator('#home-area').inputValue(),'');
@@ -213,7 +230,7 @@ async function main(){
               assert(await page.locator('#home-area').evaluate(el=>document.activeElement===el));
               await page.locator('#home-area').fill('Galle');
               await page.locator('#home-discover').fill('visual-no-match-000');
-              await page.locator('form[role="search"][action="/discover"] button').click();
+              await page.locator('form[role="search"][action="/discover"] button[type=submit]').click();
               await page.waitForURL(url=>url.pathname==='/discover'&&url.searchParams.get('q')==='visual-no-match-000'&&url.searchParams.get('area')==='Galle');
               await page.locator('#main-content .fp26-resultbar[data-query="visual-no-match-000"]').waitFor();
               await page.locator('#main-content').getByRole('heading',{name:'No matching listings yet.',exact:true}).waitFor();
@@ -233,8 +250,8 @@ async function main(){
             if(name==='experiences'){
               const title=page.getByRole('heading',{name:'Food events & experiences',exact:true});
               assert(await title.isVisible());
-              assert.equal(await title.evaluate(el=>getComputedStyle(el).color),'rgb(20, 59, 46)');
-              assert.equal(await title.evaluate(el=>getComputedStyle(el.closest('header')).backgroundColor),'rgb(250, 243, 230)');
+              assert.equal(await title.evaluate(el=>getComputedStyle(el).color),'rgb(25, 28, 25)');
+              assert.equal(await title.evaluate(el=>getComputedStyle(el.closest('header')).backgroundColor),'rgb(244, 246, 241)');
               assert.equal(await page.getByRole('link',{name:/Find mobile vendors serving today/}).getAttribute('href'),'/live');
               assert(await page.locator('#calendar').isVisible());
             }
@@ -246,6 +263,7 @@ async function main(){
               await page.waitForURL(url=>url.pathname==='/explore/bakeries'&&url.searchParams.get('q')==='visual');
               await page.locator('#main-content .fp26-resultbar[data-query="visual"][data-type="bakery"]').waitFor();
               await page.locator('#main-content').getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).first().waitFor();
+              await openFilters(page);
             }
             if(name==='department-coffee'){assert.equal(await page.locator('[data-query][data-kind][data-type][data-specialty]').getAttribute('data-type'),'cafe');assert(await page.getByRole('heading',{name:'Café Kumbuk',exact:true}).isVisible());}
             if(name==='department-produce'){assert.equal(await page.locator('[data-query][data-kind][data-type][data-specialty]').getAttribute('data-kind'),'Produce');}
@@ -323,7 +341,7 @@ async function main(){
               const heroBox=await joinHero.boundingBox();
               assert(heroBox&&heroBox.x>=0&&heroBox.x+heroBox.width<=width+1,'Join hero must fit viewport');
               assert(Math.abs(heroBox.x-(width-heroBox.x-heroBox.width))<=2,'Join hero must be horizontally centered');
-              assert.equal(await joinHero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(37, 40, 37)','Join hero should use the intended charcoal background');
+              assert.equal(await joinHero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)','Join hero should use the intended charcoal background');
               assert.equal(await page.locator('.fp-join-preview').count(),0);
               const signupLink=page.getByRole('link',{name:'Create a free business account',exact:true});
               assert(await signupLink.isVisible());
@@ -374,7 +392,7 @@ async function main(){
               assert.equal(await page.locator('main .journal-item-grid .fp-listing').count(),0,'No automatic product grid on business browse');
               const label=page.locator('#makers-results .fp-listing-kind').first();
               assert(await label.isVisible());
-              assert.equal(await label.evaluate(el=>getComputedStyle(el).color),'rgb(39, 81, 44)');
+              assert.equal(await label.evaluate(el=>getComputedStyle(el).color),'rgb(49, 91, 41)');
               assert.equal(await label.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
               await page.getByRole('combobox',{name:'Food category',exact:true}).selectOption('Pantry');
               await page.getByRole('combobox',{name:'Business type',exact:true}).selectOption('food_brand');
@@ -386,6 +404,7 @@ async function main(){
               await page.locator('#main-content').getByRole('link',{name:'Clear filters',exact:true}).click();
               await page.waitForURL(url=>url.pathname==='/makers'&&![...url.searchParams.values()].some(Boolean),{waitUntil:'domcontentloaded'});
               await page.locator('#main-content [data-query][data-kind=""][data-type=""]').waitFor({state:'attached'});
+              await openFilters(page);
               assert.equal(await page.getByRole('combobox',{name:'Food category',exact:true}).inputValue(),'');
             }
           }catch(error){errors.push(name+' '+width+': '+String(error));}
