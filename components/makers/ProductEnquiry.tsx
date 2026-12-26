@@ -35,7 +35,7 @@ export default function ProductEnquiry({ supplierId, itemId, name, price, path, 
   const lines = [{ name, quantity, unitPrice: price }];
   const total = enquiryTotal(lines);
   const message = productEnquiry(lines, path);
-  const primary = 'maker-button w-full justify-center !bg-brand-action !text-fp-charcoal';
+  const primary = 'maker-button w-full justify-center !bg-fp-leaf !text-fp-charcoal';
 
   function change(value: number) {
     const next = clampQuantity(value);

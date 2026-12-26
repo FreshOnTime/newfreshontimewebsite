@@ -25,7 +25,7 @@ function OfferCard({row}:{row:OfferEvaluation}){
   <p className="text-sm">{totalLkr===undefined?'Total with delivery not known':currency(totalLkr)+' including delivery to selected area'}</p>
   <dl className="mt-4 grid min-w-0 gap-3 border-t border-fp-line pt-4 text-sm sm:grid-cols-2">{fields.map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="font-semibold">{label}</dt><dd>{value}</dd></div>)}</dl>
   <div className="mt-4 rounded-lg bg-fp-mint p-3 text-sm"><p className="font-semibold">{row.status==='match'?'Why this matches':'What to confirm'}</p><ul className="mt-1 list-disc space-y-1 pl-5">{row.reasons.map(r=><li key={r}>{r}</li>)}</ul></div>
-  <div className="mt-4 flex flex-wrap items-center gap-3"><a className="inline-flex min-h-11 items-center rounded-lg bg-brand-action px-4 font-semibold text-fp-charcoal underline-offset-4 hover:underline" href={offer.enquiryUrl}>Enquire with {offer.seller}</a><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={offer.sourceUrl} target="_blank" rel="noopener noreferrer">Seller source</a></div>
+  <div className="mt-4 flex flex-wrap items-center gap-3"><a className="inline-flex min-h-11 items-center rounded-lg bg-fp-leaf px-4 font-semibold text-fp-charcoal underline-offset-4 hover:underline" href={offer.enquiryUrl}>Enquire with {offer.seller}</a><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={offer.sourceUrl} target="_blank" rel="noopener noreferrer">Seller source</a></div>
  </article>;
 }
 export function HamperComparison({search}:{search:HamperSearchParams}){
@@ -40,7 +40,7 @@ export function HamperComparison({search}:{search:HamperSearchParams}){
    <label className="min-w-0 text-sm font-semibold" htmlFor="hamper-budget">Maximum budget (LKR)<input id="hamper-budget" name="budget" type="number" min="0" max="1000000000" step="0.01" required defaultValue={filters.budget??''} className={inputClass}/></label>
    <label className="min-w-0 text-sm font-semibold" htmlFor="hamper-area">Delivery area<input id="hamper-area" name="area" type="text" maxLength={80} required defaultValue={filters.area} placeholder="e.g. Colombo" className={inputClass}/></label>
    <label className="min-w-0 text-sm font-semibold" htmlFor="hamper-date">Needed by (Sri Lanka time)<input id="hamper-date" name="neededBy" type="date" min={today} required defaultValue={filters.neededBy} className={inputClass}/></label>
-   <button type="submit" className="min-h-11 self-end rounded-lg bg-brand-action px-4 py-2 font-semibold text-fp-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Compare hampers</button>
+   <button type="submit" className="min-h-11 self-end rounded-lg bg-fp-leaf px-4 py-2 font-semibold text-fp-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Compare hampers</button>
   </form>
   <p className="mt-2 text-sm text-fp-on-dark-muted">Use the seller&apos;s published delivery area name (for example Colombo). Starting prices or unknown delivery costs and dates are not treated as confirmed matches.</p>
   {filters.invalid?<p role="alert" className="mt-4 rounded-lg bg-white p-4 text-fp-charcoal">Enter a valid budget, area and date that is not in the past.</p>:<>

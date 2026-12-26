@@ -146,7 +146,7 @@ export function CustomerSignupForm({ requestedDestination, managed = false }: { 
 
             <div className="flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-md text-xs font-normal leading-5 text-muted-foreground">Your login details stay private.</p>
-              <Button type="submit" disabled={isLoading} className="h-12 shrink-0 rounded-lg bg-brand-action px-7 text-sm font-semibold normal-case text-brand-ink shadow-none hover:bg-brand-action-hover">
+              <Button type="submit" disabled={isLoading} className="h-12 shrink-0 rounded-lg bg-brand-leaf px-7 text-sm font-semibold normal-case text-brand-ink shadow-none hover:bg-brand-leaf/85">
                 {isLoading ? 'Creating account…' : <span className="inline-flex items-center gap-2">Create account <ArrowRight className="h-4 w-4" /></span>}
               </Button>
             </div>

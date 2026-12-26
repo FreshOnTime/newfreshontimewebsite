@@ -25,7 +25,6 @@ it('defines the approved brand palette exactly once', () => {
     green: '#61b547', 'green-ink': '#315b29', leaf: '#b9ed93', 'leaf-hover': '#a9db76', mint: '#e8f4df',
     charcoal: '#191c19', 'charcoal-raised': '#242a24', canvas: '#f4f6f1', line: '#e4e4e7', 'line-strong': '#a1a1aa',
     muted: '#52525b', 'on-dark': '#ffffff', 'on-dark-muted': '#d4d4d8',
-    orange: '#f4971a', 'orange-hover': '#ffa93d',
   });
 });
 
@@ -39,7 +38,6 @@ it.each([
   ['charcoal', 'leaf'], ['charcoal', 'leaf-hover'], ['charcoal', 'mint'], ['charcoal', 'canvas'], ['charcoal', 'on-dark'],
   ['green-ink', 'on-dark'], ['green-ink', 'mint'], ['green-ink', 'canvas'], ['muted', 'on-dark'], ['muted', 'canvas'], ['muted', 'mint'],
   ['on-dark-muted', 'charcoal'], ['on-dark-muted', 'charcoal-raised'], ['leaf', 'charcoal'],
-  ['charcoal', 'orange'], ['charcoal', 'orange-hover'], ['orange', 'charcoal'],
 ])('%s text on %s meets WCAG AA', (text, surface) => {
   expect(contrast(tokens[text], tokens[surface])).toBeGreaterThanOrEqual(4.5);
 });

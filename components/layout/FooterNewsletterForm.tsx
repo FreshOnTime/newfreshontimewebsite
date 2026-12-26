@@ -49,7 +49,7 @@ export function FooterNewsletterForm() {
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="rounded-lg border border-brand-action bg-brand-action px-5 py-3 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg border border-brand-leaf bg-brand-leaf px-5 py-3 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-leaf/85 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === "submitting" ? "Joining…" : "Subscribe"}
         </button>

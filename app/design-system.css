@@ -149,8 +149,10 @@
 .fp-bottom-nav, .fp-sticky-contact { display: none; }
 @media (max-width: 767px) {
   .fp-bottom-nav { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--c-line); background: #fff; }
-  .fp-bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; border-top: 3px solid transparent; color: var(--c-muted); font-size: 12px; font-weight: 600; }
-  .fp-bottom-nav a[aria-current="page"] { border-top-color: var(--c-orange); color: var(--c-charcoal); }
+  .fp-bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; color: var(--c-muted); font-size: 12px; font-weight: 600; }
+  .fp-bottom-nav svg { box-sizing: content-box; padding: 3px 14px; border-radius: 16px; }
+  .fp-bottom-nav a[aria-current="page"] { color: var(--c-charcoal); }
+  .fp-bottom-nav a[aria-current="page"] svg { background: var(--c-leaf); }
   .fp-sticky-contact { position: fixed; inset-inline: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 39; display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--c-line); background: #fff; box-shadow: 0 -6px 20px rgb(25 28 25 / .08); }
   .fp-sticky-contact > :first-child { flex: 1; justify-content: center; }
   .freshpick-market:has(.fp-bottom-nav) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
