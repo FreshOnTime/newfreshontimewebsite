@@ -17,7 +17,7 @@ it('shows a food photo on a business card when one is available', () => {
 
 it('falls back to the business initial when there is no photo', () => {
   const html = renderToStaticMarkup(<BusinessCard business={business} />);
-  expect(html).toContain('<span>M</span>');
+  expect(html).toContain('<span aria-hidden="true">M</span>');
   expect(html).not.toContain('<img');
 });
 

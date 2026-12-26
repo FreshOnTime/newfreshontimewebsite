@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import {publicMakerWhere,makerItemPath,formatMakerPrice} from '@/lib/makers';
 import {searchTerms,containsTerm,positiveFilter} from '@/lib/discoveryMatching';
 import {directoryMetadata} from '@/lib/seo';
+import {splitPhotoCredit} from '@/lib/photoCredit';
 export const dynamic='force-dynamic';
 export async function generateMetadata({searchParams}:{searchParams:Promise<{q?:string;area?:string;maxPrice?:string}>}){return directoryMetadata('/price-explorer','Food Price Explorer Sri Lanka','Browse published food product prices by keyword, area and budget. Confirm final prices and quantities with businesses.',await searchParams);} 
 export default async function Page({searchParams}:{searchParams:Promise<{compare?:string;q?:string;area?:string;maxPrice?:string}>}){
@@ -17,7 +18,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{compare
    <input type="checkbox" name="compare" value="kg" defaultChecked={compare}/> Compare by price per kg
  </label>
  <button className="fp26-action">Search prices</button></form>{rows===null?<p role="alert">Prices temporarily unavailable.</p>:!q?<p>Enter a product to explore its listed prices.</p>:!rows.length?<p>No matching items with a published price.</p>:<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(i=><article key={i.id} className="rounded-2xl border border-border p-5"><p className="text-xs text-muted-foreground">{i.kind} · {i.supplier.makerTown||'Sri Lanka'}</p><h2 className="mt-2 font-semibold text-xl"><Link href={makerItemPath(i.supplier.makerHandle,i.slug)}>{i.name}</Link></h2><p className="mt-1 text-sm">{i.supplier.name}</p><p className="mt-3 font-semibold text-xl">{i.price!==null?formatMakerPrice(i.price):'Price on request'}</p> {packLabel(i) && <p className="mt-1 font-semibold text-brand-green">{packLabel(i)}</p>}
- <p className="mt-2 text-sm line-clamp-3">{i.description}</p><Link className="mt-3 inline-block underline" href={makerItemPath(i.supplier.makerHandle,i.slug)}>Check product details</Link></article>)}</div>}<p className="text-sm text-muted-foreground"> {compare
+ <p className="mt-2 text-sm line-clamp-3">{splitPhotoCredit(i.description).text}</p><Link className="mt-3 inline-block underline" href={makerItemPath(i.supplier.makerHandle,i.slug)}>Check product details</Link></article>)}</div>}<p className="text-sm text-muted-foreground"> {compare
    ? 'Up to 50 lowest priced packs with a seller-provided weight, sorted by price per kg. Maximum price applies to one pack. Check that ingredients and quality are comparable.'
    : 'Up to 50 matching offers sorted by listed price. Choose price per kg to compare packs with a declared weight.'}</p></div>;
 }

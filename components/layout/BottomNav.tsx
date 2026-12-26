@@ -2,18 +2,24 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { House, Compass, BookOpen, Bookmark } from 'lucide-react';
+import { Compass, Heart, House, ShoppingBasket, UserRound } from 'lucide-react';
 
-const links = [
-  { href: '/', label: 'Home', icon: House }, { href: '/makers', label: 'Explore', icon: Compass },
-  { href: '/stories', label: 'Stories', icon: BookOpen }, { href: '/saved', label: 'Saved', icon: Bookmark },
+export const mobileShortcuts = [
+  { label: 'Home', href: '/', icon: House },
+  { label: 'Explore', href: '/discover', icon: Compass },
+  { label: 'Products', href: '/food-products', icon: ShoppingBasket },
+  { label: 'Saved', href: '/saved', icon: Heart },
+  { label: 'You', href: '/dashboard', icon: UserRound },
 ];
 
+/** Phone navigation, fixed within thumb reach. Tablets keep the strip under the header. */
 export default function BottomNav() {
-  const path = usePathname();
-  return <nav aria-label="Mobile navigation" className="fp-mobile-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
-    {links.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined} className="mast-link flex min-h-16 flex-col items-center justify-center gap-1 text-xs">
-      <Icon size={19} />{label}
+  const pathname = usePathname();
+  return <nav aria-label="Quick navigation" className="fp-bottom-nav md:hidden">
+    {mobileShortcuts.map(({ href, label, icon: Icon }) => <Link key={href} href={href}
+      aria-current={pathname === href ? 'page' : undefined}
+      aria-label={label === 'You' ? 'You: your account' : undefined}>
+      <Icon size={21} strokeWidth={1.75} aria-hidden="true" />{label}
     </Link>)}
   </nav>;
 }

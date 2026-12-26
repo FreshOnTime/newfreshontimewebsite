@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import {publicMakerWhere,makerItemPath,formatMakerDate,formatMakerPrice} from '@/lib/makers';
 import {availableBatchWhere} from '@/lib/discoveryFreshness';
 import {publishedContentWhere,contentPath} from '@/lib/discoveryContent';
+import {splitPhotoCredit} from '@/lib/photoCredit';
 export const feedKinds=['Product','Business story','Drop','Guide & culture'] as const;
 export type PublicFeedKind=typeof feedKinds[number];
 export type PublicFeedEntry={id:string;kind:PublicFeedKind;title:string;body:string;href:string;date:string;business:string;area:string};
@@ -24,7 +25,7 @@ export async function readPublicFoodFeed(now=new Date(),filters:{kind?:PublicFee
  ] as const);
  const [items,stories,batches,content]=results;
  const entries:PublicFeedEntry[]=[
-  ...(items.status==='fulfilled'?items.value.flatMap(i=>i.firstPublishedAt&&i.supplier.makerHandle?[{id:'item:'+i.id,kind:'Product' as const,title:i.name,body:summary(i.description),href:makerItemPath(i.supplier.makerHandle,i.slug),date:i.firstPublishedAt.toISOString(),business:i.supplier.name,area:i.supplier.makerTown||''}]:[]):[]),
+  ...(items.status==='fulfilled'?items.value.flatMap(i=>i.firstPublishedAt&&i.supplier.makerHandle?[{id:'item:'+i.id,kind:'Product' as const,title:i.name,body:summary(splitPhotoCredit(i.description).text),href:makerItemPath(i.supplier.makerHandle,i.slug),date:i.firstPublishedAt.toISOString(),business:i.supplier.name,area:i.supplier.makerTown||''}]:[]):[]),
   ...(stories.status==='fulfilled'?stories.value.flatMap(s=>s.publishedAt&&s.supplier?.makerHandle?[{id:'story:'+s.id,kind:'Business story' as const,title:s.title,body:summary(s.excerpt),href:'/makers/'+s.supplier.makerHandle+'/stories/'+s.slug,date:s.publishedAt.toISOString(),business:s.supplier.name,area:s.supplier.makerTown||''}]:[]):[]),
   ...(batches.status==='fulfilled'?batches.value.flatMap(b=>b.item.supplier.makerHandle?[{id:'drop:'+b.id,kind:'Drop' as const,title:b.item.name,body:formatMakerPrice(b.price)+' · Ready '+formatMakerDate(b.readyAt)+' · Enquire by '+formatMakerDate(b.cutoff)+'. '+summary(b.note),href:makerItemPath(b.item.supplier.makerHandle,b.item.slug),date:b.createdAt.toISOString(),business:b.item.supplier.name,area:b.item.supplier.makerTown||''}]:[]):[]),
   ...(content.status==='fulfilled'?content.value.flatMap(c=>c.publishedAt?[{id:c.kind+':'+c.slug,kind:'Guide & culture' as const,title:c.title,body:summary(c.summary),href:contentPath(c.kind,c.slug),date:c.publishedAt.toISOString(),business:'FreshPick editorial',area:c.location}]:[]):[])

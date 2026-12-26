@@ -208,7 +208,7 @@ async function main(){
               assert.equal(await page.locator('nav[aria-label="Food categories"] a').count(),8);
               if(await page.locator('[data-home-section="occasions"]').count())assert.equal(await page.locator('.fp-occasion-photo img').count(),4);
               if(await page.locator('[data-home-section="guides"]').count())assert.equal(await page.locator('.fp-home-panel[data-home-section="guides"] .fp-guide-feature-photo img').count(),1);
-              assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(244, 151, 26)');
+              assert.equal(await page.locator('[data-home-section="business"] .fp26-action').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(185, 237, 147)');
               const hero=page.locator('section[aria-labelledby="home-headline"]');
               assert.equal(await hero.getByRole('link',{name:/Explore food & dining/}).getAttribute('href'),'/eat-drink');
               assert.equal(await hero.getByRole('search').count(),1);
@@ -217,7 +217,7 @@ async function main(){
               assert.equal(await hero.locator('img').count(),1,'Hero must have a single focal photo');
               assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 28, 25)');
               assert.equal(await page.getByRole('navigation',{name:'Food categories'}).getByRole('link',{name:'Food events',exact:true}).getAttribute('href'),'/experiences');
-              assert.equal(await page.locator('form[role="search"][action="/discover"] button[type=submit]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(244, 151, 26)');
+              assert.equal(await page.locator('form[role="search"][action="/discover"] button[type=submit]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(185, 237, 147)');
               if(await page.locator('[data-home-section="gifts"]').count())assert.equal(await page.getByRole('link',{name:'Browse gift suppliers',exact:true}).getAttribute('href'),'/gifting');
               assert.equal(await page.locator('.fp-department-card').count(),0,'Homepage should not duplicate discovery paths with the department grid');
               assert.equal(await page.locator('#home-area').inputValue(),'');

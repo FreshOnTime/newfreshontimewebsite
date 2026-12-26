@@ -3,6 +3,7 @@ import { ArrowUpRight, MapPin } from 'lucide-react';
 import BusinessMedia from '@/components/makers/BusinessMedia';
 import { businessTypeLabel } from '@/lib/businessTypes';
 import { businessMediaSource } from '@/lib/businessMedia';
+import { photoCreditLabel, splitPhotoCredit } from '@/lib/photoCredit';
 
 type Profile = {
   id?: string;
@@ -15,20 +16,24 @@ type Profile = {
   businessLogo: unknown;
 };
 
-export function BusinessCard({ business, labels, fallback }: {
+export function BusinessCard({ business, labels, fallback, fallbackDescription }: {
   business: Profile;
   labels?: string[];
   fallback?: string | null;
+  fallbackDescription?: string | null;
 }) {
   const { name, makerHandle, makerTown, makerBio, businessType, businessLogo, businessCover } = business;
   if (!makerHandle) return null;
-  const cover = businessMediaSource(businessCover) || businessMediaSource(fallback);
+  const ownCover = businessMediaSource(businessCover);
+  const cover = ownCover || businessMediaSource(fallback);
+  const credit = !ownCover && cover ? splitPhotoCredit(fallbackDescription || '').credit : undefined;
   return (
     <Link className="fp-listing" data-track="select_business" data-track-business={business.id} data-track-category={businessType || undefined} href={'/makers/' + makerHandle}>
-      <div className="fp-listing-media" aria-hidden="true">
-        <span>{name.trim().slice(0, 1).toUpperCase()}</span>
+      <div className="fp-listing-media">
+        <span aria-hidden="true">{name.trim().slice(0, 1).toUpperCase()}</span>
         <BusinessMedia src={cover || businessLogo} alt="" className={cover ? 'fp-cover' : 'fp-logo'} />
         {cover && <BusinessMedia src={businessLogo} alt="" className="fp-badge" />}
+        {credit && <small className="fp-photo-credit">{photoCreditLabel(credit)}</small>}
       </div>
       <div className="fp-listing-body">
         <p className="fp-listing-kind">{businessTypeLabel(businessType)}</p>

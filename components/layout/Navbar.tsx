@@ -7,15 +7,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { MARKET_NAVIGATION,isMarketRouteActive,isJournalRoute } from "@/lib/navigation";
 import Wordmark from "@/components/brand/Wordmark";
+import BottomNav, { mobileShortcuts } from "@/components/layout/BottomNav";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-const mobileShortcuts = [
-  { label: "Home", href: "/" },
-  { label: "Explore", href: "/discover" },
-  { label: "Products", href: "/food-products" },
-  { label: "Saved", href: "/saved" },
-  { label: "You", href: "/dashboard" },
-];
 const contactLink = {label:"Contact",href:"/contact"};
 const cultureLinks=[{label:'Food guides & comparisons',href:'/guides'},{label:'Food Atlas',href:'/food-atlas'},{label:'Food traditions',href:'/traditions'},{label:'Food events & experiences',href:'/experiences'}];
 type HeaderDropdown = "journal" | "account";
@@ -84,7 +78,8 @@ export function Navbar() {
     catch (error) { console.error("Sign out failed:", error); }
   }
 
-  return (
+  const showShortcuts = !pathname.startsWith('/auth/') && pathname !== '/checkout';
+  return (<>
     <header className="heritage-header sticky top-0 z-50 border-b border-brand-green/10 bg-fp-canvas">
       <div className="fp-header-inner editorial-wrap flex h-[72px] items-center justify-between gap-2 sm:gap-5 lg:h-[76px]">
         <Link href="/" aria-label="FreshPick home" className="shrink-0"><Wordmark className="text-[26px] sm:text-[30px] lg:text-[30px]" /></Link>
@@ -113,8 +108,8 @@ export function Navbar() {
             <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="heritage-mobile-menu" onClick={() => { setMenuOpen((open) => !open); setSearchOpen(false); setOpenDropdown(null); }} className={`${iconButton} xl:hidden`}>{menuOpen ? <X strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" /> : <Menu strokeWidth={1.5} aria-hidden="true" className="h-5 w-5" />}</button>
           </div>
       </div>
-      {!searchOpen && !pathname.startsWith('/auth/') && pathname !== '/checkout' &&
-        <nav aria-label="Quick navigation" className="flex justify-evenly border-t border-brand-green/10 xl:hidden">
+      {!searchOpen && showShortcuts &&
+        <nav aria-label="Quick navigation" className="hidden justify-evenly border-t border-brand-green/10 md:flex xl:hidden">
           {mobileShortcuts.map(({href,label}) => (
             <Link key={href} href={href} aria-current={pathname === href.split('#')[0] ? 'page' : undefined}
               aria-label={label === 'You' ? 'You: your account' : undefined}
@@ -149,5 +144,6 @@ export function Navbar() {
         </nav>
       </div>}
     </header>
-  );
+    {showShortcuts && <BottomNav />}
+  </>);
 }

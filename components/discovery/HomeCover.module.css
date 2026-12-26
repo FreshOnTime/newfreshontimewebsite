@@ -306,15 +306,15 @@
 }
 .cover .art:focus-visible { outline-offset:-5px; }
 .cover .copy { z-index:1; width:min(100%,680px); padding:clamp(28px,4vw,64px); }
-.cover .copy .kicker { color:var(--c-orange); }
+.cover .copy .kicker { color:var(--c-leaf); }
 .cover .copy h1 { margin:20px 0 16px; font-size:clamp(48px,6.2vw,92px); color:var(--c-on-dark); overflow-wrap:anywhere; }
 .cover .copy .deck { max-width:42ch; color:var(--c-on-dark); }
 .cover .copy .search { border:0; border-radius:14px; background:#fff; padding:8px 10px 8px 18px; box-shadow:0 14px 36px rgb(0 0 0 / .3); }
-.cover .copy .search button { border-radius:10px; background:var(--c-orange); color:var(--c-charcoal); }
-.cover .copy .search button:hover { background:var(--c-orange-hover); }
+.cover .copy .search button { border-radius:10px; background:var(--c-leaf); color:var(--c-charcoal); }
+.cover .copy .search button:hover { background:var(--c-leaf-hover); }
 .cover .shortcuts { column-gap:20px; }
-.cover .shortcuts svg { color:var(--c-orange); }
-.cover :focus-visible { outline:3px solid var(--c-orange); outline-offset:3px; }
+.cover .shortcuts svg { color:var(--c-leaf); }
+.cover :focus-visible { outline:3px solid var(--c-leaf); outline-offset:3px; }
 .cover .copy .search :focus-visible { outline-color:var(--c-green-ink); }
 
 /* Large photo tiles for the categories. */
@@ -328,7 +328,7 @@
 .categoryGrid img { border-radius:22px; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .categoryGrid a::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 45%,rgb(25 28 25 / .88)); }
 .categoryGrid span { position:relative; z-index:1; width:100%; padding:clamp(12px,1.6vw,22px); font:400 clamp(20px,2.2vw,32px)/1.1 var(--fp-serif); }
-.categoryGrid span::before { content:''; display:block; width:28px; height:3px; margin-bottom:10px; border-radius:2px; background:var(--c-orange); }
+.categoryGrid span::before { content:''; display:block; width:28px; height:3px; margin-bottom:10px; border-radius:2px; background:var(--c-leaf); }
 @media (prefers-reduced-motion:no-preference) {
   .art img, .categoryGrid img { transition:transform .45s ease; }
   .art:hover img { transform:scale(1.025); }
@@ -364,7 +364,7 @@
 /* How FreshPick works, in three steps. */
 .steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,1.4vw,20px); margin:20px 0 8px; counter-reset:step; }
 .steps li { counter-increment:step; padding:clamp(18px,2vw,28px); border-radius:18px; background:var(--c-mint); }
-.steps svg { width:52px; height:52px; padding:13px; border-radius:50%; background:var(--c-orange); color:var(--c-charcoal); }
+.steps svg { width:52px; height:52px; padding:13px; border-radius:50%; background:var(--c-leaf); color:var(--c-charcoal); }
 .steps h3 { margin:16px 0 4px; font:400 26px/1.2 var(--fp-serif); }
 .steps h3::before { content:counter(step) '. '; }
 .more .steps p { margin:0; }

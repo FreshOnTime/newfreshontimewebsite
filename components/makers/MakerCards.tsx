@@ -8,16 +8,18 @@ type Money = number | string | { toString(): string };
 
 export {MakerPhoto} from './MakerPhoto';
 import {MakerPhoto} from './MakerPhoto';
+import {photoCreditLabel,splitPhotoCredit} from '@/lib/photoCredit';
 
 export function MakerItemCard({ handle, item, makerName, makerTown, menuItem=false }: {
   handle: string | null;
   makerName?: string;
   makerTown?: string | null;
   menuItem?:boolean;
-  item: { id?: string; availabilityConfirmedAt?: Date | string | null; slug: string; name: string; kind: string; image: string | null; price: Money | null; madeToOrder: boolean };
+  item: { id?: string; availabilityConfirmedAt?: Date | string | null; slug: string; name: string; kind: string; image: string | null; price: Money | null; madeToOrder: boolean; description?: string };
 }) {
+  const credit = item.image ? splitPhotoCredit(item.description || '').credit : undefined;
   return <Link href={makerItemPath(handle, item.slug)} className="fp-listing" data-track="select_item" data-track-item={item.id} data-track-category={item.kind}>
-    <div className="fp-listing-media"><MakerPhoto image={item.image} name={item.name} /></div>
+    <div className="fp-listing-media"><MakerPhoto image={item.image} name={item.name} />{credit && <small className="fp-photo-credit">{photoCreditLabel(credit)}</small>}</div>
     <div className="fp-listing-body">
       <p className="fp-listing-kind">{menuItem ? 'Menu item' : item.kind}{!menuItem && item.madeToOrder ? ' · Made to order' : ''}</p>
       <h3 className="line-clamp-2">{item.name}</h3>
