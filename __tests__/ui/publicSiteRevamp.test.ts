@@ -25,6 +25,6 @@ it('closes the town list when keyboard focus leaves it', () => {
 
 it('does not show empty product sections on a business page', () => {
   expect(read('app/makers/[handle]/page.tsx')).toContain('items.length>0&&<section id="maker-items">');
-  expect(read('app/makers/[handle]/page.tsx')).toContain('(cover||shots.length>0)&&<div className="fp-store-cover"');
+  expect(read('app/makers/[handle]/page.tsx')).toContain('{leadItem && <Link');
   expect(read('app/makers/[handle]/items/[slug]/page.tsx')).toContain('!venue&&item.batches.length>0&&');
 });

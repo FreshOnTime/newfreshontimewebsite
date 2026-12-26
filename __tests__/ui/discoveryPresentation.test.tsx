@@ -9,16 +9,19 @@ const business = {
 };
 const photo = 'https://example.com/dhal.jpg';
 
-it('shows a food photo on a business card when one is available', () => {
-  const html = renderToStaticMarkup(<BusinessCard business={business} fallback={photo} />);
-  expect(html).toContain('href="/makers/meals-on-vehicles"');
-  expect(html).toContain(photo);
+it('shows the Meals on Wheels name without using a menu image, cover or logo', () => {
+  for (const profile of [business, {...business, businessCover: photo, businessLogo: photo}]) {
+    const html = renderToStaticMarkup(<BusinessCard business={profile} fallback={photo} />);
+    expect(html).toContain('class="fp-listing-placeholder">Meals on Wheels</span>');
+    expect(html).toContain('href="/makers/meals-on-vehicles"');
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain(photo);
+  }
 });
 
-it('falls back to the business initial when there is no photo', () => {
-  const html = renderToStaticMarkup(<BusinessCard business={business} />);
-  expect(html).toContain('<span aria-hidden="true">M</span>');
-  expect(html).not.toContain('<img');
+it('retains images for other mobile vendors', () => {
+  const other = {...business, makerHandle:'another-truck', name:'Another Truck'};
+  expect(renderToStaticMarkup(<BusinessCard business={other} fallback={photo}/>)).toContain(photo);
 });
 
 it('renders English search controls with no language selector', () => {

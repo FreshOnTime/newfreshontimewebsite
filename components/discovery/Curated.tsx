@@ -46,10 +46,10 @@ export function EditorialPicks({group,q='',area='',limit,type,feature=false,head
  </section>;
 }
 const occasions=[
- {title:'Coffee & cafés',desc:'Find a place for your next cup.',href:'/explore/coffee-cafes',image:'/images/editorial/cafe.webp',alt:'Café counter, editorial photograph'},
- {title:'Date night',desc:'A practical guide to choosing a table for two.',href:'/stories/a-table-for-two',image:'/images/editorial/dining.webp',alt:'Restaurant dining room, editorial photograph'},
+ {title:'Coffee & cafés',desc:'Find a place for your next cup.',href:'/explore/coffee-cafes',image:'/images/categories/beverages.webp',alt:'Illustrative café refreshments'},
+ {title:'Date night',desc:'A practical guide to choosing a table for two.',href:'/stories/a-table-for-two',image:'/images/categories/cooked-food.webp',alt:'Prepared food, editorial illustration'},
  {title:'Family & group meals',desc:'Explore restaurants and ask about group seating.',href:'/explore/restaurants',image:'/images/categories/cooked-food.webp',alt:'Illustrative prepared food'},
- {title:'Bakeries & sweet treats',desc:'Explore bakeries and their offerings.',href:'/explore/bakeries',image:'/images/categories/bakery.webp',alt:'Flaky pastries, editorial photograph'},
+ {title:'Bakeries & sweet treats',desc:'Explore bakeries and their offerings.',href:'/explore/bakeries',image:'/images/categories/bakery.webp',alt:'Assorted artisan bread'},
 ] as const;
 export function OccasionShelf({title='Explore by occasion'}:{title?:string}={}){return <section className="fp26-guide-section fp-occasion-section"><SectionHeading title={title} href="/eat-drink" label="Browse dining"/><div className="fp-occasion-grid">{occasions.map(({title,desc,href,image,alt})=><Link key={title} href={href} className="fp-occasion"><div className="fp-occasion-photo"><Image src={image} alt={alt} fill sizes="(max-width:760px) 46vw, 24vw"/></div><div className="fp-occasion-copy"><h3>{title}</h3><p>{desc}</p><ArrowRight size={17} aria-hidden="true"/></div></Link>)}</div></section>}
 export function ConnectShelf({title='Explore the world of food'}:{title?:string}={}){return <DepartmentMenu title={title}/>}

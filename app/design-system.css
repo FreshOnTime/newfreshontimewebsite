@@ -160,7 +160,21 @@
 }
 @media print { .fp-bottom-nav, .fp-sticky-contact { display: none !important; } }
 
-/* Short photo credits on images and under product photos. */
-.fp-photo-credit { position: absolute; right: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 2px 7px; border-radius: 5px; background: rgb(25 28 25 / .75); color: #fff; font-size: 11px; line-height: 1.5; }
+/* Short photo credit under product photos. */
 .fp-photo-credit-line { margin-top: 8px; color: var(--c-muted); font-size: 12px; }
 .fp-photo-credit-line a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Business page: one about-and-contact panel, and contact buttons in the hero. */
+.fp-store-about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:clamp(18px,3vw,36px);border:1px solid var(--c-line);border-radius:20px;overflow-wrap:anywhere}
+.fp-store-about h2{margin-bottom:8px;font:400 30px/1.15 var(--fp-serif,Georgia,serif)}
+.fp-store-about>div>p{line-height:1.6}
+.fp-store-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin:18px 0}
+.fp-store-facts dt{color:var(--c-green-ink);font-size:13px;font-weight:700}
+#connect-business{min-width:0;padding-left:clamp(0px,3vw,40px);border-left:1px solid var(--c-line)}
+.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-order-hero-actions .fp-store-contact { min-height: 48px; background: #fff; color: var(--c-charcoal); border-color: var(--c-line-strong); }
+@media (max-width: 767px) {
+  .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-order-hero-actions .fp-store-contact { display: none; }
+  .fp-store-about { grid-template-columns: minmax(0, 1fr); }
+  #connect-business { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--c-line); }
+}
+.freshpick-market > main[data-publication=true] .fp-menu-first-hero h1 { font-size: clamp(2.4rem, 4.6vw, 4.5rem); }
