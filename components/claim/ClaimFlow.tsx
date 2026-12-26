@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { CalendarDays, Check, MessageCircle, ShoppingBag } from 'lucide-react';
+import ListingMedia from '@/components/listings/ListingMedia';
+import { claimBenefits } from '@/components/listings/ClaimBanner';
+import { prospectListing } from '@/lib/listingView';
 import { useAuth } from '@/contexts/AuthContext';
 import { authenticatedApiFetch } from '@/lib/api/authenticated-fetch';
 import { accountLink } from '@/lib/authNavigation';
 import { requestOptionLabels, requestOptionValues, whatsAppNumber, type RequestOption } from '@/lib/requestOptions';
 
 export type ClaimPreview = {
-  name: string; category: string; area: string; description: string;
+  id: string; name: string; category: string; area: string; description: string;
   links: { label: string; href: string }[];
 };
 export type ClaimValues = { name: string; area: string; description: string; whatsapp: string; options: RequestOption[] };
@@ -144,7 +147,11 @@ export default function ClaimFlow({ target, preview, initial, answered, claimPen
 
   return <div className="fp-claim">
     <p className="fp-claim-eyebrow">{linked ? 'We made a page for your business' : 'Claim this business'}</p>
-    <article className="fp-claim-preview" aria-label="Preview of your page">
+    <article className="fp-claim-preview fpl-claim-preview" aria-label="Preview of your page">
+      <div className="fpl-claim-cover">
+        <ListingMedia listing={prospectListing({ id: preview.id, name: preview.name, category: preview.category, products: preview.description })} sizes="(max-width:600px) 100vw, 560px" priority />
+      </div>
+      <div>
       <p className="fp-claim-badge">{publicPath ? 'Public page' : 'Preview · not public yet'}</p>
       <p className="fp-claim-category">{preview.category}</p>
       <h1>{preview.name}</h1>
@@ -158,6 +165,7 @@ export default function ClaimFlow({ target, preview, initial, answered, claimPen
         <ul>{buttonsShown.map(option => { const Icon = buttonIcons[option]; return <li key={option}><Icon size={17} aria-hidden="true" />{buttonLabels[option]}</li>; })}</ul>
       </div>}
       {publicPath && <Link href={publicPath} className="fp-claim-open">Open the public page</Link>}
+      </div>
     </article>
 
     <div ref={panel} tabIndex={-1} className="fp-claim-panel">
@@ -178,6 +186,10 @@ export default function ClaimFlow({ target, preview, initial, answered, claimPen
         <button type="button" className="fp-request-button" onClick={() => go('changes')}>Ask for changes</button>
         {state !== 'decline' && <button type="button" className="fp-claim-quiet" onClick={() => go('decline')}>Don’t list us</button>}
       </div>}
+      {step === 'choose' && state !== 'decline' && <section className="fpl-claim-page-benefits" aria-labelledby="claim-benefits">
+        <h2 id="claim-benefits">What you can do once you claim</h2>
+        <ul>{claimBenefits.map(([Icon, text]) => <li key={text}><Icon size={19} aria-hidden="true" />{text}</li>)}</ul>
+      </section>}
 
       {(step === 'claim' || step === 'publish') && <form className="fp-request-form" onSubmit={submitDetails} noValidate>
         <h2>{step === 'claim' ? 'Claim your page' : 'Publish your page'}</h2>

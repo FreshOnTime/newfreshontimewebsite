@@ -21,6 +21,13 @@
   --c-muted: #52525b;
   --c-on-dark: #ffffff;
   --c-on-dark-muted: #d4d4d8;
+  /* Listing and profile surfaces (app/listings.css). */
+  --c-ink: #151815;            /* listing cards and dark sections */
+  --c-ink-deep: #0d100d;       /* discovery and profile heroes */
+  --c-lime: #c5f68a;           /* vibrant lime: hover and focus on dark surfaces */
+  --c-off-white: #f7f9f5;      /* discovery page background */
+  --c-on-ink-muted: #a3ada3;   /* secondary text on ink surfaces */
+  --c-line-ink: #303830;       /* borders on ink surfaces */
 }
 
 @layer base {

@@ -1,0 +1,347 @@
+/*
+ * Listing cards, discovery heroes, business profiles and the claim section.
+ * Loaded after design-system.css. Colours come from the tokens in globals.css.
+ */
+
+/* ---------- Grid and rail ---------- */
+.fpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap: 20px; align-items: stretch; }
+@media (min-width: 1200px) { .fpl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.fpl-rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(82%, 312px); gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-block: 6px 14px; scrollbar-width: thin; }
+.fpl-rail > * { scroll-snap-align: start; }
+.fpl-rail:focus-visible { outline: 3px solid var(--c-green-ink); outline-offset: 2px; }
+@media (min-width: 1200px) { .fpl-rail { grid-auto-columns: calc((100% - 48px) / 4); } }
+
+/* ---------- Card ---------- */
+.fpl-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--c-line-ink); border-radius: 18px; background: var(--c-ink); color: var(--c-on-dark); }
+.fpl-card:hover { border-color: var(--c-leaf); box-shadow: 0 18px 36px -20px rgb(13 16 13 / .65); }
+.fpl-card:has(.fpl-card-link:focus-visible) { outline: 3px solid var(--c-green-ink); outline-offset: 3px; }
+.fpl-card-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--c-ink-deep); }
+.fpl-card-media .fpl-photo, .fpl-hero-media .fpl-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fpl-art { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fpl-art-rings { stroke: var(--c-line-ink); stroke-width: 1; }
+.fpl-art-lines { stroke: var(--c-leaf); stroke-width: 2.25; }
+.fpl-art-word { position: absolute; right: 14px; bottom: 12px; color: var(--c-on-ink-muted); font: 400 20px/1 var(--fp-serif, Georgia, serif); }
+.fpl-card-media .fp-listing-placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--c-leaf); font: 400 30px/1.1 var(--fp-serif, Georgia, serif); }
+.fpl-illustrative { position: absolute; right: 10px; bottom: 10px; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c-ink-deep) 78%, transparent); color: var(--c-on-dark); font-size: 11px; font-weight: 500; line-height: 1.5; }
+.fpl-status { display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; padding: 5px 10px; border: 1px solid var(--c-line-ink); border-radius: 999px; background: color-mix(in srgb, var(--c-ink-deep) 86%, transparent); color: var(--c-on-dark); font-size: 12px; font-weight: 600; line-height: 1.3; }
+.fpl-status[data-claimed="true"] { border-color: var(--c-leaf); background: var(--c-leaf); color: var(--c-ink); }
+.fpl-card-media .fpl-status { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 72px); }
+.fpl-card-logo { position: absolute; left: 12px; bottom: 12px; width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--c-on-dark); background: var(--c-on-dark); object-fit: contain; }
+.fpl-card-logo-large { width: 72px; height: 72px; border-radius: 16px; }
+.fpl-card-save { position: absolute; z-index: 2; top: 8px; right: 8px; }
+.fpl-card-save [role="alert"] { position: absolute; top: 100%; right: 0; width: max-content; max-width: 220px; padding: 6px 8px; border-radius: 8px; background: var(--c-ink-deep); color: var(--c-on-dark); }
+.fpl-save { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--c-line-ink); border-radius: 999px; background: color-mix(in srgb, var(--c-ink-deep) 82%, transparent); color: var(--c-on-dark); }
+.fpl-save:hover { border-color: var(--c-lime); color: var(--c-lime); }
+.fpl-save[aria-pressed="true"] { border-color: var(--c-leaf); background: var(--c-leaf); color: var(--c-ink); }
+.fpl-save:disabled { opacity: .6; }
+.fpl-save:focus-visible { outline: 3px solid var(--c-lime); outline-offset: 2px; }
+
+.fpl-card-body { display: flex; flex: 1; flex-direction: column; gap: 7px; min-width: 0; padding: 16px 16px 14px; }
+.freshpick-market .fpl-card .fp-listing-kind { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-leaf); font: 600 13px/1.4 var(--font-sans); }
+.freshpick-market main .fpl-card .fpl-card-name { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: var(--c-on-dark); font: 400 24px/1.15 var(--fp-serif, Georgia, serif); letter-spacing: -.01em; }
+.fpl-card-link { color: inherit; }
+.fpl-card-link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.fpl-card-link:focus-visible { outline: 0; }
+.fpl-card-location { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; color: var(--c-on-ink-muted); font-size: 14px; }
+.fpl-card-location svg { flex: none; color: var(--c-leaf); }
+.fpl-card-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; color: var(--c-on-ink-muted); font-size: 14px; line-height: 1.55; }
+.fpl-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.fpl-tags li { padding: 2px 9px; border: 1px solid var(--c-line-ink); border-radius: 999px; color: var(--c-on-dark); font-size: 12px; line-height: 1.6; }
+.fpl-card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--c-line-ink); }
+.fpl-card-options { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--c-on-ink-muted); font-size: 12px; }
+.fpl-card-options li { display: inline-flex; align-items: center; gap: 4px; }
+.fpl-card-options svg { color: var(--c-leaf); }
+.fpl-card-action { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--c-leaf); font-size: 14px; font-weight: 600; }
+.fpl-card:hover .fpl-card-action { color: var(--c-lime); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fpl-card { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+  .fpl-card .fpl-photo { transition: transform .45s ease; }
+  @media (hover: hover) {
+    .fpl-card:hover { transform: translateY(-4px); }
+    .fpl-card:hover .fpl-photo { transform: scale(1.045); }
+  }
+}
+
+/* List view: the image sits beside the details once there is room. */
+.fpl-results[data-view="list"] .fpl-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) {
+  .fpl-results[data-view="list"] .fpl-card { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
+  .fpl-results[data-view="list"] .fpl-card-media { aspect-ratio: auto; min-height: 188px; }
+  .fpl-results[data-view="list"] .fpl-card-save { left: 248px; right: auto; }
+}
+@media (min-width: 560px) and (max-width: 699px) { .fpl-results[data-view="list"] .fpl-grid { grid-template-columns: minmax(0, 1fr); } }
+/* On narrow phones, list view becomes a compact row. */
+@media (max-width: 699px) {
+  .fpl-results[data-view="list"] .fpl-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); }
+  .fpl-results[data-view="list"] .fpl-card-media { aspect-ratio: auto; min-height: 100%; }
+  .fpl-results[data-view="list"] .fpl-card-media :is(.fpl-status, .fpl-illustrative, .fpl-art-word, .fpl-card-logo) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; }
+  .fpl-results[data-view="list"] .fpl-card-body { padding: 12px 56px 12px 12px; }
+  .fpl-results[data-view="list"] :is(.fpl-card-description, .fpl-tags, .fpl-card-action) { display: none; }
+  .fpl-results[data-view="list"] .fpl-card-footer { border: 0; padding: 0; }
+  .fpl-results[data-view="list"] .fpl-card-footer:not(:has(ul)) { display: none; }
+}
+
+/* Product and menu item cards share the card surface. */
+.freshpick-market main .fp-listing { border-color: var(--c-line-ink); border-radius: 18px; background: var(--c-ink); color: var(--c-on-dark); }
+.freshpick-market main .fp-listing .fp-listing-media, .freshpick-market main .fp-listing .fp-listing-media .fp-monogram { background: var(--c-ink-deep); }
+.freshpick-market main .fp-listing .fp-listing-media :is(.fp-monogram span, > span) { color: var(--c-leaf); }
+.freshpick-market main .fp-listing:hover { border-color: var(--c-leaf); }
+.freshpick-market main .fp-listing h3 { color: var(--c-on-dark); }
+.freshpick-market main .fp-listing p, .freshpick-market main .fp-listing .fp-listing-body { color: var(--c-on-ink-muted); }
+.freshpick-market main .fp-listing p.fp-listing-kind { color: var(--c-leaf); }
+.freshpick-market main .fp-listing strong { color: var(--c-on-dark); }
+.freshpick-market main .fp-listing .fp-listing-action { justify-content: flex-start; gap: 6px; min-height: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--c-line-ink); border-radius: 0; background: transparent; color: var(--c-leaf); }
+
+/* ---------- Skeletons ---------- */
+.fpl-skeleton { display: grid; gap: 10px; overflow: hidden; border: 1px solid var(--c-line-ink); border-radius: 18px; background: var(--c-ink); padding-bottom: 18px; }
+.fpl-skeleton div { aspect-ratio: 16 / 10; background: var(--c-line-ink); }
+.fpl-skeleton span { height: 12px; margin-inline: 16px; border-radius: 6px; background: var(--c-line-ink); }
+.fpl-skeleton span:nth-of-type(1) { width: 30%; }
+.fpl-skeleton span:nth-of-type(2) { width: 70%; height: 20px; }
+.fpl-skeleton span:nth-of-type(3) { width: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .fpl-skeleton :is(div, span) { animation: fpl-pulse 1.2s ease-in-out infinite alternate; }
+  @keyframes fpl-pulse { to { opacity: .45; } }
+}
+
+/* ---------- Discovery pages ---------- */
+.freshpick-market > main[data-publication=true]:has(.fpl-discovery) { background: var(--c-off-white); }
+.fpl-discovery.fp26-shell { padding-top: 14px; }
+.fpl-hero { position: relative; margin-bottom: 14px; padding: clamp(22px, 2.6vw, 34px); border-radius: 24px; background: var(--c-ink-deep); color: var(--c-on-dark); }
+.fpl-hero-eyebrow { margin: 0 0 8px; color: var(--c-leaf); font-size: 13px; font-weight: 600; }
+.freshpick-market main .fpl-hero h1 { max-width: 30ch; margin: 0; color: var(--c-on-dark); font: 400 clamp(32px, 3.4vw, 46px)/1.08 var(--fp-serif, Georgia, serif); letter-spacing: -.015em; }
+.fpl-hero-description { max-width: 76ch; margin: 8px 0 0; color: var(--c-on-ink-muted); font-size: 16px; line-height: 1.55; }
+.fpl-hero > form { margin-top: 22px; }
+#main-content .fpl-hero form.fp-finder { margin: 18px 0 0; border: 0; border-radius: 18px; background: var(--c-on-dark); color: var(--c-ink); box-shadow: 0 20px 40px -28px rgb(0 0 0 / .8); }
+#main-content .fpl-hero .fp-finder label > div, #main-content .fpl-hero .fp-finder label > select, #main-content .fpl-hero .fp-finder label > input { border-radius: 10px; background-color: var(--c-on-dark); }
+#main-content .fpl-hero .fp-finder .fp26-action { border-radius: 10px; }
+.fpl-hero :focus-visible { outline-color: var(--c-lime); }
+.fpl-hero form :focus-visible { outline-color: var(--c-green-ink); }
+
+/* Horizontal category navigation and filter chips: swipeable, never wider than the page. */
+.freshpick-market main .fpl-discovery :is(.fp-department-nav, .fpl-chips), .fpl-chips { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; margin: 0 0 14px; padding: 4px 2px 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; border: 0; }
+.freshpick-market main .fpl-discovery :is(.fp-department-nav, .fpl-chips) a, .fpl-chips a { display: inline-flex; flex: none; align-items: center; min-height: 44px; padding: 8px 16px; scroll-snap-align: start; white-space: nowrap; border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-on-dark); color: var(--c-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.freshpick-market main .fpl-discovery :is(.fp-department-nav, .fpl-chips) a:hover, .fpl-chips a:hover { border-color: var(--c-ink); }
+.freshpick-market main .fpl-discovery :is(.fp-department-nav, .fpl-chips) a[aria-current="page"], .fpl-chips a[aria-current="page"] { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-leaf); }
+
+.fpl-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 6px 0 16px; }
+.fpl-toolbar .fp26-resultbar { display: flex; flex: 1 1 220px; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; padding: 0; border: 0; }
+.freshpick-market main .fpl-toolbar .fp26-resultbar p { margin: 0; color: var(--c-ink); font-size: 16px; font-weight: 600; }
+.fpl-viewtoggle { display: inline-flex; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-on-dark); }
+.fpl-viewtoggle button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 40px; padding: 0 12px; border-radius: 9px; color: var(--c-muted); font-size: 14px; font-weight: 600; }
+.fpl-viewtoggle button[aria-pressed="true"] { background: var(--c-ink); color: var(--c-on-dark); }
+@media (scripting: none) { .fpl-viewtoggle { display: none; } }
+
+.freshpick-market main .fpl-discovery .fp26-sectionhead { margin-bottom: 14px; padding-top: 0; border: 0; }
+.freshpick-market main .fpl-discovery .fp26-sectionhead h2 { color: var(--c-ink); font-size: clamp(26px, 3vw, 36px); line-height: 1.15; }
+
+/* Empty states and suggestions */
+.fpl-empty { padding: clamp(24px, 4vw, 44px); border-radius: 20px; background: var(--c-ink); color: var(--c-on-dark); text-align: center; }
+.fpl-empty .fpl-empty-art { position: relative; width: min(100%, 240px); aspect-ratio: 8 / 5; margin: 0 auto 12px; }
+.freshpick-market main .fpl-empty h2 { margin: 0 0 8px; color: var(--c-on-dark); font: 400 clamp(26px, 3.4vw, 36px)/1.15 var(--fp-serif, Georgia, serif); }
+.fpl-empty p { max-width: 52ch; margin: 0 auto; color: var(--c-on-ink-muted); line-height: 1.6; }
+.fpl-empty nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+.fpl-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 20px; border: 1px solid var(--c-leaf); border-radius: 999px; background: var(--c-leaf); color: var(--c-ink); font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; }
+.fpl-button:hover { border-color: var(--c-lime); background: var(--c-lime); }
+.fpl-button-quiet { background: transparent; border-color: var(--c-line-ink); color: var(--c-on-dark); }
+.fpl-button-quiet:hover { background: transparent; border-color: var(--c-lime); color: var(--c-lime); }
+.fpl-button:focus-visible { outline: 3px solid var(--c-green-ink); outline-offset: 3px; }
+
+.fpl-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-block: 28px; }
+.fpl-pagination :is(a, span) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-on-dark); color: var(--c-ink); font-size: 14px; font-weight: 600; }
+.fpl-pagination a:hover { border-color: var(--c-ink); }
+.fpl-pagination [aria-current="page"] { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-leaf); }
+.fpl-pagination .fpl-pagination-gap { min-width: 24px; padding: 0; border: 0; background: transparent; }
+@media (max-width: 599px) {
+  .fpl-pagination [data-page-number]:not([aria-current="page"]), .fpl-pagination .fpl-pagination-gap { display: none; }
+}
+
+/* Coffee shop finder, inside the dark hero. */
+.freshpick-market main .fpl-hero .fp-coffee-filters { margin-top: 22px; border: 0; border-radius: 18px; color: var(--c-ink); }
+.fpl-hero .fp-coffee-filters label > span { color: var(--c-muted); }
+
+@media (max-width: 767px) {
+  .fpl-hero { padding: 20px 16px; border-radius: 18px; }
+  .fpl-hero-description { font-size: 15px; }
+  .fpl-discovery :is(.fp-department-nav, .fpl-chips) { margin-inline: -2px; }
+}
+
+/* Filters open as a bottom sheet on phones. */
+.fpl-sheet-head, .fpl-sheet-backdrop { display: none; }
+@media (max-width: 767px) and (scripting: enabled) {
+  .fpl-sheet-backdrop { position: fixed; inset: 0; z-index: 59; display: block; width: 100%; background: color-mix(in srgb, var(--c-ink-deep) 58%, transparent); }
+  #main-content .fp-finder .fp-finder-panel[data-open="true"][data-sheet="true"] { position: fixed; inset: auto 0 0; z-index: 60; display: grid; align-content: start; max-height: min(80dvh, 640px); margin: 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 22px 22px 0 0; background: var(--c-on-dark); }
+  /* Already-applied filters stay closed until the visitor asks for them. */
+  #main-content .fp-finder .fp-finder-panel[data-open="true"]:not([data-sheet="true"]) { display: none; }
+  .fp-finder-panel[data-sheet="true"] .fpl-sheet-head { position: sticky; top: 0; z-index: 1; display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; background: var(--c-on-dark); }
+  .fpl-sheet-head button { min-width: 44px; min-height: 44px; font-weight: 600; }
+  .fpl-sheet-head button[type="submit"] { padding: 0 20px; border-radius: 999px; background: var(--c-leaf); color: var(--c-ink); }
+}
+
+/* ---------- Homepage sections ---------- */
+.fpl-home-section { margin-block: 20px; padding: clamp(18px, 3vw, 36px); border-radius: 24px; }
+.fpl-home-section[data-tone="dark"] { background: var(--c-ink-deep); color: var(--c-on-dark); }
+.fpl-home-section[data-tone="light"] { background: var(--c-off-white); color: var(--c-ink); }
+.fpl-home-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 20px; margin-bottom: 14px; }
+.freshpick-market main .fpl-home-head h2 { margin: 0; font: 400 clamp(26px, 3vw, 38px)/1.12 var(--fp-serif, Georgia, serif); color: inherit; }
+.fpl-home-head p { width: 100%; margin: 0; order: 3; font-size: 14px; color: var(--c-muted); }
+.fpl-home-section[data-tone="dark"] .fpl-home-head p { color: var(--c-on-ink-muted); }
+.fpl-home-head a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--c-green-ink); }
+.fpl-home-section[data-tone="dark"] .fpl-home-head a { color: var(--c-leaf); }
+.fpl-home-section[data-tone="dark"] .fpl-rail:focus-visible { outline-color: var(--c-lime); }
+.fpl-home-section[data-tone="dark"] .fpl-card:has(.fpl-card-link:focus-visible) { outline-color: var(--c-lime); }
+@media (max-width: 767px) { .fpl-home-section { padding: 18px 14px; border-radius: 18px; } }
+
+/* ---------- Business profile ---------- */
+.fpl-profile { padding-block: 14px clamp(36px, 5vw, 64px); }
+.fpl-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; color: var(--c-muted); font-size: 14px; }
+.fpl-crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-green-ink); font-weight: 600; }
+.fpl-hero.fpl-profile-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 0; margin: 0 0 20px; padding: 0; overflow: hidden; border: 0; border-radius: 24px; background: var(--c-ink-deep); }
+.fpl-profile-intro { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; min-width: 0; padding: clamp(22px, 3.4vw, 48px); }
+.fpl-hero-media { position: relative; order: 2; min-height: 340px; background: var(--c-ink); border-left: 1px solid var(--c-line-ink); }
+.fpl-hero-media .fpl-photo { max-width: none; max-height: none; aspect-ratio: auto; border-radius: 0; }
+.fpl-hero-media .fpl-art-word { font-size: 28px; right: 22px; bottom: 18px; }
+.fpl-hero-media .fpl-illustrative { bottom: 14px; right: 14px; }
+.fpl-hero-media .fp-listing-placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--c-leaf); font: 400 clamp(30px, 4vw, 48px)/1.1 var(--fp-serif, Georgia, serif); }
+.fpl-identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.fpl-avatar { display: grid; flex: none; place-items: center; width: 64px; height: 64px; border-radius: 18px; border: 1px solid var(--c-line-ink); background: var(--c-ink); color: var(--c-leaf); font: 400 30px/1 var(--fp-serif, Georgia, serif); }
+.fpl-identity img.fpl-avatar { width: 64px; height: 64px; margin: 0; padding: 4px; background: var(--c-on-dark); object-fit: contain; }
+.fpl-profile-category { margin: 0; color: var(--c-leaf); font-size: 14px; font-weight: 600; }
+.freshpick-market main .fpl-hero.fpl-profile-hero h1 { overflow-wrap: anywhere; font-size: clamp(34px, 4.4vw, 56px); }
+.fpl-profile-location { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--c-on-ink-muted); }
+.fpl-profile-location svg { flex: none; color: var(--c-leaf); }
+.fpl-profile-note { margin: 0; color: var(--c-on-ink-muted); font-size: 13px; line-height: 1.6; }
+.fpl-profile-note a { text-decoration: underline; text-underline-offset: 3px; }
+.fpl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.fpl-actions .fp-requests { margin: 0; }
+.freshpick-market main .fpl-profile-hero .fp-request-button { border-color: var(--c-line-ink); background: transparent; color: var(--c-on-dark); }
+.freshpick-market main .fpl-profile-hero .fp-request-button:hover { border-color: var(--c-lime); color: var(--c-lime); }
+.freshpick-market main .fpl-profile-hero .fp-request-primary { border-color: var(--c-leaf); background: var(--c-leaf); color: var(--c-ink); }
+.freshpick-market main .fpl-profile-hero .fp-request-primary:hover { border-color: var(--c-lime); background: var(--c-lime); color: var(--c-ink); }
+.freshpick-market main .fpl-profile-hero .fp-order-primary { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; margin: 0; padding: 12px 22px; border: 0; border-radius: 999px; background: var(--c-leaf); color: var(--c-ink); font-weight: 600; box-shadow: none; }
+.freshpick-market main .fpl-profile-hero .fp-order-primary:hover { background: var(--c-lime); }
+.freshpick-market main .fpl-profile-hero :is(.fp-share-button, .fp-store-contact) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 48px; padding: 8px 18px; border: 1px solid var(--c-line-ink); border-radius: 999px; background: transparent; color: var(--c-on-dark); font-size: 14px; font-weight: 600; }
+.freshpick-market main .fpl-profile-hero :is(.fp-share-button, .fp-store-contact):hover { border-color: var(--c-lime); color: var(--c-lime); }
+.fpl-profile-hero .fpl-save { width: 48px; height: 48px; background: transparent; }
+.fpl-profile-hero .fpl-save[aria-pressed="true"] { background: var(--c-leaf); }
+.fpl-profile-hero .fp-share-actions { gap: 0; width: auto; }
+.fpl-profile-hero .fp-share-feedback:empty { display: none; }
+.fpl-profile-hero .fp-share-actions input { color: var(--c-ink); }
+.fpl-profile-hero .fpl-tags { gap: 8px; }
+.fpl-profile-hero .fpl-tags a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 12px; }
+.fpl-profile-hero .fpl-tags li:has(a) { padding: 0; }
+
+.fpl-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 20px; align-items: start; }
+.fpl-columns > * { min-width: 0; }
+.fpl-main { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.fpl-panel { min-width: 0; padding: clamp(18px, 2.6vw, 30px); border: 1px solid var(--c-line); border-radius: 20px; background: var(--c-on-dark); overflow-wrap: anywhere; }
+.freshpick-market main .fpl-panel h2 { margin: 0 0 10px; color: var(--c-ink); font: 400 clamp(24px, 2.6vw, 32px)/1.15 var(--fp-serif, Georgia, serif); }
+.fpl-panel p { line-height: 1.65; }
+.fpl-panel .fpl-muted { color: var(--c-muted); font-size: 14px; }
+.fpl-contact-list { display: grid; margin-block: 6px; }
+.fpl-contact-list a { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--c-line); color: var(--c-ink); font-weight: 600; }
+.fpl-contact-list a:hover { color: var(--c-green-ink); text-decoration: underline; text-underline-offset: 4px; }
+.fpl-contact-list a > svg:first-child { flex: none; color: var(--c-green-ink); }
+.fpl-contact-list a > svg:last-child { flex: none; margin-left: auto; color: var(--c-muted); }
+.fpl-contact-list span { min-width: 0; }
+.fpl-contact-list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-muted); font-size: 12px; font-weight: 400; }
+.fpl-panel-links { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 8px; font-size: 14px; font-weight: 600; }
+.fpl-panel-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-green-ink); text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 1000px) { .fpl-columns > aside { position: sticky; top: 96px; } }
+@media (max-width: 999px) {
+  .fpl-columns { grid-template-columns: minmax(0, 1fr); }
+  .fpl-hero.fpl-profile-hero { grid-template-columns: minmax(0, 1fr); }
+  .fpl-hero-media { order: 0; min-height: 0; aspect-ratio: 16 / 10; max-height: 380px; width: 100%; border-left: 0; border-bottom: 1px solid var(--c-line-ink); }
+}
+@media (max-width: 599px) {
+  .fpl-actions, .fpl-actions .fp-requests { width: 100%; }
+  .fpl-actions .fp-requests { display: grid; }
+  .freshpick-market main .fpl-profile-hero .fp-order-primary { justify-content: center; width: 100%; }
+}
+
+.fpl-related { margin-top: 36px; }
+.fpl-related + .fpl-related { margin-top: 28px; }
+
+/* ---------- Claim this business ---------- */
+.fpl-claim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: clamp(20px, 4vw, 56px); align-items: center; margin-top: 24px; padding: clamp(22px, 4vw, 48px); border-radius: 24px; background: var(--c-ink-deep); color: var(--c-on-dark); }
+.freshpick-market main .fpl-claim h2 { margin: 12px 0 10px; color: var(--c-on-dark); font: 400 clamp(30px, 4vw, 46px)/1.1 var(--fp-serif, Georgia, serif); }
+.fpl-claim p { max-width: 58ch; color: var(--c-on-ink-muted); line-height: 1.65; }
+.fpl-claim-art { width: 72px; height: 72px; fill: none; stroke: var(--c-leaf); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.fpl-claim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 20px; }
+.fpl-claim .fpl-button:focus-visible { outline-color: var(--c-on-dark); }
+.fpl-claim-secondary { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-on-dark); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.fpl-claim-secondary:hover { color: var(--c-lime); }
+.fpl-claim-benefits { display: grid; gap: 2px; }
+.fpl-claim-benefits li { display: flex; align-items: center; gap: 12px; padding-block: 11px; border-bottom: 1px solid var(--c-line-ink); font-size: 15px; }
+.fpl-claim-benefits svg { flex: none; color: var(--c-leaf); }
+@media (max-width: 899px) { .fpl-claim { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 599px) { .fpl-claim { border-radius: 18px; } .fpl-claim-actions .fpl-button { width: 100%; } }
+
+/* Claim page preview */
+.freshpick-market .fp-claim-preview.fpl-claim-preview { padding: 0; overflow: hidden; border-color: var(--c-line-ink); background: var(--c-ink); color: var(--c-on-dark); }
+.fpl-claim-preview > .fpl-claim-cover { position: relative; aspect-ratio: 16 / 9; background: var(--c-ink-deep); }
+.fpl-claim-preview > div:last-child { padding: 20px; }
+.fpl-claim-preview > div:last-child > * + * { margin-top: 10px; }
+.freshpick-market main .fpl-claim-preview h1 { color: var(--c-on-dark); }
+.fpl-claim-preview .fp-claim-badge { background: var(--c-leaf); color: var(--c-ink); }
+.fpl-claim-preview .fp-claim-category { color: var(--c-leaf); }
+.fpl-claim-preview :is(.fp-claim-area, .fp-claim-muted) { color: var(--c-on-ink-muted); }
+.fpl-claim-preview :is(.fp-claim-links a, .fp-claim-sample) { border-color: var(--c-line-ink); }
+.fpl-claim-preview .fp-claim-sample li { background: var(--c-line-ink); }
+.fpl-claim-preview .fp-claim-open { color: var(--c-leaf); }
+.fpl-claim-preview :focus-visible { outline-color: var(--c-lime); }
+.fpl-claim-page-benefits { margin-top: 22px; padding: 18px; border-radius: 16px; background: var(--c-off-white); }
+.fpl-claim-page-benefits h2 { margin-bottom: 8px; }
+.fpl-claim-page-benefits li { display: flex; align-items: center; gap: 10px; padding-block: 6px; font-size: 15px; }
+.fpl-claim-page-benefits svg { flex: none; color: var(--c-green-ink); }
+
+/* Saved businesses */
+.fpl-saved { margin-bottom: 8px; }
+
+.fpl-credits { margin-top: 10px; color: var(--c-muted); font-size: 12px; }
+.fpl-credits a { text-decoration: underline; text-underline-offset: 3px; }
+.fpl-home-section[data-tone="dark"] .fpl-credits { color: var(--c-on-ink-muted); }
+.fpl-hero-photo { position: relative; flex: none; width: min(34%, 380px); align-self: stretch; min-height: 180px; overflow: hidden; border-radius: 16px; }
+.fpl-hero-photo img { object-fit: cover; }
+.fpl-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.fpl-hero-top > div:first-child { min-width: 0; }
+@media (max-width: 899px) { .fpl-hero-photo { display: none; } }
+
+.freshpick-market main .fpl-profile aside#connect-business.fpl-panel { margin: 0; padding: clamp(18px, 2.6vw, 26px); border: 1px solid var(--c-line); }
+.fpl-featured { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--c-leaf); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.freshpick-market main .fpl-profile .fp-portfolio-nav.fpl-chips { border: 0; background: transparent; padding-inline: 0; }
+.freshpick-market main .fpl-profile :is(#portfolio-about, #maker-items, #maker-stories, #connect-business) { scroll-margin-top: 120px; margin-top: 0; }
+.freshpick-market main .fpl-profile .fpl-home-head h2 { color: var(--c-ink); }
+.fpl-muted { color: var(--c-muted); }
+.freshpick-market main .fpl-profile .journal-item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.freshpick-market main .fpl-profile-hero .fpl-tried button { min-height: 48px; border-color: var(--c-line-ink); color: var(--c-on-dark); }
+.freshpick-market main .fpl-profile-hero .fpl-tried button[aria-pressed="true"] { border-color: var(--c-leaf); background: var(--c-leaf); color: var(--c-ink); }
+.fp-sticky-contact .fp-requests { flex: 1; margin: 0; }
+.fp-sticky-contact .fp-request-button, .fp-sticky-contact .fpl-button { width: 100%; flex: 1; }
+.freshpick-market main .fpl-profile .fp-sticky-contact { display: none; }
+@media (max-width: 767px) { .freshpick-market main .fpl-profile .fp-sticky-contact { display: flex; } }
+
+/* Desktop: the filter toggle sits on the search row, so results start higher. */
+@media (min-width: 900px) and (scripting: enabled) {
+  #main-content .fpl-hero form.fp-finder { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: end; }
+  #main-content .fpl-hero .fp-finder .fp-finder-toggle { height: 48px; min-height: 48px; margin: 0; }
+  #main-content .fpl-hero .fp-finder .fp-finder-panel { grid-column: 1 / -1; }
+}
+
+@media (max-width: 767px) {
+  /* The sticky bar already offers chat and call. */
+  .freshpick-market main .fpl-profile-hero .fp-store-contact { display: none; }
+  /* Search and filters share a row, so results start sooner. */
+  .fpl-hero-description { font-size: 14px; }
+}
+@media (max-width: 767px) and (scripting: enabled) {
+  #main-content .fpl-hero form.fp-finder { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 12px; }
+  #main-content .fpl-hero .fp-finder .fp-finder-search { display: contents; }
+  #main-content .fpl-hero .fp-finder .fp-finder-search label { grid-column: 1 / -1; }
+  #main-content .fpl-hero .fp-finder .fp-finder-search .fp26-action { grid-column: 1; width: 100%; }
+  #main-content .fpl-hero .fp-finder .fp-finder-toggle { grid-column: 2; width: auto; height: 48px; min-height: 48px; margin: 0; padding-inline: 14px; }
+}
+.fpl-saved { display: flex; flex-direction: column; min-width: 0; }
+.fpl-saved > .fpl-card { flex: 1; }
+.freshpick-market .fpl-claim-preview > * + * { margin-top: 0; }

@@ -18,6 +18,7 @@ export default {
           green: "#61b547", "green-ink": "#315b29", leaf: "#b9ed93", "leaf-hover": "#a9db76", mint: "#e8f4df",
           charcoal: "#191c19", "charcoal-raised": "#242a24", canvas: "#f4f6f1", line: "#e4e4e7",
           "line-strong": "#a1a1aa", muted: "#52525b", "on-dark": "#ffffff", "on-dark-muted": "#d4d4d8",
+          ink: "#151815", "ink-deep": "#0d100d", lime: "#c5f68a", "off-white": "#f7f9f5", "on-ink-muted": "#a3ada3", "line-ink": "#303830",
         },
         /* Existing utility names, resolved to the same palette. */
         emerald: {

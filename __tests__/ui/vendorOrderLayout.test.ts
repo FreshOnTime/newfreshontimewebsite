@@ -11,7 +11,9 @@ describe('Menu-first vendor storefront',()=>{
   expect(profile).not.toContain('className="fp-menu-nav-cta"');
   expect(profile).not.toContain('items.length>0&&!menuFirst&&<section');
   expect(profile).not.toContain('<FollowBusiness');
-  expect(profile).not.toContain('<ShareDiscovery');
+  // The redesigned hero offers one share control beside save.
+  expect(profile.match(/<ShareDiscovery /g)).toHaveLength(1);
+  expect(profile).toContain('<ShareDiscovery compact');
   expect(profile.match(/<SavePick /g)).toHaveLength(1);
  });
  it('uses the approved charcoal and light green palette and preserves accessible mobile and print layouts',()=>{

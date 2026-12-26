@@ -5,19 +5,20 @@ import { publicMakerWhere } from '@/lib/makers';
 import { publicPhone } from '@/lib/makerContacts';
 import { areaKey } from '@/lib/listingMatch';
 import { coffeeShopCategories, roasterCategory } from '@/lib/requestOptions';
+import { prospectListing, supplierListing, type ListingView } from '@/lib/listingView';
 
 type SupplierCard = {
   id: string; name: string; makerHandle: string | null; makerBio: string | null; makerTown: string | null;
   businessType: string | null; businessCover: string | null; businessLogo: string | null;
 };
-export type CoffeeListing = { name: string; town: string; orders: boolean; bookings: boolean } & (
+export type CoffeeListing = { name: string; town: string; orders: boolean; bookings: boolean; view: ListingView } & (
   { page: SupplierCard; listing?: never } | { listing: PublicProspect; page?: never }
 );
 export type CoffeeFilters = { q?: string; town?: string; orders?: boolean; bookings?: boolean };
 
 const supplierSelect = {
   id: true, name: true, makerHandle: true, makerBio: true, makerTown: true, businessType: true, businessCover: true, businessLogo: true,
-  makerWhatsApp: true, requestOptions: true,
+  makerWhatsApp: true, requestOptions: true, businessSpecialties: true, businessOfferingLabels: true,
 } as const;
 
 function takes(option: 'orders' | 'bookings', number: string | null, options: string[]) {
@@ -33,12 +34,18 @@ async function load(where: { suppliers: object; listings: object }): Promise<Cof
     }),
   ]);
   return [
-    ...suppliers.map(({ makerWhatsApp, requestOptions, ...page }) => ({
-      name: page.name, town: page.makerTown ?? '', orders: takes('orders', makerWhatsApp, requestOptions), bookings: takes('bookings', makerWhatsApp, requestOptions), page,
-    })),
-    ...listings.map(({ whatsapp, requestOptions, ...listing }) => ({
-      name: listing.name, town: listing.area ?? '', orders: takes('orders', whatsapp, requestOptions), bookings: takes('bookings', whatsapp, requestOptions), listing,
-    })),
+    ...suppliers.map(supplier => {
+      const { makerWhatsApp, requestOptions, businessSpecialties, businessOfferingLabels, ...page } = supplier;
+      return {
+        name: page.name, town: page.makerTown ?? '', orders: takes('orders', makerWhatsApp, requestOptions), bookings: takes('bookings', makerWhatsApp, requestOptions), page,
+        // publicMakerWhere guarantees a page address.
+        view: supplierListing(supplier)!,
+      };
+    }),
+    ...listings.map(row => {
+      const { whatsapp, requestOptions, ...listing } = row;
+      return { name: listing.name, town: listing.area ?? '', orders: takes('orders', whatsapp, requestOptions), bookings: takes('bookings', whatsapp, requestOptions), listing, view: prospectListing(row) };
+    }),
   ];
 }
 

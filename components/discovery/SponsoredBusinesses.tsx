@@ -1,23 +1,21 @@
-import Link from 'next/link';
 import prisma from '@/lib/prisma';
 import { sponsoredBusinesses } from '@/lib/sponsorship';
+import { listingSupplierSelect } from '@/lib/directoryListings';
+import { supplierListing } from '@/lib/listingView';
+import ListingGrid from '@/components/listings/ListingGrid';
 
 export default async function SponsoredBusinesses() {
   const sponsors = await prisma.supplier.findMany({
     where: sponsoredBusinesses(),
-    select: {id:true, makerHandle:true, makerTown:true, name:true},
+    select: listingSupplierSelect,
     orderBy: [{sponsoredUntil:'asc'}, {id:'asc'}],
     take: 3,
   }).catch(() => []);
-  if (!sponsors.length) return null;
-  return <aside className="my-8 rounded-2xl border p-5" aria-label="Sponsored businesses">
+  const listings = sponsors.flatMap(sponsor => supplierListing(sponsor) ?? []);
+  if (!listings.length) return null;
+  return <aside className="my-8" aria-label="Sponsored businesses">
+    <h2 className="mb-1 text-lg font-semibold">Sponsored</h2>
     <p className="mb-3 text-sm text-muted-foreground">Paid placements from local businesses</p>
-    <ul className="grid gap-4 sm:grid-cols-3">{sponsors.map(s =>
-      <li key={s.id} className="break-words">
-        <span className="block text-xs font-semibold uppercase tracking-wide">Sponsored</span>
-        <Link className="mt-1 block font-semibold underline" rel="sponsored" href={'/makers/'+s.makerHandle}>{s.name}</Link>
-        {s.makerTown && <p className="text-sm">{s.makerTown}</p>}
-      </li>
-    )}</ul>
+    <ListingGrid listings={listings} label="Sponsored businesses" />
   </aside>;
 }

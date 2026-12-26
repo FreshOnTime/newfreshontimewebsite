@@ -171,13 +171,10 @@
 .fp-store-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin:18px 0}
 .fp-store-facts dt{color:var(--c-green-ink);font-size:13px;font-weight:700}
 #connect-business{min-width:0;padding-left:clamp(0px,3vw,40px);border-left:1px solid var(--c-line)}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-order-hero-actions .fp-store-contact { min-height: 48px; background: #fff; color: var(--c-charcoal); border-color: var(--c-line-strong); }
 @media (max-width: 767px) {
-  .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-order-hero-actions .fp-store-contact { display: none; }
   .fp-store-about { grid-template-columns: minmax(0, 1fr); }
   #connect-business { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--c-line); }
 }
-.freshpick-market > main[data-publication=true] .fp-menu-first-hero h1 { font-size: clamp(2.4rem, 4.6vw, 4.5rem); }
 
 /* WhatsApp order, booking and question buttons and their form. */
 .fp-requests { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 14px; }
