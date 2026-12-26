@@ -34,6 +34,8 @@ async function main() {
     listing('osm-node-990001', 'Fixture Mapped Café', 'Café', 'Western Province', null, { labels: ['osm'] }),
     listing('overture-fixture-990002', 'Fixture Mapped Diner', 'Restaurant', 'Gampaha', null, { labels: ['overture'] }),
   ];
+  // Enough listings for a second page of results.
+  for (let n = 1; n <= 14; n++) rows.push(listing('cards-extra-' + n, `Fixture Neighbourhood Café ${n}`, 'Café', 'Kandy', 'Coffee and short eats.'));
   for (const data of rows) await db.discoveryProspect.upsert({ where: { id: data.id }, create: data, update: data });
 
   // A claimed page with no photographs, so the fallback is checked on an owner-managed profile too.
