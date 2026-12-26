@@ -26,7 +26,7 @@ Claiming is built. A business can see its page before signing in, answer with on
 
 ### Private claim link
 1. Admin opens a listing (`/admin/discovery-prospects/<id>`) and selects **Create claim link**, **Copy message**, sends it by hand, then **Mark as messaged**. FreshPick sends nothing itself.
-2. The link (`/claim/<token>`) is valid for 30 days. A new link replaces the old one. The token is an HMAC of a random link ID signed with `JWT_SECRET`, so it is not stored; rotating that secret invalidates open links.
+2. The link (`/claim/<token>`) has no time limit. A new link replaces the old one. The token is an HMAC of a random link ID signed with `JWT_SECRET`, so it is not stored; rotating that secret invalidates open links.
 3. Opening the link changes nothing (WhatsApp opens it to build a preview). The owner presses one of:
    - **Claim my page**: WhatsApp number, what customers can send, corrections, then sign in or create a member account. No business registration form.
    - **Publish it for now, I'll claim later**: the same details, no account.
@@ -50,3 +50,9 @@ Buttons appear only when the business turned them on and has a valid WhatsApp nu
 
 ### Not covered
 Ownership is checked by an administrator's judgement: there is no automated domain or social-account challenge. There is no data-retention job for saved requests.
+
+## Western Province imports
+
+In Admin → Independent listings, open Import businesses. Search OpenStreetMap inside Western Province, optionally within 5, 10 or 25 km of central Colombo. A search returns up to 4,000 tagged features. Narrow the search if truncated. Alternatively upload an Overture Places GeoJSON FeatureCollection up to 3.5 MB with LK Western Province addresses, source datasets and point coordinates. Use only the supported CDLA data. See https://docs.overturemaps.org/guides/places/ for licensing. Unsupported sources are skipped.
+
+Preview does not write records. Check each business, then select up to 100 to save privately or publish independently. Saving checks existing records again, including removals. Both options create private claim invitations without sending messages. No contacts, images, reviews or opening hours are copied. The OpenStreetMap subset is attributed on cards and profiles and downloadable from /api/discovery/open-map under ODbL.

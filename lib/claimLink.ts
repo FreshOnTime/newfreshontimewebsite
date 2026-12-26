@@ -1,7 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
-export const claimLinkDays = 30;
-
 // The link is never stored. It is rebuilt from the listing's claimLinkId and a server secret,
 // so a copy of the database alone does not give working links.
 function signature(linkId: string) {
@@ -23,12 +21,4 @@ export function readClaimToken(token: unknown): string | null {
   if (typeof token !== 'string' || !/^[0-9a-f]{40}$/.test(token)) return null;
   const linkId = token.slice(0, 16);
   return timingSafeEqual(Buffer.from(token.slice(16)), Buffer.from(signature(linkId))) ? linkId : null;
-}
-
-export function claimLinkExpiry(now = new Date()) {
-  return new Date(now.getTime() + claimLinkDays * 86400000);
-}
-
-export function claimLinkExpired(expiresAt: Date | null, now = new Date()) {
-  return !expiresAt || expiresAt.getTime() <= now.getTime();
 }

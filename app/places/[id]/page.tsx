@@ -1,3 +1,4 @@
+import MapCredit from '@/components/discovery/MapCredit';
 import Link from 'next/link';
 import {SavePick} from '@/components/makers/SavedPicks';
 import {notFound,permanentRedirect} from 'next/navigation';
@@ -29,6 +30,7 @@ export default async function Place({params}:{params:Promise<{id:string}>}){
   <nav className="fp26-pagination" aria-label="Breadcrumb"><Link href="/discover">Discover</Link><span>/ {b.category}</span></nav>
   <EditorialHeader eyebrow={b.category} title={b.name} description={b.area||'Sri Lanka'}/>
   <p className="fp26-meta mb-4">Unclaimed listing · This business does not manage this page.</p>
+  <MapCredit id={b.id}/>
   {ordering&&<RequestButtons prospectId={b.id} businessName={b.name} options={b.requestOptions}/>}
   <div className="mb-4"><SavePick href={"/places/"+b.id} title={b.name} kind="Business"/></div>
   <div className="fp26-profilegrid">

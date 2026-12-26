@@ -6,6 +6,7 @@ import { NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import prisma from '@/lib/prisma';
 import { signAccessToken } from '@/lib/jwt';
+import { POST as maps } from '@/app/api/admin/discovery-prospects/maps/route';
 import { POST as answer } from '@/app/api/claim/[token]/route';
 import { POST as publicAnswer } from '@/app/api/claim/listing/[id]/route';
 import { GET as adminDetail, PATCH as adminEdit, POST as adminAction } from '@/app/api/admin/discovery-prospects/[id]/route';
@@ -90,6 +91,30 @@ run('claim flow and WhatsApp requests', () => {
     await prisma.$disconnect();
   });
 
+  it('previews regional places, protects the preview and never restores a removed business', async () => {
+    const path='/api/admin/discovery-prospects/maps';
+    const call=async (payload:object)=>body(await maps(request(path,'POST',payload,admin)));
+    const feature={
+      id:randomUUID(), geometry:{type:'Point',coordinates:[79.862,6.927]},
+      properties:{names:{primary:'Bakery '+run_id},basic_category:'bakery',sources:[{dataset:'meta'}],
+        addresses:[{country:'LK',region:'Western Province',locality:'Colombo'}]},
+    };
+    const search={action:'overture',filters:{radius:5,groups:['Bakeries']},features:[feature,feature]};
+    const preview=await call(search);
+    expect(preview.rows).toHaveLength(1);
+    expect(preview.duplicates).toBe(1);
+    const save={action:'save',publish:true,rows:preview.rows};
+    expect((await call({...save,rows:[{...preview.rows[0],name:'Modified'}]})).status).toBe(400);
+    const result=await call(save);
+    expect(result.ids).toHaveLength(1);
+    const id=result.ids[0];
+    listings.push(id);
+    expect(await row(id)).toMatchObject({reviewStatus:'approved',consentedAt:null,claimLinkId:expect.any(String),claimLinkExpiresAt:null});
+    expect((await call(save)).ids).toEqual([]);
+    await prisma.discoveryProspect.update({where:{id},data:{reviewStatus:'rejected',permissionStatus:'denied',ownerResponse:'declined'}});
+    expect((await call({...search,features:[{...feature,id:randomUUID()}]})).rows).toEqual([]);
+  });
+
   it('opening the link records nothing; only a button press does', async () => {
     const place = await listing('Preview Only');
     const token = await link(place.id);
@@ -100,15 +125,16 @@ run('claim flow and WhatsApp requests', () => {
     expect(before.respondedAt).toBeNull();
   });
 
-  it('refuses a forged, replaced or expired link', async () => {
+  it('rejects forged and replaced links but ignores legacy expiry dates', async () => {
     const place = await listing('Link Rules');
     const old = await link(place.id);
     expect((await press(old.slice(0, -2) + 'zz', { action: 'decline' })).status).toBe(404);
     const current = await link(place.id);
     expect((await press(old, { action: 'decline' })).status).toBe(410);
+    expect((await row(place.id)).claimLinkExpiresAt).toBeNull();
     await prisma.discoveryProspect.update({ where: { id: place.id }, data: { claimLinkExpiresAt: new Date(Date.now() - 1000) } });
-    expect((await press(current, { action: 'decline' })).status).toBe(410);
-    expect((await row(place.id)).ownerResponse).toBeNull();
+    expect((await press(current, { action: 'decline' })).status).toBe(200);
+    expect((await row(place.id)).ownerResponse).toBe('declined');
   });
 
   it('claims, approves in one step, redirects the old page, then takes and confirms requests', async () => {

@@ -5,7 +5,7 @@ import prisma from '@/lib/prisma';
 import ClaimFlow from '@/components/claim/ClaimFlow';
 import ClaimNotice from '@/components/claim/ClaimNotice';
 import { claimPreview } from '@/components/claim/claimPreview';
-import { claimLinkExpired, readClaimToken } from '@/lib/claimLink';
+import { readClaimToken } from '@/lib/claimLink';
 import { readSubmission } from '@/lib/claimService';
 import { publicMakerWhere } from '@/lib/makers';
 import { defaultRequestOptions, knownRequestOptions } from '@/lib/requestOptions';
@@ -21,7 +21,7 @@ const find = cache(async (token: string) => {
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const listing = await find((await params).token);
-  const title = listing && !claimLinkExpired(listing.claimLinkExpiresAt) ? `${listing.name} on FreshPick` : 'Claim your FreshPick page';
+  const title = listing ? `${listing.name} on FreshPick` : 'Claim your FreshPick page';
   const description = 'We made a page for your business. Have a look and claim it in about two minutes.';
   // same-origin keeps the private link out of the referrer sent to other sites.
   return { ...privateMetadata, title: { absolute: title }, description, referrer: 'same-origin', openGraph: { title, description, siteName: 'FreshPick' } };
@@ -41,7 +41,6 @@ export default async function ClaimLinkPage({ params }: { params: Promise<{ toke
       <Link href="/dashboard" className="fp-request-button fp-request-primary">Open my dashboard</Link>
     </ClaimNotice> : <ClaimNotice title="Your page is claimed"><p>It appears once your business page is public.</p><Link href="/dashboard" className="fp-request-button fp-request-primary">Open my dashboard</Link></ClaimNotice>;
   }
-  if (claimLinkExpired(listing.claimLinkExpiresAt)) return <ClaimNotice title="This link has expired"><p>Links last 30 days. Ask us for a new one.</p></ClaimNotice>;
 
   const submission = readSubmission(listing.ownerSubmission);
   const sent = submission?.source === 'link' ? submission.details : undefined;
