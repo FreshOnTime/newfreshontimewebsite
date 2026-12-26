@@ -212,7 +212,7 @@ async function main(){
               const hero=page.locator('section[aria-labelledby="home-headline"]');
               assert.equal(await hero.getByRole('link',{name:/Explore food & dining/}).getAttribute('href'),'/eat-drink');
               assert.equal(await hero.getByRole('search').count(),1);
-              for(const label of ['Groceries','Fresh produce','Bakeries','Dining','Coffee & cafés','Food brands','Food trucks','Food events']){const link=page.getByRole('navigation',{name:'Food categories'}).getByRole('link',{name:label,exact:true});assert(await link.isVisible());const box=await link.boundingBox();assert(box&&box.width>0&&box.x>=-1&&box.x+box.width<=width+1);}
+              for(const label of ['Groceries','Fresh produce','Bakeries','Dining','Coffee shops','Food brands','Food trucks','Food events']){const link=page.getByRole('navigation',{name:'Food categories'}).getByRole('link',{name:label,exact:true});assert(await link.isVisible());const box=await link.boundingBox();assert(box&&box.width>0&&box.x>=-1&&box.x+box.width<=width+1);}
               assert.equal(await hero.locator('[aria-roledescription="carousel"]').count(),0);
               assert.equal(await hero.locator('img').count(),1,'Hero must have a single focal photo');
               assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(232, 244, 223)');
@@ -265,12 +265,21 @@ async function main(){
               await page.locator('#main-content').getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).first().waitFor();
               await openFilters(page);
             }
-            if(name==='department-coffee'){assert.equal(await page.locator('[data-query][data-kind][data-type][data-specialty]').getAttribute('data-type'),'cafe');assert(await page.getByRole('heading',{name:'Café Kumbuk',exact:true}).isVisible());}
+            if(name==='department-coffee'){
+              const form=page.getByRole('search',{name:'Find a coffee shop'});
+              assert.equal(await form.getAttribute('action'),'/explore/coffee-cafes');
+              for(const field of ['q','town','orders','bookings']){
+                assert(await form.locator('[name="'+field+'"]').isVisible(),'Missing coffee filter '+field);
+              }
+              assert(await page.getByRole('heading',{name:'Coffee shops to visit',exact:true}).isVisible());
+              assert(await page.getByRole('heading',{name:'Café Kumbuk',exact:true}).isVisible());
+            }
             if(name==='department-produce'){assert.equal(await page.locator('[data-query][data-kind][data-type][data-specialty]').getAttribute('data-kind'),'Produce');}
             if(name==='tradition-detail'){assert(await page.locator('.fp-culture-hero').isVisible());}
             if(['directory','food-products','discovery','dining','department-bakery','department-coffee','department-produce'].includes(name)){
-              await page.waitForFunction(()=>{const forms=[...document.querySelectorAll('main .fp-taxonomy-filters')].filter(f=>f.getBoundingClientRect().width>0&&f.getBoundingClientRect().height>0);return forms.length===1;});
-              const geometry=await page.locator('main .fp-taxonomy-filters select:visible').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),p=n.closest('label').getBoundingClientRect();return {name:n.name,w:r.width,h:r.height,parent:p.width,left:r.left-p.left,right:r.right-p.right}}));
+              const filterSelector=name==='department-coffee'?'main .fp-coffee-filters':'main .fp-taxonomy-filters';
+              await page.waitForFunction(selector=>{const forms=[...document.querySelectorAll(selector)].filter(f=>f.getBoundingClientRect().width>0&&f.getBoundingClientRect().height>0);return forms.length===1;},filterSelector);
+              const geometry=await page.locator(filterSelector+' select:visible').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),p=n.closest('label').getBoundingClientRect();return {name:n.name,w:r.width,h:r.height,parent:p.width,left:r.left-p.left,right:r.right-p.right}}));
               assert(geometry.length>0,'Missing taxonomy controls: '+name);
               assert(geometry.every(r=>r.w<=r.parent+1&&r.h>=44&&r.right<=1&&r.left>=-1),'Dropdown overflows its field or is too small: '+name+' '+width+' '+JSON.stringify(geometry));
             }
