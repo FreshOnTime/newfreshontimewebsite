@@ -69,6 +69,7 @@ const journeys = {
     const { page, context } = await open(); await visit(page, '/discover?q=journey');
     const select = page.locator('main form select[name="type"], main form select[name="specialty"]').first();
     const name = await select.getAttribute('name'), value = name === 'type' ? 'caterer' : 'event-catering';
+    await page.locator('main .fp-finder-toggle').click();
     await select.selectOption(value);
     await Promise.all([page.waitForURL(url => url.searchParams.get(name) === value), page.locator('main form button[type="submit"]').first().click()]);
     await page.goBack({ waitUntil: 'domcontentloaded' });

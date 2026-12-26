@@ -1,7 +1,7 @@
 import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
 import StartHere from '@/components/discovery/StartHere';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, MessageCircle, Search, Utensils } from 'lucide-react';
 import { BusinessCard } from '@/components/discovery/BusinessCard';
 import { DiscoveryChapters, SectionHeading } from '@/components/discovery/Editorial';
 import HomeCover from '@/components/discovery/HomeCover';
@@ -74,6 +74,17 @@ export default async function Home() {
         <section className={styles.more} aria-labelledby="freshpick-discovery-title">
           <h2 id="freshpick-discovery-title">What is FreshPick?</h2>
           <p>FreshPick is an independent directory of local food businesses in Sri Lanka. Businesses manage their own profiles and handle orders, bookings and payments directly.</p>
+          <ol className={styles.steps}>
+            {([
+              [Search, 'Discover', 'Search by food or town to find local businesses.'],
+              [MessageCircle, 'Contact', 'Message or call the business using the details it shares.'],
+              [Utensils, 'Enjoy', 'Arrange your order or booking and pay the business directly.'],
+            ] as const).map(([Icon, heading, text]) => <li key={heading}>
+              <Icon aria-hidden="true" />
+              <h3>{heading}</h3>
+              <p>{text}</p>
+            </li>)}
+          </ol>
           <details>
             <summary>Explore all FreshPick experiences</summary>
             <StartHere/>

@@ -83,9 +83,12 @@
   #main-content .fp-finder .fp26-action { width: 100%; }
 }
 /* Without scripting the panel simply stays visible. */
-@media (max-width: 767px) and (scripting: enabled) {
+@media (scripting: enabled) {
   #main-content .fp-finder .fp-finder-toggle { display: flex; }
   #main-content .fp-finder .fp-finder-panel[data-open="false"] { display: none; }
+}
+@media (min-width: 768px) {
+  #main-content .fp-finder .fp-finder-toggle { width: auto; height: 44px; min-height: 44px; padding-inline: 16px; }
 }
 .freshpick-market > main .fp26-resultbar p { font-size: 15px; color: var(--c-charcoal); }
 
@@ -139,3 +142,12 @@
 .fp-onboard-radio { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 12px 14px; border: 1px solid var(--c-line-strong); border-radius: 8px; cursor: pointer; }
 .fp-onboard-radio input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--c-green-ink); }
 .fp-onboard-radio:has(input:checked) { border-color: var(--c-green-ink); background: var(--c-mint); }
+
+/* Shorter listing headers so photos appear on the first screen. */
+.freshpick-market > main[data-publication=true] .fp26-directory .fp26-pagehead { padding-block: clamp(16px, 2vw, 28px); margin-bottom: 16px; }
+
+/* Logo orange marks the main action. */
+.freshpick-market .heritage-header .fp-header-cta,
+#main-content .fp-finder .fp-finder-search .fp26-action { background: var(--c-orange); border-color: var(--c-orange); color: var(--c-charcoal); }
+.freshpick-market .heritage-header .fp-header-cta:hover,
+#main-content .fp-finder .fp-finder-search .fp26-action:hover { background: var(--c-orange-hover); border-color: var(--c-orange-hover); color: var(--c-charcoal); }

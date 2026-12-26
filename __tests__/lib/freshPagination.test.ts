@@ -12,3 +12,6 @@ it('connects fresh and drops routes to the existing food discovery navigation',(
     expect(makerDestinations.some(([href])=>href===path)).toBe(true);
   }
 });
+it('does not highlight Businesses on product pages, which have their own header link',()=>{
+  for(const path of ['/food-products','/food-products/example'])expect(isMarketRouteActive(path,'/makers')).toBe(false);
+});

@@ -80,12 +80,13 @@ try{
    await page.mouse.move(0,0);
    const primary=await page.locator('main .fp26-action:visible,main .fp26-search button:visible,main .fp-contact-submit:visible').evaluateAll(els=>els.map(el=>({
      businessHero: !!el.closest('.fp-business-hero'),
+     main: !!el.closest('.fp-finder-search,[data-home-section="business"]'),
      bg:getComputedStyle(el).backgroundColor,
      fg:getComputedStyle(el).color,
    })));
    check('primary action palette',primary.every(v=>path==='/for-businesses'&&v.businessHero
      ? v.bg==='rgb(25, 28, 25)'&&v.fg==='rgb(255, 255, 255)'
-     : v.bg==='rgb(185, 237, 147)'&&v.fg==='rgb(25, 28, 25)'));
+     : v.bg===(v.main?'rgb(244, 151, 26)':'rgb(185, 237, 147)')&&v.fg==='rgb(25, 28, 25)'));
    check('description',data.description?.trim());
    // The origin with or without a final slash denotes the same homepage URL.
    const expectedCanonical=canonicalBase+path;

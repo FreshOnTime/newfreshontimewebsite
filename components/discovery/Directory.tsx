@@ -71,7 +71,7 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  const offset=(page-1)*24;
  const [prospectResult,makerResult,itemResult,storyResult,businessCount,itemCount]=await Promise.allSettled([
  mode==='products'?Promise.resolve([] as PublicProspect[]):specialty||articlesOnly||providersOnly?Promise.resolve([] as PublicProspect[]):listProspects(mode,q,area,page,{type,kind}),
- showBusinesses?prisma.supplier.findMany({where:businessWhere,select:{id:true,name:true,makerTown:true,makerHandle:true,makerBio:true,businessType:true,businessSpecialties:true,businessOfferingLabels:true,businessLogo:true,businessCover:true,publicMapLatitude:true,publicMapLongitude:true},skip:offset,take:25,orderBy:sort==='newest'?[{createdAt:'desc'},{id:'asc'}]:[{name:'asc'},{id:'asc'}]}):Promise.resolve([]),
+ showBusinesses?prisma.supplier.findMany({where:businessWhere,select:{id:true,name:true,makerTown:true,makerHandle:true,makerBio:true,businessType:true,businessSpecialties:true,businessOfferingLabels:true,businessLogo:true,businessCover:true,publicMapLatitude:true,publicMapLongitude:true,makerItems:{where:{published:true,moderationBlocked:false,kind:{in:[...makerKinds]},image:{not:null}},orderBy:[{name:'asc'},{id:'asc'}],take:1,select:{image:true}}},skip:offset,take:25,orderBy:sort==='newest'?[{createdAt:'desc'},{id:'asc'}]:[{name:'asc'},{id:'asc'}]}):Promise.resolve([]),
  showItems?prisma.makerItem.findMany({where:itemWhere,select:{...publicItemSelect,supplier:{select:{name:true,makerHandle:true,makerTown:true,businessType:true}}},skip:offset,take:25,orderBy:sort==='price-low'?[{price:{sort:'asc',nulls:'last'}},{id:'asc'}]:sort==='price-high'?[{price:{sort:'desc',nulls:'last'}},{id:'asc'}]:sort==='name'?[{name:'asc'},{id:'asc'}]:[{createdAt:'desc'},{id:'asc'}]}):Promise.resolve([]),
  mode==='all'&&!providersOnly&&(!department||!!department.type)?prisma.blog.findMany({where:{published:true,isDeleted:false,supplier:{...supplier,AND:classification},...(q?{AND:terms.map(term=>({OR:[...original.flatMap(text=>[{title:text},{excerpt:text}]),{title:containsTerm(term)},{excerpt:containsTerm(term)},{category:containsTerm(term)},{supplier:{name:containsTerm(term)}}]}))}:{})},select:{id:true,title:true,excerpt:true,slug:true,supplier:{select:{name:true,makerHandle:true}}},skip:offset,take:25,orderBy:[{publishedAt:'desc'},{id:'asc'}]}):Promise.resolve([]),
  showBusinesses?prisma.supplier.count({where:businessWhere}):Promise.resolve(0),
@@ -161,7 +161,7 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  </details>}
  {path==='/discover'&&!filtered&&!unavailable&&<SponsoredBusinesses/>}
  {makers.length>0&&<section id="makers-results" className="fp26-guide-section"><SectionHeading title={providersOnly?'Independent food providers':mode==='dining'?'Restaurants, cafés & dining businesses':mode==='gifting'?'Businesses offering food gifts':'Owner-managed businesses'}/><div className="fp-listings">
-   {makers.slice(0,24).map(m=><BusinessCard key={m.id} business={m}
+   {makers.slice(0,24).map(m=><BusinessCard key={m.id} business={m} fallback={m.makerItems?.[0]?.image}
      labels={[...new Set([...m.businessSpecialties.map(specialtyLabel),...m.businessOfferingLabels])]}/>)}
  </div></section>}
  {guideMatches.length>0&&<section className="fp26-guide-section"><SectionHeading title="Food guides & comparisons"/><GuideCards entries={guideMatches}/></section>}

@@ -10,6 +10,8 @@
 :root {
   --c-green: #61b547;          /* logo green: accents, icons, active rules; never small text on white */
   --c-green-ink: #315b29;      /* accessible green for text, links and focus on light surfaces */
+  --c-orange: #f4971a;         /* logo orange: main action fills with charcoal text; never text on light surfaces */
+  --c-orange-hover: #ffa93d;
   --c-leaf: #b9ed93;           /* light green: primary actions, always with charcoal text */
   --c-leaf-hover: #a9db76;
   --c-mint: #e8f4df;           /* tinted surface */
