@@ -119,14 +119,12 @@ export default function ListingWorkspace({ id }: { id: string }) {
       <h2 id="outreach" className="ws-panel-title">Claim link</h2>
       {link ? <>
         <p className="text-sm">This invitation has no expiry date.{listing.messagedAt && ` Messaged ${when(listing.messagedAt)}.`}</p>
-        <>
           <pre className="whitespace-pre-wrap break-all rounded-lg bg-fp-canvas p-3 text-sm font-sans" data-testid="claim-message">{link.message}</pre>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="ws-button ws-button-primary" onClick={() => void copy(link.message)}>{copied ? 'Copied. Copy again' : 'Copy message'}</button>
             <button type="button" className="ws-button ws-button-outline" disabled={busy} onClick={() => void send('POST', { action: 'markMessaged' }, 'Marked as messaged')}>Mark as messaged</button>
             <a className="ws-button ws-button-outline" href={link.url} target="_blank" rel="noopener noreferrer">Open the page</a>
           </div>
-        </>}
         <button type="button" className="min-h-11 text-sm underline" disabled={busy} onClick={() => { if (window.confirm('Create a new link? The current one stops working.')) void send('POST', { action: 'createLink' }, 'New link created'); }}>Create a new link</button>
       </> : <>
         <p className="text-sm">A private link lets the business see its page and answer. It works until you replace it or the page is claimed.</p>
