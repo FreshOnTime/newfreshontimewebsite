@@ -86,6 +86,7 @@
 .freshpick-market main .fp-listing { border-color: var(--c-line-ink); border-radius: 18px; background: var(--c-ink); color: var(--c-on-dark); }
 .freshpick-market main .fp-listing .fp-listing-media, .freshpick-market main .fp-listing .fp-listing-media .fp-monogram { background: var(--c-ink-deep); }
 .freshpick-market main .fp-listing .fp-listing-media :is(.fp-monogram span, > span) { color: var(--c-leaf); }
+.freshpick-market main .fp-listing .fp-listing-media .fp-monogram { border: 0; }
 .freshpick-market main .fp-listing:hover { border-color: var(--c-leaf); }
 .freshpick-market main .fp-listing h3 { color: var(--c-on-dark); }
 .freshpick-market main .fp-listing p, .freshpick-market main .fp-listing .fp-listing-body { color: var(--c-on-ink-muted); }

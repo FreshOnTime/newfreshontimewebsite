@@ -108,6 +108,8 @@ await check('discovery: counts, quick filters and pagination cover both kinds', 
   await page.waitForURL(url => url.searchParams.get('with') === 'owner' && !url.searchParams.get('page'));
   assert.equal(await page.locator('#makers-results .fpl-card[data-claimed="false"]').count(), 0);
   assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
+  await visit(page, '/explore/bakeries?with=owner');
+  assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/, 'filtered department page');
   await context.close();
 });
 
