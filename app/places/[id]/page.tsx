@@ -28,6 +28,7 @@ export default async function Place({params}:{params:Promise<{id:string}>}){
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:'Discover',path:'/discover'},{name:b.name,path:'/places/'+b.id}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd({"@context":"https://schema.org","@type":"WebPage",name:b.name,url:absoluteUrl("/places/"+b.id),inLanguage:'en-LK',isPartOf:{'@id':absoluteUrl('/#website')},about:{"@type":"Organization",name:b.name,...(publicLink(b.website)?{url:publicLink(b.website)}:{}),description:b.products||b.category}})}}/>
   <nav className="fp26-pagination" aria-label="Breadcrumb"><Link href="/discover">Discover</Link><span>/ {b.category}</span></nav>
   <EditorialHeader eyebrow={b.category} title={b.name} description={b.area||'Sri Lanka'}/>
+  <p className="fp26-meta mb-4">Unclaimed listing · This business does not manage this page.</p>
   {ordering&&<RequestButtons prospectId={b.id} businessName={b.name} options={b.requestOptions}/>}
   <div className="mb-4"><SavePick href={"/places/"+b.id} title={b.name} kind="Business"/></div>
   <div className="fp26-profilegrid">
@@ -35,5 +36,6 @@ export default async function Place({params}:{params:Promise<{id:string}>}){
    <aside id="connect"><h2>{diningCategories.includes(b.category)?'Contact the venue':'Contact the business'}</h2><p>Contact this business through its official channels. Confirm current prices, availability and arrangements directly. {ordering?'A WhatsApp request is not confirmed until the business replies.':'FreshPick does not yet process reservations.'}</p>{hasLinks?<SocialLinks business={b} track/>:<p>No verified contact link is available yet.</p>}<Link href={'/contact?type=suggest&topic=food-tip&page='+encodeURIComponent('/places/'+b.id)} className="fp26-textlink mt-4">Suggest a correction <ArrowUpRight size={16}/></Link></aside>
   </div>
   <div className="fp26-empty"><div><h2>Own this business?</h2><p>Claim the page to manage it, take WhatsApp requests and add your products.</p></div><Link href={'/claim/listing/'+encodeURIComponent(b.id)} className="fp26-textlink">Claim this business <ArrowUpRight size={16}/></Link></div>
+  <p className="fp26-meta mt-4">Prefer to have this listing taken down? <Link className="fp26-textlink" href={'/claim/listing/'+encodeURIComponent(b.id)+'?action=remove'}>Request removal</Link></p>
  </div>;
 }

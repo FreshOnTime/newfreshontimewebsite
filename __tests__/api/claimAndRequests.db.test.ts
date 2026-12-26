@@ -117,15 +117,19 @@ run('claim flow and WhatsApp requests', () => {
     const token = await link(place.id);
     expect((await body(await act(place.id, { action: 'markMessaged' }))).status).toBe(200);
 
-    // A pilot listing cannot be published before the owner says yes.
+    // Admin publication leaves the listing independent and keeps its private invitation valid.
     const early = await review(request('/api/admin/discovery-prospects', 'PATCH', { id: place.id, version: (await row(place.id)).updatedAt.toISOString(), decision: 'approved', notes: 'x', confirmed: true }, admin));
-    expect(early.status).toBe(409);
+    expect(early.status).toBe(200);
+    expect(await row(place.id)).toMatchObject({
+      reviewStatus: 'approved', permissionStatus: 'cleared', consentedAt: null,
+      canonicalSupplierId: null, ownerResponse: null,
+    });
 
     const owner = await user();
     expect((await press(token, { action: 'claim', ...details(name) })).status).toBe(401);
     expect((await body(await press(token, { action: 'claim', ...details(name, { whatsapp: '123' }) }, owner))).error).toMatch(/WhatsApp number/);
     expect((await press(token, { action: 'claim', ...details(name) }, owner)).status).toBe(200);
-    expect((await row(place.id)).reviewStatus).toBe('pending');
+    expect((await row(place.id)).reviewStatus).toBe('approved');
 
     const screen = await detail(place.id);
     expect(screen.claims).toHaveLength(1);

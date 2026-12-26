@@ -45,7 +45,13 @@ export default function ClaimFlow({ target, preview, initial, answered, claimPen
 
   // Returning from sign-in: put back everything that was typed.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('resume') !== 'claim') return;
+    const query = new URLSearchParams(window.location.search);
+    if (!linked && query.get('action') === 'remove') {
+      moved.current = true;
+      setStep('decline');
+      return;
+    }
+    if (query.get('resume') !== 'claim') return;
     try {
       const draft = JSON.parse(localStorage.getItem(draftKey) ?? 'null');
       if (draft && Date.now() - draft.savedAt < 86400000) {
@@ -55,7 +61,7 @@ export default function ClaimFlow({ target, preview, initial, answered, claimPen
     } catch { /* Storage is optional; the form starts from the listing again. */ }
     setStep('claim');
     moved.current = true;
-  }, [draftKey]);
+  }, [draftKey, linked]);
 
   // Bring the next step into view on a phone, but never on first load.
   useEffect(() => {
@@ -158,7 +164,7 @@ export default function ClaimFlow({ target, preview, initial, answered, claimPen
       {state && <div className="fp-claim-status" role="status">
         <Check size={22} aria-hidden="true" />
         <div>
-          {state === 'claim' && <><h2>Your claim is with us</h2><p>We will check it and then your page goes live. <Link href="/dashboard">Your FreshPick account</Link> will show it.</p></>}
+          {state === 'claim' && <><h2>Your claim is with us</h2><p>We will review your claim before giving you access. <Link href="/dashboard">Your FreshPick account</Link> will show it.</p></>}
           {state === 'publish' && <><h2>Thank you</h2><p>We will do a quick check and publish your page. You can still claim it with this link.</p></>}
           {state === 'changes' && <><h2>Got your changes</h2><p>We will update the page and be in touch.</p></>}
           {state === 'decline' && <><h2>{linked ? 'We will not list you' : 'Removal request received'}</h2><p>{linked ? 'Your page is hidden. You do not need to do anything else.' : 'We will check it and reply on WhatsApp.'}</p></>}
