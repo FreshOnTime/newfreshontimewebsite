@@ -30,13 +30,13 @@ export default function HomeCover({ pathsEnabled, title, eyebrow, description }:
       <QuickDiscoveryLinks/>
     </div>
     <Link href="/eat-drink" className={styles.art}>
-      <Image src="/images/editorial/salad.webp" alt="Roasted carrots with fresh herbs and a yogurt dressing" fill sizes="(max-width:760px) 100vw, 46vw" quality={60} preload fetchPriority="high"/>
+      <Image src="/images/editorial/egg-hopper.webp" alt="Sri Lankan egg hopper with chilli sambol and a glass of tea" fill sizes="(max-width:760px) 100vw, 76vw" quality={60} preload fetchPriority="high"/>
       <span>Explore food &amp; dining <ArrowUpRight size={18} aria-hidden="true"/></span>
     </Link>
   </section>
   {pathsEnabled && <section className={styles.categorySection} aria-label="Explore by category">
     <div className={styles.categoryHeading}><h2>Explore by category</h2><Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
-    <nav className={styles.categoryGrid} aria-label="Food categories">{categories.map(({name,href,image})=><Link href={href} key={href} data-track="category_selected" data-track-value={href.split('/').pop()}><Image src={`/images/editorial/${image}.webp`} alt="" width={180} height={180} sizes="(max-width:760px) 23vw, 124px"/><span>{name}</span></Link>)}</nav>
+    <nav className={styles.categoryGrid} aria-label="Food categories">{categories.map(({name,href,image})=><Link href={href} key={href} data-track="category_selected" data-track-value={href.split('/').pop()}><Image src={`/images/editorial/${image}.webp`} alt="" width={640} height={480} sizes="(max-width:760px) 46vw, 25vw"/><span>{name}</span></Link>)}</nav>
   </section>}
  </>;
 }

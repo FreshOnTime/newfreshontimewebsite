@@ -17,7 +17,7 @@
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-empty{background:#fff;border:1px solid var(--c-line);}
 .freshpick-market>main[data-publication=true] .fp-brand-portfolio-card{box-shadow:none;}
 .freshpick-market>main[data-publication=true] .fp2-home .fp-home-newsletter{background:var(--c-charcoal);}
-.freshpick-market>main[data-publication=true] .fp2-home [data-home-section="business"] .fp26-action{background:var(--c-leaf);color:var(--c-charcoal);border-radius:6px;}
+.freshpick-market>main[data-publication=true] .fp2-home [data-home-section="business"] .fp26-action{background:var(--c-orange);color:var(--c-charcoal);border-radius:6px;}
 .ws-root,.ws-frame,.ws-drawer{--ws-ink:var(--c-charcoal);--ws-green:var(--c-charcoal);--ws-mut:var(--c-muted);--ws-radius:8px;}
 .ws-panel-tint{background:var(--c-canvas);}
 .ws-brand{background:white;}
@@ -174,12 +174,4 @@
   background:var(--c-charcoal);
   border-radius:28px;
   border-color:var(--c-green-ink);
-}
-
-.fp-listing-media > .fp-listing-placeholder {
-  padding: 1.25rem;
-  text-align: center;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-  font: 400 clamp(1.75rem, 3.5vw, 3.25rem)/1.08 var(--font-heading);
 }
