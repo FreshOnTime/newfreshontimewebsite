@@ -31,7 +31,7 @@ export default function GoogleAnalytics({ GA_MEASUREMENT_ID }: { GA_MEASUREMENT_
     const lastPage = useRef<string | undefined>(undefined);
 
     // A collection URL (including a login redirect) contains a revocable bearer token.
-    const privateLink = pathname.startsWith('/collections/') || new URLSearchParams(query).get('redirect')?.startsWith('/collections/');
+    const privateLink = [pathname, new URLSearchParams(query).get('redirect') ?? ''].some(path => path.startsWith('/collections/') || path.startsWith('/claim/'));
 
     useEffect(() => {
         if (privateLink) return;

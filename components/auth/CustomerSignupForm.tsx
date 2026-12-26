@@ -17,6 +17,7 @@ const inputClass = 'h-12 rounded-lg border-border bg-background px-4 shadow-none
 
 export function CustomerSignupForm({ requestedDestination, managed = false }: { requestedDestination?: string; managed?: boolean }) {
   const businessSignup = accountDestination('customer', requestedDestination).split('?')[0] === '/dashboard/business-onboarding';
+  const claiming = accountDestination('customer', requestedDestination).startsWith('/claim/');
   const [formData, setFormData] = useState({
     businessName: '',
     firstName: '',
@@ -89,17 +90,17 @@ export function CustomerSignupForm({ requestedDestination, managed = false }: { 
       <section className="px-0 py-4 sm:px-4 lg:px-2 xl:py-8">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center justify-between gap-4">
-            <Link href={accountLink('/auth/signup', requestedDestination)} className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground">
+            {!claiming && <Link href={accountLink('/auth/signup', requestedDestination)} className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" /> Account type
-            </Link>
+            </Link>}
 
           </div>
 
           <div className="mt-6 border-b border-border pb-8">
             <span className="text-xs font-bold normal-case text-brand-green">{businessSignup?"FreshPick for Business · Step 1 of 3":"Create your FreshPick"}</span>
             {businessSignup&&<div className="fp-signup-steps" role="img" aria-label="Step 1 of 3"><span className="is-current"/><span/><span/></div>}
-            <h1 className="fp-signup-title mt-4 font-serif text-4xl font-normal leading-tight text-foreground md:text-4xl">{businessSignup ? "Create your business account" : "Join FreshPick"}</h1>
-            <p className="mt-5 max-w-2xl text-sm font-normal leading-7 text-muted-foreground">{businessSignup ? "Create your login, then choose your business type and send your details for review. No credit card required." : "Save your favourite places, follow local businesses and sync your Food Passport across devices."}</p>
+            <h1 className="fp-signup-title mt-4 font-serif text-4xl font-normal leading-tight text-foreground md:text-4xl">{businessSignup ? "Create your business account" : claiming ? "Create your account to claim your page" : "Join FreshPick"}</h1>
+            <p className="mt-5 max-w-2xl text-sm font-normal leading-7 text-muted-foreground">{businessSignup ? "Create your login, then choose your business type and send your details for review. No credit card required." : claiming ? "Create your login and you will come straight back to your page. What you typed is kept." : "Save your favourite places, follow local businesses and sync your Food Passport across devices."}</p>
           </div>
 
           <form onSubmit={handleSubmit} className={businessSignup?"mt-9 space-y-8 fp-onboard-card fp-signup-card":"mt-9 space-y-10"}>
