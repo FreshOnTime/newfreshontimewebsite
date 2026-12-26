@@ -12,7 +12,7 @@ const categories = [
   ['Fresh produce', '/explore/produce', 'grocer'],
   ['Bakeries', '/explore/bakeries', 'loaves'],
   ['Dining', '/eat-drink', 'dining'],
-  ['Coffee & cafés', '/explore/coffee-cafes', 'cafe'],
+  ['Coffee shops', '/explore/coffee-cafes', 'cafe'],
   ['Food brands', '/explore/food-brands', 'pantry'],
   ['Food trucks', '/explore/mobile-food', 'truck'],
   ['Food events', '/experiences', 'gathering'],

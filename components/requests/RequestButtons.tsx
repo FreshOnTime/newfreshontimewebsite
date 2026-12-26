@@ -24,14 +24,14 @@ const choices = [
   { type: 'question', label: 'Ask a question', title: 'Ask a question', icon: MessageCircle },
 ] as const;
 
-/** Up to three buttons, showing only what the business turned on. */
-export default function RequestButtons(props: Props) {
+/** Up to three buttons, showing only what the business turned on. `quiet` leaves the page's own main action in charge. */
+export default function RequestButtons({ quiet = false, ...props }: Props & { quiet?: boolean }) {
   const [open, setOpen] = useState<RequestType | null>(null);
   const shown = choices.filter(choice => props.options.includes(optionForType[choice.type]));
   if (!shown.length) return null;
   return <div className="fp-requests">
     {shown.map(({ type, label, icon: Icon }, index) => <button key={type} type="button" onClick={() => setOpen(type)}
-      className={index === 0 ? 'fp-request-button fp-request-primary' : 'fp-request-button'}>
+      className={index === 0 && !quiet ? 'fp-request-button fp-request-primary' : 'fp-request-button'}>
       <Icon size={19} aria-hidden="true" />{label}
     </button>)}
     <RequestDialog {...props} type={open} onClose={() => setOpen(null)} />

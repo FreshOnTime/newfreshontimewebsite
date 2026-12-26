@@ -8,8 +8,8 @@ import { editorialMatches } from '@/lib/editorialDiscoveries';
 import { departmentPath } from '@/lib/foodDepartments';
 import CoffeeCards from './CoffeeCards';
 
-export default async function CoffeeShops({ title, description, eyebrow, image, filters }: {
-  title: string; description: string; eyebrow: string; image: string; filters: CoffeeFilters;
+export default async function CoffeeShops({ title, description, eyebrow, filters }: {
+  title: string; description: string; eyebrow: string; filters: CoffeeFilters;
 }) {
   const path = departmentPath('coffee-cafes');
   const filtered = !!(filters.q || filters.town || filters.orders || filters.bookings);
@@ -24,8 +24,7 @@ export default async function CoffeeShops({ title, description, eyebrow, image, 
   const showPicks = !filters.orders && !filters.bookings && editorialMatches('dining', filters.q ?? '', filters.town ?? '', 'cafe', listed).length > 0;
 
   return <div className="fp26-shell fp26-directory fp-coffee">
-    <EditorialHeader eyebrow={eyebrow} title={title} description={description} photo={filtered ? undefined : image} />
-    <DepartmentNav active="coffee-cafes" />
+    <EditorialHeader eyebrow={eyebrow} title={title} description={description} />
     <form action={path} method="get" role="search" aria-label="Find a coffee shop" className="fp-coffee-filters">
       <label><span>Name</span><input type="search" name="q" defaultValue={filters.q} maxLength={100} placeholder="Coffee shop name" /></label>
       <label><span>Town</span><select name="town" defaultValue={filters.town ?? ''}>
@@ -53,5 +52,7 @@ export default async function CoffeeShops({ title, description, eyebrow, image, 
       <CoffeeCards shops={sellers} />
     </section>}
     {showPicks && <EditorialPicks group="dining" q={filters.q} area={filters.town} type="cafe" listed={listed} heading="Editorial picks" />}
+    {/* Below the results, so that the filters stay on the first screen of a phone. */}
+    <DepartmentNav active="coffee-cafes" />
   </div>;
 }

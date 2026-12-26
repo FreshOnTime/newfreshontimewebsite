@@ -83,7 +83,7 @@ export default async function MakerPage({ params }: Props) {
         <TriedButton href={`/makers/${handle}`} title={maker.name} visit />
         <SavePick href={`/makers/${handle}`} title={maker.name} kind={businessTypeLabel(maker.businessType)}/>
       </div>
-      <RequestButtons supplierId={maker.id} businessName={maker.name} options={requestOptions} noticeHours={maker.requestNoticeHours} products={requestProducts(items,maker.makerWhatsApp)}/>
+      <RequestButtons supplierId={maker.id} businessName={maker.name} options={requestOptions} noticeHours={maker.requestNoticeHours} products={requestProducts(items,maker.makerWhatsApp)} quiet={items.length>0}/>
         <p className="mt-3 text-sm font-medium">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
       {!services.length&&!!maker.businessOfferingLabels?.length&&<p className="mt-4 text-sm">{maker.businessOfferingLabels.join(' · ')}</p>}
        {!!maker.businessSpecialties?.length && <ul aria-label="Business specialities" className="mt-4 flex flex-wrap gap-2">{maker.businessSpecialties.map(s=><li key={s}><Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-fp-charcoal hover:underline" href={'/discover?specialty='+encodeURIComponent(s)}>{specialtyLabel(s)}</Link></li>)}</ul>}

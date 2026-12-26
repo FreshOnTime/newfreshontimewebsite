@@ -21,10 +21,12 @@ const approval = () => reply({ error: 'This page is for approved businesses.' },
 
 export const GET = requireAuth(async req => {
   try {
+    const countOnly = new URL(req.url).searchParams.get('count') === '1';
     const supplier = await ownBusiness(req.user!.userId, req.user!.role);
-    if (!supplier) return approval();
+    // The menu asks on every page, including for applications still under review. That is zero, not an error.
+    if (!supplier) return countOnly ? reply({ newCount: 0 }) : approval();
     const newCount = await newRequestCount(supplier.id);
-    if (new URL(req.url).searchParams.get('count') === '1') return reply({ newCount });
+    if (countOnly) return reply({ newCount });
     const [requests, items, claimed, live] = await Promise.all([
       supplierRequests(supplier.id),
       prisma.makerItem.findMany({ where: { supplierId: supplier.id, published: true, moderationBlocked: false }, select: { price: true } }),

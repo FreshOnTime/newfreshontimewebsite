@@ -17,7 +17,7 @@ type Data = {
   listing: {
     id: string; name: string; category: string; area: string | null; products: string | null; website: string | null; instagram: string | null;
     facebook: string | null; tiktok: string | null; whatsapp: string | null; requestOptions: RequestOption[]; labels: string[]; reviewStatus: string;
-    ownerResponse: string | null; messagedAt: string | null; respondedAt: string | null; updatedAt: string; reviewNotes: string;
+    ownerResponse: string | null; needsReview: boolean; messagedAt: string | null; respondedAt: string | null; updatedAt: string; reviewNotes: string;
   };
   link: { url: string; message: string; expiresAt: string | null; expired: boolean } | null;
   submission: { action: string; source: string; at: string; note?: string; connection?: string; contact?: string; details?: Details } | null;
@@ -92,7 +92,8 @@ export default function ListingWorkspace({ id }: { id: string }) {
   const pending = claims.filter(claim => claim.status === 'pending');
   const needsLink = ![listing.website, listing.instagram, listing.facebook, listing.tiktok].some(Boolean);
   const declined = listing.ownerResponse === 'declined';
-  const readyToPublish = !pending.length && !supplier && !blocker && (listing.reviewStatus !== 'approved' || (submission?.source === 'link' && !!submission.details && listing.ownerResponse === 'publish'));
+  // A public listing returns here only while the owner's details are still waiting to be looked at.
+  const readyToPublish = !pending.length && !supplier && !blocker && (listing.reviewStatus !== 'approved' || (listing.needsReview && listing.ownerResponse === 'publish' && !!submission?.details));
 
   return <div className="max-w-4xl space-y-5" aria-busy={busy}>
     <Link href="/admin/discovery-prospects" className="inline-flex min-h-11 items-center underline">All listings</Link>

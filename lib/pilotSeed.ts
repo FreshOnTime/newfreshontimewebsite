@@ -50,7 +50,8 @@ export async function seedPilot(db: PrismaClient, businesses: readonly PilotBusi
           else { data[field] = next; differs.push(`${field}: replaced ${current} with ${next}`); }
         }
         if (!match.area) { data.area = business.area; filled.push('area'); }
-        if (!match.products && business.products) { data.products = business.products; filled.push('description'); }
+        // The list's draft description replaces an unreviewed one, never a reviewed one.
+        if (business.products && business.products !== match.products && (!match.products || match.reviewStatus !== 'approved')) { data.products = business.products; filled.push('description'); }
         if (!match.labels.includes(pilotLabel)) data.labels = [...match.labels, pilotLabel];
         if (!match.seedKey) data.seedKey = seedKey;
         report.matched.push({ name: business.name, existing: match.name, filled, differs });

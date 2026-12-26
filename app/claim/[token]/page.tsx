@@ -35,7 +35,7 @@ export default async function ClaimLinkPage({ params }: { params: Promise<{ toke
   if (listing.canonicalSupplierId) {
     const supplier = await prisma.supplier.findFirst({ where: { ...publicMakerWhere, id: listing.canonicalSupplierId }, select: { makerHandle: true } });
     return supplier ? <ClaimNotice title="Your page is live">
-      <p><Link href={'/makers/' + supplier.makerHandle}>See {listing.name} on FreshPick</Link></p>
+      <p><Link className="font-semibold underline underline-offset-4" href={'/makers/' + supplier.makerHandle}>See {listing.name} on FreshPick</Link></p>
       <p>Finish your page so customers can choose you:</p>
       <ul className="fp-claim-checklist"><li>Add a logo or cover photo</li><li>Add products</li><li>Add prices</li></ul>
       <Link href="/dashboard" className="fp-request-button fp-request-primary">Open my dashboard</Link>

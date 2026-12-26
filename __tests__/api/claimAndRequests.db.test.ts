@@ -180,6 +180,13 @@ run('claim flow and WhatsApp requests', () => {
     const confirmed = inbox.requests.find((r: { type: string }) => r.type === 'booking');
     expect((await ownerStatus(request('/api/business/requests', 'PATCH', { id: confirmed.id, status: 'confirmed' }, business), {})).status).toBe(200);
 
+    // The menu asks for a count even while an application is under review: zero, not an error.
+    const applying = await prisma.supplier.create({ data: { name: `Applying ${run_id}`, contactName: 'A', phone: '+94776666666', applicationStatus: 'pending', status: 'inactive' } });
+    suppliers.push(applying.id);
+    const applicant = await user('supplier', applying.id);
+    expect(await body(await ownerList(request('/api/business/requests?count=1', 'GET', undefined, applicant), {}))).toEqual({ status: 200, newCount: 0 });
+    expect((await ownerList(request('/api/business/requests', 'GET', undefined, applicant), {})).status).toBe(403);
+
     // Another business cannot touch it.
     const other = await prisma.supplier.create({ data: { name: `Other ${run_id}`, contactName: 'O', phone: '+94770000000' } });
     suppliers.push(other.id);
