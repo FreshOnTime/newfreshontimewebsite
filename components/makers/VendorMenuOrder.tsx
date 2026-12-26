@@ -34,7 +34,7 @@ export default function VendorMenuOrder({items,supplierId,phone,handle,url}:{ite
           const override=publicPhone(item.contactWhatsApp);
           const eligible=!!destination&&(!override||override===destination);
           return <li key={item.id} className="fp-order-item rounded-2xl border p-4 break-inside-avoid print:mb-3">
-            {item.image&&<div className="relative mb-3 print:hidden"><MakerPhoto image={item.image} name={item.name}/>{splitPhotoCredit(item.description).credit&&<small className="fp-photo-credit">{photoCreditLabel(splitPhotoCredit(item.description).credit!)}</small>}</div>}
+            {item.image&&<div className="mb-3 print:hidden"><MakerPhoto image={item.image} name={item.name}/>{splitPhotoCredit(item.description).credit&&<p className="fp-photo-credit-line">{photoCreditLabel(splitPhotoCredit(item.description).credit!)}</p>}</div>}
             <Link className="fp-order-item-title font-semibold text-lg" href={'/makers/'+handle+'/items/'+item.slug}>{item.name}</Link>
             <p className="mt-1 text-sm text-muted-foreground print:text-black">{splitPhotoCredit(item.description).text}</p>
             <p className="mt-2 font-semibold">{item.price===null?'Price on enquiry':formatMakerPrice(item.price)}</p>

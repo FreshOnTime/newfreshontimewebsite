@@ -37,7 +37,7 @@ export default async function Home() {
       businessType: true, businessCover: true, businessLogo: true,
       makerItems: {
         where: { published: true, moderationBlocked: false, kind: { in: [...foodKinds] }, image: { not: null } },
-        orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 1, select: { image: true, description: true },
+        orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 1, select: { image: true },
       },
     },
   }).catch(error => { console.error('Homepage local businesses', error); return []; }) : [];
@@ -57,7 +57,7 @@ export default async function Home() {
           <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers">
             <SectionHeading title="Local businesses" href="/discover" label="Browse all businesses" />
             <div className="fp-listings">
-              {providers.map(v => <BusinessCard key={v.id} business={v} fallback={v.makerItems[0]?.image} fallbackDescription={v.makerItems[0]?.description} />)}
+              {providers.map(v => <BusinessCard key={v.id} business={v} fallback={v.makerItems[0]?.image} />)}
             </div>
           </section>
         )}

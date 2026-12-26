@@ -3,8 +3,7 @@ import { activePlacement } from '@/lib/sponsorship';
 import {correctionHref} from '@/lib/listingFeedback';
 import {Directions,FoodTip} from '@/components/discovery/DiscoveryLinks';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
-import {formatMakerPrice,makerImageSrc,makerItemPath} from '@/lib/makers';
-import {photoCreditLabel,splitPhotoCredit} from '@/lib/photoCredit';
+import {formatMakerPrice} from '@/lib/makers';
 import {TrackedContact} from '@/components/discovery/DiscoveryTracking';
 import {DiscoveryView} from '@/components/discovery/DiscoveryTracking';
 import BusinessMedia from '@/components/makers/BusinessMedia';
@@ -58,8 +57,7 @@ export default async function MakerPage({ params }: Props) {
   const presentation=businessPresentation(maker.businessType,maker.offeringModel);
   const prices=items.flatMap(item=>item.price==null?[]:[Number(item.price)]).sort((a,b)=>a-b);
   const labels=dietaryTags.filter(tag=>items.some(item=>item.dietaryTags.includes(tag)));
-  const cover=businessMediaSource(maker.businessCover);
-  const shots=cover?[]:items.filter(item=>makerImageSrc(item.image)).slice(0,3);
+  const leadItem = items.find(item => item.image);
   const menuFirst=items.length>0&&!venue;
   const hasContact=!!(links.whatsappHref||links.emailHref||links.phoneHref||links.website||links.instagram||links.facebook||links.tiktok);
   const chat=links.whatsappHref&&{supplierId:maker.id,href:links.whatsappHref,target:'_blank',rel:'noopener noreferrer'};
@@ -67,31 +65,23 @@ export default async function MakerPage({ params }: Props) {
   return <><div className="fp-maker-profile fp2-storefront editorial-wrap space-y-10 py-10 md:py-16" data-business-type={maker.businessType}><DiscoveryView supplierId={maker.id} category={maker.businessType}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(businessJsonLd(maker))}}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:presentation.directoryLabel,path:presentation.directory},{name:maker.name,path:`/makers/${handle}`}]))}}/>
-    <header className="fp-store-header">
-      {(cover||shots.length>0)&&<div className="fp-store-cover" data-count={cover?'cover':shots.length}>
-        {cover?<BusinessMedia src={maker.businessCover} alt="" className="fp-business-cover" priority/>
-        :shots.map((item,index)=>{const credit=splitPhotoCredit(item.description).credit;return <Link key={item.id} href={makerItemPath(handle,item.slug)} className="fp-store-shot">
-          <MakerPhoto image={item.image} name={item.name} priority={index===0}/>
-          <span className="fp-store-shot-name">{item.name}</span>
-          {credit&&<small className="fp-photo-credit">{photoCreditLabel(credit)}</small>}
-        </Link>})}
-      </div>}
-      <div className="fp-store-intro lux-storefront-copy">
-        <Link href={presentation.directory} className="fp-storefront-back block w-fit text-sm font-semibold underline">{presentation.directoryLabel}</Link>
-        {businessMediaSource(maker.businessLogo)&&<BusinessMedia src={maker.businessLogo} alt="" className="fp-business-logo"/>}
-        {placement && <p className="mt-4 font-semibold">Sponsored · This business pays for placement on Discover.</p>}
-        <p className="fp-kicker mt-4">{menuFirst?"FreshPick storefront":"Independent business portfolio"} · {businessTypeLabel(maker.businessType)}</p><h1 className="mt-2 font-serif text-fp-charcoal">{maker.name}</h1>
-        <p className="mt-2 text-sm font-medium">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
-        {!services.length&&!!maker.businessOfferingLabels?.length&&<p className="mt-3 text-sm">{maker.businessOfferingLabels.join(' · ')}</p>}
-        {!!maker.businessSpecialties?.length && <ul aria-label="Business specialities" className="mt-3 flex flex-wrap gap-2">{maker.businessSpecialties.map(s=><li key={s}><Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-fp-charcoal hover:underline" href={'/discover?specialty='+encodeURIComponent(s)}>{specialtyLabel(s)}</Link></li>)}</ul>}
-        <div className="fp-order-hero-actions flex flex-wrap items-center gap-3">
-          {items.length>0?<Link href={`/makers/${handle}/menu`} className="fp-order-primary"><ShoppingBag size={20} aria-hidden="true"/><span>{venue?'View menu & order':'Browse products & order'}</span><ArrowRight size={20} aria-hidden="true"/></Link>:hasContact?<a href="#connect-business" className="fp26-action">{presentation.action}</a>:null}
-          {chat&&<TrackedContact {...chat} className="fp-contact-link fp-store-contact">WhatsApp</TrackedContact>}
-          {call&&<TrackedContact {...call} className="fp-contact-link fp-store-contact">Call</TrackedContact>}
-          <TriedButton href={`/makers/${handle}`} title={maker.name} visit />
-          <SavePick href={`/makers/${handle}`} title={maker.name} kind={businessTypeLabel(maker.businessType)}/>
-        </div>
+    {businessMediaSource(maker.businessCover)&&<BusinessMedia src={maker.businessCover} alt="" className="fp-business-cover" priority/>}
+    <header className={`journal-storefront lux-storefront ${leadItem ? "lux-storefront-photo" : ""} ${menuFirst?"fp-menu-first-hero":""}`}><div className="lux-storefront-copy">
+      <Link href={presentation.directory} className="fp-storefront-back block w-fit text-sm font-semibold text-fp-charcoal underline">{presentation.directoryLabel}</Link>
+      {businessMediaSource(maker.businessLogo)&&<BusinessMedia src={maker.businessLogo} alt="" className="fp-business-logo"/>}
+      {placement && <p className="mt-4 font-semibold">Sponsored · This business pays for placement on Discover.</p>}
+      <p className="fp-kicker mt-6">{menuFirst?"FreshPick storefront":"Independent business portfolio"} · {businessTypeLabel(maker.businessType)}</p><h1 className="mt-3 font-serif text-4xl text-fp-charcoal md:text-6xl">{maker.name}</h1>
+      <div className="fp-order-hero-actions flex flex-wrap items-center gap-3">
+        {items.length>0?<Link href={`/makers/${handle}/menu`} className="fp-order-primary"><ShoppingBag size={20} aria-hidden="true"/><span>{venue?'View menu & order':'Browse products & order'}</span><ArrowRight size={20} aria-hidden="true"/></Link>:hasContact?<a href="#connect-business" className="fp26-action">{presentation.action}</a>:null}
+        {chat&&<TrackedContact {...chat} className="fp-contact-link fp-store-contact">WhatsApp</TrackedContact>}
+        {call&&<TrackedContact {...call} className="fp-contact-link fp-store-contact">Call</TrackedContact>}
+        <TriedButton href={`/makers/${handle}`} title={maker.name} visit />
+        <SavePick href={`/makers/${handle}`} title={maker.name} kind={businessTypeLabel(maker.businessType)}/>
       </div>
+        <p className="mt-3 text-sm font-medium">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
+      {!services.length&&!!maker.businessOfferingLabels?.length&&<p className="mt-4 text-sm">{maker.businessOfferingLabels.join(' · ')}</p>}
+       {!!maker.businessSpecialties?.length && <ul aria-label="Business specialities" className="mt-4 flex flex-wrap gap-2">{maker.businessSpecialties.map(s=><li key={s}><Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-fp-charcoal hover:underline" href={'/discover?specialty='+encodeURIComponent(s)}>{specialtyLabel(s)}</Link></li>)}</ul>}
+      </div>{leadItem && <Link href={`/makers/${handle}/items/${leadItem.slug}`} className="lux-storefront-feature"><MakerPhoto image={leadItem.image} name={leadItem.name} priority={!businessMediaSource(maker.businessCover)}/><span>Featured offering · {leadItem.name} <span aria-hidden="true">↗</span></span></Link>}
     </header>
     <nav className="fp-portfolio-nav" aria-label="Business portfolio sections">{items.length>0&&<a href="#maker-items">{presentation.navigation} ({items.length})</a>}{services.length>0&&<a href="#business-services">Services</a>}<a href="#portfolio-about">About</a>{stories.length>0&&<a href="#maker-stories">Stories ({stories.length})</a>}<a href="#connect-business">Contact</a></nav>
     {items.length>0&&<section id="maker-items">

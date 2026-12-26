@@ -8,6 +8,10 @@
 .freshpick-market>main[data-publication=true]{--fp-section-sage:var(--c-canvas);--fp-section-white:#fff;--fp-focus:var(--c-green-ink);background:#fff;}
 .freshpick-market>main[data-publication=true] .fp2-home .fp-home-panel {background:#fff;border:0;box-shadow:none;border-radius:0;padding-inline:0;border-bottom:1px solid var(--c-line);}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-about{background:#fff;border:1px solid var(--c-line);border-radius:6px;}
+.freshpick-market>main[data-publication=true] .fp-maker-profile .lux-storefront:not(.fp-menu-first-hero){background:white;border:1px solid var(--c-line);border-radius:6px;}
+.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero :is(.fp-storefront-back,.fp-kicker){color:var(--c-leaf);}
+.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero .lux-storefront-copy :is(ul a,.text-muted-foreground){color:var(--c-on-dark-muted);}
+.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero .lux-storefront-copy ul a{border-color:var(--c-line-strong);}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-nav{background:#fff;border-color:var(--c-line);}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-order-hero-actions button[aria-pressed]{background:#fff;color:var(--c-charcoal);}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-empty{background:#fff;border:1px solid var(--c-line);}
@@ -170,4 +174,12 @@
   background:var(--c-charcoal);
   border-radius:28px;
   border-color:var(--c-green-ink);
+}
+
+.fp-listing-media > .fp-listing-placeholder {
+  padding: 1.25rem;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font: 400 clamp(1.75rem, 3.5vw, 3.25rem)/1.08 var(--font-heading);
 }
