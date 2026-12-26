@@ -112,9 +112,10 @@ describe('claim links', () => {
     expect(isPublicSitemapPath('/claim/' + 'a'.repeat(40))).toBe(false);
   });
 
-  it('keeps a pilot listing private until the owner says yes, and never overrides a no', () => {
+  it('allows independent pilot listings and respects owner removal', () => {
     const pilot = { labels: ['pilot'], reviewStatus: 'pending', consentedAt: null, ownerResponse: null };
-    expect(publishBlocker(pilot)).toMatch(/stays private/);
+    expect(publishBlocker(pilot)).toBeNull();
+    expect(publishBlocker({ ...pilot, ownerResponse: 'declined' })).toMatch(/not to be listed/);
     expect(publishBlocker({ ...pilot, consentedAt: new Date(), ownerResponse: 'publish' })).toBeNull();
     expect(publishBlocker({ ...pilot, consentedAt: new Date(), ownerResponse: 'declined' })).toMatch(/not to be listed/);
     expect(publishBlocker({ ...pilot, reviewStatus: 'approved' })).toBeNull();

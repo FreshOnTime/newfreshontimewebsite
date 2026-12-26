@@ -326,12 +326,9 @@ export async function rejectClaim(claimId: string, adminId: string, notes: strin
   }, serializable);
 }
 
-/** A pilot listing stays private until its owner has said yes, and a "no" is never overridden. */
+/** Admin approval can publish an independent listing. A business opt-out always wins. */
 export function publishBlocker(listing: { labels?: string[]; consentedAt?: Date | null; ownerResponse?: string | null; reviewStatus?: string }) {
   if (listing.ownerResponse === 'declined') return 'The business asked not to be listed.';
-  if (listing.labels?.includes('pilot') && !listing.consentedAt && listing.reviewStatus !== 'approved') {
-    return 'This pilot listing stays private until the owner chooses “Claim my page” or “Publish it for now”.';
-  }
   return null;
 }
 
@@ -351,7 +348,7 @@ export async function publishListing(prospectId: string, adminId: string, detail
         name: details.name, area: details.area, products: details.description || null,
         whatsapp: details.whatsapp || null, requestOptions: details.options, needsReview: false,
         reviewStatus: 'approved', permissionStatus: 'cleared', reviewedAt: new Date(),
-        reviewNotes: listing.consentedAt ? 'Owner agreed through the claim page. Final check done.' : 'Final check done.',
+        reviewNotes: listing.consentedAt ? 'Owner agreed through the claim page. Final check done.' : 'Approved as an independent listing. No owner consent recorded.',
       },
     });
     await audit(tx, adminId, 'listing_published', prospectId);

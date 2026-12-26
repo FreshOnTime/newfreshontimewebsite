@@ -40,7 +40,7 @@ Owner-submitted values are held for review and never written to a listing by the
 - **Approve claim** creates the business page from the listing, links it to the claimant's account (role `supplier`), publishes it, redirects `/places/<id>` permanently to `/makers/<handle>`, moves earlier requests to the owner and notifies them. If the account already has a business page, the listing is linked to it and only empty WhatsApp and button settings are filled in. A page with the same name or number triggers a warning with the choice to link or create a separate one. Admin and staff accounts cannot own pages.
 - **Publish listing** is the final check for "Publish it for now".
 
-A listing labelled `pilot` cannot be published until its owner has claimed it or chosen "Publish it for now".
+An admin can publish a reviewed pilot as an independent, unclaimed listing. Publication clearance is an editorial decision. It leaves owner consent, account ownership and outreach status unchanged. The private invitation remains valid. Public removal requests go to an admin for review. A private refusal hides the page immediately and blocks republication.
 
 ### Pilot import
 `npm run pilot:seed` adds the businesses in `data/pilotBusinesses.ts` as private listings labelled `pilot`. It matches existing records by name and area (aliases cover renamed records), fills empty fields, replaces unreviewed links but never reviewed public ones, and changes nothing on a second run. It refuses a non-local database without `--confirm-remote`; `--dry-run` previews.
