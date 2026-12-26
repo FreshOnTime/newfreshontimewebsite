@@ -6,8 +6,8 @@ import { breakfastStops, breakfastStopHref, breakfastDirections } from '@/lib/br
 import {SectionHeading} from './Editorial';
 import {DepartmentMenu} from './DepartmentMenu';
 
-export function EditorialPicks({group,q='',area='',limit,type,feature=false,heading}:{group:EditorialGroup;q?:string;area?:string;limit?:number;type?:string;feature?:boolean;heading?:string}){
- const matches=editorialMatches(group,q,area,type),entries=limit===undefined?matches:matches.slice(0,limit);
+export function EditorialPicks({group,q='',area='',limit,type,feature=false,heading,listed}:{group:EditorialGroup;q?:string;area?:string;limit?:number;type?:string;feature?:boolean;heading?:string;listed?:ReadonlyMap<string,unknown>}){
+ const matches=editorialMatches(group,q,area,type,listed),entries=limit===undefined?matches:matches.slice(0,limit);
  if(!entries.length)return null;
  return <section className="fp26-guide-section fp-curated-picks">
    <SectionHeading title={heading||(group==='dining'?'Colombo dining discoveries':group==='makers'?'Independent food brands to explore':'Gift ideas from local businesses')}/>
@@ -46,7 +46,7 @@ export function EditorialPicks({group,q='',area='',limit,type,feature=false,head
  </section>;
 }
 const occasions=[
- {title:'Coffee & cafés',desc:'Find a place for your next cup.',href:'/explore/coffee-cafes',image:'/images/categories/beverages.webp',alt:'Illustrative café refreshments'},
+ {title:'Coffee shops',desc:'Find a place for your next cup.',href:'/explore/coffee-cafes',image:'/images/categories/beverages.webp',alt:'Illustrative café refreshments'},
  {title:'Date night',desc:'A practical guide to choosing a table for two.',href:'/stories/a-table-for-two',image:'/images/categories/cooked-food.webp',alt:'Prepared food, editorial illustration'},
  {title:'Family & group meals',desc:'Explore restaurants and ask about group seating.',href:'/explore/restaurants',image:'/images/categories/cooked-food.webp',alt:'Illustrative prepared food'},
  {title:'Bakeries & sweet treats',desc:'Explore bakeries and their offerings.',href:'/explore/bakeries',image:'/images/categories/bakery.webp',alt:'Assorted artisan bread'},

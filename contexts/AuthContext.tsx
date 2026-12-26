@@ -141,6 +141,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       pathname.startsWith('/orders') ||
       pathname.startsWith('/dashboard') ||
       pathname === '/join' ||
+      pathname.startsWith('/claim/') ||
       pathname.startsWith('/bags') ||
       pathname.startsWith('/wishlist') ||
       pathname.startsWith('/checkout');

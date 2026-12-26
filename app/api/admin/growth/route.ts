@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import {publicMakerWhere} from '@/lib/makers';
 import {requireAdminSimple,validateOrigin} from '@/lib/middleware/adminAuth';
 import {adminAction} from '@/lib/growthPlatform';
+import {approveClaim,ClaimError} from '@/lib/claimService';
 import {growthReply as reply} from '@/lib/growthAccess';
 import {adminGrowthPage,adminGrowthWindow,adminGrowthSlice} from '@/lib/adminGrowthPagination';
 export const dynamic='force-dynamic';
@@ -43,9 +44,15 @@ export const POST=requireAdminSimple(async req=>{
  try{
   const changed=await prisma.$transaction(async tx=>{
    if(d.action==='claim'){
-    if(d.decision==='verified'&&!d.confirmed)return false;
-    const changed=await tx.businessClaim.updateMany({where:{id:d.id,status:'pending',updatedAt:new Date(d.version)},data:{status:d.decision,reviewNotes:d.notes}});
-    if(!changed.count)return false;
+    if(d.decision==='verified'){
+     if(!d.confirmed)return false;
+     // Verifying a claim gives the owner a page in the same step.
+     await approveClaim({claimId:d.id,adminId:req.user!.userId,version:d.version},tx);
+     await tx.businessClaim.update({where:{id:d.id},data:{reviewNotes:d.notes}});
+    }else{
+     const changed=await tx.businessClaim.updateMany({where:{id:d.id,status:'pending',updatedAt:new Date(d.version)},data:{status:d.decision,reviewNotes:d.notes}});
+     if(!changed.count)return false;
+    }
    }else if(d.action==='sponsor'){
     const dates = sponsorshipDates(d.expiresAt);
     if (!dates) return false;
@@ -63,7 +70,7 @@ export const POST=requireAdminSimple(async req=>{
     const result=await tx.wholesaleListing.updateMany({where:{itemId:d.itemId},data:{blocked:d.blocked,published:false}});if(!result.count)return false;
    }
    await tx.auditLog.create({data:{userId:req.user!.userId,action:'growth_'+d.action,resourceType:'growth_platform',resourceId:d.action==='claim'?d.id:(d.action==='plan'||d.action==='sponsor')?d.supplierId:d.itemId,after:d}});return true;
-  });
+  },{timeout:20000});
   return changed?reply({ok:true}):reply({error:'Review conflict or missing confirmation.'},409);
- }catch{return reply({error:'Unable to complete review; another claim may already be verified.'},409);}
+ }catch(error){return reply({error:error instanceof ClaimError?error.message:'Unable to complete review; another claim may already be verified.'},409);}
 });

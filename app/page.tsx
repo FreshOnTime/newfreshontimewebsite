@@ -12,6 +12,8 @@ import { selectableBusinessTypes } from '@/lib/businessTypes';
 import { foodKinds } from '@/lib/makers';
 import { publicMakerWhere } from '@/lib/makers';
 import prisma from '@/lib/prisma';
+import CoffeeCards from '@/components/coffee/CoffeeCards';
+import { sitDownShops } from '@/lib/coffeeShops';
 import { pageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -28,9 +30,13 @@ export default async function Home() {
   const journal = enabled.find(s => s.id === 'journal');
   const newsletter = enabled.find(s => s.id === 'newsletter');
   const business = enabled.find(s => s.id === 'business');
-  const providers = directory ? await prisma.supplier.findMany({
+  // Only live listings. The section is not rendered at all when there are none.
+  const coffee = (await sitDownShops().catch(error => { console.error('Homepage coffee shops', error); return []; })).slice(0, 6);
+  // A business appears once: cafés already shown under coffee shops are left out below.
+  const shownAsCoffee = coffee.flatMap(shop => shop.page ? [shop.page.id] : []);
+  const latest = directory ? await prisma.supplier.findMany({
     where: { ...publicMakerWhere, businessType: { in: selectableBusinessTypes } },
-    take: 3,
+    take: 3 + shownAsCoffee.length,
     orderBy: [{ makerHomepageFeatured: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
     select: {
       id: true, name: true, makerHandle: true, makerTown: true, makerBio: true,
@@ -41,6 +47,7 @@ export default async function Home() {
       },
     },
   }).catch(error => { console.error('Homepage local businesses', error); return []; }) : [];
+  const providers = latest.filter(business => !shownAsCoffee.includes(business.id)).slice(0, 3);
 
   return (
     <div className="fp26-home fp-discovery-home fp2-home">
@@ -53,6 +60,12 @@ export default async function Home() {
           description={config.description === 'Discover independent brands, local products, places to eat and the people behind them.'
             ? 'Explore fresh groceries, local food brands and places to eat across Sri Lanka.' : config.description}
         />
+        {coffee.length > 0 && (
+          <section className="fp-home-panel fp26-guide-section" data-home-section="coffee-shops">
+            <SectionHeading title="Coffee shops" href="/explore/coffee-cafes" label="All coffee shops" />
+            <CoffeeCards shops={coffee} />
+          </section>
+        )}
         {providers.length > 0 && (
           <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers">
             <SectionHeading title="Local businesses" href="/discover" label="Browse all businesses" />

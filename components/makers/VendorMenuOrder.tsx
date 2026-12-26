@@ -8,8 +8,11 @@ import { formatMakerPrice } from '@/lib/makers';
 import { publicPhone } from '@/lib/makerContacts';
 import { orderLines, orderTotal, orderMessage, orderWhatsAppHref, type OrderItem } from '@/lib/makerOrder';
 import {photoCreditLabel,splitPhotoCredit} from '@/lib/photoCredit';
+import { RequestDialog, type RequestProduct } from '@/components/requests/RequestButtons';
 type MenuItem=OrderItem & {availability:string;slug:string;kind:string;description:string;image:string|null;enquiry:{href:string;label:string}|null};
-export default function VendorMenuOrder({items,supplierId,phone,handle,url}:{items:MenuItem[];supplierId:string;phone:string|null;handle:string;url:string}){
+export default function VendorMenuOrder({items,supplierId,phone,handle,url,requests}:{items:MenuItem[];supplierId:string;phone:string|null;handle:string;url:string;requests?:{businessName:string;options:string[];noticeHours:number;products:RequestProduct[]}}){
+  // With order requests turned on, the order is saved for the owner before WhatsApp opens.
+  const [ordering,setOrdering]=useState(false);
   const [quantities,setQuantities]=useState<Record<string,number>>({});
   const storageKey='freshpick:vendor-enquiry:'+supplierId;
   const [loadedKey,setLoadedKey]=useState('');
@@ -57,9 +60,10 @@ export default function VendorMenuOrder({items,supplierId,phone,handle,url}:{ite
         {!!lines.length&&<p className="font-semibold">{total===null?'Final price to be confirmed by the vendor':'Estimated total: '+formatMakerPrice(total)}</p>}
         {!!count&&<div className="flex items-center justify-between"><p className="text-sm">{count} selected</p><button type="button" className="min-h-11 underline" onClick={()=>setQuantities({})}>Clear enquiry</button></div>}
       </div>
-      {href?<TrackedContact supplierId={supplierId} href={href} target="_blank" rel="noopener noreferrer nofollow" className="fp-order-primary w-full"><span>Continue order on WhatsApp</span><ArrowRight size={20} aria-hidden="true"/></TrackedContact>:<button type="button" disabled className="fp-order-disabled min-h-12 w-full rounded-full border px-5 font-semibold">Continue order on WhatsApp</button>}
+      {href&&requests?<button type="button" onClick={()=>setOrdering(true)} className="fp-order-primary w-full"><span>Continue order on WhatsApp</span><ArrowRight size={20} aria-hidden="true"/></button>:href?<TrackedContact supplierId={supplierId} href={href} target="_blank" rel="noopener noreferrer nofollow" className="fp-order-primary w-full"><span>Continue order on WhatsApp</span><ArrowRight size={20} aria-hidden="true"/></TrackedContact>:<button type="button" disabled className="fp-order-disabled min-h-12 w-full rounded-full border px-5 font-semibold">Continue order on WhatsApp</button>}
       {!destination&&<p className="fp-order-summary-note mt-2 text-sm">Ordering coming soon. Contact the business directly until it adds a WhatsApp number.</p>}
       <p className="fp-order-summary-note mt-3 text-sm">The vendor confirms availability, price and pickup or delivery directly. No payment is collected here.</p>
+      {requests&&<RequestDialog {...requests} supplierId={supplierId} type={ordering?'order':null} onClose={()=>setOrdering(false)} initialQuantities={quantities}/>}
     </section>}
   </div>;
 }

@@ -17,7 +17,8 @@ const publicParams = ['page', 'type', 'specialty', 'kind', 'sort', 'scope', 'die
 /** A page address that is safe to send. Private collection links are bearer tokens, so their path is replaced. */
 export function safePageLocation(href: string) {
   const url = new URL(href);
-  const path = url.pathname.startsWith('/collections/') ? '/collections/shared' : url.pathname;
+  const path = url.pathname.startsWith('/collections/') ? '/collections/shared'
+    : url.pathname.startsWith('/claim/') && !url.pathname.startsWith('/claim/listing/') ? '/claim/link' : url.pathname;
   const kept = new URLSearchParams();
   for (const name of publicParams) {
     const value = url.searchParams.get(name);

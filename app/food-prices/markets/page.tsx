@@ -18,7 +18,7 @@ export default async function Markets() {
       <Link href="/food-prices">Food prices</Link>
       <h1>Markets in the latest 200 observations</h1>
       <div className="fp26-reading">
-        {!rows.length && <p>No reviewed markets yet.</p>}
+        {!rows.length && <p>No reviewed markets yet. <Link className="underline" href="/food-prices/methodology">See how observations are reviewed</Link> or <Link className="underline" href="/explore/produce">browse fresh produce sellers</Link>.</p>}
         {[...new Set(rows.map((r) => r.market))].sort().map((m) => (
           <section key={m}>
             <h2>{m}</h2>

@@ -178,3 +178,78 @@
   #connect-business { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--c-line); }
 }
 .freshpick-market > main[data-publication=true] .fp-menu-first-hero h1 { font-size: clamp(2.4rem, 4.6vw, 4.5rem); }
+
+/* WhatsApp order, booking and question buttons and their form. */
+.fp-requests { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 14px; }
+.fp-request-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 20px; border: 1px solid var(--c-line-strong); border-radius: 999px; background: #fff; color: var(--c-charcoal); font: 600 15px/1.3 var(--font-sans); text-align: center; }
+.fp-request-button:hover { border-color: var(--c-charcoal); }
+.fp-request-button:focus-visible { outline: 2px solid var(--c-green-ink); outline-offset: 2px; }
+.fp-request-button:disabled { opacity: .6; }
+.fp-request-primary, .fp-request-primary:hover { border-color: transparent; background: var(--c-leaf); color: var(--c-charcoal); }
+.fp-request-primary:hover { background: var(--c-leaf-hover); }
+.fp-request-dialog { width: calc(100% - 20px); max-height: 92dvh; border-radius: 14px; padding: 20px; color: var(--c-charcoal); grid-template-columns: minmax(0, 1fr); }
+.fp-request-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.fp-request-form fieldset { min-width: 0; }
+.fp-request-form legend, .fp-request-field > span { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.fp-request-field { display: block; min-width: 0; }
+.fp-request-field :is(input, textarea) { display: block; width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid var(--c-line-strong); border-radius: 8px; background: #fff; color: var(--c-charcoal); font-size: 16px; }
+.fp-request-field :is(input, textarea):focus-visible { outline: 2px solid var(--c-green-ink); outline-offset: 1px; }
+.fp-request-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fp-request-choice { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.fp-request-choice label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.fp-request-choice input { width: 18px; height: 18px; accent-color: var(--c-charcoal); }
+.fp-request-products { max-height: 34dvh; overflow-y: auto; overscroll-behavior: contain; }
+.fp-request-products li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px; border-bottom: 1px solid var(--c-line); }
+.fp-request-products li > div:first-child { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.fp-request-products .fp-stepper output { display: grid; place-items: center; width: 44px; border-inline: 1px solid var(--c-line-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fp-request-total { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; font-size: 16px; }
+.fp-request-hint { color: var(--c-muted); font-size: 13px; font-weight: 400; }
+.fp-request-error { color: hsl(var(--destructive)); font-size: 14px; }
+.fp-request-preview { max-height: 40dvh; overflow: auto; padding: 12px; border-radius: 10px; background: var(--c-canvas); font: 14px/1.55 var(--font-sans); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Claim page: built for a phone first. */
+.fp-claim { width: min(100% - 28px, 560px); margin-inline: auto; padding-block: 18px 56px; color: var(--c-charcoal); }
+.fp-claim-eyebrow { margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+.fp-claim-preview { padding: 20px; border: 1px solid var(--c-line); border-radius: 16px; background: #fff; overflow-wrap: anywhere; }
+.freshpick-market main .fp-claim h1 { font: 400 clamp(32px, 9vw, 44px)/1.08 var(--font-heading); letter-spacing: -.02em; }
+.fp-claim-preview > * + * { margin-top: 10px; }
+.fp-claim-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--c-mint); font-size: 12px; font-weight: 600; }
+.fp-claim-category { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.fp-claim-area, .fp-claim-muted { color: var(--c-muted); font-size: 14px; }
+.fp-claim-description { line-height: 1.6; }
+.fp-claim-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-claim-links a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; border: 1px solid var(--c-line-strong); border-radius: 999px; font-weight: 600; }
+.fp-claim-sample { padding-top: 12px; border-top: 1px solid var(--c-line); font-size: 14px; }
+.fp-claim-sample ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.fp-claim-sample li { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--c-canvas); font-weight: 600; }
+.fp-claim-open { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.fp-claim-panel { margin-top: 18px; scroll-margin-top: 16px; outline: 0; }
+.fp-claim h2 { font-size: 21px; font-weight: 700; }
+.fp-claim-actions { display: grid; gap: 10px; }
+.fp-claim-quiet { min-height: 44px; justify-self: center; padding-inline: 16px; color: var(--c-muted); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.fp-claim-status { display: flex; gap: 12px; margin-bottom: 14px; padding: 16px; border-radius: 14px; background: var(--c-mint); }
+.fp-claim-status svg { flex: none; margin-top: 3px; }
+.fp-claim-status a { font-weight: 600; text-decoration: underline; }
+.fp-claim-options label { display: flex; gap: 12px; align-items: flex-start; min-height: 48px; margin-bottom: 8px; padding: 12px; border: 1px solid var(--c-line-strong); border-radius: 10px; }
+.fp-claim-options input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--c-charcoal); }
+.fp-claim-options small { display: block; color: var(--c-muted); font-size: 13px; }
+.fp-claim-checklist { list-style: disc; padding-left: 20px; line-height: 1.8; }
+.fp-claim-preview .fp-request-button { margin-top: 14px; width: 100%; }
+.fp-claim-header { display: flex; justify-content: center; padding-block: 16px; border-bottom: 1px solid var(--c-line); background: #fff; }
+
+/* Coffee shops finder. */
+.fp-coffee-filters { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--c-line); border-radius: 12px; background: #fff; }
+.fp-coffee-filters > label > span { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+.fp-coffee-filters :is(input[type="search"], select) { width: 100%; min-width: 0; height: 46px; padding-inline: 12px; border: 1px solid var(--c-line-strong); border-radius: 8px; background: #fff; color: var(--c-charcoal); font-size: 16px; }
+.fp-coffee-filters fieldset { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.fp-coffee-filters fieldset label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+.fp-coffee-filters fieldset input { width: 18px; height: 18px; accent-color: var(--c-charcoal); }
+.fp-coffee-filters .fp26-action { width: 100%; }
+@media (min-width: 900px) {
+  .fp-coffee-filters { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto; align-items: end; }
+  .fp-coffee-filters .fp26-action { width: auto; }
+}
+@media (max-width: 599px) {
+  .fp-requests { display: grid; width: 100%; }
+  .fp-requests .fp-request-button { width: 100%; }
+}

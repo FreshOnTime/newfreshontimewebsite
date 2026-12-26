@@ -22,6 +22,9 @@ import {businessTypeLabel,isVenueOnly} from '@/lib/businessTypes';
 import { specialtyLabel } from '@/lib/businessSpecialties';
 import { pageMetadata, breadcrumbJsonLd, serializeJsonLd } from '@/lib/seo';
 import {businessPresentation,businessDescription,businessJsonLd} from '@/lib/businessPresentation';
+import RequestButtons from '@/components/requests/RequestButtons';
+import {publicPhone} from '@/lib/makerContacts';
+import {requestProducts} from '@/lib/requestOptions';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ handle: string }> };
@@ -62,6 +65,8 @@ export default async function MakerPage({ params }: Props) {
   const hasContact=!!(links.whatsappHref||links.emailHref||links.phoneHref||links.website||links.instagram||links.facebook||links.tiktok);
   const chat=links.whatsappHref&&{supplierId:maker.id,href:links.whatsappHref,target:'_blank',rel:'noopener noreferrer'};
   const call=links.phoneHref&&{supplierId:maker.id,href:links.phoneHref};
+  // The WhatsApp buttons the owner turned on. Without a valid number the contact links below are used instead.
+  const requestOptions=publicPhone(maker.makerWhatsApp)?maker.requestOptions:[];
   return <><div className="fp-maker-profile fp2-storefront editorial-wrap space-y-10 py-10 md:py-16" data-business-type={maker.businessType}><DiscoveryView supplierId={maker.id} category={maker.businessType}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(businessJsonLd(maker))}}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:presentation.directoryLabel,path:presentation.directory},{name:maker.name,path:`/makers/${handle}`}]))}}/>
@@ -73,11 +78,12 @@ export default async function MakerPage({ params }: Props) {
       <p className="fp-kicker mt-6">{menuFirst?"FreshPick storefront":"Independent business portfolio"} · {businessTypeLabel(maker.businessType)}</p><h1 className="mt-3 font-serif text-4xl text-fp-charcoal md:text-6xl">{maker.name}</h1>
       <div className="fp-order-hero-actions flex flex-wrap items-center gap-3">
         {items.length>0?<Link href={`/makers/${handle}/menu`} className="fp-order-primary"><ShoppingBag size={20} aria-hidden="true"/><span>{venue?'View menu & order':'Browse products & order'}</span><ArrowRight size={20} aria-hidden="true"/></Link>:hasContact?<a href="#connect-business" className="fp26-action">{presentation.action}</a>:null}
-        {chat&&<TrackedContact {...chat} className="fp-contact-link fp-store-contact">WhatsApp</TrackedContact>}
+        {chat&&!requestOptions.length&&<TrackedContact {...chat} className="fp-contact-link fp-store-contact">WhatsApp</TrackedContact>}
         {call&&<TrackedContact {...call} className="fp-contact-link fp-store-contact">Call</TrackedContact>}
         <TriedButton href={`/makers/${handle}`} title={maker.name} visit />
         <SavePick href={`/makers/${handle}`} title={maker.name} kind={businessTypeLabel(maker.businessType)}/>
       </div>
+      <RequestButtons supplierId={maker.id} businessName={maker.name} options={requestOptions} noticeHours={maker.requestNoticeHours} products={requestProducts(items,maker.makerWhatsApp)} quiet={items.length>0}/>
         <p className="mt-3 text-sm font-medium">{[maker.makerTown, maker.makerFulfilment].filter(Boolean).join(' · ')}</p>
       {!services.length&&!!maker.businessOfferingLabels?.length&&<p className="mt-4 text-sm">{maker.businessOfferingLabels.join(' · ')}</p>}
        {!!maker.businessSpecialties?.length && <ul aria-label="Business specialities" className="mt-4 flex flex-wrap gap-2">{maker.businessSpecialties.map(s=><li key={s}><Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-sm text-fp-charcoal hover:underline" href={'/discover?specialty='+encodeURIComponent(s)}>{specialtyLabel(s)}</Link></li>)}</ul>}

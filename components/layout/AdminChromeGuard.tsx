@@ -18,7 +18,13 @@ export default function AdminChromeGuard({ children, footer }: { children: React
   const authentication = pathname.startsWith('/auth/');
   const checkout = pathname === '/checkout';
   const publication = !authentication && !checkout && !/^\/(dashboard|profile|orders|bags|wishlist|subscriptions)(\/|$)/.test(pathname);
-  const personalWorkspace = pathname === '/dashboard' || pathname === '/profile' || pathname.startsWith('/profile/');
+  const personalWorkspace = pathname === '/dashboard' || pathname === '/dashboard/requests' || pathname === '/profile' || pathname.startsWith('/profile/');
+  if (pathname.startsWith('/claim/')) {
+    return <AuthProvider><SavedPicksProvider><div className="freshpick-market flex min-h-screen flex-col" data-fp-theme="tasting-room">
+      <header className="fp-claim-header"><Link href="/" aria-label="FreshPick home"><Wordmark className="text-[28px]" /></Link></header>
+      <main id="main-content" className="flex-1">{children}</main>
+    </div></SavedPicksProvider></AuthProvider>;
+  }
   if (workspace || personalWorkspace) {
     return <AuthProvider><SavedPicksProvider><main id="main-content" className={workspace ? 'ws-root fp-admin' : 'ws-root'}>{children}</main></SavedPicksProvider></AuthProvider>;
   }

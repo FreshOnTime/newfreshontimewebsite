@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { LayoutDashboard, Users, Package, Building2, BookOpen, Layers, ArrowUpRight, MessageSquare, Store, MapPin, Radio, ShieldCheck, Mail } from 'lucide-react';
+import { BarChart3, MessageCircle, LayoutDashboard, Users, Package, Building2, BookOpen, Layers, ArrowUpRight, MessageSquare, Store, MapPin, Radio, ShieldCheck, Mail } from 'lucide-react';
 const groups = [
   { name: 'Overview', items: [
     { name: 'Control centre', href: '/admin', icon: LayoutDashboard },
@@ -12,6 +12,8 @@ const groups = [
     { name: 'Business applications', href: '/admin/supplier-applications', icon: Building2 },
     { name: 'Product listings', href: '/admin/product-listings', icon: Package },
     { name: 'Independent listings', href: '/admin/discovery-prospects', icon: MapPin },
+    { name: 'WhatsApp requests', href: '/admin/requests', icon: MessageCircle },
+    { name: 'Pilot results', href: '/admin/pilot', icon: BarChart3 },
     { name: 'Live vendors', href: '/admin/live-vendors', icon: Radio },
   ] },
   { name: 'Content management', items: [
