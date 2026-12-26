@@ -9,7 +9,7 @@ import { suggestHandle } from '@/lib/businessPreview';
 import { sameBusiness } from '@/lib/listingMatch';
 import { claimInviteMessage } from '@/lib/enquiry';
 import { absoluteUrl } from '@/lib/config/site';
-import { claimLinkExpired, claimLinkExpiry, claimToken, newClaimLinkId } from '@/lib/claimLink';
+import { claimToken, newClaimLinkId } from '@/lib/claimLink';
 import {
   businessTypeForCategory, coffeeShopCategories, knownRequestOptions, requestOptionsSchema, roasterCategory, whatsAppNumber, type RequestOption,
 } from '@/lib/requestOptions';
@@ -87,10 +87,10 @@ async function audit(tx: Prisma.TransactionClient, userId: string, action: strin
 // Admin: claim links
 // ----------------------------------------------------------------------------
 
-export function claimLinkFor(listing: { name: string; claimLinkId: string | null; claimLinkExpiresAt: Date | null }) {
+export function claimLinkFor(listing: { name: string; claimLinkId: string | null }) {
   if (!listing.claimLinkId) return null;
   const url = absoluteUrl('/claim/' + claimToken(listing.claimLinkId));
-  return { url, message: claimInviteMessage(listing.name, url), expiresAt: listing.claimLinkExpiresAt, expired: claimLinkExpired(listing.claimLinkExpiresAt) };
+  return { url, message: claimInviteMessage(listing.name, url) };
 }
 
 /** A new link replaces the previous one, which stops working. */
@@ -99,7 +99,7 @@ export async function createClaimLink(prospectId: string, adminId: string) {
     const listing = await tx.discoveryProspect.findUnique({ where: { id: prospectId }, select: { canonicalSupplierId: true } });
     if (!listing) throw new ClaimError('Listing not found.', 404);
     if (listing.canonicalSupplierId) throw new ClaimError('This listing already has a business page, so it cannot be claimed again.');
-    const updated = await tx.discoveryProspect.update({ where: { id: prospectId }, data: { claimLinkId: newClaimLinkId(), claimLinkExpiresAt: claimLinkExpiry() } });
+    const updated = await tx.discoveryProspect.update({ where: { id: prospectId }, data: { claimLinkId: newClaimLinkId(), claimLinkExpiresAt: null } });
     await audit(tx, adminId, 'claim_link_created', prospectId);
     return claimLinkFor(updated)!;
   }, serializable);
@@ -143,8 +143,8 @@ export async function submitOwnerResponse({ prospectId, input, source, linkId, u
   const listingName = await prisma.$transaction(async tx => {
     const listing = await tx.discoveryProspect.findFirst({ where: source === 'public' ? { ...publicProspectWhere, id: prospectId } : { id: prospectId } });
     if (!listing) throw new ClaimError('This listing is not available.', 404);
-    if (source === 'link' && (listing.claimLinkId !== linkId || claimLinkExpired(listing.claimLinkExpiresAt))) {
-      throw new ClaimError('This link has expired. Ask us for a new one.', 410);
+    if (source === 'link' && (!linkId || listing.claimLinkId !== linkId)) {
+      throw new ClaimError('This link has been replaced. Ask us for a new one.', 410);
     }
     if (listing.canonicalSupplierId) throw new ClaimError('This page has already been claimed. Contact FreshPick if that was not you.');
     const now = new Date();

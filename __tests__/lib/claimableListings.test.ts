@@ -1,7 +1,7 @@
 import { bookingRequestMessage, claimInviteMessage, orderRequestMessage, questionRequestMessage, whatsAppHref } from '@/lib/enquiry';
 import { colomboDateTime, formatColomboDateTime, neededAtProblem } from '@/lib/sriLankaTime';
 import { defaultRequestOptions, requestProducts, whatsAppNumber } from '@/lib/requestOptions';
-import { claimLinkExpired, claimLinkExpiry, claimToken, newClaimLinkId, readClaimToken } from '@/lib/claimLink';
+import { claimToken, newClaimLinkId, readClaimToken } from '@/lib/claimLink';
 import { sameBusiness } from '@/lib/listingMatch';
 import { bakeriesAndPlatters, coffeeShops, needingLinks, pilotBusinesses, roastersAndOnlineCoffee } from '@/data/pilotBusinesses';
 import { seedKeyFor } from '@/lib/pilotSeed';
@@ -101,10 +101,13 @@ describe('claim links', () => {
     for (const bad of ['', 'x', undefined]) expect(readClaimToken(bad)).toBeNull();
   });
 
-  it('expires after 30 days', () => {
-    const now = new Date('2027-01-01T00:00:00Z');
-    expect(claimLinkExpired(claimLinkExpiry(now), new Date('2027-01-30T23:00:00Z'))).toBe(false);
-    expect(claimLinkExpired(claimLinkExpiry(now), new Date('2027-01-31T00:00:00Z'))).toBe(true);
+  it('keeps the original invitation valid independently of the calendar', () => {
+    const id = newClaimLinkId(), token = claimToken(id);
+    jest.useFakeTimers();
+    try {
+      jest.setSystemTime(new Date('2040-01-01T00:00:00Z'));
+      expect(readClaimToken(token)).toBe(id);
+    } finally { jest.useRealTimers(); }
   });
 
   it('stays out of analytics and the sitemap', () => {

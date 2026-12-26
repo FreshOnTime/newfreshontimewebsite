@@ -19,7 +19,7 @@ type Data = {
     facebook: string | null; tiktok: string | null; whatsapp: string | null; requestOptions: RequestOption[]; labels: string[]; reviewStatus: string;
     ownerResponse: string | null; needsReview: boolean; messagedAt: string | null; respondedAt: string | null; updatedAt: string; reviewNotes: string;
   };
-  link: { url: string; message: string; expiresAt: string | null; expired: boolean } | null;
+  link: { url: string; message: string } | null;
   submission: { action: string; source: string; at: string; note?: string; connection?: string; contact?: string; details?: Details } | null;
   proposed: Details;
   claims: Claim[];
@@ -118,8 +118,8 @@ export default function ListingWorkspace({ id }: { id: string }) {
     {!supplier && <section className="ws-panel space-y-3" aria-labelledby="outreach">
       <h2 id="outreach" className="ws-panel-title">Claim link</h2>
       {link ? <>
-        <p className="text-sm">{link.expired ? 'This link has expired. Create a new one.' : `Works until ${when(link.expiresAt)}.`}{listing.messagedAt && ` Messaged ${when(listing.messagedAt)}.`}</p>
-        {!link.expired && <>
+        <p className="text-sm">This invitation has no expiry date.{listing.messagedAt && ` Messaged ${when(listing.messagedAt)}.`}</p>
+        <>
           <pre className="whitespace-pre-wrap break-all rounded-lg bg-fp-canvas p-3 text-sm font-sans" data-testid="claim-message">{link.message}</pre>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="ws-button ws-button-primary" onClick={() => void copy(link.message)}>{copied ? 'Copied. Copy again' : 'Copy message'}</button>
@@ -129,7 +129,7 @@ export default function ListingWorkspace({ id }: { id: string }) {
         </>}
         <button type="button" className="min-h-11 text-sm underline" disabled={busy} onClick={() => { if (window.confirm('Create a new link? The current one stops working.')) void send('POST', { action: 'createLink' }, 'New link created'); }}>Create a new link</button>
       </> : <>
-        <p className="text-sm">A private link lets the business see its page and answer. It lasts 30 days.</p>
+        <p className="text-sm">A private link lets the business see its page and answer. It works until you replace it or the page is claimed.</p>
         <button type="button" className="ws-button ws-button-primary" disabled={busy} onClick={() => void send('POST', { action: 'createLink' }, 'Claim link created')}>Create claim link</button>
       </>}
     </section>}
