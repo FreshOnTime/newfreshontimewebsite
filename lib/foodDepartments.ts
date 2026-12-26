@@ -5,7 +5,7 @@ export type FoodDepartment={slug:string;title:string;description:string;image:st
 export const foodDepartments:readonly FoodDepartment[]=[
 
  {slug:'places',title:'Places to eat',description:'Discover restaurants, cafés, bakeries and dining experiences across Sri Lanka.',image:'/images/editorial/salad.webp',mode:'dining',note:'Explore menus and contact venues directly to confirm details.'},
- {slug:'coffee-cafes',title:'Coffee & cafés',description:'Find independent cafés, coffee spots and their signature drinks.',image:'/images/editorial/cafe.webp',mode:'dining',type:'cafe',note:'Ask about brewing styles, opening hours and seating.'},
+ {slug:'coffee-cafes',title:'Coffee shops',description:'Find independent coffee shops and cafés by town, and see which take orders or table bookings.',image:'/images/editorial/cafe.webp',mode:'dining',type:'cafe',note:'Ask about brewing styles, opening hours and seating.'},
  {slug:'restaurants',title:'Restaurants',description:'Explore Sri Lankan restaurants, local flavours and dining menus.',image:'/images/editorial/dining.webp',mode:'dining',type:'restaurant',note:'Confirm current menus, availability and reservations with each venue.'},
  {slug:'bakeries',title:'Bakeries',description:'Discover artisan bread, pastries, cakes and the businesses behind them.',image:'/images/editorial/loaves.webp',mode:'all',type:'bakery',note:'Ask bakers about flavours, sizes, custom creations and collection.'},
  {slug:'caterers',title:'Caterers',description:'Explore catering businesses for celebrations, office meals and special occasions.',image:'/images/editorial/gathering.webp',mode:'all',type:'caterer',note:'Discuss guest numbers, dietary needs and dates directly with the caterer.'},

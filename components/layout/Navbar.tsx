@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { MARKET_NAVIGATION,isMarketRouteActive,isJournalRoute } from "@/lib/navigation";
 import Wordmark from "@/components/brand/Wordmark";
 import BottomNav, { mobileShortcuts } from "@/components/layout/BottomNav";
+import { useNewRequestCount } from "@/components/requests/useNewRequestCount";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const contactLink = {label:"Contact",href:"/contact"};
@@ -29,10 +30,11 @@ export function Navbar() {
   const maker = user?.role === "supplier";
   const account = (user?.role === "admin"||user?.secondaryRoles?.includes("admin")) ? "/admin" : "/dashboard";
   const accountLabel = account === "/admin" ? "Admin dashboard" : maker ? "Business studio" : "Your account";
-  const accountLinks = [{ label: accountLabel, href: account }, { label: "Profile", href: "/profile" }, { label: "Messages", href: "/profile/messages" }, { label: "Notifications", href: "/profile/notifications" }];
+  const newRequests = useNewRequestCount(maker && account === "/dashboard" ? user?.userId : undefined);
+  const accountLinks = [{ label: accountLabel, href: account }, ...(maker && account === "/dashboard" ? [{ label: newRequests ? `Requests (${newRequests} new)` : "Requests", href: "/dashboard/requests" }] : []), { label: "Profile", href: "/profile" }, { label: "Messages", href: "/profile/messages" }, { label: "Notifications", href: "/profile/notifications" }];
   const links = [
     {label:"Explore",href:"/discover"},
-    {label:"Products",href:"/food-products"}, {label:"Businesses",href:"/makers"},
+    {label:"Coffee shops",href:"/explore/coffee-cafes"}, {label:"Products",href:"/food-products"}, {label:"Businesses",href:"/makers"},
     {label:"Journal",href:"/stories"}, {label:maker ? "Business studio" : "For businesses", href:maker ? "/dashboard" : "/for-businesses"}, contactLink];
 
   useEffect(() => { setMenuOpen(false); setSearchOpen(false); setOpenDropdown(null); }, [pathname]);
@@ -128,7 +130,7 @@ export function Navbar() {
             <Link href="/saved" onClick={()=>setMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-md border border-border text-sm font-medium">My picks</Link>
           </div>
           {[
-            { title: "Discover", items: [...MARKET_NAVIGATION.filter(link => link.href !== "/stories" && link.href !== "/discover" && link.href !== "/eat-drink"), {label:"Explore categories",href:"/explore"},{label:"Explore by country",href:"/countries"},{label:"Food in Colombo",href:"/locations/colombo"},{label:"Products",href:"/food-products"},{label:"Groceries",href:"/explore/groceries"},{label:"Ask FreshPick",href:"/ask-freshpick"},{label:"FreshPick Live",href:"/live"},{label:"Food drops",href:"/drops"}] },
+            { title: "Discover", items: [...MARKET_NAVIGATION.filter(link => link.href !== "/stories" && link.href !== "/discover" && link.href !== "/eat-drink"), {label:"Explore categories",href:"/explore"},{label:"Explore by country",href:"/countries"},{label:"Food in Colombo",href:"/locations/colombo"},{label:"Coffee shops",href:"/explore/coffee-cafes"},{label:"Products",href:"/food-products"},{label:"Groceries",href:"/explore/groceries"},{label:"Ask FreshPick",href:"/ask-freshpick"},{label:"FreshPick Live",href:"/live"},{label:"Food drops",href:"/drops"}] },
             { title: "Journal & food culture", items: [{label:"Journal",href:"/stories"},...cultureLinks,{label:"Editorial archive",href:"/blog"}] },
             { title: "Business & support", items: [{label:"For businesses",href:"/for-businesses"},{label:"List your business",href:"/join"},...(maker?[{label:"Business studio",href:"/dashboard"}]:[]),{label:"About FreshPick",href:"/about"},{label:"How it works",href:"/how-it-works"},{label:"Help",href:"/help"},contactLink] },
             { title: "Your account", items: [{label:"Saved picks",href:"/saved"},...(user ? accountLinks :[{label:"Sign in",href:"/auth/login"},{label:"Create account",href:"/auth/signup"}])] }

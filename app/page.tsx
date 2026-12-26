@@ -12,6 +12,8 @@ import { selectableBusinessTypes } from '@/lib/businessTypes';
 import { foodKinds } from '@/lib/makers';
 import { publicMakerWhere } from '@/lib/makers';
 import prisma from '@/lib/prisma';
+import CoffeeCards from '@/components/coffee/CoffeeCards';
+import { sitDownShops } from '@/lib/coffeeShops';
 import { pageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +44,9 @@ export default async function Home() {
     },
   }).catch(error => { console.error('Homepage local businesses', error); return []; }) : [];
 
+  // Only live listings. The section is not rendered at all when there are none.
+  const coffee = await sitDownShops().catch(error => { console.error('Homepage coffee shops', error); return []; });
+
   return (
     <div className="fp26-home fp-discovery-home fp2-home">
       <div className="fp26-shell">
@@ -59,6 +64,12 @@ export default async function Home() {
             <div className="fp-listings">
               {providers.map(v => <BusinessCard key={v.id} business={v} fallback={v.makerItems[0]?.image} />)}
             </div>
+          </section>
+        )}
+        {coffee.length > 0 && (
+          <section className="fp-home-panel fp26-guide-section" data-home-section="coffee-shops">
+            <SectionHeading title="Coffee shops" href="/explore/coffee-cafes" label="All coffee shops" />
+            <CoffeeCards shops={coffee.slice(0, 6)} />
           </section>
         )}
         {journal && <section className="fp-home-panel" data-home-section="journal">
