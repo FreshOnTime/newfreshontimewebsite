@@ -10,7 +10,7 @@ export const editorialDiscoveries = [
  {id:'wishful-wrap',type:'other',group:'gifting',name:'Wishful Wrap',area:'Sri Lanka',category:'Curated hampers',description:'Custom gifts and corporate hampers that can include food and artisan treats.',url:'https://www.wishfulwrap.lk/'},
 ] as const;
 export type EditorialGroup='dining'|'gifting'|'makers';
-export function editorialMatches(group:EditorialGroup,q='',area='',type?:string){
+export function editorialMatches(group:EditorialGroup,q='',area='',type?:string,listed?:ReadonlyMap<string,unknown>){
  const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- return editorialDiscoveries.filter(p=>(group==='makers'?p.type==='food_brand':p.group===group)&&(!type||p.type===type)&&(!q||norm([p.name,p.category,p.description].join(' ')).includes(norm(q)))&&(!area||norm(p.area).includes(norm(area))));
+ return editorialDiscoveries.filter(p=>!listed?.has(p.id)&&(group==='makers'?p.type==='food_brand':p.group===group)&&(!type||p.type===type)&&(!q||norm([p.name,p.category,p.description].join(' ')).includes(norm(q)))&&(!area||norm(p.area).includes(norm(area))));
 }

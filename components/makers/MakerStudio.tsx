@@ -13,6 +13,7 @@ import MediaField from './MediaField';
 import ProductCSV from './ProductCSV';
 import MenuTextImport from './MenuTextImport';
 import PublishReview from './PublishReview';
+import LiveChecklist from '@/components/requests/LiveChecklist';
 import ProfileAssistant from './ProfileAssistant';
 import {suggestHandle} from '@/lib/businessPreview';
 import BusinessMarketingKit from './BusinessMarketingKit';
@@ -280,6 +281,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
     </nav>
 
     {tab === 'Overview' && <>
+      <LiveChecklist onStep={openStep}/>
       {publicPage && <BusinessEngagementSummary products={products}/>}
       <div className="ws-columns">
         <section className="ws-panel ws-panel-tint" aria-labelledby="public-page-status">
@@ -287,9 +289,9 @@ export default function MakerStudio({ businessName }: { businessName: string | n
             <h2 id="public-page-status" className="ws-panel-title !mb-0">Business page</h2>
             <span className={`ws-pill ${publicPage ? '' : 'ws-pill-quiet'}`}>{publicPage ? 'Public' : 'Private'}</span>
           </div>
-          <p className="ws-note">{publicPage ? 'Customers can find your published listings and request quotes. Check Customer requests to reply.' : 'Your business cannot receive guest requests while private. Choose an address, add a public contact and publish when ready.'}</p>
+          <p className="ws-note">{publicPage ? 'Customers can find your published listings and send requests. Check Requests to reply.' : 'Your business cannot receive guest requests while private. Choose an address, add a public contact and publish when ready.'}</p>
           <button type="button" onClick={() => setTab('Profile')} className="ws-button ws-button-dark mt-4">Edit public profile</button>
-          {publicPage && <Link className="ws-button ws-button-outline mt-4 ml-2" href="/profile/growth#customer-requests">Customer requests</Link>}
+          {publicPage && <Link className="ws-button ws-button-outline mt-4 ml-2" href="/dashboard/requests">Requests</Link>}
           {!supplier.businessCover && <p className="ws-note mt-4">Choose a photo of your business or products so customers can see what you offer.</p>}
         </section>
         <section className="ws-panel" aria-labelledby="setup-title">
@@ -320,7 +322,7 @@ export default function MakerStudio({ businessName }: { businessName: string | n
       </section>}
 
       {publicPage&&<BusinessMarketingKit hasMenu={openItems.length>0} name={businessName||'Our business'} profilePath={profilePath}/>}
-      <section aria-labelledby="business-growth-tools"><div className="ws-dashboard-heading"><div><h2 id="business-growth-tools">Grow your business</h2><p>Manage your presence, enquiries and discovery opportunities.</p></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[{href:'/profile/growth',title:'Views and clicks',description:'View engagement, popular offerings and your wholesale listings',icon:BarChart3},{href:'/profile/growth#customer-requests',title:'Customer requests',description:'Respond to requests and send quotes',icon:ClipboardList},{href:'/contact?type=suggest&topic=food-event',title:'Submit an event',description:'Suggest an event for editorial review',icon:CalendarDays},...(publicPage?[{href:profilePath+'/menu',title:'Digital menu',description:'Share and print your public offerings',icon:Share2}]:[])].map(({href,title,description,icon:Icon})=><Link key={href} href={href} className="rounded-2xl border border-white/10 bg-fp-charcoal p-5 text-white hover:border-fp-leaf focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"><Icon size={23} className="text-fp-leaf" aria-hidden="true"/><h3 className="mt-3 font-semibold">{title}</h3><p className="mt-1 text-sm text-fp-on-dark-muted">{description}</p><span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-fp-leaf">Open <ArrowUpRight size={15} aria-hidden="true"/></span></Link>)}</div></section>
+      <section aria-labelledby="business-growth-tools"><div className="ws-dashboard-heading"><div><h2 id="business-growth-tools">Grow your business</h2><p>Manage your presence, enquiries and discovery opportunities.</p></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[{href:'/profile/growth',title:'Views and clicks',description:'View engagement, popular offerings and your wholesale listings',icon:BarChart3},{href:'/dashboard/requests',title:'Requests',description:'Orders, bookings, questions and quote requests',icon:ClipboardList},{href:'/contact?type=suggest&topic=food-event',title:'Submit an event',description:'Suggest an event for editorial review',icon:CalendarDays},...(publicPage?[{href:profilePath+'/menu',title:'Digital menu',description:'Share and print your public offerings',icon:Share2}]:[])].map(({href,title,description,icon:Icon})=><Link key={href} href={href} className="rounded-2xl border border-white/10 bg-fp-charcoal p-5 text-white hover:border-fp-leaf focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"><Icon size={23} className="text-fp-leaf" aria-hidden="true"/><h3 className="mt-3 font-semibold">{title}</h3><p className="mt-1 text-sm text-fp-on-dark-muted">{description}</p><span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-fp-leaf">Open <ArrowUpRight size={15} aria-hidden="true"/></span></Link>)}</div></section>
     </>}
     {tab === 'Live' && <LiveStudio />}
     <section hidden={tab !== 'Profile'} className={panel}>

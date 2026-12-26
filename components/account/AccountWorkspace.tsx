@@ -3,10 +3,11 @@
 import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowUpRight, Bell, Bookmark, Bot, Home, LogOut, MessageSquare, Settings, Heart, ClipboardList, BarChart3, Compass, Ticket } from 'lucide-react';
+import { ArrowUpRight, Bell, Bookmark, Bot, Home, LogOut, MessageSquare, Settings, Heart, ClipboardList, BarChart3, Compass, Ticket, Inbox } from 'lucide-react';
 import { WorkspaceFrame } from '@/components/workspace/WorkspaceFrame';
 import { useAuth } from '@/contexts/AuthContext';
 import { accountLink } from '@/lib/authNavigation';
+import { useNewRequestCount } from '@/components/requests/useNewRequestCount';
 
 const accountLinks = [
   { href: '/profile/messages', label: 'Messages', icon: MessageSquare },
@@ -15,10 +16,16 @@ const accountLinks = [
   { href: '/saved', label: 'Saved picks', icon: Bookmark },
 ];
 
+function NewCount({ count }: { count?: number }) {
+  return count ? <span className="fp-new-count">{count > 99 ? '99+' : count}<span className="sr-only"> new</span></span> : null;
+}
+
 export function AccountWorkspace({ section, children }: { section: string; children: ReactNode }) {
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+
+  const newRequests = useNewRequestCount(user?.role === 'supplier' ? user._id : undefined);
 
   useEffect(() => {
     if (!loading && !user) router.replace(accountLink('/auth/login', pathname + window.location.search));
@@ -31,7 +38,7 @@ export function AccountWorkspace({ section, children }: { section: string; child
   const supplier = user.role === 'supplier';
   const home = admin ? '/admin' : '/dashboard';
   const homeLabel = admin ? 'Admin dashboard' : supplier ? 'Business studio' : 'Account home';
-  const links = [{ href: home, label: homeLabel, icon: Home }, ...(supplier&&!admin?[{href:'/profile/growth',label:'Growth & trade',icon:BarChart3}]:[]), {href:'/requests',label:'Food requests',icon:ClipboardList}, {href:'/following',label:'Following',icon:Heart}, {href:'/food-passport',label:'Food Passport',icon:Ticket}, ...accountLinks];
+  const links = [{ href: home, label: homeLabel, icon: Home }, ...(supplier&&!admin?[{href:'/dashboard/requests',label:'Requests',icon:Inbox,count:newRequests},{href:'/profile/growth',label:'Growth & trade',icon:BarChart3}]:[]), {href:'/requests',label:supplier&&!admin?'My quote requests':'Food requests',icon:ClipboardList}, {href:'/following',label:'Following',icon:Heart}, {href:'/food-passport',label:'Food Passport',icon:Ticket}, ...accountLinks];
 
   return (
     <WorkspaceFrame
@@ -43,9 +50,9 @@ export function AccountWorkspace({ section, children }: { section: string; child
       navigation={dismiss => <nav className="ws-nav" aria-label="Account navigation">
         <div>
           <p className="ws-rail-label">Workspace</p>
-          <ul>{links.map(({ href, label, icon: Icon }) => <li key={href}>
+          <ul>{links.map(({ href, label, icon: Icon, count }: { href: string; label: string; icon: typeof Home; count?: number }) => <li key={href}>
             <Link href={href} onClick={dismiss} aria-current={pathname === href ? 'page' : undefined} className="ws-nav-link">
-              <Icon size={17} aria-hidden="true" /> {label}
+              <Icon size={17} aria-hidden="true" /> {label}<NewCount count={count} />
             </Link>
           </li>)}</ul>
         </div>
@@ -55,7 +62,7 @@ export function AccountWorkspace({ section, children }: { section: string; child
         </div>
       </nav>}
       mobileLinks={<nav aria-label="Account navigation">
-        {links.map(({ href, label }) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</Link>)}
+        {links.map(({ href, label, count }: { href: string; label: string; count?: number }) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>{label}<NewCount count={count} /></Link>)}
       </nav>}
       actions={<>
         <Link href="/" className="ws-button ws-button-outline ws-site-action">View site <ArrowUpRight size={15} aria-hidden="true" /></Link>

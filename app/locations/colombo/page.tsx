@@ -2,6 +2,7 @@ import Link from 'next/link';
 import GroceryGuideLinks from '@/components/discovery/GroceryGuideLinks';
 import { EditorialHeader } from '@/components/discovery/Editorial';
 import { editorialMatches } from '@/lib/editorialDiscoveries';
+import { editorialListings } from '@/lib/editorialVisibility';
 import { breakfastTrailPath, breakfastTrailTitle } from '@/lib/breakfastTrail';
 import { pageMetadata, breadcrumbJsonLd, serializeJsonLd } from '@/lib/seo';
 import { collectionJsonLd } from '@/lib/searchDiscovery';
@@ -21,10 +22,12 @@ const links = [
 ];
 
 export const dynamic = 'force-dynamic';
-export default function Colombo() {
-  const references = editorialMatches('dining', '', 'Colombo');
+export default async function Colombo() {
+  const listed = await editorialListings();
+  const references = editorialMatches('dining', '', 'Colombo').filter(b => listed.get(b.id) !== null)
+    .map(b => ({ ...b, page: listed.get(b.id) }));
   const collection = collectionJsonLd(path, title, description,
-    references.map(b => ({ name: b.name, path: b.url })));
+    references.map(b => ({ name: b.name, path: b.page ?? b.url })));
   const breadcrumbs = breadcrumbJsonLd([{ name: 'Explore', path: '/explore' }, { name: 'Colombo', path }]);
   return <div className="fp26-shell">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }} />
@@ -44,7 +47,8 @@ export default function Colombo() {
     <div className="fp26-resultgrid">{references.map(b =>
       <article key={b.id} className="fp26-index">
         <p className="fp26-label">{b.area} / {b.category}</p><h3>{b.name}</h3><p>{b.description}</p>
-        <a href={b.url} target="_blank" rel="noopener noreferrer" className="fp26-textlink">Visit {b.name}</a>
+        {b.page ? <Link href={b.page} className="fp26-textlink">View {b.name} on FreshPick</Link>
+          : <a href={b.url} target="_blank" rel="noopener noreferrer" className="fp26-textlink">Visit {b.name}</a>}
       </article>)}</div>
     <section className="fp26-guide-section"><h2>Explore Colombo and Sri Lankan food</h2>
       <div className="fp26-directory-tools">{links.map(l => <Link key={l.path} href={l.path}>{l.name}</Link>)}</div>

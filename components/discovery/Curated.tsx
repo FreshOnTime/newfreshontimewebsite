@@ -6,8 +6,8 @@ import { breakfastStops, breakfastStopHref, breakfastDirections } from '@/lib/br
 import {SectionHeading} from './Editorial';
 import {DepartmentMenu} from './DepartmentMenu';
 
-export function EditorialPicks({group,q='',area='',limit,type,feature=false,heading}:{group:EditorialGroup;q?:string;area?:string;limit?:number;type?:string;feature?:boolean;heading?:string}){
- const matches=editorialMatches(group,q,area,type),entries=limit===undefined?matches:matches.slice(0,limit);
+export function EditorialPicks({group,q='',area='',limit,type,feature=false,heading,listed}:{group:EditorialGroup;q?:string;area?:string;limit?:number;type?:string;feature?:boolean;heading?:string;listed?:ReadonlyMap<string,unknown>}){
+ const matches=editorialMatches(group,q,area,type,listed),entries=limit===undefined?matches:matches.slice(0,limit);
  if(!entries.length)return null;
  return <section className="fp26-guide-section fp-curated-picks">
    <SectionHeading title={heading||(group==='dining'?'Colombo dining discoveries':group==='makers'?'Independent food brands to explore':'Gift ideas from local businesses')}/>

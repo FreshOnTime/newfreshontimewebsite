@@ -26,16 +26,18 @@ import {fieldNotes,notePath} from '@/lib/fieldNotes';
 import prisma from '@/lib/prisma';
 import {publicMakerWhere,foodKinds as makerKinds,makerItemPath} from '@/lib/makers';
 import {EditorialPicks,OccasionShelf} from './Curated';
+import {TrackedContact} from './DiscoveryTracking';
 import {DishCards} from './Hub';
 import {matchGuides} from '@/lib/guideSearch';
 import {GuideCards} from './DiscoveryGuides';
 import {getPublishedDishes,readPublishedContent} from '@/lib/discoveryContent';
 import {matchDishes} from '@/lib/foodAtlas';
 import {editorialMatches} from '@/lib/editorialDiscoveries';
+import {editorialListings} from '@/lib/editorialVisibility';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
 import {positiveFilter,searchTerms,containsTerm} from '@/lib/discoveryMatching';
-export function SocialLinks({business}:{business:PublicProspect}){const links=[['Website',publicLink(business.website)],['Instagram',publicLink(business.instagram,'instagram.com')],['Facebook',publicLink(business.facebook,'facebook.com')],['TikTok',publicLink(business.tiktok,'tiktok.com')]] as const;return <div className="fp26-socials">{links.map(([label,url])=>url&&<a key={label} href={url} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={16} aria-hidden="true"/></a>)}</div>}
-export function ProspectCard({business}:{business:PublicProspect}){return <article className="fp26-index"><p className="fp26-label">{business.category}</p><h3><Link href={'/places/'+encodeURIComponent(business.id)}>{business.name}<ArrowUpRight size={18} aria-hidden="true"/></Link></h3><p className="fp26-meta">Independent listing</p>{business.area&&<p className="fp26-location"><MapPin size={14} aria-hidden="true"/>{business.area}</p>}{business.products&&<p className="line-clamp-3">{business.products}</p>}</article>}
+export function SocialLinks({business,track=false}:{business:Pick<PublicProspect,'id'|'website'|'instagram'|'facebook'|'tiktok'>;track?:boolean}){const links=[['Website',publicLink(business.website)],['Instagram',publicLink(business.instagram,'instagram.com')],['Facebook',publicLink(business.facebook,'facebook.com')],['TikTok',publicLink(business.tiktok,'tiktok.com')]] as const;return <div className="fp26-socials">{links.map(([label,url])=>url&&<TrackedContact key={label} prospectId={track?business.id:undefined} href={url} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={16} aria-hidden="true"/></TrackedContact>)}</div>}
+export function ProspectCard({business,labels}:{business:PublicProspect;labels?:string[]}){return <article className="fp26-index"><p className="fp26-label">{business.category}</p><h3><Link href={'/places/'+encodeURIComponent(business.id)}>{business.name}<ArrowUpRight size={18} aria-hidden="true"/></Link></h3><p className="fp26-meta">Independent listing</p>{business.area&&<p className="fp26-location"><MapPin size={14} aria-hidden="true"/>{business.area}</p>}{business.products&&<p className="line-clamp-3">{business.products}</p>}{!!labels?.length&&<p className="fp26-meta">{labels.join(' · ')}</p>}</article>}
 export type DirectoryParams={q?:string|string[];area?:string|string[];town?:string|string[];page?:string|string[];kind?:string;type?:string;specialty?:string;scope?:string;maxPrice?:string;dietary?:string;sort?:string};
 const config={all:{search:'Search by name or keyword',placeholder:'Restaurants, coffee, stories…',guide:['a-table-for-two','the-bread-window'],list:'Independent business profiles'},makers:{search:'Business or speciality',placeholder:'Chocolate, tea, coffee…',guide:['the-bread-window','the-price-on-the-jar','a-gift-worth-opening'],list:'Independent food businesses'},dining:{search:'Place or cuisine',placeholder:'Café, restaurant, catering…',guide:['a-table-for-two'],list:'Independent dining profiles'},products:{search:'Product or producer',placeholder:'Coffee, tea, chocolate…',guide:['the-price-on-the-jar'],list:'Producers'},gifting:{search:'Gift or supplier',placeholder:'Hamper, cake, chocolate…',guide:['a-gift-worth-opening'],list:'Potential gift suppliers'}};
 export async function DiscoveryDirectory({mode,params,path,title,description,eyebrow,photo,department}:{mode:DiscoveryMode;params:DirectoryParams;path:string;title:string;description:string;eyebrow:string;photo?:string;department?:FoodDepartment}){
@@ -104,7 +106,8 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  ] as const;
  const filtered=!!(sort||dietary||maxPrice||q||area||(!department&&kind)||(!department&&type)||specialty||articlesOnly||providersOnly||page>1);
  const showEditorial=!providersOnly&&(!department||department.mode==='dining'||department.mode==='gifting'||department.mode==='makers'||department.type==='food_brand')&&page===1&&!kind&&!specialty&&!articlesOnly&&mode!=='products';
- const editorialCount=showEditorial?(((mode==='all'&&!department)||mode==='dining'?editorialMatches('dining',q,area,type).length:0)+(mode==='gifting'?editorialMatches('gifting',q,area,type).length:0)+(mode==='makers'||department?.type==='food_brand'?editorialMatches('makers',q,area,type).length:0)):0;
+ const listed=showEditorial?await editorialListings():undefined;
+ const editorialCount=showEditorial?(((mode==='all'&&!department)||mode==='dining'?editorialMatches('dining',q,area,type,listed).length:0)+(mode==='gifting'?editorialMatches('gifting',q,area,type,listed).length:0)+(mode==='makers'||department?.type==='food_brand'?editorialMatches('makers',q,area,type,listed).length:0)):0;
  const links = department || filtered || unavailable ? [] : [
    ...makers.slice(0,24).filter(m=>m.makerHandle).map(m=>({name:m.name,path:'/makers/'+m.makerHandle})),
    ...[...products,...dishes].map(i=>({name:i.name,path:makerItemPath(i.supplier.makerHandle,i.slug)})),
@@ -171,10 +174,10 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  {prospects.length>0&&<section className="fp26-guide-section"><SectionHeading title={settings.list}/><div className="fp26-resultgrid">{prospects.slice(0,24).map(b=><ProspectCard key={b.id} business={b}/>)}</div><p className="fp26-meta">Reviewed business details. Confirm current offerings directly.</p></section>}
  {(stories.length>0||notes.length>0)&&<section className="fp26-guide-section"><SectionHeading title="Articles"/><div className="fp26-resultgrid">{stories.slice(0,24).map(story=><article className="fp26-index" key={story.id}><p className="fp26-label">{story.supplier?.name}</p><h3><Link href={'/makers/'+story.supplier?.makerHandle+'/stories/'+story.slug}>{story.title}</Link></h3><p>{story.excerpt}</p></article>)}{notes.map(n=><article className="fp26-index" key={n.slug}><p className="fp26-label">FreshPick editorial</p><h3><Link href={notePath(n)}>{n.title}</Link></h3><p>{n.excerpt}</p></article>)}</div></section>}
  {!hasResults&&!unavailable&&editorialCount===0&&<section className="fp26-empty"><div><h2>{filtered?articlesOnly?'No matching articles yet.':'No matching listings yet.':mode==='makers'?'The directory is opening.':'Verified listings are being added.'}</h2><p>{filtered?'Try a nearby town, a different keyword or reset your filters.':'We are adding food businesses to FreshPick. You can suggest a missing business or explore the journal.'}</p></div><Link className="fp26-textlink" href={filtered?path:'/contact'}>{filtered?'Browse all results':'Suggest a business'} <ArrowUpRight size={16}/></Link></section>}
- {showEditorial&&((mode==='all'&&!department)||mode==='dining')&&<EditorialPicks group="dining" q={q} area={area} type={type}/>}
- {showEditorial&&mode==='gifting'&&<EditorialPicks group="gifting" q={q} area={area} type={type}/>
+ {showEditorial&&((mode==='all'&&!department)||mode==='dining')&&<EditorialPicks group="dining" q={q} area={area} type={type} listed={listed}/>}
+ {showEditorial&&mode==='gifting'&&<EditorialPicks group="gifting" q={q} area={area} type={type} listed={listed}/>
  }
- {showEditorial&&(mode==='makers'||department?.type==='food_brand')&&<EditorialPicks group="makers" q={q} area={area} type={type}/>}
+ {showEditorial&&(mode==='makers'||department?.type==='food_brand')&&<EditorialPicks group="makers" q={q} area={area} type={type} listed={listed}/>}
  {!department&&(mode==='all'||mode==='dining')&&!filtered&&<OccasionShelf/>}
  {(page>1||more)&&<nav className="fp26-pagination" aria-label="Result pages">{page>1&&<Link href={href({page:String(page-1)})}><ArrowLeft size={16}/> Previous</Link>}<span aria-current="page">Page {page}{pages>1?' of '+pages:''}</span>{more&&<Link href={href({page:String(page+1)})}>Next <ArrowRight size={16}/></Link>}</nav>}
  

@@ -16,6 +16,7 @@ import { DiscoveryView } from "@/components/discovery/DiscoveryTracking";
 import VendorMenuOrder from "@/components/makers/VendorMenuOrder";
 import {isVenueOnly} from "@/lib/businessTypes";
 import {splitPhotoCredit} from "@/lib/photoCredit";
+import {requestProducts} from "@/lib/requestOptions";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ handle: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -134,6 +135,7 @@ export default async function Page({ params }: Props) {
       <VendorMenuOrder
         supplierId={m.id}
         phone={m.makerWhatsApp}
+        requests={m.requestOptions.includes('orders') ? { businessName: m.name, options: m.requestOptions, noticeHours: m.requestNoticeHours, products: requestProducts(items, m.makerWhatsApp) } : undefined}
         handle={handle}
         url={absoluteUrl(menuPath)}
         items={items.map((item) => ({
