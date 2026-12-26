@@ -7,14 +7,6 @@
 .freshpick-market{--fp-paper:#fff;--fp-ink:var(--c-charcoal);--fp-muted:var(--c-muted);--fp-green:var(--c-green-ink);--fp-rule:var(--c-line);--fp-soft:var(--c-canvas);--fp-surface:#fff;--fp-amber:var(--c-green);--fp-amber-soft:var(--c-canvas);--fp-r-control:8px;--fp-r-image:12px;--fp-r-panel:16px;}
 .freshpick-market>main[data-publication=true]{--fp-section-sage:var(--c-canvas);--fp-section-white:#fff;--fp-focus:var(--c-green-ink);background:#fff;}
 .freshpick-market>main[data-publication=true] .fp2-home .fp-home-panel {background:#fff;border:0;box-shadow:none;border-radius:0;padding-inline:0;border-bottom:1px solid var(--c-line);}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-about{background:#fff;border:1px solid var(--c-line);border-radius:6px;}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .lux-storefront:not(.fp-menu-first-hero){background:white;border:1px solid var(--c-line);border-radius:6px;}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero :is(.fp-storefront-back,.fp-kicker){color:var(--c-leaf);}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero .lux-storefront-copy :is(ul a,.text-muted-foreground){color:var(--c-on-dark-muted);}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero .lux-storefront-copy ul a{border-color:var(--c-line-strong);}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-nav{background:#fff;border-color:var(--c-line);}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-order-hero-actions button[aria-pressed]{background:#fff;color:var(--c-charcoal);}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-empty{background:#fff;border:1px solid var(--c-line);}
 .freshpick-market>main[data-publication=true] .fp-brand-portfolio-card{box-shadow:none;}
 .freshpick-market>main[data-publication=true] .fp2-home .fp-home-newsletter{background:var(--c-charcoal);}
 .freshpick-market>main[data-publication=true] .fp2-home [data-home-section="business"] .fp26-action{background:var(--c-leaf);color:var(--c-charcoal);border-radius:6px;}

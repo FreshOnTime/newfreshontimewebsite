@@ -24,6 +24,17 @@ async function openFilters(page){
   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
   assert(await page.locator('.fp-finder-panel').isVisible(),'Filters must open');
 }
+/** On phones the filters are a bottom sheet: dismiss it before using the page behind it. */
+async function closeFilters(page){
+  const sheet=page.locator('.fp-finder-panel[role="dialog"]');
+  if(!await sheet.count())return;
+  await sheet.getByRole('button',{name:'Close',exact:true}).click();
+  await sheet.waitFor({state:'detached'});
+}
+async function submitFilters(page){
+  const sheet=page.locator('.fp-finder-panel[role="dialog"]');
+  await (await sheet.count()?sheet.getByRole('button',{name:'Show results',exact:true}):page.locator('.fp-finder-search button[type=submit]')).click();
+}
 async function ready(page,path,expectedStatus=200) {
   const response = await page.goto(path,{waitUntil:'domcontentloaded',timeout:60000});
   assert(response && response.status()===expectedStatus, 'Unexpected status for '+path+': '+response?.status());
@@ -141,6 +152,7 @@ async function main(){
           if((width===320||width===430)&&!['homepage','seasonal-hampers','departments','department-bakery','department-coffee','department-produce','live','food-feed','atlas','atlas-dish','experiences','traditions','guides','guide-detail','tradition-detail','event-detail','discovery','ask','dining','food-products','directory','businesses','maker-profile','item','journal','field-note','join','login','signup','account-choice','not-found','contact'].includes(name))continue;
           try{await ready(page,new URL(path,base).href,name==='not-found'?404:200);await capture(page,name+'-'+width);await openFilters(page);
             if(phone)await checkMobile(page,name+'-'+width);
+            await closeFilters(page);
             if(name==='seasonal-hampers'){
               const panel=page.locator('#compare-hampers');
               assert(await panel.isVisible());
@@ -259,7 +271,7 @@ async function main(){
               assert.equal(await page.locator('[data-query][data-kind][data-type][data-specialty]').getAttribute('data-type'),'bakery');
               assert(await page.getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).isVisible());
               await page.locator('.fp26-filters input[name=q]').fill('visual');
-              await page.locator('.fp26-filters button[type=submit]').click();
+              await submitFilters(page);
               await page.waitForURL(url=>url.pathname==='/explore/bakeries'&&url.searchParams.get('q')==='visual');
               await page.locator('#main-content .fp26-resultbar[data-query="visual"][data-type="bakery"]').waitFor();
               await page.locator('#main-content').getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).first().waitFor();
@@ -278,10 +290,12 @@ async function main(){
             if(name==='tradition-detail'){assert(await page.locator('.fp-culture-hero').isVisible());}
             if(['directory','food-products','discovery','dining','department-bakery','department-coffee','department-produce'].includes(name)){
               const filterSelector=name==='department-coffee'?'main .fp-coffee-filters':'main .fp-taxonomy-filters';
+              await openFilters(page);
               await page.waitForFunction(selector=>{const forms=[...document.querySelectorAll(selector)].filter(f=>f.getBoundingClientRect().width>0&&f.getBoundingClientRect().height>0);return forms.length===1;},filterSelector);
               const geometry=await page.locator(filterSelector+' select:visible').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),p=n.closest('label').getBoundingClientRect();return {name:n.name,w:r.width,h:r.height,parent:p.width,left:r.left-p.left,right:r.right-p.right}}));
               assert(geometry.length>0,'Missing taxonomy controls: '+name);
               assert(geometry.every(r=>r.w<=r.parent+1&&r.h>=44&&r.right<=1&&r.left>=-1),'Dropdown overflows its field or is too small: '+name+' '+width+' '+JSON.stringify(geometry));
+              await closeFilters(page);
             }
             if(name==='live'){
               await page.getByRole('heading',{name:'Visual review fixture — bakery'}).waitFor();
@@ -389,27 +403,34 @@ async function main(){
               assert.equal(await page.getByRole('heading',{name:'Ministry of Crab',exact:true}).count(),0);
             }
             if(name==='food-products'){
+              await openFilters(page);
               await page.getByRole('combobox',{name:'Food category',exact:true}).selectOption('Drinks');
-              await page.locator('.fp-brand-filters').getByRole('button',{name:'Search'}).click();
+              await submitFilters(page);
               await page.waitForURL(url=>url.pathname==='/food-products'&&url.searchParams.get('kind')==='Drinks');
+              await openFilters(page);
               assert.equal(await page.getByRole('combobox',{name:'Food category',exact:true}).inputValue(),'Drinks');
             }
-            if(name==='gifting'){assert(await page.getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).isVisible());await page.getByRole('combobox',{name:'Business speciality',exact:true}).selectOption('food-hampers');await page.locator('.fp26-filters').getByRole('button',{name:'Search'}).click();await page.waitForURL(url=>url.pathname==='/gifting'&&url.searchParams.get('specialty')==='food-hampers');await page.getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).waitFor();assert(await page.getByRole('heading',{name:'Visual review assortment',exact:true}).isVisible());await ready(page,new URL('/gifting',base).href);assert.equal(await page.getByText('Make the occasion special.',{exact:true}).count(),0);assert(await page.getByRole('heading',{name:'Gift ideas from local businesses'}).isVisible());}
-            if(name==='discovery'){await page.getByRole('combobox',{name:'What are you looking for?',exact:true}).selectOption('dining');await page.locator('.fp26-filters input[name=q]').fill('coffee');await page.locator('.fp26-filters input[name=area]').fill('Colombo');await page.locator('.fp26-filters').getByRole('button',{name:'Search'}).click();await page.waitForURL(url=>url.pathname==='/eat-drink'&&url.searchParams.get('q')==='coffee'&&url.searchParams.get('area')==='Colombo');}
+            if(name==='gifting'){assert(await page.getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).isVisible());await openFilters(page);await page.getByRole('combobox',{name:'Business speciality',exact:true}).selectOption('food-hampers');await submitFilters(page);await page.waitForURL(url=>url.pathname==='/gifting'&&url.searchParams.get('specialty')==='food-hampers');await page.getByRole('heading',{name:'Visual review fixture — bakery',exact:true}).waitFor();assert(await page.getByRole('heading',{name:'Visual review assortment',exact:true}).isVisible());await ready(page,new URL('/gifting',base).href);assert.equal(await page.getByText('Make the occasion special.',{exact:true}).count(),0);assert(await page.getByRole('heading',{name:'Gift ideas from local businesses'}).isVisible());}
+            if(name==='discovery'){await openFilters(page);await page.getByRole('combobox',{name:'What are you looking for?',exact:true}).selectOption('dining');await page.locator('.fp26-filters input[name=q]').fill('coffee');await page.locator('.fp26-filters input[name=area]').fill('Colombo');await submitFilters(page);await page.waitForURL(url=>url.pathname==='/eat-drink'&&url.searchParams.get('q')==='coffee'&&url.searchParams.get('area')==='Colombo');}
             if(name==='directory'){
               assert.equal(await page.locator('.fp-brand-switch').count(),0);
               assert.equal(await page.locator('main .journal-item-grid .fp-listing').count(),0,'No automatic product grid on business browse');
               const label=page.locator('#makers-results .fp-listing-kind').first();
               assert(await label.isVisible());
-              assert.equal(await label.evaluate(el=>getComputedStyle(el).color),'rgb(49, 91, 41)');
+              // Lime category label on the charcoal listing card.
+              assert.equal(await label.evaluate(el=>getComputedStyle(el).color),'rgb(185, 237, 147)');
+              assert.equal(await label.evaluate(el=>getComputedStyle(el.closest('article')).backgroundColor),'rgb(21, 24, 21)');
               assert.equal(await label.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+              await openFilters(page);
               await page.getByRole('combobox',{name:'Food category',exact:true}).selectOption('Pantry');
               await page.getByRole('combobox',{name:'Business type',exact:true}).selectOption('food_brand');
-              await page.locator('.fp-brand-filters').getByRole('button',{name:'Search'}).click();
+              await submitFilters(page);
               await page.waitForURL(url=>url.pathname==='/makers'&&url.searchParams.get('kind')==='Pantry'&&url.searchParams.get('type')==='food_brand',{waitUntil:'domcontentloaded'});
               await page.locator('#main-content .fp26-resultbar[data-kind="Pantry"][data-type="food_brand"]').waitFor();
+              await openFilters(page);
               assert.equal(await page.getByRole('combobox',{name:'Food category',exact:true}).inputValue(),'Pantry');
               assert.equal(await page.getByRole('combobox',{name:'Business type',exact:true}).inputValue(),'food_brand');
+              await closeFilters(page);
               await page.locator('#main-content').getByRole('link',{name:'Clear filters',exact:true}).click();
               await page.waitForURL(url=>url.pathname==='/makers'&&![...url.searchParams.values()].some(Boolean),{waitUntil:'domcontentloaded'});
               await page.locator('#main-content [data-query][data-kind=""][data-type=""]').waitFor({state:'attached'});

@@ -6,6 +6,8 @@ import { editorialListings } from '@/lib/editorialVisibility';
 import { breakfastTrailPath, breakfastTrailTitle } from '@/lib/breakfastTrail';
 import { pageMetadata, breadcrumbJsonLd, serializeJsonLd } from '@/lib/seo';
 import { collectionJsonLd } from '@/lib/searchDiscovery';
+import ListingGrid from '@/components/listings/ListingGrid';
+import { pickListings } from '@/lib/relatedListings';
 
 const path = '/locations/colombo';
 const title = 'Where to Eat in Colombo – Breakfast, Cafés & Seafood';
@@ -24,6 +26,9 @@ const links = [
 export const dynamic = 'force-dynamic';
 export default async function Colombo() {
   const listed = await editorialListings();
+  const inColombo = { startsWith: 'Colombo', mode: 'insensitive' as const };
+  const businesses = await pickListings({ suppliers: { makerTown: inColombo }, prospects: { area: inColombo } }, { take: 8 })
+    .catch(error => { console.error('Colombo listings unavailable', error); return []; });
   const references = editorialMatches('dining', '', 'Colombo').filter(b => listed.get(b.id) !== null)
     .map(b => ({ ...b, page: listed.get(b.id) }));
   const collection = collectionJsonLd(path, title, description,
@@ -33,6 +38,10 @@ export default async function Colombo() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(collection) }} />
     <EditorialHeader eyebrow="Sri Lanka / Colombo" title={title} description={description} />
+    {businesses.length > 0 && <section className="fp26-guide-section" aria-labelledby="colombo-listings">
+      <div className="fpl-home-head"><h2 id="colombo-listings">Businesses listed in Colombo</h2><Link href="/discover?area=Colombo">All in Colombo</Link></div>
+      <ListingGrid listings={businesses} rail label="Businesses listed in Colombo" />
+    </section>}
     <div className="fp26-reading">
       <h2 id="breakfast">Where can I get breakfast in Colombo 7?</h2>
       <p>For traditional hoppers, start at Upali’s by Nawaloka near Viharamahadevi Park.

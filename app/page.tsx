@@ -3,7 +3,7 @@ import StartHere from '@/components/discovery/StartHere';
 import Link from 'next/link';
 import { ArrowUpRight, MessageCircle, Search, Utensils } from 'lucide-react';
 import { BusinessCard } from '@/components/discovery/BusinessCard';
-import { DiscoveryChapters, SectionHeading } from '@/components/discovery/Editorial';
+import { DiscoveryChapters } from '@/components/discovery/Editorial';
 import HomeCover from '@/components/discovery/HomeCover';
 import styles from '@/components/discovery/HomeCover.module.css';
 import HomeNewsletter from '@/components/newsletter/HomeNewsletter';
@@ -12,7 +12,8 @@ import { selectableBusinessTypes } from '@/lib/businessTypes';
 import { foodKinds } from '@/lib/makers';
 import { publicMakerWhere } from '@/lib/makers';
 import prisma from '@/lib/prisma';
-import CoffeeCards from '@/components/coffee/CoffeeCards';
+import HomeListings from '@/components/listings/HomeListings';
+import { arrangeSections, homeSections } from '@/lib/homeListings';
 import { sitDownShops } from '@/lib/coffeeShops';
 import { pageMetadata } from '@/lib/seo';
 
@@ -30,24 +31,31 @@ export default async function Home() {
   const journal = enabled.find(s => s.id === 'journal');
   const newsletter = enabled.find(s => s.id === 'newsletter');
   const business = enabled.find(s => s.id === 'business');
-  // Only live listings. The section is not rendered at all when there are none.
-  const coffee = (await sitDownShops().catch(error => { console.error('Homepage coffee shops', error); return []; })).slice(0, 6);
-  // A business appears once: cafés already shown under coffee shops are left out below.
-  const shownAsCoffee = coffee.flatMap(shop => shop.page ? [shop.page.id] : []);
+  // Only live listings. A section is not rendered when it has too little to show.
+  const coffee = (await sitDownShops().catch(error => { console.error('Homepage coffee shops', error); return []; })).map(shop => shop.view);
+  const { categories, places } = await homeSections(coffee);
+  // A business appears once: anything shown in an earlier section is left out of later ones.
+  const shown = new Set<string>();
+  const categorySections = arrangeSections(categories, shown);
   const latest = directory ? await prisma.supplier.findMany({
     where: { ...publicMakerWhere, businessType: { in: selectableBusinessTypes } },
-    take: 3 + shownAsCoffee.length,
+    take: 4 + shown.size,
     orderBy: [{ makerHomepageFeatured: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
     select: {
       id: true, name: true, makerHandle: true, makerTown: true, makerBio: true,
-      businessType: true, businessCover: true, businessLogo: true,
+      businessType: true, businessCover: true, businessLogo: true, makerWhatsApp: true, requestOptions: true,
+      businessSpecialties: true, businessOfferingLabels: true,
       makerItems: {
         where: { published: true, moderationBlocked: false, kind: { in: [...foodKinds] }, image: { not: null } },
         orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 1, select: { image: true },
       },
     },
   }).catch(error => { console.error('Homepage local businesses', error); return []; }) : [];
-  const providers = latest.filter(business => !shownAsCoffee.includes(business.id)).slice(0, 3);
+  const providers = latest.filter(business => !shown.has(business.id)).slice(0, 4);
+  providers.forEach(business => shown.add(business.id));
+  const placeSections = arrangeSections(places, shown);
+  // Dark and light alternate in whatever order the sections appear.
+  const tone = (index: number) => index % 2 ? 'light' as const : 'dark' as const;
 
   return (
     <div className="fp26-home fp-discovery-home fp2-home">
@@ -60,20 +68,20 @@ export default async function Home() {
           description={config.description === 'Discover independent brands, local products, places to eat and the people behind them.'
             ? 'Explore fresh groceries, local food brands and places to eat across Sri Lanka.' : config.description}
         />
-        {coffee.length > 0 && (
-          <section className="fp-home-panel fp26-guide-section" data-home-section="coffee-shops">
-            <SectionHeading title="Coffee shops" href="/explore/coffee-cafes" label="All coffee shops" />
-            <CoffeeCards shops={coffee} />
-          </section>
-        )}
+        {categorySections.map((section, i) => <HomeListings key={section.id} section={section} tone={tone(i)} />)}
         {providers.length > 0 && (
-          <section className="fp-home-panel fp26-guide-section" data-home-section="independent-providers">
-            <SectionHeading title="Local businesses" href="/discover" label="Browse all businesses" />
-            <div className="fp-listings">
+          <section className="fpl-home-section" data-tone={tone(categorySections.length)} data-home-section="independent-providers" aria-labelledby="home-local">
+            <div className="fpl-home-head">
+              <h2 id="home-local">Local food businesses</h2>
+              <Link href="/discover">Browse all businesses <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              <p>Pages managed by the businesses themselves.</p>
+            </div>
+            <div className="fpl-rail" role="group" aria-label="Local food businesses" tabIndex={0}>
               {providers.map(v => <BusinessCard key={v.id} business={v} fallback={v.makerItems[0]?.image} />)}
             </div>
           </section>
         )}
+        {placeSections.map((section, i) => <HomeListings key={section.id} section={section} tone={tone(categorySections.length + (providers.length ? 1 : 0) + i)} />)}
         {journal && <section className="fp-home-panel" data-home-section="journal">
           <DiscoveryChapters title={journal.title} />
         </section>}

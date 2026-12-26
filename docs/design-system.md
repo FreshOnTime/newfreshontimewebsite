@@ -15,6 +15,10 @@ The source of truth is code: colour tokens in `app/globals.css` (`:root`), Tailw
 | `line` / `line-strong` | `#e4e4e7` / `#a1a1aa` | Dividers / control borders |
 | `muted` | `#52525b` | Secondary text on light surfaces |
 | `on-dark` / `on-dark-muted` | `#ffffff` / `#d4d4d8` | Text on charcoal |
+| `ink` / `ink-deep` | `#151815` / `#0d100d` | Listing cards, heroes and dark sections |
+| `lime` | `#c5f68a` | Hover and focus on ink surfaces |
+| `off-white` | `#f7f9f5` | Discovery and profile page background |
+| `on-ink-muted` / `line-ink` | `#a3ada3` / `#303830` | Secondary text and borders on ink |
 
 In CSS write `var(--c-green-ink)`; in components write `text-fp-green-ink`. The older names (`--fp-*`, `--studio-*`, `brand-*`, `emerald-*`, the shadcn HSL variables) still work and resolve to these values. Use the `--c-*` and `fp-*` names in new code. Red, amber and blue are only for error, warning and information states. The logo artwork, including its orange, is unchanged.
 
@@ -39,7 +43,10 @@ Page and card headings use Instrument Serif at weight 400. The font has no bold,
 | --- | --- | --- |
 | Primary action | `.fp26-action`, `.fp-onboard-primary`, `ui/button` | Leaf with charcoal text, at least 44px high, 8px radius. One per section |
 | Secondary action | outlined buttons, `.fp-contact-link` | `line-strong` border. Adapts on charcoal panels |
-| Listing card | `BusinessCard`, `MakerItemCard` (`.fp-listing`) | 12px radius, two-line title, one-line seller. Initial on mint when there is no photo |
+| Listing card | `components/listings/ListingCard` (`.fpl-card`) | One card for owner-managed and independent listings. Ink surface, 18px radius, 16:10 cover, two-line name and description. The name is the only link and covers the card; save stays separate |
+| Listing artwork | `lib/listingArt.ts`, `public/images/listings/` | Used when a business has no photograph. Picked by ID, and photographs are labelled "Illustrative image". Add files as `<category>-<n>.webp`, update the count and record the licence in `CREDITS.md` |
+| Product card | `MakerItemCard` (`.fp-listing`) | Same ink surface as listing cards |
+| Discovery hero, profile, claim | `app/listings.css` (`.fpl-*`) | Ink-deep surfaces with leaf actions; page background off-white |
 | Finder | `DirectoryFilters` in `Directory` | Search and town always visible. Other filters collapse below 768px and show an active count |
 | Header | `Navbar` | From 1280px: visible search and "List your business". Below: search icon, menu and tab row |
 | Product panel | `.lux-order-panel` | Charcoal panel with price, unit price, availability and contact |
