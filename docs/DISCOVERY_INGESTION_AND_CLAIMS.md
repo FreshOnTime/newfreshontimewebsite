@@ -20,9 +20,33 @@ Never put database credentials in the file, logs or git. Dry-run does not connec
 ```
 Do not import the synthetic sample into production. Use a record-specific public source URL. The script rejects unknown fields, credential-like URLs and missing provenance. It stages only unapproved rows; exact source, official URL or name+area matches are flagged, not merged. Dry-run checks within a batch only; apply rechecks existing directory and owner pages transactionally. This is a prototype: full provenance tables, fuzzy entity resolution, refresh/reconciliation and source-specific adapters are follow-ups. Never auto-approve. No production migration or data write is part of this PR.
 
-## Claim workflow (proposed, not implemented)
-Public independent listing -> Claim this business -> verified FreshPick account -> select relationship and private proof (official website domain challenge, authorized business social account, or manual review of appropriate evidence) -> pending claim -> administrator checks identity and conflicts -> transaction links owner to canonical business entity, records audit and prevents conflicting approved claims -> Business Studio. Account email verification alone is not ownership proof. No SMS or SMTP changes needed.
-Suggested additive data model: BusinessClaim(id, prospectId, claimantUserId, status, proofType, privateEvidenceRef, reviewedBy, reviewedAt, reviewNotes, createdAt, updatedAt). Unique pending claim per claimant/listing; enforce one approved ownership transition per listing, allow disputed/withdrawn/denied state; require authorization on all endpoints and private evidence storage. Ownership approval must not silently grant administrative roles. Reuse existing Supplier/business approval workflow; avoid overwriting existing owner profiles. Keep stable /places/:id as canonical or permanently redirect to published /makers/:handle only after public profile is ready; update directory, sitemap, links in the same transition. Preserve historical listing provenance and correction/remove path. Do not expose private claim evidence or index pending routes.
+## Claim workflow
 
-## Acceptance tests for next phase
-Authenticated ownership checks, claimant cannot approve self, invalid and duplicate claims, concurrent approval conflicts, verified account recovery, existing business mapping, private evidence access, takedown and audit trail, unclaimed/claimed display, canonical and sitemap continuity. No SEO ranking promises: publish useful, original, reviewed information, not thousands of thin scraped pages.
+Claiming is built. A business can see its page before signing in, answer with one button, and have the page moved to its own account when an admin approves.
+
+### Private claim link
+1. Admin opens a listing (`/admin/discovery-prospects/<id>`) and selects **Create claim link**, **Copy message**, sends it by hand, then **Mark as messaged**. FreshPick sends nothing itself.
+2. The link (`/claim/<token>`) is valid for 30 days. A new link replaces the old one. The token is an HMAC of a random link ID signed with `JWT_SECRET`, so it is not stored; rotating that secret invalidates open links.
+3. Opening the link changes nothing (WhatsApp opens it to build a preview). The owner presses one of:
+   - **Claim my page**: WhatsApp number, what customers can send, corrections, then sign in or create a member account. No business registration form.
+   - **Publish it for now, I'll claim later**: the same details, no account.
+   - **Ask for changes**: a text box.
+   - **Don't list us**: hides the listing at once. The import never adds it again.
+
+The public **Claim this business** button (`/claim/listing/<id>`) leads through the same steps. Those visitors must also say how they are connected, cannot publish or hide anything, and a removal request waits for an admin.
+
+### What an admin does
+Owner-submitted values are held for review and never written to a listing by the claim page. The listing screen shows them beside the current values.
+- **Approve claim** creates the business page from the listing, links it to the claimant's account (role `supplier`), publishes it, redirects `/places/<id>` permanently to `/makers/<handle>`, moves earlier requests to the owner and notifies them. If the account already has a business page, the listing is linked to it and only empty WhatsApp and button settings are filled in. A page with the same name or number triggers a warning with the choice to link or create a separate one. Admin and staff accounts cannot own pages.
+- **Publish listing** is the final check for "Publish it for now".
+
+A listing labelled `pilot` cannot be published until its owner has claimed it or chosen "Publish it for now".
+
+### Pilot import
+`npm run pilot:seed` adds the businesses in `data/pilotBusinesses.ts` as private listings labelled `pilot`. It matches existing records by name and area (aliases cover renamed records), fills empty fields, replaces unreviewed links but never reviewed public ones, and changes nothing on a second run. It refuses a non-local database without `--confirm-remote`; `--dry-run` previews.
+
+### Orders, bookings and questions
+Buttons appear only when the business turned them on and has a valid WhatsApp number. Pressing one saves a `CustomerRequest` with a short reference and opens WhatsApp with the message written by `lib/enquiry.ts`. A saved request is "started", not sent: it counts as confirmed only when the owner marks it Confirmed. Owners see requests and quote requests at `/dashboard/requests`; admins at `/admin/requests`; the pilot funnel is at `/admin/pilot`. Names and notes are private to the business and admins.
+
+### Not covered
+Ownership is checked by an administrator's judgement: there is no automated domain or social-account challenge. There is no data-retention job for saved requests.
