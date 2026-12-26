@@ -19,10 +19,10 @@ export const seasonalMedia={
     "position": "50% 45%"
   },
   "corporate-food-gifts": {
-    "src": "https://images.pexels.com/photos/6578933/pexels-photo-6578933.jpeg?auto=compress&dpr=1&h=750&w=1260",
-    "alt": "Several wrapped gift boxes beside a plate of chocolate sweets",
-    "author": "Andres Ayrton",
-    "source": "https://www.pexels.com/photo/small-gift-boxes-with-chocolates-on-table-6578933/",
+    "src": "https://images.pexels.com/photos/1303080/pexels-photo-1303080.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "alt": "Wrapped gift boxes with ribbons on a wooden table",
+    "author": "Giftpundits.com",
+    "source": "https://www.pexels.com/photo/wrapped-gift-boxes-with-ribbons-on-table-1303080/",
     "license": "Pexels License",
     "licenseUrl": "https://www.pexels.com/license/",
     "position": "50% 50%"
