@@ -313,6 +313,9 @@ model Supplier {
   publicMapLongitude Float?
   makerWhatsApp    String?
   makerFulfilment  String?
+  requestOptions   String[]    @default([]) // WhatsApp buttons the owner turned on: orders | bookings | questions
+  requestNoticeHours Int       @default(0)
+  customerRequests CustomerRequest[]
   canonicalProspects DiscoveryProspect[] @relation("CanonicalProspects")
   followers        BusinessFollow[]
   discoveryEvents DiscoveryEvent[]
@@ -1105,6 +1108,21 @@ model DiscoveryProspect {
   permissionStatus String    @default("not_assessed")
   reviewNotes      String    @default("")
   reviewedAt       DateTime?
+  // Outreach and claim flow. A claim link is derived from claimLinkId with a server secret.
+  labels           String[]  @default([])
+  seedKey          String?   @unique
+  whatsapp         String?
+  requestOptions   String[]  @default([])
+  claimLinkId      String?   @unique
+  claimLinkExpiresAt DateTime?
+  messagedAt       DateTime?
+  respondedAt      DateTime?
+  ownerResponse    String?   // claim | publish | changes | declined
+  ownerSubmission  Json?     // held for review; never applied to the listing without an admin
+  consentedAt      DateTime? // set by "Claim" or "Publish it for now"; cleared by "Don't list us"
+  needsReview      Boolean   @default(false) // an owner answer that an admin has not dealt with
+  customerRequests CustomerRequest[]
+  events           DiscoveryEvent[]
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -1251,13 +1269,17 @@ model DiscoveryNotificationPreference {
 model DiscoveryEvent {
   dailySession String?
   id String @id
-  supplierId String
-  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  // At least one of supplierId (business page) or prospectId (independent listing) is set.
+  supplierId String?
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  prospectId String?
+  prospect DiscoveryProspect? @relation(fields: [prospectId], references: [id], onDelete: Cascade)
   itemId String?
   item MakerItem? @relation(fields: [itemId], references: [id], onDelete: Cascade)
   kind String
   createdAt DateTime @default(now())
   @@index([supplierId, createdAt])
+  @@index([prospectId, createdAt])
   @@index([kind, createdAt])
   @@index([itemId, createdAt])
   @@map("discovery_events")
@@ -1314,6 +1336,8 @@ model BusinessClaim {
   evidence String
   status String @default("pending")
   reviewNotes String @default("")
+  source String @default("form") // link | public | form
+  details Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@unique([userId, prospectId])
@@ -1428,4 +1452,29 @@ model FoodPreferences {
   updatedAt DateTime @updatedAt
 
   @@map("food_preferences")
+}
+
+// An order, booking or question started on FreshPick and finished in WhatsApp.
+// Saving it does not prove that the customer pressed send.
+model CustomerRequest {
+  id           String             @id @default(uuid())
+  reference    String             @unique
+  type         String             // order | booking | question
+  status       String             @default("new") // new | confirmed | declined | completed
+  confirmedAt  DateTime?          // set only when the owner marks it Confirmed
+  supplierId   String?
+  supplier     Supplier?          @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  prospectId   String?
+  prospect     DiscoveryProspect? @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  customerName String?
+  neededAt     DateTime?
+  details      Json
+  message      String
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([supplierId, createdAt])
+  @@index([prospectId, createdAt])
+  @@index([createdAt])
+  @@map("customer_requests")
 }
