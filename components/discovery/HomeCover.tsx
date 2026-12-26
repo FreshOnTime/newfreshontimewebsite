@@ -36,7 +36,7 @@ export default function HomeCover({ pathsEnabled, title, eyebrow, description }:
   </section>
   {pathsEnabled && <section className={styles.categorySection} aria-label="Explore by category">
     <div className={styles.categoryHeading}><h2>Explore by category</h2><Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
-    <nav className={styles.categoryGrid} aria-label="Food categories">{categories.map(({name,href,image})=><Link href={href} key={href} data-track="category_selected" data-track-value={href.split('/').pop()}><Image src={`/images/editorial/${image}.webp`} alt="" width={180} height={180} sizes="(max-width:760px) 23vw, 124px"/><span>{name}</span></Link>)}</nav>
+    <nav className={styles.categoryGrid} aria-label="Food categories">{categories.map(({name,href,image})=><Link href={href} key={href} data-track="category_selected" data-track-value={href.split('/').pop()}><Image src={`/images/editorial/${image}.webp`} alt="" width={180} height={180} sizes="(max-width:760px) 23vw, 200px"/><span>{name}</span></Link>)}</nav>
   </section>}
  </>;
 }
