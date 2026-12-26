@@ -298,7 +298,7 @@ export default function BreakfastTrail() {
       <section aria-label="Share this trail" className="flex flex-wrap items-center gap-x-5 text-sm">
         <button
           type="button"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-fp-leaf px-5 font-semibold text-fp-charcoal"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-action px-5 font-semibold text-fp-charcoal"
           onClick={() => void share()}
         >
           <Share2 size={18} />

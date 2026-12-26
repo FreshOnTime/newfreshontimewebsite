@@ -7,6 +7,7 @@ import { TrackedContact } from '@/components/discovery/DiscoveryTracking';
 import { formatMakerPrice } from '@/lib/makers';
 import { publicPhone } from '@/lib/makerContacts';
 import { orderLines, orderTotal, orderMessage, orderWhatsAppHref, type OrderItem } from '@/lib/makerOrder';
+import {photoCreditLabel,splitPhotoCredit} from '@/lib/photoCredit';
 type MenuItem=OrderItem & {availability:string;slug:string;kind:string;description:string;image:string|null;enquiry:{href:string;label:string}|null};
 export default function VendorMenuOrder({items,supplierId,phone,handle,url}:{items:MenuItem[];supplierId:string;phone:string|null;handle:string;url:string}){
   const [quantities,setQuantities]=useState<Record<string,number>>({});
@@ -33,9 +34,9 @@ export default function VendorMenuOrder({items,supplierId,phone,handle,url}:{ite
           const override=publicPhone(item.contactWhatsApp);
           const eligible=!!destination&&(!override||override===destination);
           return <li key={item.id} className="fp-order-item rounded-2xl border p-4 break-inside-avoid print:mb-3">
-            {item.image&&<div className="mb-3 print:hidden"><MakerPhoto image={item.image} name={item.name}/></div>}
+            {item.image&&<div className="relative mb-3 print:hidden"><MakerPhoto image={item.image} name={item.name}/>{splitPhotoCredit(item.description).credit&&<small className="fp-photo-credit">{photoCreditLabel(splitPhotoCredit(item.description).credit!)}</small>}</div>}
             <Link className="fp-order-item-title font-semibold text-lg" href={'/makers/'+handle+'/items/'+item.slug}>{item.name}</Link>
-            <p className="mt-1 text-sm text-muted-foreground print:text-black">{item.description}</p>
+            <p className="mt-1 text-sm text-muted-foreground print:text-black">{splitPhotoCredit(item.description).text}</p>
             <p className="mt-2 font-semibold">{item.price===null?'Price on enquiry':formatMakerPrice(item.price)}</p>
             <p className="mt-1 text-sm">{item.availability}</p>
             {eligible?<div className="fp-order-quantity mt-4 flex items-center gap-2 print:hidden">

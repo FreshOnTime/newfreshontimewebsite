@@ -319,7 +319,7 @@ async function main(){
               // Trial clicks move the pointer onto the control; assert the default
               // palette before that action so hover does not masquerade as a regression.
               await page.mouse.move(0,0);
-              await page.waitForFunction(()=>getComputedStyle(document.querySelector('.fp-contact-submit')).backgroundColor==='rgb(185, 237, 147)');
+              await page.waitForFunction(()=>getComputedStyle(document.querySelector('.fp-contact-submit')).backgroundColor==='rgb(244, 151, 26)');
               await assertAction(page,page.getByRole('button',{name:'Send enquiry'}),'Contact submit '+width);
             }
             if(name==='maker-profile'){

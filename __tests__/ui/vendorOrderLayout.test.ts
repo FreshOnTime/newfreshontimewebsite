@@ -14,11 +14,11 @@ describe('Menu-first vendor storefront',()=>{
   expect(profile).not.toContain('<ShareDiscovery');
   expect(profile.match(/<SavePick /g)).toHaveLength(1);
  });
- it('uses the approved charcoal and light green palette and preserves accessible mobile and print layouts',()=>{
+ it('uses the approved charcoal and orange palette and preserves accessible mobile and print layouts',()=>{
   const css=read('app/vendor-order.css');
   expect(read('app/layout.tsx')).toContain('import "./vendor-order.css"');
   expect(css).toContain('background:var(--c-charcoal);color:#fff');
-  expect(css).toContain('background:var(--c-leaf)');
+  expect(css).toContain('background:var(--fp-action-light)');
   expect(css).toContain('min-height:64px');
   expect(css).toContain('focus-visible');
   expect(css).toContain('@media(max-width:767px)');

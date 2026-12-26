@@ -15,6 +15,7 @@ import { menuEnquiry } from "@/lib/storefrontShare";
 import { DiscoveryView } from "@/components/discovery/DiscoveryTracking";
 import VendorMenuOrder from "@/components/makers/VendorMenuOrder";
 import {isVenueOnly} from "@/lib/businessTypes";
+import {splitPhotoCredit} from "@/lib/photoCredit";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ handle: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -72,7 +73,7 @@ export default async function Page({ params }: Props) {
         .map((item) => ({
           "@type": "MenuItem",
           name: item.name,
-          description: item.description,
+          description: splitPhotoCredit(item.description).text,
           url: absoluteUrl(makerItemPath(handle, item.slug)),
           ...(item.price !== null
             ? {

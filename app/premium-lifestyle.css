@@ -2,22 +2,18 @@
 .freshpick-market,.ws-root,.ws-frame,.ws-drawer {
  --fp-charcoal:var(--c-charcoal);--fp-charcoal-raised:var(--c-charcoal-raised);--fp-on-charcoal:var(--c-on-dark);--fp-on-charcoal-muted:var(--c-on-dark-muted);
  --fp-mint:var(--c-mint);--fp-neutral-canvas:#fff;--fp-neutral-surface:#fff;--fp-neutral-border:var(--c-line);
- --fp-action-light:var(--c-leaf);--fp-action-hover:var(--c-leaf-hover);--fp-ink-action:var(--c-charcoal);
+ --fp-action-light:var(--c-orange);--fp-action-hover:var(--c-orange-hover);--fp-ink-action:var(--c-charcoal);
 }
 .freshpick-market{--fp-paper:#fff;--fp-ink:var(--c-charcoal);--fp-muted:var(--c-muted);--fp-green:var(--c-green-ink);--fp-rule:var(--c-line);--fp-soft:var(--c-canvas);--fp-surface:#fff;--fp-amber:var(--c-green);--fp-amber-soft:var(--c-canvas);--fp-r-control:8px;--fp-r-image:12px;--fp-r-panel:16px;}
 .freshpick-market>main[data-publication=true]{--fp-section-sage:var(--c-canvas);--fp-section-white:#fff;--fp-focus:var(--c-green-ink);background:#fff;}
 .freshpick-market>main[data-publication=true] .fp2-home .fp-home-panel {background:#fff;border:0;box-shadow:none;border-radius:0;padding-inline:0;border-bottom:1px solid var(--c-line);}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-about{background:#fff;border:1px solid var(--c-line);border-radius:6px;}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .lux-storefront:not(.fp-menu-first-hero){background:white;border:1px solid var(--c-line);border-radius:6px;}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero :is(.fp-storefront-back,.fp-kicker){color:var(--c-leaf);}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero .lux-storefront-copy :is(ul a,.text-muted-foreground){color:var(--c-on-dark-muted);}
-.freshpick-market>main[data-publication=true] .fp-maker-profile .fp-menu-first-hero .lux-storefront-copy ul a{border-color:var(--c-line-strong);}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-nav{background:#fff;border-color:var(--c-line);}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-order-hero-actions button[aria-pressed]{background:#fff;color:var(--c-charcoal);}
 .freshpick-market>main[data-publication=true] .fp-maker-profile .fp-portfolio-empty{background:#fff;border:1px solid var(--c-line);}
 .freshpick-market>main[data-publication=true] .fp-brand-portfolio-card{box-shadow:none;}
 .freshpick-market>main[data-publication=true] .fp2-home .fp-home-newsletter{background:var(--c-charcoal);}
-.freshpick-market>main[data-publication=true] .fp2-home [data-home-section="business"] .fp26-action{background:var(--c-orange);color:var(--c-charcoal);border-radius:6px;}
+.freshpick-market>main[data-publication=true] .fp2-home [data-home-section="business"] .fp26-action{background:var(--fp-action-light);color:var(--c-charcoal);border-radius:6px;}
 .ws-root,.ws-frame,.ws-drawer{--ws-ink:var(--c-charcoal);--ws-green:var(--c-charcoal);--ws-mut:var(--c-muted);--ws-radius:8px;}
 .ws-panel-tint{background:var(--c-canvas);}
 .ws-brand{background:white;}

@@ -71,7 +71,7 @@ export function LoginForm() {
             {searchParams.get('expired') === '1' && <p role="status" className="text-sm text-muted-foreground">Your session has expired. Please sign in again.</p>}
             {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
 
-            <Button type="submit" className="h-12 w-full rounded-lg bg-brand-leaf text-sm font-semibold normal-case text-brand-ink shadow-none transition-colors hover:bg-brand-leaf/85" disabled={isLoading || !identifier || !password}>
+            <Button type="submit" className="h-12 w-full rounded-lg bg-brand-action text-sm font-semibold normal-case text-brand-ink shadow-none transition-colors hover:bg-brand-action-hover" disabled={isLoading || !identifier || !password}>
               {isLoading ? 'Signing in…' : <span className="inline-flex items-center gap-2">Continue <ArrowRight className="h-4 w-4" /></span>}
             </Button>
 

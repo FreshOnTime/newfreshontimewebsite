@@ -8,8 +8,8 @@ The source of truth is code: colour tokens in `app/globals.css` (`:root`), Tailw
 | --- | --- | --- |
 | `green` | `#61b547` | Logo green. Accents, progress and hover borders. Never text or the only cue on white |
 | `green-ink` | `#315b29` | Green text, links and focus outlines on light surfaces |
-| `leaf` / `leaf-hover` | `#b9ed93` / `#a9db76` | Primary actions, always with charcoal text. Labels on charcoal |
-| `orange` / `orange-hover` | `#f4971a` / `#ffa93d` | Logo orange. Main public actions (hero search, header and business-band buttons) with charcoal text, and accents on charcoal. Never text on light surfaces |
+| `leaf` / `leaf-hover` | `#b9ed93` / `#a9db76` | Labels on charcoal, selected chips and badges, with charcoal text |
+| `orange` / `orange-hover` | `#f4971a` / `#ffa93d` | Logo orange. All primary actions (`--fp-action-light`, `brand-action`) with charcoal text, and accents on charcoal. Never text on light surfaces |
 | `mint` | `#e8f4df` | Tinted panels, image placeholders, chips |
 | `charcoal` / `charcoal-raised` | `#191c19` / `#242a24` | Body text, dark panels, footer |
 | `canvas` | `#f4f6f1` | Quiet neutral panels |
@@ -23,7 +23,7 @@ Measured contrast:
 
 | Text on surface | Ratio | AA text (4.5:1) |
 | --- | --- | --- |
-| charcoal on leaf (primary button) | 12.77 | Yes |
+| charcoal on leaf | 12.77 | Yes |
 | green-ink on white / mint | 7.90 / 6.93 | Yes |
 | muted on white / mint | 7.73 / 6.79 | Yes |
 | on-dark-muted on charcoal | 11.63 | Yes |

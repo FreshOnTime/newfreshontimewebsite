@@ -21,6 +21,7 @@ import {isVenueOnly} from '@/lib/businessTypes';
 import { pageMetadata,serializeJsonLd,breadcrumbJsonLd } from '@/lib/seo';
 import {offeringJsonLd} from '@/lib/searchDiscovery';
 import {dietaryTags,dietaryLabels} from '@/lib/productIntake';
+import {splitPhotoCredit} from '@/lib/photoCredit';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ handle: string; slug: string }> };
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Props) {
   if (!result) return { title: 'Item unavailable', robots: { index: false } };
   return pageMetadata({
     title: `${result.item.name} by ${result.maker.name}`,
-    description: result.item.description.slice(0, 160), path: makerItemPath(handle, slug),
+    description: splitPhotoCredit(result.item.description).text.slice(0, 160), path: makerItemPath(handle, slug),
     image: makerImageSrc(result.item.image),
   });
 }
@@ -57,10 +58,11 @@ export default async function MakerItemPage({ params }: Props) {
   const gift=item.kind==='Food gifts';
   const venue=isVenueOnly(maker.businessType)&&!gift;
   const links = makerContactLinks(maker, item.name, makerItemPath(handle,slug), item);
-  return <div className="fp-item-page editorial-wrap py-10 md:py-16"><DiscoveryView supplierId={maker.id} itemId={item.id} category={item.kind}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:gift?"Food gifts":venue?"Eat & drink":"Food products",path:gift?"/gifting":venue?"/eat-drink":"/food-products"},{name:maker.name,path:"/makers/"+handle},{name:item.name,path:makerItemPath(handle,slug)}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(offeringJsonLd({path:makerItemPath(handle,slug),name:item.name,description:item.description,kind:item.kind,venue,makerHandle:handle,image:makerImageSrc(item.image),price:item.price}))}}/>
+  const {text:description,credit}=splitPhotoCredit(item.description);
+  return <div className="fp-item-page editorial-wrap py-10 md:py-16"><DiscoveryView supplierId={maker.id} itemId={item.id} category={item.kind}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:gift?"Food gifts":venue?"Eat & drink":"Food products",path:gift?"/gifting":venue?"/eat-drink":"/food-products"},{name:maker.name,path:"/makers/"+handle},{name:item.name,path:makerItemPath(handle,slug)}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(offeringJsonLd({path:makerItemPath(handle,slug),name:item.name,description,kind:item.kind,venue,makerHandle:handle,image:makerImageSrc(item.image),price:item.price}))}}/>
     <nav aria-label="Breadcrumb" className="journal-breadcrumb"><Link href={gift?"/gifting":venue?"/eat-drink":"/food-products"}>{gift?"Food gifts":venue?"Eat & drink":"Products"}</Link><span aria-hidden="true">/</span><Link href={`/makers/${handle}`}>{maker.name}</Link><span aria-hidden="true">/</span><span aria-current="page">{item.name}</span></nav>
     <div className="journal-item-layout mt-5 grid items-start gap-8 lg:grid-cols-2">
-      <div className="journal-item-photo lux-item-visual"><MakerPhoto image={item.image} name={item.name} priority /></div>
+      <div className="journal-item-photo lux-item-visual"><MakerPhoto image={item.image} name={item.name} priority />{credit&&item.image&&<p className="fp-photo-credit-line">Photo: <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer">{credit.author}</a>, <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">{credit.license}</a></p>}</div>
       <div className="space-y-4 journal-item-info">
         <p className="fp26-label">{item.kind}</p>
         <h1 className="break-words">{item.name}</h1>
@@ -79,7 +81,7 @@ export default async function MakerItemPage({ params }: Props) {
           <TriedButton href={makerItemPath(handle,slug)} title={item.name} />
           <ShareDiscovery title={item.name} url={absoluteUrl(makerItemPath(handle,slug))} track={{event:'share_product',id:item.id}}/>
         </div>
-        <details open className="lux-detail"><summary>About this item</summary><p className="whitespace-pre-wrap break-words leading-7">{item.description}</p>{item.dietaryTags.length>0&&<div className="mt-3"><p className="text-sm font-semibold">Business-declared dietary attributes</p><p className="text-sm">{dietaryTags.filter(tag=>item.dietaryTags.includes(tag)).map(tag=>dietaryLabels[tag]).join(' · ')}</p><p className="text-xs text-muted-foreground">Confirm ingredients and cross-contact with the business. These attributes are not allergy certifications.</p></div>}</details>
+        <details open className="lux-detail"><summary>About this item</summary><p className="whitespace-pre-wrap break-words leading-7">{description}</p>{item.dietaryTags.length>0&&<div className="mt-3"><p className="text-sm font-semibold">Business-declared dietary attributes</p><p className="text-sm">{dietaryTags.filter(tag=>item.dietaryTags.includes(tag)).map(tag=>dietaryLabels[tag]).join(' · ')}</p><p className="text-xs text-muted-foreground">Confirm ingredients and cross-contact with the business. These attributes are not allergy certifications.</p></div>}</details>
         {!venue&&item.batches.length>0&&<details open className="lux-detail">
           <summary>Current batches</summary>
           <div className="mt-3 grid gap-3">

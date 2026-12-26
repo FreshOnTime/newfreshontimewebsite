@@ -35,8 +35,8 @@
     --fp-neutral-canvas: var(--c-canvas);
     --fp-neutral-surface: #fff;
     --fp-neutral-border: var(--c-line);
-    --fp-action-light: var(--c-leaf);
-    --fp-action-hover: var(--c-leaf-hover);
+    --fp-action-light: var(--c-orange);
+    --fp-action-hover: var(--c-orange-hover);
     --fp-ink-action: var(--c-charcoal);
     --font-sans: Arial, "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
     --font-heading: var(--font-sans);
