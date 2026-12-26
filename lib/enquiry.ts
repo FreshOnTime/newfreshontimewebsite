@@ -60,6 +60,46 @@ export function businessEnquiry(url: string) {
   ].join('\n');
 }
 
+type RequestMessageBase = { name?: string; note?: string; reference: string };
+
+function requestMessage(opening: string, body: readonly string[], { name, note, reference }: RequestMessageBase) {
+  return [
+    opening,
+    '',
+    ...body,
+    ...(name ? ['Name: ' + name] : []),
+    ...(note ? ['Note: ' + note] : []),
+    '',
+    'Ref: ' + reference,
+  ].join('\n');
+}
+
+/** An order request. Pass `lines` for chosen products, or `typed` when the business lists none. */
+export function orderRequestMessage(order: RequestMessageBase & { lines: readonly EnquiryLine[]; typed?: string; fulfilment: 'pickup' | 'delivery'; when: string }) {
+  const total = order.typed ? undefined : enquiryTotal(order.lines);
+  return requestMessage('Hi, I found you on FreshPick and would like to order.', [
+    ...(order.typed ? [order.typed] : order.lines.map(line => `${clampQuantity(line.quantity ?? 1)} × ${line.name}`)),
+    ...(total === undefined ? [] : ['Estimated total: ' + formatLkr(total)]),
+    `${order.fulfilment === 'delivery' ? 'Delivery' : 'Pickup'}: ${order.when}`,
+  ], order);
+}
+
+export function bookingRequestMessage(booking: RequestMessageBase & { when: string; people: number }) {
+  return requestMessage('Hi, I found you on FreshPick and would like to book a table.', [
+    'Date: ' + booking.when,
+    'People: ' + booking.people,
+  ], booking);
+}
+
+export function questionRequestMessage(question: RequestMessageBase & { text: string }) {
+  return requestMessage('Hi, I found you on FreshPick and have a question.', [question.text, ...(question.name ? [''] : [])], question);
+}
+
+/** The message an admin copies and sends to a business by hand. */
+export function claimInviteMessage(name: string, url: string) {
+  return `Hi! We’ve made a free FreshPick page for ${name}. Have a look and claim it (about 2 minutes): ${url}`;
+}
+
 /** Only complete international numbers produce a link. */
 export function whatsAppHref(phone: string | null | undefined, message: string) {
   return phone && /^\+[1-9]\d{7,14}$/.test(phone) ? `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(message)}` : undefined;
