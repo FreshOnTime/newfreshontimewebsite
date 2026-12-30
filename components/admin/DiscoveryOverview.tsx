@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { DiscoveryInsights } from '@/lib/discoveryInsights';
+import { DiscoveryInsightsPanel } from './DiscoveryInsightsPanel';
 import Link from 'next/link';
 import {
   ArrowRight, BookOpen, Building2, ClipboardList, Globe2, Layers, Mail,
@@ -9,7 +11,7 @@ import {
 import { readWorkspace } from '@/lib/api/workspace-read';
 import { WorkspaceHero, WorkspaceLinkRow, WorkspaceMetric } from '@/components/workspace/WorkspaceContent';
 
-type Data = { metrics: Record<string, number | null>; auth: { managedEnabled: boolean; legacyMailConfigured: boolean } };
+type Data = { insights?: DiscoveryInsights | null; metrics: Record<string, number | null>; auth: { managedEnabled: boolean; legacyMailConfigured: boolean } };
 
 const totals = [
   { key: 'publicBusinesses', label: 'Published business pages', href: '/admin/suppliers', icon: Store },
@@ -97,6 +99,7 @@ export default function DiscoveryOverview() {
           <div className="ws-rows">{reviews.map(({ key, ...item }) => <WorkspaceLinkRow key={key} {...item} value={count(key)} />)}</div>
         </section>
         <section className="ws-panel" aria-labelledby="engagement-title"><h2 id="engagement-title" className="ws-panel-title">Discovery engagement</h2><p className="ws-note mb-4">Recorded interactions over the last 30 days. Clicks are not confirmed leads or sales.</p><div className="ws-engagement-bars">{engagement.map(m=><div className="ws-engagement-bar" key={m.key}><span className="text-sm">{m.label}</span><strong>{count(m.key)}</strong>{typeof data?.metrics[m.key]==='number'&&!error&&!loading&&<progress aria-label={m.label} value={data.metrics[m.key]??0} max={maxEngagement}/>}</div>)}</div><div className="ws-rows mt-4"><WorkspaceLinkRow href="/admin/growth" label="Saved picks" value={count('savedPicks')} icon={Heart}/><WorkspaceLinkRow href="/admin/growth" label="Business follows" value={count('followers')} icon={Users}/></div></section>
+        {!loading && !error && <DiscoveryInsightsPanel report={data?.insights} />}
         <section className="ws-panel" aria-labelledby="publishing-title">
           <h2 id="publishing-title" className="ws-panel-title">Content management</h2>
           <div className="ws-rows">

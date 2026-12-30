@@ -1,7 +1,8 @@
+import {sources} from './discoveryAttribution';
 import {z} from 'zod';
 export const id=z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/);
 // A view or click belongs to a business page (supplierId) or an independent listing (prospectId).
-export const eventInput=z.object({supplierId:id.optional(),prospectId:id.optional(),itemId:id.optional(),kind:z.enum(['profile_view','item_view','contact_click']),session:z.string().uuid()}).strict().refine(x=>!!x.supplierId!==!!x.prospectId).refine(x=>!x.prospectId||!x.itemId&&x.kind!=='item_view').refine(x=>x.kind!=='item_view'||!!x.itemId).refine(x=>x.kind!=='profile_view'||!x.itemId);
+export const eventInput=z.object({supplierId:id.optional(),prospectId:id.optional(),itemId:id.optional(),kind:z.enum(['profile_view','item_view','contact_click']),session:z.string().uuid(),visitor:z.string().uuid().optional(),source:z.enum(sources).optional(),whatsapp:z.boolean().optional()}).strict().refine(x=>!!x.supplierId!==!!x.prospectId).refine(x=>!x.prospectId||!x.itemId&&x.kind!=='item_view').refine(x=>x.kind!=='item_view'||!!x.itemId).refine(x=>x.kind!=='profile_view'||!x.itemId);
 const accountId=id;
 const money=z.number().int().positive().max(100000000);
 const text=(max:number)=>z.string().trim().min(1).max(max);

@@ -1,3 +1,4 @@
+import { discoveryInsights } from '@/lib/discoveryInsights';
 import {expiredAuthEmailWhere,overdueEmailWhere,expiredLeaseWhere} from '@/lib/emailQueueHealth';
 import {NextResponse} from 'next/server';
 import prisma from '@/lib/prisma';
@@ -15,9 +16,9 @@ export const GET=requireAdminSimple(async()=>{
   productListings:()=>prisma.makerItem.count(),
   publicBusinesses:()=>prisma.supplier.count({where:publicMakerWhere}),
   publicOfferings:()=>prisma.makerItem.count({where:{published:true,moderationBlocked:false,supplier:publicMakerWhere}}),
-  profileViews:()=>prisma.discoveryEvent.count({where:{kind:'profile_view',createdAt:{gte:since}}}),
-  itemViews:()=>prisma.discoveryEvent.count({where:{kind:'item_view',createdAt:{gte:since}}}),
-  contactClicks:()=>prisma.discoveryEvent.count({where:{kind:'contact_click',createdAt:{gte:since}}}),
+  profileViews:()=>prisma.discoveryEvent.count({where:{kind:'profile_view',createdAt:{gte:since,lte:now}}}),
+  itemViews:()=>prisma.discoveryEvent.count({where:{kind:'item_view',createdAt:{gte:since,lte:now}}}),
+  contactClicks:()=>prisma.discoveryEvent.count({where:{kind:'contact_click',createdAt:{gte:since,lte:now}}}),
   savedPicks:()=>prisma.savedDiscovery.count(),
   followers:()=>prisma.businessFollow.count(),
   pendingClaims:()=>prisma.businessClaim.count({where:{status:'pending'}}),
@@ -54,6 +55,7 @@ export const GET=requireAdminSimple(async()=>{
   verifiedClaims:()=>prisma.businessClaim.count({where:{status:'verified'}}),
   managedAccounts:()=>prisma.user.count({where:{supabaseAuthId:{not:null}}}),
  };
+ const insights=discoveryInsights(since,now).catch(()=>null);
  const entries=await Promise.all(Object.entries(checks).map(async([key,check])=>{try{return [key,await check()] as const;}catch{return [key,null] as const;}}));
- return NextResponse.json({metrics:Object.fromEntries(entries),auth:{managedEnabled:process.env.FRESHPICK_SUPABASE_AUTH==='true',legacyMailConfigured:!!process.env.SENDGRID_API_KEY&&!!process.env.SENDGRID_FROM_EMAIL}},{headers:{'Cache-Control':'private, no-store'}});
+ return NextResponse.json({insights:await insights,metrics:Object.fromEntries(entries),auth:{managedEnabled:process.env.FRESHPICK_SUPABASE_AUTH==='true',legacyMailConfigured:!!process.env.SENDGRID_API_KEY&&!!process.env.SENDGRID_FROM_EMAIL}},{headers:{'Cache-Control':'private, no-store'}});
 });

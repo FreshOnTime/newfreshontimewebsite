@@ -22,7 +22,7 @@ export default function CookiesPage() {
           </section>
           <section>
             <h2 className="mb-3 text-xl font-normal text-brand-green">Analytics and Google sign-in</h2>
-            <p>A random tab identifier in session storage helps count listing views and contact clicks without storing your account ID in these events.</p>
+            <p>A random tab identifier in session storage helps count listing views and contact clicks without storing your account ID in these events. We also use a random browser identifier in local storage for up to 30 days to estimate unique visitors. We store a hash with the event, a broad traffic category and whether a contact click opened a WhatsApp link. The discovery report does not store full referral URLs. Clearing browser storage resets this identifier. We skip this identifier when your browser signals Do Not Track or Global Privacy Control.</p>
             <p>When Google Analytics is configured for the website, it loads Google’s analytics scripts to measure page visits. Those scripts may use their own cookies or browser storage. If you choose Google sign-in, Google also operates its own sign-in experience.</p>
           </section>
           <section>
