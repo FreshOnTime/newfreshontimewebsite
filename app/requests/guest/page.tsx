@@ -1,3 +1,5 @@
+import DiscoveryHero from '@/components/listings/DiscoveryHero';
+import { pagePhotos } from '@/lib/pagePhotos';
 import Link from "next/link";
 import { privateMetadata } from "@/lib/seo";
 import { id } from "@/lib/growthPlatform";
@@ -15,22 +17,7 @@ export default async function GuestPage({
   const direct = id.safeParse(p.supplier);
   return (
     <div className="fp26-shell fp-growth-page py-8 space-y-6">
-      <header className="fp-growth-hero space-y-3">
-        <Link className="fp26-label underline" href="/makers">
-          Food businesses
-        </Link>
-        <h1 className="font-serif text-4xl md:text-5xl">Get food quotes</h1>
-        <p className="max-w-2xl">
-          Choose up to five businesses, verify your email and compare replies
-          here. No account required. A request does not place an order.
-        </p>
-        <a
-          className="inline-flex min-h-11 items-center underline"
-          href="#quote-inbox"
-        >
-          Check my quotes
-        </a>
-      </header>
+      <DiscoveryHero eyebrow={<Link href="/makers">Food businesses</Link>} title="Get food quotes" description="Choose up to five businesses, verify your email and compare replies here. No account required. A request does not place an order." photo={pagePhotos.guestQuotes}><div className="fpl-hero-links"><a href="#quote-inbox">Check my quotes</a></div></DiscoveryHero>
       <GuestQuotes
         direct={direct.success ? direct.data : undefined}
         initial={

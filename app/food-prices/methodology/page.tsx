@@ -1,3 +1,4 @@
+import { EditorialHeader } from '@/components/discovery/Editorial';
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
@@ -9,8 +10,7 @@ export const metadata = pageMetadata({
 export default function Method() {
   return (
     <div className="fp26-shell">
-      <Link href="/food-prices">Food prices</Link>
-      <h1>How are food prices compared?</h1>
+      <EditorialHeader eyebrow={<Link href="/food-prices">Food prices</Link>} title="How are food prices compared?"/>
       <div className="fp26-reading">
         <p>
           Compare only the same commodity, variety, market, unit, retail or

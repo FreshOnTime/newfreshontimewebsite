@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import styles from "@/components/discovery/business.module.css";
 import {
   businessGuides,
   findGuide,
@@ -73,24 +74,22 @@ export default async function OwnerGuide({ params }: Props) {
           />
         </figure>
       </section>
-      <section className="fp26-guide-section">
+      <section className={styles.guide}>
         <p className="fp26-label">Example customer enquiry</p>
-        <blockquote className="mt-3 mb-8 text-2xl sm:text-4xl font-heading max-w-3xl leading-tight">
+        <blockquote>
           “{g.question}”
         </blockquote>
-        <h2 className="font-semibold text-xl">
-          What to include in your first listing
-        </h2>
-        <ol className="fp26-steps mt-4">
+        <h2>What to include in your first listing.</h2>
+        <ol>
           {g.steps.map((step, i) => (
             <li key={step}>
-              <p className="fp26-label">0{i + 1}</p>
+              <span aria-hidden="true">{i + 1}</span>
               <p>{step}</p>
             </li>
           ))}
         </ol>
-        <div className="flex gap-5 flex-wrap">
-          <Link className="fp26-textlink" href={join}>
+        <div className={styles.actions}>
+          <Link className="fp26-action" href={join}>
             Create your profile
           </Link>
           <Link className="fp26-textlink" href="/dashboard/business-onboarding">

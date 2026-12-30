@@ -195,7 +195,9 @@ async function main(){
               if(width<1280) {
                 const quick=page.getByRole('navigation',{name:'Quick navigation'});
                 assert.equal(await quick.getByRole('link').count(),5);
-                assert.equal(await quick.getByRole('link',{name:'Products',exact:true}).getAttribute('href'),'/food-products');
+                // The fixtures hold fewer products than the menu needs, so places to eat takes the middle place.
+                assert.equal(await quick.getByRole('link',{name:'Products',exact:true}).count(),0);
+                assert.equal(await quick.getByRole('link',{name:'Eat & drink',exact:true}).getAttribute('href'),'/eat-drink');
               }
               assert((await page.locator('#home-headline').textContent())?.trim(),'Missing homepage headline');
               assert.equal(await page.locator('nav[aria-label="Food categories"] a[href="/experiences"]').count(),1);

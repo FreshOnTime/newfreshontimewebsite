@@ -14,7 +14,6 @@ import { toast } from "sonner";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
 
 // Import the User type from AuthContext
 interface User {
@@ -159,18 +158,7 @@ function PhoneAuthPageContent() {
   return (
     <PageContainer className="flex items-start justify-center py-10">
   <div className="w-full max-w-md mx-auto bg-background border border-border rounded-lg shadow-none p-8">
-        <div className="flex justify-center mb-8">
-          <Image
-            src="/fresh-pick.svg"
-            alt="FreshPick"
-            width={160}
-            height={48.5}
-            className="object-cover"
-            priority
-          />
-        </div>
-
-        <h1 className="mb-5 text-center font-serif text-3xl font-normal text-foreground">{isOtpState ? "Enter your verification code" : "Sign in with your phone"}</h1>
+        <h1 className="mb-5 font-serif text-3xl font-normal text-foreground">{isOtpState ? "Enter your verification code" : "Sign in with your phone"}</h1>
 
         {!isOtpState ? (
           <PhoneNumberInput

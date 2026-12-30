@@ -55,3 +55,7 @@ selected only where the file's own licence metadata reads CC0.
 | other-1.webp | Crop of `../editorial/fruit.webp` | See `../editorial/CREDITS.md` |
 | other-2.webp | Crop of `../editorial/kitchen-basket.webp` | See `../editorial/CREDITS.md` |
 | other-3.webp | Crop of `../editorial/kitchen.webp` | See `../editorial/CREDITS.md` |
+
+## Colour treatment
+
+Adjusted in December 2026 to match the FreshPick illustrations. See `../editorial/CREDITS.md`.

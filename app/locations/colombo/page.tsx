@@ -1,3 +1,4 @@
+import { pagePhotos } from '@/lib/pagePhotos';
 import Link from 'next/link';
 import GroceryGuideLinks from '@/components/discovery/GroceryGuideLinks';
 import { EditorialHeader } from '@/components/discovery/Editorial';
@@ -37,7 +38,7 @@ export default async function Colombo() {
   return <div className="fp26-shell">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(collection) }} />
-    <EditorialHeader eyebrow="Sri Lanka / Colombo" title={title} description={description} />
+    <EditorialHeader photo={pagePhotos.colombo} eyebrow="Sri Lanka / Colombo" title={title} description={description} />
     {businesses.length > 0 && <section className="fp26-guide-section" aria-labelledby="colombo-listings">
       <div className="fpl-home-head"><h2 id="colombo-listings">Businesses listed in Colombo</h2><Link href="/discover?area=Colombo">All in Colombo</Link></div>
       <ListingGrid listings={businesses} rail label="Businesses listed in Colombo" />

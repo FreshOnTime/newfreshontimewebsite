@@ -1,3 +1,5 @@
+import { pagePhotos } from '@/lib/pagePhotos';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, CheckCircle2, Compass, MessageCircle, Search, Store, FileText, Globe2 } from 'lucide-react';
 import {pageMetadata,breadcrumbJsonLd,serializeJsonLd} from '@/lib/seo';
@@ -48,7 +50,8 @@ export default function HowItWorks(){
       <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <Link href="/" className="underline-offset-4 hover:underline">Home</Link><span aria-hidden="true">/</span><span aria-current="page">How it works</span>
       </nav>
-      <header className="overflow-hidden rounded-[1.5rem] bg-[var(--fp-charcoal)] p-6 text-[var(--fp-on-charcoal)] sm:p-10 lg:p-14">
+      <header className="fp-photo-panel overflow-hidden rounded-[1.5rem] bg-[var(--fp-charcoal)] p-6 text-[var(--fp-on-charcoal)] sm:p-10 lg:p-14">
+        <Image src={pagePhotos.howItWorks} alt="" fill preload sizes="100vw"/>
         <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
           <div>
             <p className={kicker}>The FreshPick guide</p>

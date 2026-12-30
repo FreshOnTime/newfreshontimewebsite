@@ -9,6 +9,15 @@ FreshPick uses nine original AI-generated editorial images of Sri Lankan food, e
 
 These illustrate dishes and food categories. Keep actual venue, menu, product and supplier photos separate. Never use these as evidence of what a named business sells.
 
+Each page's opening photograph is listed in `lib/pagePhotos.ts`.
+
+## Colour treatment, December 2026
+
+The photographs below were adjusted so that they sit beside the FreshPick illustrations: exposure
+evened, highlights warmed, shadows and cold blues moved towards green. Their subjects are as
+photographed, except the food truck: its paint was changed from blue to green and the sign
+above it was covered with the wall behind it. The untouched files are in the Git history.
+
 ## Original Unsplash collection
 
 Free Unsplash photographs, downloaded October 2, 2026. License for every photo below: https://unsplash.com/license (not Unsplash+).
@@ -22,21 +31,18 @@ Locally hosted WebP, cropped to 4:3. Width: 1200 px, except the countryside imag
 - Photographer: mk. s (@mk__s)
 - Source: https://unsplash.com/photos/a-variety-of-vegetables-are-displayed-in-wooden-crates-tHHFiw6GNEU
 - Original: https://images.unsplash.com/photo-1632776350300-11016768b521
-- Used on: About FreshPick.
 
 ## hands-at-work.webp
 
 - Photographer: Tatev Ayvazyan (@tateveeer)
 - Source: https://unsplash.com/photos/hands-kneading-dough-next-to-a-white-bowl-nj-vKBHtFqY
 - Original: https://images.unsplash.com/photo-1765005249334-8194ce969b64
-- Used on: Homemade, Meet the cooks, independent makers section of Our producers & sourcing.
 
 ## restaurant-kitchen.webp
 
 - Photographer: Huy Phan (@huyphan2602)
 - Source: https://unsplash.com/photos/chefs-preparing-food-in-a-restaurant-kitchen-sQg28nQnCTA
 - Original: https://images.unsplash.com/photo-1764408182167-043042cb086e
-- Used on: Business partnerships and its homepage introduction.
 
 ## sri-lankan-fields.webp
 
@@ -44,28 +50,24 @@ Locally hosted WebP, cropped to 4:3. Width: 1200 px, except the countryside imag
 - Source: https://unsplash.com/photos/green-grass-field-and-trees-under-blue-sky-during-daytime-DA6CsIDQT7k
 - Original: https://images.unsplash.com/photo-1592076460780-cc03a44af2d1
 - Location reported by photographer: Avissawella–Hatton–Nuwara Eliya Road, Sri Lanka.
-- Used on: Our producers & sourcing and its homepage introduction.
 
 ## kitchen-basket.webp
 
 - Photographer: You Le (@le_y0u)
 - Source: https://unsplash.com/photos/basket-of-fresh-vegetables-and-herbs-on-a-bamboo-table-r01VPIIEexU
 - Original: https://images.unsplash.com/photo-1768700469272-1065ada09ba8
-- Used on: Recurring deliveries, Send a little home, Meal ideas, and the homepage recurring-delivery introduction.
 
 ## recipe-ingredients.webp
 
 - Photographer: Parnis Azimi
 - Source: https://unsplash.com/photos/a-table-topped-with-bowls-filled-with-different-types-of-spices-SychJcGUzOI
 - Original: https://images.unsplash.com/photo-1633436375564-2cf3aaea70ae
-- Used on: Recipes and Discover introductions.
 
 ## pepper-mortar.webp
 
 - Photographer: Sonja Punz (@sonnnchen)
 - Source: https://unsplash.com/photos/a-close-up-of-a-bowl-of-spices-on-a-table-wFsyE8B1aY8
 - Original: https://images.unsplash.com/photo-1634392465655-7f92542151e2
-- Used on: The Journal introduction.
 
 The ready-meals page and homepage introduction reuse `../categories/cooked-food.webp`. See `../categories/CREDITS.md` for attribution.
 

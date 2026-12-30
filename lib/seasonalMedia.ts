@@ -7,7 +7,7 @@ export const seasonalMedia={
     "source": "https://www.pexels.com/photo/a-basket-with-food-packed-as-gifts-16897958/",
     "license": "Pexels License",
     "licenseUrl": "https://www.pexels.com/license/",
-    "position": "50% 50%"
+    "position": "50% 0%"
   },
   "christmas-cakes": {
     "src": "https://upload.wikimedia.org/wikipedia/commons/2/27/Love_Cake.jpg",

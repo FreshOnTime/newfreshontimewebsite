@@ -30,7 +30,7 @@ export const businessGuides: Guide[] = [
     slug: "caterers",
     type: "caterer",
     label: "Caterers",
-    image: "dining",
+    image: "gathering",
     title: "List your catering service in Sri Lanka",
     intro:
       "Help organisers compare packages for office lunches, weddings and family events. A public catering profile can receive guest quote requests.",
@@ -94,7 +94,7 @@ export const businessGuides: Guide[] = [
     slug: "food-brands",
     type: "food_brand",
     label: "Food brands",
-    image: "recipe-ingredients",
+    image: "pantry",
     title: "List your food brand in Sri Lanka",
     intro:
       "Build a catalogue for retail customers and stockists who want to compare flavours, pack sizes and case quantities.",

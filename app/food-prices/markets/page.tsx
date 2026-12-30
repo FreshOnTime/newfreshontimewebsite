@@ -1,3 +1,4 @@
+import { EditorialHeader } from '@/components/discovery/Editorial';
 import { publishedPrices } from "@/lib/marketPriceQueries";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
@@ -15,8 +16,7 @@ export default async function Markets() {
   const rows = await publishedPrices();
   return (
     <div className="fp26-shell">
-      <Link href="/food-prices">Food prices</Link>
-      <h1>Markets in the latest 200 observations</h1>
+      <EditorialHeader eyebrow={<Link href="/food-prices">Food prices</Link>} title="Markets in the latest 200 observations"/>
       <div className="fp26-reading">
         {!rows.length && <p>No reviewed markets yet. <Link className="underline" href="/food-prices/methodology">See how observations are reviewed</Link> or <Link className="underline" href="/explore/produce">browse fresh produce sellers</Link>.</p>}
         {[...new Set(rows.map((r) => r.market))].sort().map((m) => (

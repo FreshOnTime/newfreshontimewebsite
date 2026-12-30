@@ -41,12 +41,15 @@ Page and card headings use Instrument Serif at weight 400. The font has no bold,
 
 | Component | Where | Rules |
 | --- | --- | --- |
-| Primary action | `.fp26-action`, `.fp-onboard-primary`, `ui/button` | Leaf with charcoal text, at least 44px high, 8px radius. One per section |
+| Primary action | `.fp26-action`, `.fp-onboard-primary`, `ui/button` | Leaf with charcoal text, at least 44px high, 12px radius. One per section |
 | Secondary action | outlined buttons, `.fp-contact-link` | `line-strong` border. Adapts on charcoal panels |
-| Listing card | `components/listings/ListingCard` (`.fpl-card`) | One card for owner-managed and independent listings. Ink surface, 18px radius, 16:10 cover, two-line name and description. The name is the only link and covers the card; save stays separate |
-| Listing artwork | `lib/listingArt.ts`, `public/images/listings/` | Used when a business has no photograph. Picked by ID, and photographs are labelled "Illustrative image". Add files as `<category>-<n>.webp`, update the count and record the licence in `CREDITS.md` |
+| Listing card | `components/listings/ListingCard` (`.fpl-card`) | One card for owner-managed and independent listings. The cover fills the card and the details sit on an ink gradient over its lower half. 18px radius, two-line name and description. The name is the only link and covers the card; save stays separate |
+| Listing rows | `components/listings/ListingRows` (`.fpl-rows`) | A compact ruled list with a small picture, the name, the type and the town. Used on the homepage beside the card rail |
+| Listing artwork | `lib/listingArt.ts`, `public/images/listings/` | Used when a business has no photograph. Picked by ID, without repeats next to each other in a group of cards, and photographs are labelled "Illustrative image". Add files as `<category>-<n>.webp`, update the count and record the licence in `CREDITS.md` |
 | Product card | `MakerItemCard` (`.fp-listing`) | Same ink surface as listing cards |
-| Discovery hero, profile, claim | `app/listings.css` (`.fpl-*`) | Ink-deep surfaces with leaf actions; page background off-white |
+| Page openings | `DiscoveryHero`, `lib/pagePhotos.ts` | Every page with a photograph opens the same way, and each page has its own picture. `EditorialHeader` with a `photo` uses it too. Pages about an account or a policy open with type alone |
+| Discovery hero, profile, claim | `app/listings.css` (`.fpl-*`) | Ink-deep tiles with leaf actions. The photograph fills the right side of the tile and fades into it; the page background is white |
+| Homepage | `components/home/*`, `HomeCover` | Photograph tiles in an 8px frame, with text sections between them. `DayStory` is pinned while the clock turns; without scripting or with reduced motion it is a stack of five pictures |
 | Finder | `DirectoryFilters` in `Directory` | Search and town always visible. Other filters collapse below 768px and show an active count |
 | Header | `Navbar` | From 1280px: visible search and "List your business". Below: search icon, menu and tab row |
 | Product panel | `.lux-order-panel` | Charcoal panel with price, unit price, availability and contact |
@@ -54,10 +57,15 @@ Page and card headings use Instrument Serif at weight 400. The font has no bold,
 | Workspace | `ws-*` in `workspaces.css` | Account, business studio and admin, using the same tokens |
 | Email | `lib/services/emailLayout.ts` | Separate inline styles, because email clients do not support CSS variables |
 
-Radii: 8px controls, 12px images and cards, 16px panels.
+Radii: 12px controls, 18px images and cards, 20px tiles (16px on phones, `--fp-r-tile`).
+
+Tiles keep an 8px margin to the window and an 8px gap to each other. `--fp-head` and `--fp-dock` hold the space the header and the phone navigation take, so full-screen tiles can subtract them.
+
+Entries without a photograph (dishes, traditions, guides, stories) sit on `canvas` and turn `mint` on hover. Charcoal is for entries that lead away from the page: departments and outside references.
 
 ## Behaviour
 
 - Animations stop under `prefers-reduced-motion`.
 - The directory form is a normal GET form. With JavaScript it also drops empty fields from the URL and shows a pending state; without JavaScript every filter stays visible and works.
+- Photographs share one light: warm highlights, green shadows, mid-dark exposure. Match a new one before adding it, and show only what the text is about.
 - Images that fail before the page becomes interactive are replaced by the placeholder (`lib/imageFallback.ts`).

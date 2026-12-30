@@ -5,12 +5,11 @@ export default function BusinessGuideNav({ current }: { current?: string }) {
   return (
     <nav className="fp26-guide-section" aria-labelledby="business-guides-title">
       <h2 className="font-heading text-3xl" id="business-guides-title">
-        {current ? "More business guides" : "What do you sell?"}
+        {current ? "More business guides" : "A guide for what you sell"}
       </h2>
       {!current && (
         <p className="mt-2">
-          Choose a guide for examples of customer enquiries and a checklist for
-          your first listing.
+          See what customers ask, and what to put in your first listing.
         </p>
       )}
       <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7">

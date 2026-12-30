@@ -1,0 +1,72 @@
+/* For businesses, and the guide for each kind of business. */
+.explorer, .steps, .places, .faq, .guide { margin-top: clamp(56px, 7vw, 120px); }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: clamp(20px, 2.4vw, 36px); }
+main[data-publication] :is(.explorer, .steps, .places, .faq, .final, .guide) h2 { margin: 0; font: 400 clamp(44px, 6vw, 100px)/.93 var(--fp-serif); letter-spacing: -.03em; text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+.actions a { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Pick a type on the left; the listing on the right follows. */
+.explorer { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(24px, 4vw, 72px); align-items: stretch; }
+.choose { display: flex; flex-direction: column; min-width: 0; }
+.types { display: flex; flex-wrap: wrap; gap: 8px; margin: clamp(20px, 2.4vw, 34px) 0; }
+.types button { min-height: 52px; padding: 8px 18px; border: 1px solid var(--c-line-strong); border-radius: 12px; background: transparent; color: var(--c-ink); font: 400 clamp(21px, 1.8vw, 27px)/1.1 var(--fp-serif); transition: background-color .25s, color .25s, border-color .25s; }
+.types button:hover { border-color: var(--c-ink); background: var(--c-mint); }
+.types button[aria-pressed=true] { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-leaf); }
+.types button:focus-visible { outline: 3px solid var(--c-green-ink); outline-offset: 3px; }
+.about { margin-top: auto; padding-top: clamp(18px, 2vw, 30px); border-top: 1px solid var(--c-line-strong); }
+main[data-publication] .about h3 { margin: 0 0 12px; font: 400 clamp(30px, 2.8vw, 46px)/1.02 var(--fp-serif); letter-spacing: -.02em; }
+.about > p { max-width: 56ch; color: var(--c-muted); font-size: 17px; line-height: 1.55; }
+.about ul { display: grid; gap: 10px; margin: 18px 0 26px; }
+.about li { display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.45; }
+.about li svg { flex: none; margin-top: 3px; color: var(--c-green-ink); }
+.preview { display: flex; flex-direction: column; min-width: 0; padding: clamp(12px, 1.2vw, 18px); border-radius: var(--fp-r-tile); background: var(--c-mint); }
+.fields { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+.fields label { min-width: 0; color: var(--c-ink); font-size: 15px; font-weight: 600; }
+.fields input { display: block; width: 100%; min-width: 0; min-height: 50px; margin-top: 6px; padding: 0 14px; border: 1px solid transparent; border-radius: 12px; background: #fff; color: var(--c-ink); font-size: 17px; font-weight: 400; }
+.fields input::placeholder { color: var(--c-muted); }
+.fields input:focus-visible { outline: 3px solid var(--c-green-ink); outline-offset: 1px; }
+.preview .card { flex: 1; min-height: clamp(400px, 38vw, 620px); margin-top: 12px; }
+main[data-publication] .card .name { margin: 0; color: var(--c-on-dark); font: 400 clamp(40px, 4.4vw, 76px)/.95 var(--fp-serif); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.note { margin: 12px 4px 2px; color: var(--c-green-ink); font-size: 15px; }
+
+/* Three steps, and the three things a first listing needs. */
+.steps ol, .guide ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.steps li, .guide li { display: flex; flex-direction: column; min-height: clamp(260px, 25vw, 400px); padding: clamp(18px, 2vw, 32px); border-radius: var(--fp-r-tile); background: var(--c-canvas); color: var(--c-ink); }
+.steps li:last-child, .guide li:last-child { background: var(--c-leaf); }
+.steps li > span, .guide li > span { font: 400 clamp(72px, 9vw, 148px)/.8 var(--fp-serif); letter-spacing: -.04em; }
+main[data-publication] .steps h3 { margin: auto 0 8px; font: 400 clamp(28px, 2.6vw, 42px)/1 var(--fp-serif); letter-spacing: -.02em; }
+.steps li p, .guide li p { max-width: 36ch; font-size: 17px; line-height: 1.5; }
+.guide li p { margin-top: auto; }
+.guide blockquote { max-width: 16em; margin: 14px 0 clamp(40px, 5vw, 84px); font: 400 clamp(40px, 5.4vw, 88px)/.98 var(--fp-serif); letter-spacing: -.025em; text-wrap: balance; }
+.guide ol { margin: clamp(20px, 2.4vw, 36px) 0 24px; }
+
+/* Where the listing appears. */
+.placeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+main[data-publication] .placeGrid .place { position: relative; display: flex; flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: clamp(320px, 34vw, 540px); padding: clamp(16px, 1.6vw, 26px); overflow: hidden; isolation: isolate; border: 0; border-radius: var(--fp-r-tile); background: var(--c-ink-deep); color: var(--c-on-dark); }
+.place img { z-index: -2; object-fit: cover; transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.place::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(13 16 13 / .9), rgb(13 16 13 / .3) 46%, transparent 72%); }
+.placeText { display: grid; gap: 6px; font-size: 16px; line-height: 1.4; }
+.placeText strong { font: 400 clamp(32px, 3.2vw, 54px)/.98 var(--fp-serif); letter-spacing: -.02em; }
+.place > svg { flex: none; color: var(--c-leaf); }
+.place:focus-visible { outline: 3px solid var(--c-green-ink); outline-offset: 3px; }
+.truck { margin-top: 18px; font-size: 17px; }
+.truck a { text-decoration: underline; text-underline-offset: 4px; }
+
+.faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 90px); }
+.final { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px; margin-top: clamp(56px, 7vw, 120px); padding: clamp(22px, 3.4vw, 52px); border-radius: var(--fp-r-tile); background: var(--c-mint); color: var(--c-ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .card img { animation: develop .6s ease both; }
+  @keyframes develop { from { opacity: 0; transform: scale(1.05); } }
+  @media (hover: hover) { .place:hover img { transform: scale(1.05); } }
+}
+@media (prefers-reduced-motion: reduce) { .place img, .types button { transition: none; } }
+@media (max-width: 899px) {
+  .explorer, .faq { grid-template-columns: minmax(0, 1fr); }
+  .steps ol, .guide ol, .placeGrid { grid-template-columns: minmax(0, 1fr); }
+  .steps li, .guide li { min-height: 0; gap: 22px; }
+  .types { gap: 6px; }
+  .types button { min-height: 46px; padding: 6px 13px; font-size: 20px; }
+  .preview .card { min-height: 380px; }
+  main[data-publication] .placeGrid .place { min-height: 240px; }
+}

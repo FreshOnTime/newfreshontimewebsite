@@ -1,3 +1,5 @@
+import DiscoveryHero from '@/components/listings/DiscoveryHero';
+import { pagePhotos } from '@/lib/pagePhotos';
 import MealGuide from '@/components/discovery/MealGuide';
 import { guideDescription, guideTitle, guidePath } from '@/lib/foodGuide';
 import { breakfastTrailPath } from '@/lib/breakfastTrail';
@@ -88,25 +90,21 @@ export default async function FoodGuide() {
           ),
         }}
       />
-      <header className="rounded-3xl bg-fp-charcoal p-6 text-fp-on-dark sm:p-12">
-        <p className="text-xs font-semibold uppercase tracking-widest text-fp-leaf">FreshPick · Food guide</p>
-        <h1 className="mt-4 font-heading text-5xl sm:text-7xl">Sri Lanka food guide</h1>
-        <p className="mt-4 max-w-2xl text-lg leading-8">
-          Start with hoppers for breakfast, try rice and curry for lunch and listen for the clatter of kottu on a
-          hot griddle in the evening. Use the Sinhala and Tamil names below to recognise dishes on a menu.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <DiscoveryHero
+        eyebrow="Food guide"
+        title="Sri Lanka food guide"
+        description="Start with hoppers for breakfast, try rice and curry for lunch and listen for the clatter of kottu on a hot griddle in the evening. Use the Sinhala and Tamil names below to recognise dishes on a menu."
+        photo={pagePhotos.foodGuide}
+      >
+        <div className="fpl-hero-links">
           <Link href="/locations/colombo" className="fp26-action">
             Where to eat in Colombo
           </Link>
-          <Link
-            href={breakfastTrailPath}
-            className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
-          >
+          <Link href={breakfastTrailPath}>
             Colombo breakfast map <ArrowUpRight aria-hidden size={16} />
           </Link>
         </div>
-      </header>
+      </DiscoveryHero>
       <MealGuide />
       <section className="rounded-2xl bg-fp-mint p-6 text-fp-charcoal">
         <h2 className="font-heading text-3xl">How do I find places to eat nearby?</h2>

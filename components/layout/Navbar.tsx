@@ -18,7 +18,7 @@ const headerDropdownClass = "z-[60] max-h-[min(var(--radix-dropdown-menu-content
 const headerItemClass = "min-h-11 cursor-pointer rounded-lg px-3 py-2 text-fp-charcoal focus:bg-fp-canvas focus:text-fp-charcoal";
 const iconButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-green transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green";
 
-export function Navbar() {
+export function Navbar({ productsReady }: { productsReady: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -34,7 +34,7 @@ export function Navbar() {
   const accountLinks = [{ label: accountLabel, href: account }, ...(maker && account === "/dashboard" ? [{ label: newRequests ? `Requests (${newRequests} new)` : "Requests", href: "/dashboard/requests" }] : []), { label: "Profile", href: "/profile" }, { label: "Messages", href: "/profile/messages" }, { label: "Notifications", href: "/profile/notifications" }];
   const links = [
     {label:"Explore",href:"/discover"},
-    {label:"Coffee shops",href:"/explore/coffee-cafes"}, {label:"Products",href:"/food-products"}, {label:"Businesses",href:"/makers"},
+    {label:"Eat & drink",href:"/eat-drink"}, {label:"Coffee shops",href:"/explore/coffee-cafes"}, ...(productsReady ? [{label:"Products",href:"/food-products"}] : []), {label:"Businesses",href:"/makers"},
     {label:"Journal",href:"/stories"}, {label:maker ? "Business studio" : "For businesses", href:maker ? "/dashboard" : "/for-businesses"}, contactLink];
 
   useEffect(() => { setMenuOpen(false); setSearchOpen(false); setOpenDropdown(null); }, [pathname]);
@@ -112,7 +112,7 @@ export function Navbar() {
       </div>
       {!searchOpen && showShortcuts &&
         <nav aria-label="Quick navigation" className="hidden justify-evenly border-t border-brand-green/10 md:flex xl:hidden">
-          {mobileShortcuts.map(({href,label}) => (
+          {mobileShortcuts(productsReady).map(({href,label}) => (
             <Link key={href} href={href} aria-current={pathname === href.split('#')[0] ? 'page' : undefined}
               aria-label={label === 'You' ? 'You: your account' : undefined}
               className="inline-flex min-h-11 min-w-11 items-center justify-center border-b-2 border-transparent px-1 text-xs font-semibold text-brand-green aria-[current=page]:border-brand-green sm:px-4 sm:text-sm">
@@ -146,6 +146,6 @@ export function Navbar() {
         </nav>
       </div>}
     </header>
-    {showShortcuts && <BottomNav />}
+    {showShortcuts && <BottomNav productsReady={productsReady} />}
   </>);
 }

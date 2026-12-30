@@ -1,3 +1,4 @@
+import {menuMinimum} from '@/lib/productShelf';
 import SponsoredBusinesses from './SponsoredBusinesses';
 import {shouldListOfferings} from '@/lib/directoryOfferings';
 import FoodMap from './FoodMap';
@@ -129,13 +130,16 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
    ...[...products,...dishes].map(i=>({name:i.name,path:makerItemPath(i.supplier.makerHandle,i.slug)})),
  ];
  const nothing=!hasResults&&!unavailable&&editorialCount===0;
- const alternatives=nothing?await recentListings(4).catch(()=>[]):[];
+ // A short product shelf is followed by the businesses behind it, so the page never ends in a blank.
+ const fewProducts=mode==='products'&&!filtered&&itemTotal!==undefined&&itemTotal<menuMinimum.products;
+ const sellers=fewProducts?(await findDirectoryListings({suppliers:{...supplier,businessType:{in:businessTypes.filter(t=>!isVenueOnly(t))}},prospects:prospectWhere('products','',''),page:1})).listings.slice(0,8):[];
+ const alternatives=nothing&&!sellers.length?await recentListings(4).catch(()=>[]):[];
  const businessHeading=providersOnly?'Independent food providers':mode==='dining'?'Restaurants, cafés & dining businesses':mode==='gifting'?'Businesses offering food gifts':mode==='makers'?'Food brands, makers & local businesses':'Businesses';
  const independent=listings.some(l=>!l.claimed),owned=listings.some(l=>l.claimed);
 
  return <div className="fp26-shell fp26-directory fp-charcoal-discovery fpl-discovery">
  {links.length>0&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(collectionJsonLd(path,title,description,links))}}/>}
- <DiscoveryHero eyebrow={eyebrow} title={title} description={description} photo={!filtered&&(mode!=='all'||department)?photo:undefined}>
+ <DiscoveryHero eyebrow={eyebrow} title={title} description={description} photo={!filtered?photo:undefined}>
   <DirectoryFilters key={JSON.stringify([path,q,area,kind,type,specialty,articlesOnly,providersOnly,maxPrice,dietary,sort,only])} path={path}
    className="fp-finder fp26-filters fp-taxonomy-filters fp-brand-filters"
    activeFilters={[!department&&kind,!department&&type,specialty,maxPrice,dietary,sort,articlesOnly||providersOnly].filter(Boolean).length}
@@ -196,7 +200,8 @@ export async function DiscoveryDirectory({mode,params,path,title,description,eye
  </details>}
  {guideMatches.length>0&&<section className="fp26-guide-section"><SectionHeading title="Food guides & comparisons"/><GuideCards entries={guideMatches}/></section>}
  {atlasMatches.length>0&&<section className="fp26-guide-section"><SectionHeading title="Food Atlas"/><DishCards entries={atlasMatches}/></section>}
- {products.length>0&&<section className="fp26-guide-section"><SectionHeading title={mode==='gifting'?'Discover food gifts':mode==='products'?'Available listings':'Matching products'}/><div className="journal-item-grid">{products.slice(0,24).map(item=><MakerItemCard key={item.id} item={item} handle={item.supplier.makerHandle} makerName={item.supplier.name} makerTown={item.supplier.makerTown}/>)}</div></section>}
+ {products.length>0&&<section className="fp26-guide-section"><SectionHeading title={mode==='gifting'?'Discover food gifts':mode==='products'?'Available listings':'Matching products'}/><div className={'journal-item-grid'+(fewProducts?' fp-few-items':'')}>{products.slice(0,24).map(item=><MakerItemCard key={item.id} item={item} handle={item.supplier.makerHandle} makerName={item.supplier.name} makerTown={item.supplier.makerTown}/>)}</div></section>}
+ {sellers.length>0&&<section className="fp26-guide-section"><SectionHeading title="Businesses that sell food" href="/makers" label="All food businesses"/><ListingGrid listings={sellers} label="Businesses that sell food"/></section>}
  {dishes.length>0&&<section className="fp26-guide-section"><SectionHeading title="Menu discoveries"/><div className="journal-item-grid">{dishes.slice(0,24).map(item=><MakerItemCard key={item.id} item={item} handle={item.supplier.makerHandle} makerName={item.supplier.name} makerTown={item.supplier.makerTown} menuItem/>)}</div></section>}
  {(stories.length>0||notes.length>0)&&<section className="fp26-guide-section"><SectionHeading title="Articles"/><div className="fp26-resultgrid">{stories.slice(0,24).map(story=><article className="fp26-index" key={story.id}><p className="fp26-label">{story.supplier?.name}</p><h3><Link href={'/makers/'+story.supplier?.makerHandle+'/stories/'+story.slug}>{story.title}</Link></h3><p>{story.excerpt}</p></article>)}{notes.map(n=><article className="fp26-index" key={n.slug}><p className="fp26-label">FreshPick editorial</p><h3><Link href={notePath(n)}>{n.title}</Link></h3><p>{n.excerpt}</p></article>)}</div></section>}
  {nothing&&<>

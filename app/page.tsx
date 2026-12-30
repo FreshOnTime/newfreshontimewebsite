@@ -1,18 +1,24 @@
 import DiscoveryPreferences from '@/components/discovery/DiscoveryPreferences';
 import StartHere from '@/components/discovery/StartHere';
 import Link from 'next/link';
-import { ArrowUpRight, MessageCircle, Search, Utensils } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowUpRight } from 'lucide-react';
 import { BusinessCard } from '@/components/discovery/BusinessCard';
 import { DiscoveryChapters } from '@/components/discovery/Editorial';
 import HomeCover from '@/components/discovery/HomeCover';
-import styles from '@/components/discovery/HomeCover.module.css';
+import DayStory from '@/components/home/DayStory';
+import HomeShelf from '@/components/home/HomeShelf';
+import HomeStatement from '@/components/home/HomeStatement';
+import HomeTiles from '@/components/home/HomeTiles';
+import styles from '@/components/home/home.module.css';
 import HomeNewsletter from '@/components/newsletter/HomeNewsletter';
 import { getPageConfig } from '@/lib/sitePages';
 import { selectableBusinessTypes } from '@/lib/businessTypes';
 import { foodKinds } from '@/lib/makers';
 import { publicMakerWhere } from '@/lib/makers';
 import prisma from '@/lib/prisma';
-import HomeListings from '@/components/listings/HomeListings';
+import ListingGrid from '@/components/listings/ListingGrid';
+import ListingRows from '@/components/listings/ListingRows';
 import { arrangeSections, homeSections } from '@/lib/homeListings';
 import { sitDownShops } from '@/lib/coffeeShops';
 import { pageMetadata } from '@/lib/seo';
@@ -23,6 +29,12 @@ export async function generateMetadata() {
   const config = await getPageConfig('home');
   return pageMetadata({ path: '/', title: config.seoTitle, description: config.seoDescription });
 }
+
+/** Short names for the tabs; each list keeps its full title for screen readers. */
+const tabLabels: Record<string, string> = {
+  'coffee-shops': 'Coffee shops', bakeries: 'Bakeries', restaurants: 'Restaurants',
+  colombo: 'Colombo', 'western-province': 'Western Province', 'recently-added': 'Just added',
+};
 
 export default async function Home() {
   const config = await getPageConfig('home');
@@ -54,76 +66,64 @@ export default async function Home() {
   const providers = latest.filter(business => !shown.has(business.id)).slice(0, 4);
   providers.forEach(business => shown.add(business.id));
   const placeSections = arrangeSections(places, shown);
-  // Dark and light alternate in whatever order the sections appear.
-  const tone = (index: number) => index % 2 ? 'light' as const : 'dark' as const;
+  const tabs = (sections: typeof categorySections) => sections.map(({ id, title, href, linkLabel }) => ({ id, label: tabLabels[id] ?? title, href, linkLabel }));
 
   return (
     <div className="fp26-home fp-discovery-home fp2-home">
-      <div className="fp26-shell">
-        <HomeCover
-          pathsEnabled={enabled.some(s => s.id === 'paths')}
-          title={['Good things are closer than you think.', 'Discover something worth experiencing.'].includes(config.title)
-            ? 'Good food, close to home.' : config.title}
-          eyebrow={config.eyebrow === 'Discover local. Live better.' ? 'FreshPick · Sri Lanka' : config.eyebrow}
-          description={config.description === 'Discover independent brands, local products, places to eat and the people behind them.'
-            ? 'Explore fresh groceries, local food brands and places to eat across Sri Lanka.' : config.description}
-        />
-        {categorySections.map((section, i) => <HomeListings key={section.id} section={section} tone={tone(i)} />)}
-        {providers.length > 0 && (
-          <section className="fpl-home-section" data-tone={tone(categorySections.length)} data-home-section="independent-providers" aria-labelledby="home-local">
-            <div className="fpl-home-head">
-              <h2 id="home-local">Local food businesses</h2>
-              <Link href="/discover">Browse all businesses <ArrowUpRight size={16} aria-hidden="true" /></Link>
-              <p>Pages managed by the businesses themselves.</p>
-            </div>
-            <div className="fpl-rail" role="group" aria-label="Local food businesses" tabIndex={0}>
-              {providers.map(v => <BusinessCard key={v.id} business={v} fallback={v.makerItems[0]?.image} />)}
-            </div>
-          </section>
-        )}
-        {placeSections.map((section, i) => <HomeListings key={section.id} section={section} tone={tone(categorySections.length + (providers.length ? 1 : 0) + i)} />)}
-        {journal && <section className="fp-home-panel" data-home-section="journal">
-          <DiscoveryChapters title={journal.title} />
-        </section>}
-        {business && <section className={styles.business} data-home-section="business">
-          <div>
-            <h2>{business.title === 'Put your food on the map' ? 'Grow your food business' : business.title}</h2>
-            <p>{business.intro || 'Create a free profile so customers can find and contact you.'}</p>
-          </div>
-          <Link className="fp26-action" href="/join">List your business <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        </section>}
-        <section className={styles.more} aria-labelledby="freshpick-discovery-title">
-          <h2 id="freshpick-discovery-title">What is FreshPick?</h2>
-          <p>FreshPick is an independent directory of local food businesses in Sri Lanka. Businesses manage their own profiles and handle orders, bookings and payments directly.</p>
-          <ol className={styles.steps}>
-            {([
-              [Search, 'Discover', 'Search by food or town to find local businesses.'],
-              [MessageCircle, 'Contact', 'Message or call the business using the details it shares.'],
-              [Utensils, 'Enjoy', 'Arrange your order or booking and pay the business directly.'],
-            ] as const).map(([Icon, heading, text]) => <li key={heading}>
-              <Icon aria-hidden="true" />
-              <h3>{heading}</h3>
-              <p>{text}</p>
-            </li>)}
-          </ol>
-          <details>
-            <summary>Explore all FreshPick experiences</summary>
-            <StartHere/>
-            <nav aria-label="Local guides and collections">
-              <Link href="/discover?scope=providers">Independent food providers</Link>
-              <Link href="/for-businesses">For businesses</Link>
-              <Link href="/locations/colombo">Where to eat in Colombo</Link>
-              <Link href="/seasonal">Seasonal collections</Link>
-              <Link href="/how-it-works">How FreshPick works</Link>
-            </nav>
-          </details>
-          <details className={styles.preferences}>
-            <summary>Personalise discovery</summary>
-            <DiscoveryPreferences/>
-          </details>
-        </section>
-        {newsletter && <HomeNewsletter title={newsletter.title} intro={newsletter.intro} />}
-      </div>
+      <HomeCover
+        pathsEnabled={enabled.some(s => s.id === 'paths')}
+        title={['Good things are closer than you think.', 'Discover something worth experiencing.'].includes(config.title)
+          ? 'Good food, close\u00a0to\u00a0home.' : config.title}
+        eyebrow={config.eyebrow === 'Discover local. Live better.' ? 'FreshPick, Sri Lanka' : config.eyebrow}
+        description={config.description === 'Discover independent brands, local products, places to eat and the people behind them.'
+          ? 'Explore fresh groceries, local food brands and places to eat across Sri Lanka.' : config.description}
+      />
+      <HomeStatement titleId="freshpick-discovery-title" title="What is FreshPick?" />
+      <DayStory />
+      {categorySections.length > 0 && <HomeShelf id="by-craving" title="Places to try" tabs={tabs(categorySections)} layout="rail">
+        {categorySections.map(section => <ListingGrid key={section.id} listings={section.listings} rail label={section.title} />)}
+      </HomeShelf>}
+      {providers.length > 0 && <section className={styles.local} data-home-section="independent-providers" aria-labelledby="home-local">
+        <div>
+          <h2 id="home-local">Run by their owners</h2>
+          <p className={styles.localIntro}>Local food businesses that manage their own FreshPick page.</p>
+          <Link className={styles.localLink} href="/discover">Browse all businesses <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        </div>
+        <div className={styles.localCards}>
+          {providers.map(v => <BusinessCard key={v.id} business={v} fallback={v.makerItems[0]?.image} />)}
+        </div>
+      </section>}
+      {placeSections.length > 0 && <HomeShelf id="by-place" title="Find it near you" tabs={tabs(placeSections)} layout="rows">
+        {placeSections.map(section => <ListingRows key={section.id} listings={section.listings} />)}
+      </HomeShelf>}
+      <HomeTiles />
+      {journal && <section className="fp26-shell fp-home-panel fp-home-journal" data-home-section="journal">
+        <DiscoveryChapters title={journal.title} />
+      </section>}
+      {business && <section className={styles.business} data-home-section="business">
+        <div className={styles.businessPhoto}><Image src="/images/editorial/restaurant-kitchen.webp" alt="" fill sizes="100vw" /></div>
+        <h2>{business.title === 'Put your food on the map' ? 'Grow your food business' : business.title}</h2>
+        <p>{business.intro || 'Create a free profile so customers can find and contact you.'}</p>
+        <Link className="fp26-action" href="/join">List your business <ArrowUpRight size={17} aria-hidden="true" /></Link>
+      </section>}
+      <section className={styles.more} aria-label="More from FreshPick">
+        <details>
+          <summary>Explore all FreshPick experiences</summary>
+          <StartHere/>
+          <nav aria-label="Local guides and collections">
+            <Link href="/discover?scope=providers">Independent food providers</Link>
+            <Link href="/for-businesses">For businesses</Link>
+            <Link href="/locations/colombo">Where to eat in Colombo</Link>
+            <Link href="/seasonal">Seasonal collections</Link>
+            <Link href="/how-it-works">How FreshPick works</Link>
+          </nav>
+        </details>
+        <details className={styles.preferences}>
+          <summary>Personalise discovery</summary>
+          <DiscoveryPreferences/>
+        </details>
+      </section>
+      {newsletter && <HomeNewsletter title={newsletter.title} intro={newsletter.intro} />}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import DiscoveryHero from '@/components/listings/DiscoveryHero';
+import { pagePhotos } from '@/lib/pagePhotos';
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { publishedPrices } from "@/lib/marketPriceQueries";
@@ -38,11 +40,7 @@ export default async function Resources() {
     }));
   return (
     <div className="fp26-shell">
-      <header className="fp26-article-title">
-        <Link href="/guides/food-prices-sri-lanka">Food price guide</Link>
-        <h1>Plan your food costs</h1>
-        <p className="fp26-deck">{description}</p>
-      </header>
+      <DiscoveryHero eyebrow={<Link href="/guides/food-prices-sri-lanka">Food price guide</Link>} title="Plan your food costs" description={description} photo={pagePhotos.foodResources}/>
       <div className="fp26-reading">
         <Worksheet prices={prices} />
         <Link href="/food-prices">Check dated price sources</Link>
