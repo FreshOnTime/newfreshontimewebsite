@@ -6,11 +6,11 @@ const read = (path: string) => readFileSync(path, 'utf8');
 it('names all three co-founders, once each', () => {
   expect(founderNames).toBe('Savi Saluwadana, Bhanuka Dassanayake and Ravija Anthony Vitharana');
   expect(new Set(founders.map(f => f.id)).size).toBe(3);
-  expect(founders.every(f => f.title === 'Co-founder')).toBe(true);
+  expect(founders.map(f => f.title)).toEqual(['Co-founder and CTO', 'Co-founder and CEO', 'Co-founder and CSO']);
 });
 it('links every founder in the structured data to a place on the About page', () => {
   for (const [i, person] of foundersJsonLd.entries()) {
-    expect(person).toMatchObject({ '@type': 'Person', name: founders[i].name, jobTitle: 'Co-founder' });
+    expect(person).toMatchObject({ '@type': 'Person', name: founders[i].name, jobTitle: founders[i].title });
     expect(person.url).toMatch(new RegExp('/about#' + founders[i].id + '$'));
     expect(person.worksFor['@id']).toMatch(/\/#organization$/);
   }

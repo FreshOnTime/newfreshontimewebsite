@@ -4,9 +4,9 @@ type Founder = { id: string; name: string; title: string; /** A square photo in 
 
 /** The people behind FreshPick. The About page, footer and structured data all read this list. */
 export const founders: readonly Founder[] = [
-  { id: 'savi-saluwadana', name: 'Savi Saluwadana', title: 'Co-founder', photo: '/images/team/savi-saluwadana.webp' },
-  { id: 'bhanuka-dassanayake', name: 'Bhanuka Dassanayake', title: 'Co-founder', photo: '/images/team/bhanuka-dassanayake.webp' },
-  { id: 'ravija-anthony-vitharana', name: 'Ravija Anthony Vitharana', title: 'Co-founder', photo: '/images/team/ravija-anthony-vitharana.webp' },
+  { id: 'savi-saluwadana', name: 'Savi Saluwadana', title: 'Co-founder and CTO', photo: '/images/team/savi-saluwadana.webp' },
+  { id: 'bhanuka-dassanayake', name: 'Bhanuka Dassanayake', title: 'Co-founder and CEO', photo: '/images/team/bhanuka-dassanayake.webp' },
+  { id: 'ravija-anthony-vitharana', name: 'Ravija Anthony Vitharana', title: 'Co-founder and CSO', photo: '/images/team/ravija-anthony-vitharana.webp' },
 ];
 
 /** "A, B and C" */
