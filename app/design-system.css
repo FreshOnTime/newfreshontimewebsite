@@ -571,3 +571,16 @@
 /* A short product shelf: larger cards, no empty columns. */
 .freshpick-market main .journal-item-grid.fp-few-items.fp-few-items { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; }
 .freshpick-market main .journal-item-grid.fp-few-items > * { max-width: 680px; }
+
+/* About: the co-founders, by name. */
+.fp-founders { scroll-margin-top: 96px; margin-block: clamp(48px, 6vw, 104px); padding: clamp(22px, 3.4vw, 52px); border-radius: var(--fp-r-tile); background: var(--c-mint); color: var(--c-ink); }
+.freshpick-market > main[data-publication=true] .fp-founders h2 { margin: 0 0 14px; font: 400 clamp(40px, 5.4vw, 88px)/.95 var(--fp-serif); letter-spacing: -.03em; text-wrap: balance; }
+.fp-founders > p { max-width: 60ch; font-size: 18px; line-height: 1.6; }
+.fp-founders ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: clamp(26px, 3.4vw, 52px); }
+.fp-founders li { display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(200px, 18vw, 290px); padding: clamp(18px, 1.8vw, 28px); border-radius: var(--fp-r-image); background: #fff; scroll-margin-top: 96px; }
+.freshpick-market > main[data-publication=true] .fp-founders h3 { margin: 0 0 8px; font: 400 clamp(32px, 3.1vw, 52px)/1 var(--fp-serif); letter-spacing: -.025em; text-wrap: balance; }
+.fp-founders li p { font-size: 16px; color: var(--c-green-ink); }
+.fp-founders li[data-photo] { justify-content: flex-start; min-height: 0; padding: 8px 8px clamp(18px, 1.8vw, 28px); }
+.fp-founders li img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 20px; border-radius: 12px; filter: grayscale(1) contrast(1.04); }
+.fp-founders li[data-photo] :is(h3, p) { padding-inline: clamp(8px, 1vw, 16px); }
+@media (max-width: 760px) { .fp-founders ul { grid-template-columns: minmax(0, 1fr); } .fp-founders li { min-height: 132px; } }

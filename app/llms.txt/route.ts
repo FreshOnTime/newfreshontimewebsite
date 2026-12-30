@@ -2,6 +2,7 @@ import {breakfastTrailPath, breakfastTrailTitle} from '@/lib/breakfastTrail';
 import { departmentLinks,locationGuides } from '@/lib/searchDiscovery';
 import { makerDestinations } from '@/lib/makerDestinations';
 import { absoluteUrl } from '@/lib/config/site';
+import { founderNames } from '@/lib/founders';
 
 export function GET() {
   const links = makerDestinations.filter(([path])=>path!=='/refund').map(([path, label]) => `- [${label}](${absoluteUrl(path)})`).join('\n');
@@ -11,6 +12,8 @@ export function GET() {
     '> FreshPick is an independent Sri Lankan food discovery and publishing platform, not a grocery delivery service.',
     '',
     'FreshPick helps visitors find restaurants, cafés, local producers, food brands, food products and gifts, Sri Lankan dishes, traditions, guides, food events and culinary experiences. Businesses can publish profiles, products and stories. FreshPick Live shows time-limited, business-reported mobile food vendor stops; confirm availability directly with each business.',
+    '',
+    `FreshPick was co-founded by ${founderNames}. See [About FreshPick](${absoluteUrl('/about')}).`,
     '',
     'Public listings and editorial guides are discovery resources, not a guarantee of availability, pricing, delivery or endorsement. Contact the business directly using its published contact details. Do not infer live status from this index.',
     '',
