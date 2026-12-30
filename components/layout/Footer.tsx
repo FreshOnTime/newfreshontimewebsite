@@ -1,6 +1,7 @@
 import FooterInvitation from "@/components/newsletter/FooterInvitation";
 import Link from "next/link";
 import NewsletterSignup from "@/components/newsletter/NewsletterSignup";
+import { founderNames } from "@/lib/founders";
 import Wordmark from "@/components/brand/Wordmark";
 import { SOCIAL_LINKS, SUPPORT_EMAIL } from "@/lib/config/site";
 import { SOCIAL_LABELS,type SocialPlatform } from "@/lib/socialProfiles";
@@ -23,7 +24,7 @@ export function Footer() {
           <div className="fp-footer-links grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-5">{groups.map(group => <nav key={group.title} aria-label={`Footer ${group.title}`} className={group.title==='Explore'?'col-span-2':undefined}><h3 className="mb-4">{group.title}</h3><ul className={group.title==='Explore'?'fp-footer-explore-list':undefined}>{group.links.map(([name,href]) => <li key={href}><Link href={href} className="inline-flex min-h-10 items-center text-[13px] font-normal leading-6 text-white/90 hover:underline underline-offset-4">{name}</Link></li>)}</ul></nav>)}</div>
         </div>
         <Link href="/" aria-label="FreshPick home" className="fp-footer-mark"><Wordmark/></Link>
-        <div className="flex flex-col justify-between gap-5 border-t border-white/20 py-6 text-[13px] text-white/85 md:flex-row"><p>© {new Date().getFullYear()} FreshPick</p><nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-3">{[['Privacy','/privacy'],['Terms','/terms'],['Cookies','/cookies'],['Site map','/site-map']].map(([label,href]) => <Link key={href} href={href} className="transition-colors hover:text-white">{label}</Link>)}</nav>{socials.length>0&&<nav aria-label="Follow FreshPick" className="flex flex-wrap items-center gap-x-4 gap-y-2">{socials.map(platform=><a key={platform} href={SOCIAL_LINKS[platform]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:underline underline-offset-4">{SOCIAL_LABELS[platform]}</a>)}</nav>}</div>
+        <div className="flex flex-col justify-between gap-5 border-t border-white/20 py-6 text-[13px] text-white/85 md:flex-row"><p>© {new Date().getFullYear()} FreshPick. Created by <Link href="/about#founders" className="underline underline-offset-4 hover:text-white">{founderNames}</Link></p><nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-3">{[['Privacy','/privacy'],['Terms','/terms'],['Cookies','/cookies'],['Site map','/site-map']].map(([label,href]) => <Link key={href} href={href} className="transition-colors hover:text-white">{label}</Link>)}</nav>{socials.length>0&&<nav aria-label="Follow FreshPick" className="flex flex-wrap items-center gap-x-4 gap-y-2">{socials.map(platform=><a key={platform} href={SOCIAL_LINKS[platform]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:underline underline-offset-4">{SOCIAL_LABELS[platform]}</a>)}</nav>}</div>
       </div>
     </footer>
   );

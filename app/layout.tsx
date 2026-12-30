@@ -16,6 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import AdminChromeGuard from "../components/layout/AdminChromeGuard";
 import { productsInMenu } from "@/lib/productShelf";
+import { founderNames, foundersJsonLd } from "@/lib/founders";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
 import { Footer } from "@/components/layout/Footer";
 import { SITE_URL, SOCIAL_LINKS, SUPPORT_EMAIL, DISCOVERY_TITLE, DISCOVERY_DESCRIPTION } from "@/lib/config/site";
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL), applicationName: 'FreshPick',
   alternates:{types:{'application/rss+xml':'/feed.xml'}},
   category: 'food',
+  creator: founderNames,
   title: { default: `${DISCOVERY_TITLE} | FreshPick`, template: '%s | FreshPick' },
   description: DISCOVERY_DESCRIPTION,
   openGraph: { type: 'website', locale: 'en_LK', siteName: 'FreshPick', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'FreshPick Sri Lanka local businesses, dining and experiences' }] },
@@ -42,6 +44,7 @@ const organizationJsonLd = {
       "alternateName": "FreshPick Sri Lanka",
       "url": SITE_URL,
       "email": SUPPORT_EMAIL,
+      "founder": foundersJsonLd,
       "logo": `${SITE_URL}/brand/freshpick-wordmark.svg`,
       "description": DISCOVERY_DESCRIPTION,
       "sameAs": Object.values(SOCIAL_LINKS).filter(Boolean),
