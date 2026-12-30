@@ -1,3 +1,4 @@
+import { pagePhotos } from '@/lib/pagePhotos';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react';
@@ -14,10 +15,10 @@ export async function generateMetadata() {
 
 const ideas = [
   ['Coffee tasting', 'Ask independent cafés about tasting sessions and locally roasted coffee.', '/eat-drink?type=cafe', 'cafe'],
-  ['Farmers’ markets', 'Meet local growers and ask where they sell seasonal produce.', '/explore/farms', 'grocer'],
+  ['Farmers’ markets', 'Meet local growers and ask where they sell seasonal produce.', '/explore/farms', 'market-crates'],
   ['Dining discoveries', 'Find a table for two with our guide to choosing a restaurant.', '/stories/a-table-for-two', 'dining'],
-  ['Catering & private occasions', 'Find a caterer for your next gathering.', '/explore/caterers', 'kitchen'],
-  ['Explore food culture', 'Get to know regional dishes and their origins.', '/food-atlas', 'egg-hopper'],
+  ['Catering & private occasions', 'Find a caterer for your next gathering.', '/explore/caterers', 'rice-and-curry'],
+  ['Explore food culture', 'Get to know regional dishes and their origins.', '/food-atlas', 'mackerel'],
 ];
 
 export default async function Experiences() {
@@ -34,7 +35,7 @@ export default async function Experiences() {
         <p>Explore festivals, tastings, workshops and pop-ups across Sri Lanka.</p>
         <a href="#calendar" className={styles.button}><CalendarDays size={18}/> View calendar</a>
       </div>
-      <Image src="/images/editorial/gathering.webp" alt="A long table set for an outdoor dinner" width={1200} height={800} priority sizes="(max-width:760px) 100vw, 45vw"/>
+      <Image src={pagePhotos.experiences} alt="A long table set for an outdoor dinner" width={1200} height={800} priority sizes="(max-width:760px) 100vw, 45vw"/>
     </header>
     <section id="calendar">
       <h2>Upcoming food events</h2>

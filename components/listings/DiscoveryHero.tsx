@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 
-/** The dark page header of a discovery page. The search form sits inside it. */
-export default function DiscoveryHero({ eyebrow, title, description, photo, children }: {
-  eyebrow?: string; title: string; description?: string; photo?: string; children?: ReactNode;
+/** The photo that opens a page, with the title on it. A search form or links sit inside it. */
+export default function DiscoveryHero({ eyebrow, title, description, photo, alt = '', children }: {
+  eyebrow?: ReactNode; title: string; description?: string; photo?: string; alt?: string; children?: ReactNode;
 }) {
   return <header className="fpl-hero">
     <div className="fpl-hero-top">
@@ -12,7 +12,7 @@ export default function DiscoveryHero({ eyebrow, title, description, photo, chil
         <h1>{title}</h1>
         {description && <p className="fpl-hero-description">{description}</p>}
       </div>
-      {photo && <div className="fpl-hero-photo"><Image src={photo} alt="" fill sizes="(max-width:899px) 1px, 380px" /></div>}
+      {photo && <div className="fpl-hero-photo"><Image src={photo} alt={alt} fill preload sizes="(max-width:899px) 100vw, 74vw" /></div>}
     </div>
     {children}
   </header>;

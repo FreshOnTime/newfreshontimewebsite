@@ -113,10 +113,6 @@
 
 /* Journal: bounded grid and topic navigation; do not lock body or nest scrolling surfaces. */
 .fp-journal-page{min-width:0}
-.fp-journal-page .fp26-pagehead{background:var(--fp-charcoal);border:0;border-radius:var(--fp-r-panel);padding:clamp(1.35rem,4vw,3.5rem);margin-top:clamp(.8rem,2vw,1.7rem)}
-.freshpick-market>main[data-publication=true] .fp-journal-page .fp26-pagehead h1{color:var(--fp-on-charcoal)}
-.fp-journal-page .fp26-pagehead .fp26-label{color:var(--fp-action-light)}
-.fp-journal-page .fp26-pagehead .fp26-deck{color:var(--fp-on-charcoal-muted)}
 .fp-journal-topics{min-width:0;margin-bottom:1rem;border:1px solid var(--fp-neutral-border);border-radius:14px;background:var(--fp-neutral-surface);padding:clamp(.7rem,2vw,1.15rem)}
 .fp-journal-topics .fp26-topicnav{margin:0;padding:0;border:0}
 .fp-journal-topics details{margin-top:.65rem;border-top:1px solid var(--fp-neutral-border);padding-top:.35rem}

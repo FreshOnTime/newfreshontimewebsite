@@ -9,7 +9,7 @@ import styles from './HomeCover.module.css';
 
 const categories = [
   ['Groceries', '/explore/groceries', 'market'],
-  ['Fresh produce', '/explore/produce', 'grocer'],
+  ['Fresh produce', '/explore/produce', 'kitchen-basket'],
   ['Bakeries', '/explore/bakeries', 'loaves'],
   ['Dining', '/eat-drink', 'dining'],
   ['Coffee shops', '/explore/coffee-cafes', 'cafe'],
@@ -22,21 +22,24 @@ export default function HomeCover({ pathsEnabled, title, eyebrow, description }:
  return <>
   {pathsEnabled && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(collectionJsonLd('/',title,description,categories.map(({name,href:path})=>({name,path}))))}}/>}
   <section className={styles.cover} aria-labelledby="home-headline">
+    <div className={styles.photo}>
+      <Image src="/images/editorial/market-crates.webp" alt="Wooden market crates filled with carrots, beetroot, radishes and leafy greens" fill sizes="100vw" quality={75} preload fetchPriority="high"/>
+    </div>
     <div className={styles.copy}>
       <p className={styles.kicker}>{eyebrow}</p>
       <h1 id="home-headline">{title}</h1>
       <p className={styles.deck}>{description}</p>
       <ExploreSearch/>
-      <QuickDiscoveryLinks/>
+      <div className={styles.actions}>
+        <Link href="/eat-drink">Explore food &amp; dining <ArrowUpRight size={17} aria-hidden="true"/></Link>
+        <QuickDiscoveryLinks/>
+      </div>
     </div>
-    <Link href="/eat-drink" className={styles.art}>
-      <Image src="/images/editorial/salad.webp" alt="Roasted carrots with fresh herbs and a yogurt dressing" fill sizes="(max-width:760px) 100vw, 46vw" quality={60} preload fetchPriority="high"/>
-      <span>Explore food &amp; dining <ArrowUpRight size={18} aria-hidden="true"/></span>
-    </Link>
   </section>
   {pathsEnabled && <section className={styles.categorySection} aria-label="Explore by category">
-    <div className={styles.categoryHeading}><h2>Explore by category</h2><Link href="/discover">All filters <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
-    <nav className={styles.categoryGrid} aria-label="Food categories">{categories.map(({name,href,image})=><Link href={href} key={href} data-track="category_selected" data-track-value={href.split('/').pop()}><Image src={`/images/editorial/${image}.webp`} alt="" width={180} height={180} sizes="(max-width:760px) 23vw, 200px"/><span>{name}</span></Link>)}</nav>
+    <h2 className="sr-only">Explore by category</h2>
+    <Link className={styles.allFilters} href="/discover">All filters</Link>
+    <nav className={styles.categoryGrid} aria-label="Food categories">{categories.map(({name,href,image})=><Link href={href} key={href} data-track="category_selected" data-track-value={href.split('/').pop()}><Image src={`/images/editorial/${image}.webp`} alt="" width={420} height={560} sizes="(max-width:600px) 50vw, (max-width:1099px) 25vw, 380px"/><span>{name}</span></Link>)}</nav>
   </section>}
  </>;
 }

@@ -1,3 +1,4 @@
+import { pagePhotos } from '@/lib/pagePhotos';
 import Link from "next/link";
 import { PageBand } from "@/components/makers/Edition";
 import { ArrowUpRight } from "lucide-react";
@@ -49,7 +50,7 @@ export default async function BlogPage() {
         inLanguage: "en-LK",
       }} />
 
-      <PageBand title="The editorial archive." intro="Food writing and guides from earlier FreshPick editions." image="/images/editorial/kitchen-basket.webp" alt="Fresh vegetables and herbs on a kitchen table"/>
+      <PageBand title="The editorial archive." intro="Food writing and guides from earlier FreshPick editions." image={pagePhotos.archive} alt="Fresh green herbs"/>
 
       {featured && (
         <section className="editorial-wrap py-8 md:py-12" aria-labelledby="featured-story-heading">

@@ -53,3 +53,7 @@ All photos below are free Unsplash photos under https://unsplash.com/license, no
 - Original image: https://images.unsplash.com/photo-1779173932688-2bc0e3ecb95e
 
 `fresh-produce` and vegetable aliases reuse `../editorial/market-crates.webp`; see `../editorial/CREDITS.md` for attribution. Uploaded category images take precedence. Unknown categories retain a neutral icon.
+
+## Colour treatment
+
+Adjusted in December 2026 to match the FreshPick illustrations. See `../editorial/CREDITS.md`.

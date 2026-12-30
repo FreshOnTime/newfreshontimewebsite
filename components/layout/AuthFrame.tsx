@@ -1,19 +1,17 @@
 'use client';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 
 export default function AuthFrame({ children }: { children: ReactNode }) {
-  const login = usePathname() === '/auth/login';
   return (
     <div className="fp-auth lux-auth account-form editorial-wrap fp-discovery-auth grid items-start gap-8 py-8 md:py-12 lg:grid-cols-[.95fr_1.05fr] lg:gap-12">
       <aside className="fp-auth-editorial overflow-hidden lg:sticky lg:top-24">
         <div className="relative h-44 sm:h-64 lg:h-[320px]">
           <Image
-            src={login ? '/images/editorial/kottu.webp' : '/images/editorial/sweet-plate.webp'}
-            alt={login ? 'Chicken kottu with curry gravy and lime' : 'Kokis, kalu dodol and kavum with tea'}
+            src="/images/auth/market-bag.webp"
+            alt="Mangoes, bananas, limes and aubergines from the market, illustration"
             fill
             priority
             sizes="(max-width:1023px) 90vw,45vw"

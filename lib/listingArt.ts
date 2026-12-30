@@ -1,8 +1,9 @@
 /**
  * Cover artwork for listings without a photograph of their own.
  *
- * A listing's category picks a pool of licensed illustrative images plus one original line
- * illustration; its ID picks one of them, so a business keeps the same artwork everywhere.
+ * A listing's category picks a pool of licensed illustrative images; its ID picks one of them.
+ * A group of cards steps along the pool when a neighbour already shows that image. The line
+ * illustration is the cover when a category has no photographs.
  * None of it shows the business itself, and photographs are labelled "Illustrative image".
  * Sources and licences: public/images/listings/CREDITS.md.
  */
@@ -65,10 +66,25 @@ export type ListingArt = {
 export function listingArt(id: string, category: ArtCategory, counts: Record<ArtCategory, number> = artPhotoCounts): ListingArt {
   const hash = artHash(id);
   const photos = counts[category];
-  const choice = hash % (photos + 1);
+  const choice = photos ? hash % photos : 0;
   return {
     category,
     photo: choice < photos ? `/images/listings/${category}-${choice + 1}.webp` : undefined,
     layout: (Math.floor(hash / 16) % 3) as 0 | 1 | 2,
   };
+}
+
+/** The photograph for each listing in a group of cards. A picture returns only once its category has shown all the others. */
+export function spreadPhotos(listings: { id: string; art: ArtCategory; cover?: unknown }[], counts: Record<ArtCategory, number> = artPhotoCounts) {
+  const shown: Partial<Record<ArtCategory, Set<number>>> = {};
+  return listings.map(({ id, art, cover }) => {
+    const total = counts[art];
+    if (cover || !total) return undefined;
+    let used = shown[art] ??= new Set();
+    if (used.size === total) used = shown[art] = new Set();
+    let choice = artHash(id) % total;
+    while (used.has(choice)) choice = (choice + 1) % total;
+    used.add(choice);
+    return `/images/listings/${art}-${choice + 1}.webp`;
+  });
 }

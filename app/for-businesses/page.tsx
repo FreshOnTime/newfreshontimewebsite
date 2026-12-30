@@ -1,9 +1,10 @@
+import { pagePhotos } from '@/lib/pagePhotos';
 import BusinessGuideNav from '@/components/discovery/BusinessGuideNav';
 import {ListingLookup} from '@/components/discovery/BusinessAcquisition';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { SectionHeading } from '@/components/discovery/Editorial';
+import styles from '@/components/discovery/business.module.css';
 import BusinessExplorer from '@/components/discovery/BusinessExplorer';
 import { pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
@@ -28,7 +29,7 @@ export default function Businesses() {
             <Link className="fp26-action" href="/join">
               Get started for free <ArrowUpRight size={18} />
             </Link>
-            <Link className="fp26-textlink" href="/auth/login?redirect=%2Fdashboard%2Fbusiness-onboarding">
+            <Link className="fp26-textlink" href="/dashboard/business-onboarding">
               Resume your setup
             </Link>
           </div>
@@ -36,7 +37,7 @@ export default function Businesses() {
         </div>
         <figure>
           <Image
-            src="/images/editorial/kitchen.webp"
+            src={pagePhotos.forBusinesses}
             alt="A chef chopping herbs in a restaurant kitchen"
             fill
             priority
@@ -45,93 +46,61 @@ export default function Businesses() {
         </figure>
       </section>
 
-      <details className="my-6 rounded-xl border border-border px-5">
-        <summary className="cursor-pointer py-4 font-semibold">Find a setup guide for your business type</summary>
-        <BusinessGuideNav />
-      </details>
-      <ListingLookup />
-      <section className="fp26-guide-section" aria-labelledby="business-ready-title">
-        <h2 id="business-ready-title" className="font-heading text-3xl">
-          What you need to get listed
-        </h2>
-        <ol className="fp26-steps">
+      <BusinessExplorer />
+
+      <section className={styles.steps} aria-labelledby="business-ready-title">
+        <div className={styles.head}>
+          <h2 id="business-ready-title">Three steps to get listed.</h2>
+          <a download className="fp26-textlink" href="/resources/food-business-setup-checklist.txt">
+            Download the setup checklist (TXT)
+          </a>
+        </div>
+        <ol>
           {[
-            ['01', 'Create an account', 'Register with your email. You won’t need a credit card.'],
-            [
-              '02',
-              'Apply for review',
-              'Choose a category and enter your business name, town and contact phone number.',
-            ],
-            [
-              '03',
-              'Publish your page',
-              'After approval, add photos, contact links and any relevant listings in Business Studio.',
-            ],
-          ].map(([n, title, description]) => (
-            <li key={n}>
-              <p className="fp26-label">{n}</p>
+            ['Create an account', 'Register with your email. You won’t need a credit card.'],
+            ['Apply for review', 'Tell us your business type, name, town and phone number.'],
+            ['Publish your page', 'Once approved, add photos, contact links and your menu or products, then publish.'],
+          ].map(([title, description], i) => (
+            <li key={title}>
+              <span aria-hidden="true">{i + 1}</span>
               <h3>{title}</h3>
               <p>{description}</p>
             </li>
           ))}
         </ol>
-        <a download className="fp26-textlink" href="/resources/food-business-setup-checklist.txt">
-          Download the setup checklist (TXT)
-        </a>
       </section>
-      <BusinessExplorer />
-      <section className="fp26-guide-section fp-business-types">
-        <SectionHeading title="See where customers can find you" />
-        <div className="fp-business-type-grid">
+
+      <section className={styles.places} aria-labelledby="business-places-title">
+        <div className={styles.head}>
+          <h2 id="business-places-title">See where customers find you.</h2>
+        </div>
+        <div className={styles.placeGrid}>
           {[
-            {
-              title: 'Restaurants & cafés',
-              desc: 'Browse places to eat and drink.',
-              image: '/images/editorial/dining.webp',
-              alt: 'Sunlit restaurant dining room',
-              href: '/eat-drink',
-            },
-            {
-              title: 'Bakers & independent makers',
-              desc: 'Find bakers and small-batch sweet makers.',
-              image: '/images/editorial/loaves.webp',
-              alt: 'Freshly baked loaves',
-              href: '/explore/bakeries',
-            },
-            {
-              title: 'Speciality food brands',
-              desc: 'See products from Sri Lankan food makers.',
-              image: '/images/editorial/recipe-ingredients.webp',
-              alt: 'Spices and ingredients',
-              href: '/food-products',
-            },
+            { title: 'Restaurants & cafés', desc: 'Places to eat and drink, by town.', image: '/images/editorial/dining.webp', href: '/eat-drink' },
+            { title: 'Bakeries', desc: 'Bread, cakes and home bakers.', image: '/images/editorial/fish-buns.webp', href: '/explore/bakeries' },
+            { title: 'Food products', desc: 'What Sri Lankan makers are selling.', image: '/images/home/market-pantry.webp', href: '/food-products' },
           ].map((item) => (
-            <Link href={item.href} className="fp-business-type-card" key={item.href}>
-              <div>
-                <Image src={item.image} alt={item.alt} fill sizes="(max-width:760px) 100vw,33vw" />
-              </div>
-              <section>
-                <h3>{item.title}</h3>
-                <p>{item.desc}</p>
-                <span className="fp26-textlink">
-                  Explore listings <ArrowUpRight size={16} />
-                </span>
-              </section>
+            <Link href={item.href} className={'fp-business-type-card ' + styles.place} key={item.href}>
+              <Image src={item.image} alt="" fill sizes="(max-width:760px) 100vw,33vw" />
+              <span className={styles.placeText}>
+                <strong>{item.title}</strong>
+                <span>{item.desc}</span>
+              </span>
+              <ArrowUpRight size={22} aria-hidden="true" />
             </Link>
           ))}
         </div>
-        <div className="fp-business-live-note">
-          <p>
-            <strong>Run a food truck or pop-up?</strong> Apply for a business profile, then request Live access in
-            Business Studio to publish your public serving stops.
-          </p>
-          <Link href="/live" className="fp26-textlink">
-            Explore FreshPick Live <ArrowUpRight size={16} />
-          </Link>
-        </div>
+        <p className={styles.truck}>
+          <strong>Run a food truck or pop-up?</strong> After approval you can also share where you are serving on{' '}
+          <Link href="/live">FreshPick Live</Link>.
+        </p>
       </section>
-      <section className="fp26-guide-section">
-        <SectionHeading title="Frequently asked questions" />
+
+      <BusinessGuideNav />
+      <ListingLookup />
+
+      <section className={styles.faq} aria-labelledby="business-faq-title">
+        <h2 id="business-faq-title">Questions owners ask.</h2>
         <div className="fp-discovery-answers">
           {[
             [
@@ -143,8 +112,8 @@ export default function Businesses() {
               'After approval, your Business Studio lets you publish articles, menu items or products and manage your public profile. Articles can be discovered through the Journal and search.',
             ],
             [
-              'Does FreshPick take orders or reservations?',
-              'No. Customers contact your business through the official links you provide. FreshPick does not handle bookings or payments.',
+              'Does FreshPick take orders or bookings?',
+              'You choose whether customers can ask about orders, bookings or both. Their message goes to your WhatsApp and you confirm it with them. FreshPick does not take payments.',
             ],
             ['What does a listing cost?', 'Creating an account and applying for a business profile is free.'],
             ['How can I share my menu?', 'You can share your digital menu using a downloadable QR code.'],
@@ -156,17 +125,15 @@ export default function Businesses() {
           ))}
         </div>
       </section>
-      <section className="fp26-business-band fp-business-final">
-        <div>
-          <h2>Already listed on FreshPick?</h2>
-          <p>Contact us to correct an existing listing or apply to publish your own profile.</p>
-        </div>
-        <div className="flex flex-wrap gap-4">
+
+      <section className={styles.final}>
+        <h2>Ready when you are.</h2>
+        <div className={styles.actions}>
           <Link href="/join" className="fp26-action">
-            Create a free account <ArrowUpRight size={16} />
+            Start your application <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
           <Link href="/contact" className="fp26-textlink">
-            Contact us
+            Ask us a question
           </Link>
         </div>
       </section>

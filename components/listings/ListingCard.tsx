@@ -24,13 +24,15 @@ export function ListingStatus({ claimed }: { claimed: boolean }) {
  * One listing. The name is the only link and stretches over the whole card, so the
  * card is clickable while the save button stays a separate control.
  */
-export default function ListingCard({ listing, heading: Heading = 'h3', priority }: {
+export default function ListingCard({ listing, heading: Heading = 'h3', priority, photo }: {
   listing: ListingView; heading?: 'h2' | 'h3'; priority?: boolean;
+  /** The illustrative photograph its group chose, so that neighbours differ. */
+  photo?: string;
 }) {
   const { id, href, name, categoryLabel, location, description, logo, cover, claimed, options, tags } = listing;
   return <article className="fpl-card" data-claimed={claimed}>
     <div className="fpl-card-media">
-      <ListingMedia listing={listing} sizes={cardSizes} priority={priority} />
+      <ListingMedia listing={listing} sizes={cardSizes} priority={priority} photo={photo} />
       <ListingStatus claimed={claimed} />
       {logo && <BusinessMedia src={logo} alt="" className={cover ? 'fpl-card-logo' : 'fpl-card-logo fpl-card-logo-large'} />}
     </div>

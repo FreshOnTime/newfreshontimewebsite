@@ -1,3 +1,5 @@
+import DiscoveryHero from '@/components/listings/DiscoveryHero';
+import { pagePhotos } from '@/lib/pagePhotos';
 import Link from "next/link";
 import { cache } from "react";
 import { readPublishedContent, contentPath } from "@/lib/discoveryContent";
@@ -21,10 +23,7 @@ export default async function Index() {
   const items = await load();
   return (
     <div className="fp26-shell">
-      <header className="fp26-article-title">
-        <Link href="/food-atlas">Food Atlas</Link>
-        <h1>Sri Lankan ingredients</h1>
-      </header>
+      <DiscoveryHero eyebrow={<Link href="/food-atlas">Food Atlas</Link>} title="Sri Lankan ingredients" photo={pagePhotos.ingredients}/>
       <div className="fp26-reading">
         {!items.length && (
           <p>

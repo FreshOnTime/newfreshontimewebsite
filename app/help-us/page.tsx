@@ -27,22 +27,15 @@ export default function HelpUsPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PremiumPageHeader eyebrow="Your perspective" title="Help us make it better." subtitle="The most useful FreshPick improvements begin with the people who use it." />
-      <section className="px-4 py-10 md:py-12">
-        <div className="container mx-auto grid max-w-7xl border-y border-border md:grid-cols-2">
-          {paths.map(({ icon: Icon, label, title, copy, href, action }, index) => (
-            <article key={title} className={`flex min-h-[30rem] flex-col px-7 py-10 md:p-14 ${index ? "border-t border-border md:border-l md:border-t-0" : ""} `}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold normal-case text-brand-green">{label}</span>
-                <Icon className="h-6 w-6 stroke-1 text-brand-green" />
-              </div>
-              <h2 className="mt-8 max-w-md font-serif text-2xl font-normal leading-tight md:text-2xl">{title}</h2>
-              <p className="mt-7 max-w-lg text-sm font-normal leading-7 text-muted-foreground">{copy}</p>
-              <Link href={href} className="mt-auto inline-flex w-fit items-center gap-4 border-b border-fp-charcoal pb-2 pt-6 text-xs font-bold normal-case">
-                {action}<ArrowRight className="h-4 w-4 stroke-1" />
-              </Link>
-            </article>
-          ))}
-        </div>
+      <section className="fp26-shell fp-help-paths" aria-label="Ways to help">
+        {paths.map(({ icon: Icon, label, title, copy, href, action }) => (
+          <Link key={title} href={href} className="fp-help-path">
+            <span className="fp26-label">{label}<Icon size={24} aria-hidden="true" /></span>
+            <h2>{title}</h2>
+            <p>{copy}</p>
+            <span className="fp26-textlink">{action} <ArrowRight size={16} aria-hidden="true" /></span>
+          </Link>
+        ))}
       </section>
     </div>
   );

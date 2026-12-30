@@ -16,7 +16,7 @@ export function EditorialPicks({group,q='',area='',limit,type,feature=false,head
      {entries.length < matches.length && ' Showing ' + entries.length + ' of ' + matches.length + '.'}
    </p>
    <div className={feature?"fp-curated-feature":"fp-curated-standard"}>
-     {feature&&<Link href="/stories/a-table-for-two" className="fp-curated-lead"><div className="fp-curated-lead-photo"><Image src="/images/categories/cooked-food.webp" alt="Prepared food, editorial illustration" fill priority sizes="(max-width:760px) 100vw,40vw"/></div><div><p className="fp26-label">The weekend edit</p><h3>Make time for a good meal.</h3><p>Read our guide to choosing a table, then explore places through their own websites.</p><span className="fp26-textlink">Read the dining guide <ArrowUpRight size={16}/></span></div></Link>}
+     {feature&&<Link href="/stories/a-table-for-two" className="fp-curated-lead"><div className="fp-curated-lead-photo"><Image src="/images/editorial/dining.webp" alt="Prepared food, editorial illustration" fill priority sizes="(max-width:760px) 100vw,40vw"/></div><div><p className="fp26-label">The weekend edit</p><h3>Make time for a good meal.</h3><p>Read our guide to choosing a table, then explore places through their own websites.</p><span className="fp26-textlink">Read the dining guide <ArrowUpRight size={16}/></span></div></Link>}
      <div className="fp-curated-list">
        {entries.map(p => {
          const stop = breakfastStops.find(item => item.id === p.id);
@@ -46,10 +46,10 @@ export function EditorialPicks({group,q='',area='',limit,type,feature=false,head
  </section>;
 }
 const occasions=[
- {title:'Coffee shops',desc:'Find a place for your next cup.',href:'/explore/coffee-cafes',image:'/images/categories/beverages.webp',alt:'Illustrative café refreshments'},
- {title:'Date night',desc:'A practical guide to choosing a table for two.',href:'/stories/a-table-for-two',image:'/images/categories/cooked-food.webp',alt:'Prepared food, editorial illustration'},
- {title:'Family & group meals',desc:'Explore restaurants and ask about group seating.',href:'/explore/restaurants',image:'/images/categories/cooked-food.webp',alt:'Illustrative prepared food'},
- {title:'Bakeries & sweet treats',desc:'Explore bakeries and their offerings.',href:'/explore/bakeries',image:'/images/categories/bakery.webp',alt:'Assorted artisan bread'},
+ {title:'Coffee shops',desc:'Find a place for your next cup.',href:'/explore/coffee-cafes',image:'/images/listings/coffee-3.webp',alt:'A glass of coffee on a wooden table'},
+ {title:'Date night',desc:'A practical guide to choosing a table for two.',href:'/stories/a-table-for-two',image:'/images/editorial/dining.webp',alt:'A bright dining room'},
+ {title:'Family & group meals',desc:'Explore restaurants and ask about group seating.',href:'/explore/restaurants',image:'/images/editorial/gathering.webp',alt:'A long table set for a group meal'},
+ {title:'Bakeries & sweet treats',desc:'Explore bakeries and their offerings.',href:'/explore/bakeries',image:'/images/listings/bakery-3.webp',alt:'Pastries on a baking tray'},
 ] as const;
 export function OccasionShelf({title='Explore by occasion'}:{title?:string}={}){return <section className="fp26-guide-section fp-occasion-section"><SectionHeading title={title} href="/eat-drink" label="Browse dining"/><div className="fp-occasion-grid">{occasions.map(({title,desc,href,image,alt})=><Link key={title} href={href} className="fp-occasion"><div className="fp-occasion-photo"><Image src={image} alt={alt} fill sizes="(max-width:760px) 46vw, 24vw"/></div><div className="fp-occasion-copy"><h3>{title}</h3><p>{desc}</p><ArrowRight size={17} aria-hidden="true"/></div></Link>)}</div></section>}
 export function ConnectShelf({title='Explore the world of food'}:{title?:string}={}){return <DepartmentMenu title={title}/>}

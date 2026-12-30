@@ -9,9 +9,10 @@ import CategoryArt, { artWords } from './CategoryArt';
  * labelled so it is never mistaken for one. The line illustration sits underneath owner
  * photographs, so one that fails to load leaves artwork rather than a broken image.
  */
-export default function ListingMedia({ listing, sizes, priority }: { listing: ListingView; sizes: string; priority?: boolean }) {
+export default function ListingMedia({ listing, sizes, priority, photo }: { listing: ListingView; sizes: string; priority?: boolean; photo?: string }) {
   if (listing.nameOnly) return <span className="fp-listing-placeholder">{listing.name}</span>;
-  const art = listingArt(listing.id, listing.art);
+  const own = listingArt(listing.id, listing.art);
+  const art = photo ? { ...own, photo } : own;
   return <>
     {(listing.cover || !art.photo) && <CategoryArt category={art.category} layout={art.layout} />}
     {listing.cover

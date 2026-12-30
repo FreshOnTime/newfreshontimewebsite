@@ -14,7 +14,7 @@ it('installs and locks GSAP and keeps the shared animation lifecycle scoped to p
 });
 it('retains the original chrome and functional discovery',()=>{
   const guard=source('components/layout/AdminChromeGuard.tsx');
-  expect(guard).toContain('<Navbar />');
+  expect(guard).toContain('<Navbar productsReady={productsReady} />');
   expect(guard).toContain('<ModernMotion/>');
   expect(source('app/page.tsx')).toContain('<DiscoveryChapters title={journal.title} />');
   expect(source('components/discovery/ExploreSearch.tsx')).toContain('action="/discover"');

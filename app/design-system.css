@@ -19,26 +19,178 @@
 .fp-listing-media > span, .freshpick-market main .fp-listing-media .fp-monogram span { color: var(--c-green-ink); font: 400 3.25rem/1 var(--font-heading); }
 .fp-listings .fp-listing-action { font-size: 14px; }
 
-/* Header */
+/* The frame: tiles keep an 8px margin and gap, and share one corner. --fp-head is the space the
+   header takes from the top of the window, --fp-dock what the phone navigation takes from the bottom. */
+.freshpick-market { --fp-r-tile: 20px; --fp-head: 76px; --fp-dock: 0px; --fp-max: 1480px; background: #fff; }
+.freshpick-market[data-fp-theme] > main.studio-content { --background: 0 0% 100%; --secondary: 94.3 48.8% 91.6%; }
+@media (min-width: 768px) and (max-width: 1279px) { .freshpick-market { --fp-head: 128px; } }
+@media (max-width: 767px) { .freshpick-market { --fp-r-tile: 16px; --fp-head: 68px; --fp-dock: 64px; } }
+
+/* Header: a rounded bar that floats over the page. */
+.freshpick-market .heritage-header { top: 8px; margin: 8px 8px 0; border: 1px solid var(--c-line); border-radius: 16px; background: #fff; }
+.freshpick-market .heritage-header .fp-header-inner { max-width: none; height: 68px; padding-inline: 20px 10px; }
+.freshpick-market .heritage-header nav a, .freshpick-market .heritage-header nav button { font-size: 15px; }
+.freshpick-market #heritage-mobile-menu { top: calc(100% + 8px); border: 1px solid var(--c-line); border-radius: 16px; background: #fff; }
 .fp-header-inline-search {
   align-items: center;
   gap: 8px;
-  max-width: 280px;
-  height: 44px;
+  max-width: 250px;
+  height: 46px;
   padding-inline: 14px;
-  border: 1px solid var(--c-line-strong);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: 12px;
+  background: var(--c-canvas);
   color: var(--c-muted);
 }
-.fp-header-inline-search:focus-within { border-color: var(--c-green-ink); outline: 2px solid var(--c-green-ink); outline-offset: 1px; }
-.fp-header-inline-search input { width: 100%; min-width: 0; height: 100%; background: transparent; color: var(--c-charcoal); font-size: 14px; outline: 0; }
+.fp-header-inline-search:focus-within { outline: 2px solid var(--c-green-ink); outline-offset: 1px; }
+.fp-header-inline-search input { width: 100%; min-width: 0; height: 100%; background: transparent; color: var(--c-charcoal); font-size: 15px; outline: 0; }
 .fp-header-inline-search input:focus-visible { outline: 0; }
 .fp-header-inline-search input::placeholder { color: var(--c-muted); }
-.freshpick-market .heritage-header { background: #fff; border-color: var(--c-line); }
-.freshpick-market .heritage-header .fp-header-cta { min-height: 44px; margin-left: 6px; padding: 8px 16px; font-size: 14px; white-space: nowrap; }
+.freshpick-market .heritage-header .fp-header-cta { min-height: 48px; margin-left: 6px; padding: 8px 18px; border-radius: 12px; font-size: 15px; white-space: nowrap; }
 .freshpick-market .heritage-header .fp-header-cta:not(.xl\:inline-flex) { display: none; }
 @media (max-width: 1279px) { .freshpick-market .heritage-header .fp-header-cta { display: none; } }
+@media (max-width: 767px) { .freshpick-market .heritage-header .fp-header-inner { height: 58px; padding-inline: 14px 6px; } }
+
+/* Page heads: a large serif title, with the photograph as a tile beside it. */
+.freshpick-market > main[data-publication=true] .fp26-pagehead { gap: clamp(20px, 4vw, 72px); margin: 0 0 clamp(20px, 2.6vw, 40px); padding: clamp(36px, 5vw, 88px) 0 clamp(20px, 2.6vw, 40px); border: 0; align-items: end; }
+.freshpick-market > main[data-publication=true] .fp26-pagehead.fp26-has-photo { grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); }
+.freshpick-market > main[data-publication=true] .fp26-pagehead h1 { max-width: 12em; margin: 12px 0 16px; font-size: clamp(48px, 7vw, 116px); line-height: .92; letter-spacing: -.03em; text-wrap: balance; }
+.freshpick-market > main[data-publication=true] .fp26-pagephoto { width: 100%; max-height: none; aspect-ratio: 3 / 2; border-radius: var(--fp-r-tile); }
+.freshpick-market > main[data-publication=true] .fp26-directory .fp26-pagehead { padding-block: clamp(24px, 3vw, 48px); margin-bottom: 16px; }
+.freshpick-market > main[data-publication=true] .fp26-label { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.freshpick-market > main[data-publication=true] .fp26-deck { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; }
+.freshpick-market > main[data-publication=true] .fp26-sectionhead { margin-bottom: 22px; padding-top: 0; border: 0; }
+.freshpick-market > main[data-publication=true] .fp26-sectionhead h2 { font-size: clamp(36px, 4.8vw, 76px); line-height: .98; letter-spacing: -.025em; }
+.freshpick-market > main[data-publication=true] .fp26-textlink { font-size: 16px; }
+@media (max-width: 760px) {
+  .freshpick-market > main[data-publication=true] .fp26-pagehead, .freshpick-market > main[data-publication=true] .fp26-pagehead.fp26-has-photo { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 28px 0 12px; }
+  .freshpick-market > main[data-publication=true] .fp26-pagehead h1 { font-size: clamp(44px, 13vw, 72px); }
+}
+
+/* Stories: a rounded photograph with the words on the page below it. */
+.freshpick-market > main[data-publication=true] .fp26-tilephoto { border-radius: var(--fp-r-image); }
+.freshpick-market > main[data-publication=true] .fp26-storycopy { padding: 16px 0 0; }
+.freshpick-market > main[data-publication=true] .fp26-storycopy h3 { margin: 6px 0 8px; font-size: clamp(27px, 2.2vw, 36px); line-height: 1.04; letter-spacing: -.015em; }
+.freshpick-market > main[data-publication=true] .fp26-storycopy > p:not(.fp26-label) { font-size: 16px; line-height: 1.5; }
+.freshpick-market > main[data-publication=true] .fp26-storylink { margin-top: 12px; font-size: 15px; }
+.freshpick-market > main[data-publication=true] .fp26-editorial-grid > .fp26-storytile .fp26-storycopy h3 { font-size: clamp(38px, 4.6vw, 76px); line-height: .95; letter-spacing: -.025em; }
+.freshpick-market > main[data-publication=true] .fp26-storycompact .fp26-storycopy { padding: 0; }
+.freshpick-market > main[data-publication=true] .fp26-storycompact { border-color: var(--c-line-strong); }
+.freshpick-market > main[data-publication=true] :is(.fp26-guidegrid, .fp-journal-page .fp26-resultgrid) { gap: clamp(28px, 3vw, 48px) clamp(12px, 1.4vw, 22px); }
+.fp-home-journal { margin-top: clamp(84px, 9.5vw, 160px); }
+@media (prefers-reduced-motion: no-preference) {
+  .fp26-tilephoto img { transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+  .fp26-storytile:hover .fp26-tilephoto img { transform: scale(1.05); }
+}
+
+/* Entries without a photograph: a tinted card, so a page of them stays light. */
+.freshpick-market > main[data-publication=true] :is(.fp-charcoal-discovery .fp26-index, .fp-charcoal-discovery .fp-atlas-card, .fp-atlas-card.fp-dish-black-card) { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 0; border-radius: var(--fp-r-image); background: var(--c-canvas); color: var(--c-charcoal); transition: background-color .25s ease; }
+.freshpick-market > main[data-publication=true] :is(.fp-charcoal-discovery .fp26-index, .fp-charcoal-discovery .fp-atlas-card:not(.fp-dish-black-card)), .freshpick-market > main[data-publication=true] .fp-dish-black-card .fp-dish-black-copy { padding: clamp(18px, 1.7vw, 28px); }
+.freshpick-market > main[data-publication=true] :is(.fp-charcoal-discovery .fp26-index, .fp-charcoal-discovery .fp-atlas-card, .fp-atlas-card.fp-dish-black-card):hover { background: var(--c-mint); }
+.freshpick-market > main[data-publication=true] :is(.fp-charcoal-discovery .fp26-index, .fp-charcoal-discovery .fp-atlas-card, .fp-atlas-card.fp-dish-black-card) :is(h2, h3, h3 a) { color: var(--c-charcoal); font-size: clamp(27px, 2.3vw, 38px); line-height: 1.02; letter-spacing: -.02em; }
+.freshpick-market > main[data-publication=true] :is(.fp-charcoal-discovery .fp26-index, .fp-charcoal-discovery .fp-atlas-card, .fp-atlas-card.fp-dish-black-card) p:not(.fp26-label) { color: var(--c-muted); font-size: 16px; line-height: 1.5; }
+.freshpick-market > main[data-publication=true] :is(.fp-charcoal-discovery .fp26-index, .fp-charcoal-discovery .fp-atlas-card, .fp-atlas-card.fp-dish-black-card) :is(.fp26-label, .fp26-textlink, svg) { color: var(--c-green-ink); }
+.freshpick-market > main[data-publication=true] :is(.fp-charcoal-discovery .fp26-index, .fp-charcoal-discovery .fp-atlas-card) > .fp26-textlink { margin-top: auto; padding-top: 14px; }
+.freshpick-market > main[data-publication=true] .fp-dish-variants span { border-color: var(--c-line-strong); background: transparent; color: var(--c-charcoal); }
+.freshpick-market > main[data-publication=true] .fp-tradition-number { color: var(--c-green-ink); }
+
+/* Entries that lead away from the page: departments and references, on charcoal. */
+.freshpick-market > main[data-publication=true] .fp-department-grid { gap: 8px; }
+.freshpick-market > main[data-publication=true] .fp-department-card { position: relative; isolation: isolate; display: flex; justify-content: flex-end; min-height: clamp(300px, 30vw, 460px); overflow: hidden; border: 0; border-radius: var(--fp-r-image); background: var(--c-charcoal); color: var(--c-on-dark); }
+.fp-department-card .fp-department-image { position: absolute; inset: 0; z-index: -1; aspect-ratio: auto; background: var(--c-charcoal); }
+.fp-department-card .fp-department-copy { flex: none; gap: 6px; padding: 90px 18px 18px; background: linear-gradient(0deg, rgb(13 16 13 / .92) 24%, rgb(13 16 13 / .74) 58%, transparent); }
+.freshpick-market > main[data-publication=true] .fp-department-card h3 { color: var(--c-on-dark); font-size: clamp(27px, 2.7vw, 44px); line-height: 1; }
+.freshpick-market > main[data-publication=true] .fp-department-card p { color: var(--c-on-dark); font-size: 15px; }
+.freshpick-market > main[data-publication=true] .fp-department-card .fp26-textlink { margin-top: 6px; color: var(--c-leaf); }
+.freshpick-market > main[data-publication=true] .fp-department-card:focus-visible { outline: 3px solid var(--c-green-ink); outline-offset: 3px; }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp-curated-list { gap: 8px; overflow: visible; border: 0; background: transparent; }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp-curated-entry { padding: clamp(18px, 1.8vw, 28px); border: 0; border-radius: var(--fp-r-image); background: var(--c-charcoal); color: var(--c-on-dark); }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp-curated-entry h3 { color: var(--c-on-dark); font-size: clamp(28px, 2.6vw, 42px); }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp-curated-entry p:not(.fp26-label) { color: var(--c-on-dark-muted); }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp-curated-entry :is(.fp26-label, .fp26-textlink, svg) { color: var(--c-leaf); }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery :is(.fp-item-card, .fp-occasion) { overflow: hidden; border: 0; border-radius: var(--fp-r-image); background: var(--c-canvas); color: var(--c-charcoal); }
+
+/* Tinted panels and link rows. */
+.freshpick-market > main[data-publication=true] .fp26-topicnav a { border-radius: 12px; font-size: 15px; font-weight: 600; }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery :is(.fp26-topicnav, .fp-department-nav) a[aria-current=page] { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-leaf); }
+.freshpick-market > main[data-publication=true] .fp-green-highlight { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(22px, 3.4vw, 52px); border: 0; border-radius: var(--fp-r-tile); background: var(--c-mint); color: var(--c-charcoal); }
+.freshpick-market > main[data-publication=true] .fp-green-highlight :is(h2, .fp26-label) { color: var(--c-charcoal); }
+.freshpick-market > main[data-publication=true] .fp-green-highlight p:not(.fp26-label) { max-width: 60ch; color: var(--c-green-ink); }
+.freshpick-market > main[data-publication=true] .fp-green-highlight .fp26-action { flex-shrink: 0; }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp26-directory-tools { gap: 0 clamp(20px, 3vw, 48px); }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp26-directory-tools > a { padding: 18px 0; border: 0; border-top: 1px solid var(--c-line-strong); border-radius: 0; background: transparent; color: var(--c-charcoal); }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp26-directory-tools > a strong { font-size: 17px; }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp26-directory-tools > a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
+.freshpick-market > main[data-publication=true] .fp-charcoal-discovery .fp26-directory-tools > a svg { flex: none; color: var(--c-green-ink); }
+@media (max-width: 760px) {
+  .freshpick-market > main[data-publication=true] .fp-green-highlight { flex-direction: column; align-items: stretch; }
+}
+
+/* Pages with their own opening panel: contact, for businesses, join, ask, feed, seasonal, events. */
+.freshpick-market > main[data-publication=true] :is(.fp-contact-hero, .fp-ask-hero, .fp-feed-hero, .fp-business-hero, .fp-join-premium) { border: 0; border-radius: var(--fp-r-tile); box-shadow: none; }
+.freshpick-market > main[data-publication=true] :is(.fp-contact-hero, .fp-ask-hero, .fp-feed-hero, .fp-business-hero) h1 { max-width: 10em; font: 400 clamp(46px, 6.4vw, 108px)/.93 var(--fp-serif); letter-spacing: -.03em; text-wrap: balance; }
+.freshpick-market > main[data-publication=true] .fp-join-premium h1.maker-headline { font-size: clamp(44px, 5.6vw, 92px); line-height: .94; }
+.freshpick-market > main[data-publication=true] :is(.fp-contact-hero, .fp-ask-hero, .fp-feed-hero) :is(p, .fp26-deck) { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; }
+.freshpick-market > main[data-publication=true] .fp-contact-hero figure { border-radius: 14px; }
+.freshpick-market > main[data-publication=true] :is(.fp-contact-aside, .fp-contact-form) { border: 0; border-radius: var(--fp-r-tile); box-shadow: none; }
+.freshpick-market > main[data-publication=true] .fp-contact-form { background: var(--c-canvas); }
+.freshpick-market > main[data-publication=true] .fp-contact-page h2 { font-size: clamp(38px, 4.4vw, 68px); line-height: .98; letter-spacing: -.025em; }
+.freshpick-market > main[data-publication=true] :is(.fp-contact-options p, .fp-contact-options a, .fp-contact-form label, .fp-contact-form-hint, .fp-contact-region) { font-size: 16px; }
+.freshpick-market > main[data-publication=true] :is(.fp-contact-options, .fp-join-benefits, .fp-ask-examples) h3 { font: 400 clamp(25px, 2.1vw, 33px)/1.06 var(--fp-serif); letter-spacing: -.015em; }
+.freshpick-market > main[data-publication=true] :is(.fp-join-benefits, .fp-join-ready, .fp-ask-examples, .fp-ask-reading) h2 { font: 400 clamp(38px, 4.8vw, 76px)/.98 var(--fp-serif); letter-spacing: -.025em; }
+.freshpick-market > main[data-publication=true] .fp-join-benefits article { border: 0; border-radius: var(--fp-r-image); background: var(--c-canvas); }
+.freshpick-market > main[data-publication=true] :is(.fp-join-benefits > div, .fp-feed-grid) { gap: 8px; }
+.freshpick-market > main[data-publication=true] :is(.fp-ask-reading, .fp-join-ready) { border-radius: var(--fp-r-tile); }
+.freshpick-market > main[data-publication=true] :is(.fp-ask-hero, .fp-ask-reading, .fp-feed-hero) { background: var(--c-charcoal); }
+.freshpick-market > main[data-publication=true] .fp-feed-filters { border: 0; border-radius: var(--fp-r-image); }
+.freshpick-market > main[data-publication=true] .fp-feed-card { border: 0; border-radius: var(--fp-r-image); }
+.freshpick-market > main[data-publication=true] .fp-feed-card h3 { font-size: clamp(27px, 2.3vw, 38px); line-height: 1.02; letter-spacing: -.02em; }
+.freshpick-market > main[data-publication=true] .fp-feed-card[data-feed-kind] { background: var(--c-mint); color: var(--c-charcoal); }
+.freshpick-market > main[data-publication=true] .fp-feed-heading h2 { font: 400 clamp(38px, 4.8vw, 76px)/.98 var(--fp-serif); letter-spacing: -.025em; }
+.freshpick-market > main[data-publication=true] :is(h2, h3).text-xl { font-size: 24px; }
+.freshpick-market > main[data-publication=true] :is(.fp26-guide-section, .fp-green-highlight) h2 { font: 400 clamp(30px, 3.2vw, 50px)/1.02 var(--fp-serif); letter-spacing: -.02em; }
+.freshpick-market > main[data-publication=true] :is(.fp-feed-kind, .fp-feed-byline, time, .fp26-meta, .fp-dish-variants span) { font-size: 14px; }
+.freshpick-market > main[data-publication=true] .text-xs { font-size: 13px; }
+.freshpick-market > main[data-publication=true] a.rounded-full.min-h-12 { border-radius: 12px; }
+.freshpick-market > main[data-publication=true] :is(h2, h3).text-lg { font-size: 23px; line-height: 1.12; }
+.freshpick-market > main[data-publication=true] .bg-background.border { border: 0; background: var(--c-canvas); }
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero h1 { font: 400 clamp(46px, 6vw, 104px)/.93 var(--fp-serif); letter-spacing: -.03em; }
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero { border-radius: var(--fp-r-tile); }
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero .fp26-action { border-radius: 12px; }
+.freshpick-market > main[data-publication=true] .fp26-shell > h1.font-serif { font: 400 clamp(46px, 6.6vw, 112px)/.93 var(--fp-serif); letter-spacing: -.03em; }
+.freshpick-market > main[data-publication=true] .fp-dish-compact-page h1 { margin-top: 20px; font-size: clamp(46px, 6.6vw, 112px); line-height: .93; letter-spacing: -.03em; }
+.freshpick-market > main[data-publication=true] :is(.maker-link-card, .fp-listing) h3 { font-size: clamp(24px, 1.9vw, 30px); line-height: 1.05; }
+.freshpick-market > main .fp-discovery-auth h1, .freshpick-market > main .fp-discovery-auth h1.fp-signup-title, .freshpick-market > main .lux-auth h1 { font: 400 clamp(44px, 4.6vw, 72px)/.98 var(--fp-serif); letter-spacing: -.025em; }
+.freshpick-market > main[data-publication=true] :is(.fp-seasonal-eyebrow, .fp-seasonal-kicker, .fp-seasonal-note, .fp-seasonal-ref-label, .fp-seasonal-photo-credit, .fp-seasonal-disclosure) { font-size: 13px; }
+
+/* Weekly newsletter on the homepage. */
+.freshpick-market > main[data-publication=true] .fp-home-newsletter { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: end; gap: clamp(24px, 5vw, 90px); margin: 0 8px 8px; padding: clamp(20px, 3.4vw, 52px); border-radius: var(--fp-r-tile); background: var(--c-mint); color: var(--c-ink); }
+.freshpick-market > main[data-publication=true] .fp-home-newsletter h2 { max-width: 9em; margin: 10px 0 18px; color: var(--c-ink); font: 400 clamp(46px, 7.4vw, 128px)/.9 var(--fp-serif); letter-spacing: -.03em; text-wrap: balance; }
+.fp-home-newsletter .fp-newsletter-kicker { color: var(--c-green-ink); font-size: 15px; font-weight: 600; }
+.fp-home-newsletter .fp-newsletter-copy { max-width: 46ch; color: var(--c-muted); font-size: 18px; line-height: 1.5; }
+.fp-home-newsletter .fp-newsletter-detail { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; color: var(--c-green-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+.fp-home-newsletter .fp-newsletter-form { min-width: 0; padding: clamp(18px, 2vw, 30px); border-radius: 14px; background: #fff; color: var(--c-charcoal); }
+.fp-home-newsletter .fp-newsletter-form input[type=email] { min-width: 0; max-width: 100%; }
+.fp-home-newsletter :is(a, button, input):focus-visible { outline: 3px solid var(--c-green-ink); outline-offset: 3px; }
+@media (max-width: 899px) {
+  .freshpick-market > main[data-publication=true] .fp-home-newsletter { grid-template-columns: minmax(0, 1fr); }
+  .fp-home-newsletter .fp-newsletter-form button { width: 100%; }
+}
+
+/* Footer: the last tile, closed by the full-width wordmark. */
+.freshpick-market:is(.freshpick-market, [data-fp-theme]) .heritage-footer { margin: 8px; overflow: hidden; border-radius: var(--fp-r-tile); background: var(--c-charcoal); }
+.freshpick-market .heritage-footer .editorial-wrap { max-width: none; padding-inline: clamp(18px, 3.4vw, 52px); }
+.freshpick-market:is(.freshpick-market, [data-fp-theme]) .heritage-footer h2:not(.sr-only) { font: 400 clamp(44px, 6.4vw, 108px)/.92 var(--fp-serif); letter-spacing: -.03em; }
+.freshpick-market .heritage-footer h3 { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--c-leaf); }
+.freshpick-market .heritage-footer .fp-footer-links li a { font-size: 15px; }
+.freshpick-market .fp-footer-mark { display: block; padding-block: 12px clamp(18px, 2vw, 30px); overflow: hidden; }
+.freshpick-market .fp-footer-mark svg { display: block; width: 100%; height: auto; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .freshpick-market .fp-footer-mark { view-timeline: --mark block; }
+    .freshpick-market .fp-footer-mark svg { animation: fp-mark linear both; animation-timeline: --mark; animation-range: entry 10% entry 100%; }
+    @keyframes fp-mark { from { transform: translateY(78%); } to { transform: none; } }
+  }
+}
 
 /* Directory finder */
 #main-content form.fp-finder {
@@ -142,9 +294,6 @@
 .fp-onboard-radio input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--c-green-ink); }
 .fp-onboard-radio:has(input:checked) { border-color: var(--c-green-ink); background: var(--c-mint); }
 
-/* Shorter listing headers so photos appear on the first screen. */
-.freshpick-market > main[data-publication=true] .fp26-directory .fp26-pagehead { padding-block: clamp(16px, 2vw, 28px); margin-bottom: 16px; }
-
 /* Phone bottom navigation and the on-screen contact bar. */
 .fp-bottom-nav, .fp-sticky-contact { display: none; }
 @media (max-width: 767px) {
@@ -178,7 +327,7 @@
 
 /* WhatsApp order, booking and question buttons and their form. */
 .fp-requests { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 14px; }
-.fp-request-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 20px; border: 1px solid var(--c-line-strong); border-radius: 999px; background: #fff; color: var(--c-charcoal); font: 600 15px/1.3 var(--font-sans); text-align: center; }
+.fp-request-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 20px; border: 1px solid var(--c-line-strong); border-radius: 12px; background: #fff; color: var(--c-charcoal); font: 600 15px/1.3 var(--font-sans); text-align: center; }
 .fp-request-button:hover { border-color: var(--c-charcoal); }
 .fp-request-button:focus-visible { outline: 2px solid var(--c-green-ink); outline-offset: 2px; }
 .fp-request-button:disabled { opacity: .6; }
@@ -250,3 +399,175 @@
   .fp-requests { display: grid; width: 100%; }
   .fp-requests .fp-request-button { width: 100%; }
 }
+
+/* A photo opening inside an ordinary page: the photo runs to the frame, the rest keeps the column. */
+.freshpick-market main .fp26-shell:has(> .fpl-hero) { width: calc(100% - 16px); max-width: none; padding: 0 0 clamp(28px, 4vw, 64px); }
+.freshpick-market main .fp26-shell:has(> .fpl-hero) > :not(.fpl-hero, script, .fp26-action, .fp26-textlink) { width: min(100% - 2 * (var(--fp-gutter) - 8px), var(--fp-max)); max-width: none; margin-inline: auto; }
+.freshpick-market main .fp26-shell:has(> .fpl-hero) > .fp26-reading { max-width: 760px; }
+.freshpick-market main .fp26-shell:has(> .fpl-hero) > :is(.fp26-action, .fp26-textlink) { margin-inline-start: max(var(--fp-gutter) - 8px, (100% - var(--fp-max)) / 2); }
+.freshpick-market main .fp26-shell > .fpl-hero.fpl-hero { margin-top: 0; margin-bottom: clamp(22px, 2.6vw, 40px); }
+.fpl-hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; margin-top: 20px; }
+.fpl-hero-links > a:not(.fp26-action), .fpl-hero-eyebrow a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--c-on-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+.fpl-hero-eyebrow a { min-height: 32px; color: var(--c-leaf); text-decoration: none; }
+.fpl-hero-eyebrow a:hover { text-decoration: underline; }
+
+/* Boxes with an outline become quiet filled tiles, with the site's own headings. */
+.freshpick-market > main[data-publication=true] .fp26-shell :is(section, article, a, div, li, details).border:is(.rounded-2xl, .rounded-xl, .rounded-lg):not([class*=charcoal], [class*=white]) { border: 0; border-radius: var(--fp-r-image); background: var(--c-canvas); padding: clamp(18px, 1.8vw, 28px); }
+.freshpick-market > main[data-publication=true] .fp26-shell :is(section, article, a, div, li, details).rounded-2xl { border-radius: var(--fp-r-image); }
+.freshpick-market > main[data-publication=true] .fp26-shell a.border:is(.rounded-2xl, .rounded-xl):hover { background: var(--c-mint); text-decoration: none; }
+.freshpick-market > main[data-publication=true] .fp26-shell :is(h2.text-xl, h2.text-2xl, h2.text-3xl) { font: 400 clamp(32px, 3.4vw, 54px)/1.02 var(--fp-serif); letter-spacing: -.02em; }
+.freshpick-market > main[data-publication=true] .fp26-shell :is(h3.text-xl, h3.font-semibold) { font: 400 clamp(23px, 1.9vw, 30px)/1.08 var(--fp-serif); letter-spacing: -.015em; }
+.freshpick-market > main[data-publication=true] .fp26-shell nav a.rounded-full { display: inline-flex; align-items: center; min-height: 44px; border-radius: 12px; font-weight: 600; }
+.freshpick-market > main[data-publication=true] .fp26-shell .text-sm { font-size: 15px; }
+.freshpick-market > main[data-publication=true] .fp26-shell .gap-3.grid, .freshpick-market > main[data-publication=true] .fp26-shell .gap-4.grid { gap: 8px; }
+.freshpick-market > main[data-publication=true] .fp-growth-panel { border: 0; border-radius: var(--fp-r-image); background: var(--c-canvas); box-shadow: none; }
+
+/* Articles: guides, dishes, traditions and stories read as one publication. */
+.freshpick-market > main[data-publication=true] .fp26-article-title { max-width: none; margin: 0; padding: clamp(32px, 4.6vw, 80px) 0 clamp(20px, 2.4vw, 36px); text-align: left; }
+.freshpick-market > main[data-publication=true] .fp26-article-title h1 { max-width: 13em; margin: 12px 0 16px; font: 400 clamp(46px, 6.6vw, 112px)/.93 var(--fp-serif); letter-spacing: -.03em; text-wrap: balance; }
+.freshpick-market > main[data-publication=true] .fp26-article-title .fp26-deck { max-width: 56ch; margin: 0 0 12px; font-size: clamp(17px, 1.4vw, 21px); }
+.freshpick-market > main[data-publication=true] .fp26-article-title .fp26-byline { justify-content: flex-start; flex-wrap: wrap; margin: 14px 0 0; }
+.freshpick-market > main[data-publication=true] .fp26-article-photo { position: relative; width: 100%; max-width: none; height: auto; max-height: 720px; aspect-ratio: 2 / 1; margin: 0 0 clamp(28px, 4vw, 64px); overflow: hidden; border-radius: var(--fp-r-tile); }
+.fp26-article-photo img { object-fit: cover; }
+.freshpick-market > main[data-publication=true] :is(.fp26-reading, .fp-culture-reading, .fp-dish-compact-reading) { max-width: 760px; margin-inline: auto; }
+.freshpick-market > main[data-publication=true] .fp26-reading p { font-size: 18px; line-height: 1.7; }
+.freshpick-market > main[data-publication=true] .fp26-reading h2 { margin: 44px 0 14px; font-size: clamp(32px, 3.2vw, 48px); line-height: 1.04; letter-spacing: -.02em; }
+.freshpick-market > main[data-publication=true] .fp26-reading > :first-child, .freshpick-market > main[data-publication=true] .fp26-reading section:first-of-type h2 { margin-top: 0; }
+.freshpick-market > main[data-publication=true] .fp26-reading table :is(th, td) { border: 0; border-bottom: 1px solid var(--c-line); padding: 14px 16px 14px 0; font-size: 16px; }
+.fp-article-contents { display: grid; gap: 4px; margin: 0 0 44px; padding: 0 0 20px; border-bottom: 1px solid var(--c-line); }
+.freshpick-market > main[data-publication=true] .fp-article-contents p { margin: 0; font-size: 15px; }
+.fp-article-contents a { display: inline-flex; align-items: center; min-height: 36px; font-size: 17px; }
+.freshpick-market > main[data-publication=true] .fp-culture-facts li { border: 0; border-top: 1px solid var(--c-line); border-radius: 0; background: transparent; padding: 14px 0; font-size: 17px; }
+.freshpick-market > main[data-publication=true] .fp-dish-fact-panel { margin: 28px 0; padding: clamp(18px, 2vw, 30px); border: 0; border-radius: var(--fp-r-image); background: var(--c-canvas); }
+.freshpick-market > main[data-publication=true] .fp-dish-fact-panel h2 { margin-top: 0; }
+.fp-recipe-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 32px; }
+.fp-recipe-facts > div { padding: 18px; border-radius: var(--fp-r-image); background: var(--c-mint); color: var(--c-charcoal); }
+.fp-recipe-facts dt { color: var(--c-green-ink); font-size: 15px; font-weight: 600; }
+.fp-recipe-facts dd { margin: 4px 0 0; font: 400 clamp(28px, 2.8vw, 42px)/1 var(--fp-serif); }
+
+/* A photo behind a dark opening panel. */
+.fp-photo-panel { position: relative; isolation: isolate; overflow: hidden; }
+.freshpick-market main .fp-photo-panel { background: var(--c-ink-deep); }
+.fp-photo-panel > img { z-index: -2; object-fit: cover; }
+.fp-photo-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(13 16 13 / .92), rgb(13 16 13 / .62) 60%, rgb(13 16 13 / .5)); }
+.freshpick-market > main[data-publication=true] .fp-photo-panel h1 { font: 400 clamp(54px, 7.4vw, 128px)/.9 var(--fp-serif); letter-spacing: -.03em; }
+.freshpick-market > main[data-publication=true] .fp-photo-panel a.rounded-full { border-radius: 12px; }
+.freshpick-market > main[data-publication=true] .fp-photo-panel p { color: var(--c-on-dark); }
+
+/* Newsletter page. */
+.fp-newsletter-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 8px; }
+.fp-newsletter-photo { position: relative; grid-row: 1 / 3; min-height: clamp(420px, 48vw, 760px); overflow: hidden; border-radius: var(--fp-r-tile); background: var(--c-ink); }
+.fp-newsletter-photo img { object-fit: cover; }
+.fp-newsletter-about, .fp-newsletter-join { padding: clamp(20px, 3vw, 48px); border-radius: var(--fp-r-tile); }
+.fp-newsletter-about { display: flex; flex-direction: column; justify-content: flex-end; background: var(--c-charcoal); color: var(--c-on-dark); }
+.freshpick-market > main[data-publication=true] .fp-newsletter-about :is(h1, .fp26-deck) { color: var(--c-on-dark); }
+.freshpick-market > main[data-publication=true] .fp-newsletter-about .fp26-label { color: var(--c-leaf); }
+.freshpick-market > main[data-publication=true] .fp-newsletter-about h1 { margin: 12px 0 18px; font: 400 clamp(50px, 6.2vw, 108px)/.92 var(--fp-serif); letter-spacing: -.03em; }
+.fp-newsletter-join { background: var(--c-mint); color: var(--c-charcoal); }
+.freshpick-market > main[data-publication=true] .fp-newsletter-join h2 { font: 400 clamp(32px, 3.2vw, 50px)/1 var(--fp-serif); letter-spacing: -.02em; }
+.fp-newsletter-topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-top: clamp(28px, 3.4vw, 56px); }
+.freshpick-market > main[data-publication=true] .fp-newsletter-topics h3 { font: 400 clamp(26px, 2.2vw, 36px)/1.05 var(--fp-serif); letter-spacing: -.015em; }
+.fp-newsletter-topics p { margin-top: 8px; color: var(--c-muted); }
+@media (max-width: 899px) {
+  .fp-newsletter-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .fp-newsletter-photo { grid-row: auto; min-height: 0; aspect-ratio: 3 / 2; }
+  .fp-newsletter-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Lost and offline pages, and the two ways to help. */
+.fp-lost { display: grid; gap: clamp(32px, 5vw, 80px); padding-block: clamp(44px, 8vw, 140px) clamp(32px, 5vw, 80px); }
+.freshpick-market > main .fp-lost h1 { max-width: 9em; margin: 14px 0 20px; font: 400 clamp(56px, 10vw, 176px)/.88 var(--fp-serif); letter-spacing: -.035em; text-wrap: balance; }
+.fp-lost .fp26-label { display: flex; align-items: center; gap: 8px; }
+.fp-lost-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 26px; }
+.fp-lost-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fp-lost-links a { display: flex; align-items: center; justify-content: space-between; min-height: 84px; padding: 20px; border-radius: var(--fp-r-image); background: var(--c-canvas); color: var(--c-charcoal); font: 400 26px/1 var(--fp-serif); }
+.fp-lost-links a:hover { background: var(--c-mint); }
+.fp-help-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-bottom: clamp(32px, 5vw, 80px); }
+.fp-help-path { display: flex; flex-direction: column; min-height: clamp(300px, 30vw, 460px); padding: clamp(20px, 3vw, 44px); border-radius: var(--fp-r-tile); background: var(--c-canvas); color: var(--c-charcoal); }
+.fp-help-path:first-child { background: var(--c-mint); }
+.fp-help-path .fp26-label { display: flex; justify-content: space-between; }
+.freshpick-market > main[data-publication=true] .fp-help-path h2 { max-width: 9em; margin: auto 0 14px; font: 400 clamp(40px, 5vw, 84px)/.95 var(--fp-serif); letter-spacing: -.025em; }
+.fp-help-path p { max-width: 44ch; color: var(--c-muted); font-size: 17px; }
+.fp-help-path .fp26-textlink { margin-top: 16px; }
+.fp-help-path:hover .fp26-textlink { text-decoration: underline; }
+@media (max-width: 760px) {
+  .fp-lost-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fp-lost-links a { min-height: 72px; padding: 16px; font-size: 22px; }
+  .fp-help-paths { grid-template-columns: minmax(0, 1fr); }
+  .freshpick-market > main[data-publication=true] .fp26-article-photo { aspect-ratio: 4 / 3; }
+}
+
+/* Sign-in pages: the form sits on the page, without a box around it. */
+.freshpick-market > main .fp-discovery-auth .bg-background.border { max-width: none; border: 0; background: transparent; padding: 0; }
+.freshpick-market > main .fp-discovery-auth .fp-auth-editorial { border-radius: var(--fp-r-tile); }
+.freshpick-market > main[data-publication=true] form.fp26-filters.fp-atlas-search { grid-template-columns: minmax(0, 1fr) minmax(180px, .3fr) auto; max-width: none; }
+@media (max-width: 760px) {
+  .freshpick-market > main[data-publication=true] form.fp26-filters.fp-atlas-search { grid-template-columns: minmax(0, 1fr); }
+  .fpl-hero:not(:has(form)) { min-height: min(108vw, 460px); }
+  .fpl-hero:not(:has(form)) .fpl-hero-photo { height: 76%; }
+}
+
+/* Small labels are written the same way everywhere: sentence case, no spaced capitals. */
+.freshpick-market > main[data-publication=true] :is(.uppercase, .fp-kicker, .fp-seasonal-eyebrow, .fp-seasonal-kicker, .fp26-label) { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+/* Lists in articles, share buttons on phones, and the last outlined sections. */
+.freshpick-market > main[data-publication=true] .fp26-reading :is(ul, ol):not(.fp-culture-facts) { margin: 0 0 20px; padding-left: 22px; list-style: disc; font-size: 18px; line-height: 1.6; }
+.freshpick-market > main[data-publication=true] .fp26-reading ol:not(.fp-culture-facts) { list-style: decimal; }
+.freshpick-market > main[data-publication=true] .fp26-reading li:not(.fp-culture-facts li) { padding: 5px 0 5px 4px; }
+.fp26-reading li::marker { color: var(--c-green-ink); }
+.freshpick-market > main[data-publication=true] .fp26-reading .fp26-action { margin-top: 16px; }
+.freshpick-market > main[data-publication=true] :is(.fp26-byline, .journal-story-header) .fp-share-actions { width: auto; flex-wrap: nowrap; }
+.freshpick-market > main[data-publication=true] :is(.fp26-byline, .journal-story-header) .fp-share-button { width: auto; white-space: nowrap; }
+.fp-share-actions .fp-share-feedback:empty { display: none; }
+.freshpick-market > main[data-publication=true] .fp26-shell > .fp-home-panel { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.freshpick-market > main[data-publication=true] section[class*="rounded-[1.5rem]"].border { border: 0; background: var(--c-canvas); }
+.freshpick-market > main[data-publication=true] section[class*="rounded-[1.5rem]"].border li[class*=neutral-canvas] { background: #fff; }
+.freshpick-market > main[data-publication=true] .journal-story-header h1 { max-width: 12em; margin: 14px 0 20px; font: 400 clamp(46px, 6.6vw, 112px)/.93 var(--fp-serif); letter-spacing: -.03em; }
+.freshpick-market > main[data-publication=true] .fp-article-cover { max-height: 720px; aspect-ratio: 2 / 1; border-radius: var(--fp-r-tile); }
+
+/* Seasonal photographs come from their sources untouched; this lays the site's warm light over them. */
+.fp-seasonal-image { filter: sepia(.2) saturate(1.08) brightness(.92); }
+.freshpick-market > main[data-publication=true] .fp-premium-reading :is(p, li) { font-family: inherit; font-size: 18px; line-height: 1.7; }
+.freshpick-market > main[data-publication=true] .fp26-reading h3 { font: 400 clamp(23px, 1.9vw, 30px)/1.1 var(--fp-serif); letter-spacing: -.015em; }
+.fp-ask-examples a { position: relative; }
+.fp-ask-examples a > svg:last-child { position: absolute; top: 24px; right: 4px; }
+
+/* For businesses: the opening is one tile, with the photograph filling its right side. */
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; align-items: stretch; min-height: clamp(480px, 46vw, 760px); margin: 4px 0 0; padding: 0; overflow: hidden; }
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; padding: clamp(20px, 3.2vw, 52px); }
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero > figure { position: relative; width: 100%; height: 100%; min-height: 0; max-height: none; margin: 0; aspect-ratio: auto; border-radius: 0; }
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero > figure img { border-radius: 0; object-fit: cover; }
+.freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero .fp26-deck { max-width: 46ch; font-size: clamp(17px, 1.4vw, 21px); }
+.freshpick-market > main[data-publication=true] .fp-business-page > section[aria-labelledby=lookup-title] { margin: clamp(56px, 7vw, 120px) 0 0; padding: clamp(22px, 3.4vw, 52px); border-radius: var(--fp-r-tile); background: var(--c-charcoal); color: var(--c-on-dark); }
+.freshpick-market > main[data-publication=true] .fp-business-page > section[aria-labelledby=lookup-title] h2 { color: var(--c-on-dark); font: 400 clamp(40px, 4.8vw, 80px)/.95 var(--fp-serif); letter-spacing: -.025em; }
+.freshpick-market > main[data-publication=true] .fp-business-page > section[aria-labelledby=lookup-title] input { color: var(--c-ink); }
+.freshpick-market > main[data-publication=true] .fp-business-page > section[aria-labelledby=lookup-title] .fp26-textlink { color: var(--c-leaf); }
+.freshpick-market > main[data-publication=true] .fp-business-page > nav[aria-labelledby=business-guides-title] { margin: clamp(56px, 7vw, 120px) 0 0; }
+.freshpick-market > main[data-publication=true] .fp-business-page > nav[aria-labelledby=business-guides-title] h2 { font: 400 clamp(40px, 4.8vw, 80px)/.95 var(--fp-serif); letter-spacing: -.025em; }
+.freshpick-market > main[data-publication=true] .fp-business-page > nav[aria-labelledby=business-guides-title] a { min-height: 64px; border-color: var(--c-line-strong); font: 400 clamp(23px, 1.9vw, 30px)/1.1 var(--fp-serif); }
+.fp-join-type { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 16px; font-size: 17px; }
+.fp-join-type strong { padding: 6px 14px; border-radius: 12px; background: var(--c-leaf); color: var(--c-ink); font-weight: 600; }
+.fp-join-type a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  .freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .freshpick-market > main[data-publication=true] .fp-business-page .fp-business-hero > figure { aspect-ratio: 4 / 3; height: auto; }
+}
+
+/* Business setup, after sign-in: the same headings and controls as the public pages. */
+.freshpick-market > main .fp-onboard-card { max-width: 920px; padding: clamp(18px, 3.4vw, 48px); border: 0; box-shadow: none; background: var(--c-canvas); }
+.freshpick-market > main.studio-content :is(.fp-onboard-card h1, .fp-onboard-card h2, h1.maker-headline, .editorial-wrap > h1).font-serif, .freshpick-market > main.studio-content h1.maker-headline { font: 400 clamp(44px, 6vw, 92px)/.95 var(--fp-serif); letter-spacing: -.03em; text-wrap: balance; }
+.freshpick-market > main.studio-content .fp-onboard-card h2.font-serif { font-size: clamp(34px, 4vw, 56px); overflow-wrap: anywhere; }
+.fp-onboard-card legend { font: 400 clamp(26px, 2.4vw, 36px)/1.1 var(--fp-serif); letter-spacing: -.02em; }
+.fp-onboard-option strong { font: 400 24px/1.1 var(--fp-serif); }
+.fp-onboard-option[aria-pressed=true] { background: var(--c-charcoal); border-color: var(--c-charcoal); color: var(--c-on-dark); }
+.fp-onboard-option[aria-pressed=true] :is(strong, svg) { color: var(--c-leaf); }
+.fp-onboard-option .text-xs { font-size: 15px; }
+.fp-onboard-card aside { border: 0; background: var(--c-leaf); color: var(--c-ink); }
+.fp-onboard-radio { background: #fff; }
+.fp-onboard-card :is(div.grid, fieldset, form, label, select, input) { min-width: 0; max-width: 100%; }
+.fp-onboard-card .grid.gap-4 { grid-template-columns: minmax(0, 1fr); }
+.freshpick-market > main[data-publication=true] .fp-business-page a.fp26-textlink { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* A short product shelf: larger cards, no empty columns. */
+.freshpick-market main .journal-item-grid.fp-few-items.fp-few-items { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+.freshpick-market main .journal-item-grid.fp-few-items > * { max-width: 680px; }

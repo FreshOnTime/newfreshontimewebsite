@@ -15,6 +15,7 @@ import "./listings.css";
 import { Toaster } from "@/components/ui/sonner";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import AdminChromeGuard from "../components/layout/AdminChromeGuard";
+import { productsInMenu } from "@/lib/productShelf";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
 import { Footer } from "@/components/layout/Footer";
 import { SITE_URL, SOCIAL_LINKS, SUPPORT_EMAIL, DISCOVERY_TITLE, DISCOVERY_DESCRIPTION } from "@/lib/config/site";
@@ -68,7 +69,7 @@ const organizationJsonLd = {
   ]
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -80,7 +81,7 @@ export default function RootLayout({
         <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="min-h-screen bg-background font-sans antialiased">
-        <AdminChromeGuard footer={<Footer />}>{children}</AdminChromeGuard>
+        <AdminChromeGuard productsReady={await productsInMenu()} footer={<Footer />}>{children}</AdminChromeGuard>
         <Toaster />
         <ServiceWorkerRegistration />
         {process.env.NEXT_PUBLIC_GA_ID && (

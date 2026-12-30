@@ -1,5 +1,6 @@
 "use client";
 
+import { pagePhotos } from '@/lib/pagePhotos';
 import { listingPath } from '@/lib/listingFeedback';
 import { Suspense } from 'react';
 
@@ -140,5 +141,5 @@ function ContactPageContent() {
 }
 
 export default function ContactPage() {
-  return <div className="fp26-shell fp-contact-page"><header className="fp-contact-hero"><div><p className="fp26-label">Contact FreshPick</p><h1>Good food starts with a conversation.</h1><p className="fp26-deck">Share a food discovery, suggest an editorial correction, ask about a business profile or get help with your FreshPick account.</p></div><figure><Image src="/images/editorial/market-crates.webp" alt="Fresh produce at a food market, editorial photograph" fill priority sizes="(max-width:760px) 100vw, 36vw"/></figure></header><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading contact form…</p>}><ContactPageContent /></Suspense></div>;
+  return <div className="fp26-shell fp-contact-page"><header className="fp-contact-hero"><div><p className="fp26-label">Contact FreshPick</p><h1>Good food starts with a conversation.</h1><p className="fp26-deck">Share a food discovery, suggest an editorial correction, ask about a business profile or get help with your FreshPick account.</p></div><figure><Image src={pagePhotos.contact} alt="A bright café dining room, editorial photograph" fill priority sizes="(max-width:760px) 100vw, 36vw"/></figure></header><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading contact form…</p>}><ContactPageContent /></Suspense></div>;
 }
