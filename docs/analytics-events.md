@@ -61,3 +61,26 @@ FreshPick has no cookie consent prompt. Whether one is needed is a legal decisio
 ## Tests
 
 `__tests__/lib/analytics.test.ts` covers privacy and counting. The journey "analytics counts each action once" checks what a real browser queues for Google. It runs only on a build with `NEXT_PUBLIC_GA_ID` set, which CI does not have.
+
+## Admin discovery report
+
+Apply the discovery_insights migration before releasing the client and API together.
+This report uses first-party discovery events independently of GA4. The rolling
+30-day window includes partial UTC dates at both ends. Top businesses include
+independent listings and rank profile views only. Traffic categories count profile
+and product views by document entry source, retained across client-side navigation.
+Google organic is an estimate from known Google domains or campaign tags. Paid
+markers take precedence. Suppressed referrers can appear as direct traffic.
+
+A random local identifier rotates after 30 days. Only its hash is persisted in the
+event table. Clearing storage or using another device can increase the estimate.
+Historical events retain null fields. No historical attribution is inferred.
+WhatsApp CTR counts distinct business/tab/UTC-day groups with a tracked view and
+a WhatsApp click divided by all such groups with a tracked view. A click from a
+card without a matching view is excluded. A phone click followed by WhatsApp
+updates the same contact event. No message delivery is measured.
+
+The API ignores common automated user agents, authenticated admins and linked
+owners on their own pages. Signed-out staff and unidentified bots may still count.
+Filters apply going forward. Check the admin overview after deployment and compare
+the daily sums with the three existing counters.

@@ -33,7 +33,7 @@ export default function PrivacyPage() {
               <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
                 <li><strong>Personal identification:</strong> Name, email address, and phone number.</li>
                 <li>Optional food categories and town saved on your account. Clear them from your dashboard at any time.</li>
-                <li>Listing views and contact clicks grouped by a browser tab identifier that is hashed separately for each business and UTC day. Businesses see aggregate engagement figures.</li>
+                <li>Listing views and contact clicks grouped by a browser tab identifier that is hashed separately for each business and UTC day. Businesses see aggregate engagement figures. We also use a random browser identifier in local storage for up to 30 days to estimate unique visitors. We store a hash with the event, a broad traffic category and whether a contact click opened a WhatsApp link. The discovery report does not store full referral URLs. Clearing browser storage resets this identifier. We skip this identifier when your browser signals Do Not Track or Global Privacy Control.</li>
                 <li><strong>WhatsApp requests:</strong> When you order, book or ask a question from a business page, FreshPick saves the name, items, date, number of people, message and note you enter, so that business and FreshPick operations can see them. You send the message yourself in WhatsApp.</li>
                 <li><strong>Business claims:</strong> The WhatsApp number, corrections and explanation a business sends when claiming or changing its page.</li>
                 <li><strong>Delivery details:</strong> Physical address and delivery instructions.</li>

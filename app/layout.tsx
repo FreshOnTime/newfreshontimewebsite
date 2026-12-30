@@ -13,6 +13,7 @@ import "./premium-lifestyle.css";
 import "./design-system.css";
 import "./listings.css";
 import { Toaster } from "@/components/ui/sonner";
+import { DiscoveryEntry } from '@/components/discovery/DiscoveryEntry';
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import AdminChromeGuard from "../components/layout/AdminChromeGuard";
 import { productsInMenu } from "@/lib/productShelf";
@@ -85,6 +86,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen bg-background font-sans antialiased">
         <AdminChromeGuard productsReady={await productsInMenu()} footer={<Footer />}>{children}</AdminChromeGuard>
+        <DiscoveryEntry />
         <Toaster />
         <ServiceWorkerRegistration />
         {process.env.NEXT_PUBLIC_GA_ID && (

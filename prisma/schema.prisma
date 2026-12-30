@@ -1267,6 +1267,9 @@ model DiscoveryNotificationPreference {
 }
 
 model DiscoveryEvent {
+  visitorHash String?
+  source String?
+  whatsapp Boolean?
   dailySession String?
   id String @id
   // At least one of supplierId (business page) or prospectId (independent listing) is set.
