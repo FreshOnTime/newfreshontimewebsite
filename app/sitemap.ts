@@ -9,6 +9,7 @@ import { fieldNotes, notePath } from '@/lib/fieldNotes';
 import type { MetadataRoute } from 'next';
 import prisma from '@/lib/prisma';
 import { directoryProspectWhere } from '@/lib/discovery';
+import { townPages } from '@/lib/townPages';
 import { makerDestinations } from '@/lib/makerDestinations';
 import { makerItemPath, publicMakerWhere } from '@/lib/makers';
 import { isPublicSitemapPath } from '@/lib/sitemapPaths';
@@ -30,18 +31,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return [];
     }
   };
-  const [makers, items, stories, journal, managedGuides, prospects, content] = await Promise.all([
+  const [makers, items, stories, journal, managedGuides, prospects, content, towns] = await Promise.all([
     source('makers', () => prisma.supplier.findMany({ where: publicMakerWhere, select: { makerHandle:true,updatedAt:true } })),
     source('items', () => prisma.makerItem.findMany({ where:{published:true,moderationBlocked:false, supplier:publicMakerWhere}, select:{slug:true,updatedAt:true,supplier:{select:{makerHandle:true}}} })),
     source('stories', () => prisma.blog.findMany({ where:{published:true,isDeleted:false,supplier:publicMakerWhere}, select:{slug:true,updatedAt:true,supplier:{select:{makerHandle:true}}} })),
     source('journal', () => prisma.blog.findMany({ where:publishedJournalWhere, select:{slug:true,updatedAt:true} })),
     source('managed guides', () => prisma.blog.findMany({ where:{slug:{in:editorialGuides.map(g=>g.slug)}}, select:{slug:true} })),
     source('prospects', () => prisma.discoveryProspect.findMany({where:directoryProspectWhere,select:{id:true,updatedAt:true}})),
-    source('discovery content', () => prisma.discoveryContent.findMany({where:publishedContentWhere,select:{kind:true,slug:true,updatedAt:true}})),
+    source('discovery content', () => prisma.discoveryContent.findMany({where:publishedContentWhere,select:{kind:true,slug:true,updatedAt:true,endsAt:true}}).then(rows=>rows.filter(row=>row.kind!=='event'||!row.endsAt||row.endsAt>new Date()))),
+    source('town pages', townPages),
   ]);
-  if (failedSources === 7) throw new Error('All dynamic sitemap sources unavailable');
+  if (failedSources === 8) throw new Error('All dynamic sitemap sources unavailable');
   const managed = new Set(managedGuides.map(row=>row.slug));
-  const paths = [breakfastTrailPath,...seasonalPaths,'/fresh','/drops','/newsletter','/countries','/explore','/site-map','/editorial-policy',...locationGuides.map(l=>l.path),...foodDepartments.map(d=>departmentPath(d.slug)),...content.map(c=>contentPath(c.kind,c.slug)),...fieldNotes.map(notePath), ...makerDestinations.filter(([path])=>path!=='/refund').map(([path])=>path), ...makers.flatMap(m=>[`/makers/${m.makerHandle}`,`/makers/${m.makerHandle}/menu`]), ...prospects.map(p=>`/places/${encodeURIComponent(p.id)}`),
+  const paths = [breakfastTrailPath,...seasonalPaths,'/fresh','/drops','/newsletter','/countries','/explore','/site-map','/editorial-policy',...locationGuides.map(l=>l.path),...foodDepartments.map(d=>departmentPath(d.slug)),...towns.map(t=>t.path),...content.map(c=>contentPath(c.kind,c.slug)),...fieldNotes.map(notePath), ...makerDestinations.filter(([path])=>path!=='/refund').map(([path])=>path), ...makers.flatMap(m=>[`/makers/${m.makerHandle}`,`/makers/${m.makerHandle}/menu`]), ...prospects.map(p=>`/places/${encodeURIComponent(p.id)}`),
     ...items.map(i=>makerItemPath(i.supplier.makerHandle,i.slug)), ...stories.map(s=>`/makers/${s.supplier?.makerHandle}/stories/${s.slug}`),
     ...journal.map(j=>`/blog/${encodeURIComponent(j.slug)}`), ...editorialGuides.filter(g=>!managed.has(g.slug)).map(g => guidePath(g.slug))];
   paths.push('/food-resources','/food-prices/methodology');for(const {name,count} of await commodities().catch(()=>[])){const path=pricePath(name);if(path&&count>=2)paths.push(path)}

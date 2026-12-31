@@ -6,7 +6,7 @@ type Entry={url:string;lastModified?:string|Date};
 export function classifySitemapPath(path:string):Vertical {
  if(/^\/food-atlas(?:\/|$)/.test(path))return 'atlas';
  if(/^\/guides(?:\/|$)/.test(path))return 'guides';
- if(/^\/locations(?:\/|$)/.test(path))return 'locations';
+ if(/^\/locations(?:\/|$)/.test(path)||/^\/explore\/[^/]+\/[^/]+$/.test(path))return 'locations';
  if(/^\/(?:makers|places)(?:\/|$)/.test(path))return 'businesses';
  return 'other';
 }

@@ -10,6 +10,7 @@ import DiscoveryHero from '@/components/listings/DiscoveryHero';
 import ResultsView from '@/components/listings/ResultsView';
 import EmptyResults from '@/components/listings/EmptyResults';
 import CoffeeCards from './CoffeeCards';
+import { townLinks, townOf } from '@/lib/townPages';
 
 export default async function CoffeeShops({ title, description, eyebrow, filters }: {
   title: string; description: string; eyebrow: string; filters: CoffeeFilters;
@@ -25,6 +26,9 @@ export default async function CoffeeShops({ title, description, eyebrow, filters
   const sellers = filterCoffee(roasters, filters);
   // Editorial picks fill the gap while few shops have pages. They cannot take orders or bookings.
   const showPicks = !filters.orders && !filters.bookings && editorialMatches('dining', filters.q ?? '', filters.town ?? '', 'cafe', listed).length > 0;
+  // Without other filters, a town with its own page is linked there rather than to a filtered list.
+  const pages = filters.q || filters.orders || filters.bookings ? [] : await townLinks(page => page.department === 'coffee-cafes');
+  const townHref = (town: string) => pages.find(page => page.slug === townOf(town)?.slug)?.path ?? chip({ town });
   const chip = (change: Partial<CoffeeFilters>) => {
     const next = { ...filters, ...change };
     const query = new URLSearchParams(Object.entries({ q: next.q, town: next.town, orders: next.orders ? '1' : '', bookings: next.bookings ? '1' : '' })
@@ -50,7 +54,7 @@ export default async function CoffeeShops({ title, description, eyebrow, filters
     <DepartmentNav active="coffee-cafes" />
     <nav className="fpl-chips" aria-label="Popular towns">
       <Link href={chip({ town: '' })} prefetch={false} aria-current={!filters.town ? 'page' : undefined}>All towns</Link>
-      {popularTowns(shops).map(town => <Link key={town} href={chip({ town })} prefetch={false} aria-current={filters.town === town ? 'page' : undefined}>{town}</Link>)}
+      {popularTowns(shops).map(town => <Link key={town} href={townHref(town)} prefetch={false} aria-current={filters.town === town ? 'page' : undefined}>{town}</Link>)}
     </nav>
     {!results && <p role="alert" className="fp26-empty">We could not load coffee shops. <Link href={path} className="underline">Try again</Link></p>}
 
