@@ -109,7 +109,7 @@ describe('sitemap database failure isolation', () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
     sources.forEach(mock => mock.mockRejectedValue(new Error('database unavailable')));
     await expect(sitemap()).rejects.toThrow('All dynamic sitemap sources unavailable');
-    expect(log).toHaveBeenCalledTimes(7);
+    expect(log).toHaveBeenCalledTimes(8);
   });
 });
 

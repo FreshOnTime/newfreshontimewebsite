@@ -17,13 +17,15 @@ import ClaimBanner from '@/components/listings/ClaimBanner';
 import RelatedListings from '@/components/listings/RelatedListings';
 import {prospectListing} from '@/lib/listingView';
 import {relatedListings} from '@/lib/relatedListings';
+import {placeTitle,placeDescription,placeJsonLd} from '@/lib/placeSeo';
+import {townPageFor,townDepartments} from '@/lib/townPages';
 import {similarListings} from '@/lib/similarCategory';
 import {businessTypeForCategory} from '@/lib/requestOptions';
 import {pageMetadata,privateMetadata,serializeJsonLd,breadcrumbJsonLd} from '@/lib/seo';
 export const dynamic='force-dynamic';
 const find=cache(async(id:string)=>{if(!/^[-a-z0-9]{1,120}$/.test(id))return null;return prisma.discoveryProspect.findFirst({where:{...publicProspectWhere,id},select:{...publicProspectSelect,whatsapp:true,requestOptions:true}})});
 const canonical=cache(async(id:string)=>prisma.supplier.findFirst({where:{...publicMakerWhere,canonicalProspects:{some:{id,...publicProspectWhere}}},select:{makerHandle:true}}));
-export async function generateMetadata({params}:{params:Promise<{id:string}>}){const {id}=await params;const b=await find(id);if(b&&(await canonical(id))?.makerHandle)return privateMetadata;return b?pageMetadata({title:b.name,path:'/places/'+id,description:[b.category,b.area,b.products].filter(Boolean).join(' · ').slice(0,155)}):privateMetadata;}
+export async function generateMetadata({params}:{params:Promise<{id:string}>}){const {id}=await params;const b=await find(id);if(b&&(await canonical(id))?.makerHandle)return privateMetadata;return b?pageMetadata({title:placeTitle(b),path:'/places/'+id,description:placeDescription(b)}):privateMetadata;}
 export default async function Place({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const b=await find(id);if(!b)notFound();
  // A claimed listing has moved to the owner's page for good.
@@ -38,11 +40,13 @@ export default async function Place({params}:{params:Promise<{id:string}>}){
  const leadLabel=lead&&{website:'Visit website',instagram:'Open Instagram',facebook:'Open Facebook',tiktok:'Open TikTok'}[lead.kind as 'website'|'instagram'|'facebook'|'tiktok'];
  const similar=similarListings(businessTypeForCategory(b.category),b.category);
  const related=await relatedListings({id:b.id,category:similar.where,area:b.area}).catch(error=>{console.error('Related listings unavailable',error);return null;});
+ const town=await townPageFor(b.category,b.area);
+ const crumbs=[{name:'Discover',path:'/discover'},{name:b.category,path:similar.href},...(town?[{name:town.name,path:town.path}]:[])];
  const leadLink=lead&&<TrackedContact prospectId={b.id} href={lead.href} target="_blank" rel="noopener noreferrer" className="fpl-button">{leadLabel}<ArrowUpRight size={17} aria-hidden="true"/></TrackedContact>;
  return <div className="fp26-shell fpl-profile fpl-discovery">
   <DiscoveryView prospectId={b.id} category={b.category}/>
-  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([{name:'Discover',path:'/discover'},{name:b.name,path}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd({"@context":"https://schema.org","@type":"WebPage",name:b.name,url:absoluteUrl(path),inLanguage:'en-LK',isPartOf:{'@id':absoluteUrl('/#website')},about:{"@type":"Organization",name:b.name,...(publicLink(b.website)?{url:publicLink(b.website)}:{}),description:b.products||b.category}})}}/>
-  <nav className="fpl-crumbs" aria-label="Breadcrumb"><Link href="/discover">Discover</Link><span aria-hidden="true">/</span><Link href={similar.href}>{b.category}</Link></nav>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd([...crumbs.filter((crumb,i)=>!i||crumb.path!=='/discover'),{name:b.name,path}]))}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(placeJsonLd(b,path,contacts.map(c=>c.href)))}}/>
+  <nav className="fpl-crumbs" aria-label="Breadcrumb">{crumbs.map((crumb,i)=><span key={i} className="contents">{i>0&&<span aria-hidden="true">/</span>}<Link href={crumb.path}>{crumb.name}</Link></span>)}</nav>
   <ProfileHero listing={listing}>
    <p className="fpl-profile-note">This business does not manage this page. <a href="#claim-heading">Is it yours?</a></p>
    <div className="fpl-actions">
@@ -74,6 +78,7 @@ export default async function Place({params}:{params:Promise<{id:string}>}){
    </aside>
   </div>
   <ClaimBanner id={b.id} path={path}/>
+  {town&&<p><Link className="fp26-textlink" href={town.path}>See all {town.count} {townDepartments[town.department].many} in {town.name}</Link></p>}
   {related&&<>
    <RelatedListings title={similar.title} listings={related.similar} href={similar.href} linkLabel="Explore this category"/>
    {related.town&&<RelatedListings title={'More businesses in '+related.town} listings={related.inTown} href={'/discover?'+new URLSearchParams({area:related.town})} linkLabel={'All in '+related.town}/>}

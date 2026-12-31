@@ -28,7 +28,9 @@ No technical blocker to indexing was found.
 
 ## Local and AI search
 
-Town pages, categories, guides, source links, RSS and `llms.txt` already exist. Search and answer crawlers are allowed on public pages. No location pages were added: pages without real local businesses would be thin content.
+Town pages, categories, guides, source links, RSS and `llms.txt` already exist. Search and answer crawlers are allowed on public pages. Town pages such as `/explore/coffee-cafes/kandy` are generated from live listings (added 31 December 2026, `lib/townPages.ts`). A town is indexed, linked and put in the sitemap only with three or more real listings in that category. With one or two it is `noindex, follow`, and with none it is a 404. Do not lower that number to create more pages: add businesses instead.
+
+Ended events stay online, marked as past, but leave the sitemap.
 
 ## Not measured
 

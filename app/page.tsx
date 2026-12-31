@@ -21,6 +21,8 @@ import ListingGrid from '@/components/listings/ListingGrid';
 import ListingRows from '@/components/listings/ListingRows';
 import { arrangeSections, homeSections } from '@/lib/homeListings';
 import { sitDownShops } from '@/lib/coffeeShops';
+import TownLinks from '@/components/discovery/TownLinks';
+import { townLinks } from '@/lib/townPages';
 import { pageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -66,6 +68,7 @@ export default async function Home() {
   const providers = latest.filter(business => !shown.has(business.id)).slice(0, 4);
   providers.forEach(business => shown.add(business.id));
   const placeSections = arrangeSections(places, shown);
+  const towns = (await townLinks()).slice(0, 12);
   const tabs = (sections: typeof categorySections) => sections.map(({ id, title, href, linkLabel }) => ({ id, label: tabLabels[id] ?? title, href, linkLabel }));
 
   return (
@@ -96,6 +99,7 @@ export default async function Home() {
       {placeSections.length > 0 && <HomeShelf id="by-place" title="Find it near you" tabs={tabs(placeSections)} layout="rows">
         {placeSections.map(section => <ListingRows key={section.id} listings={section.listings} />)}
       </HomeShelf>}
+      {towns.length > 0 && <div className="fp26-shell" data-home-section="by-town"><TownLinks id="home-by-town" title="Browse by town" towns={towns} named /></div>}
       <HomeTiles />
       {journal && <section className="fp26-shell fp-home-panel fp-home-journal" data-home-section="journal">
         <DiscoveryChapters title={journal.title} />

@@ -8,6 +8,8 @@ import { breakfastTrailPath, breakfastTrailTitle } from '@/lib/breakfastTrail';
 import { pageMetadata, breadcrumbJsonLd, serializeJsonLd } from '@/lib/seo';
 import { collectionJsonLd } from '@/lib/searchDiscovery';
 import ListingGrid from '@/components/listings/ListingGrid';
+import TownLinks from '@/components/discovery/TownLinks';
+import { townLinks } from '@/lib/townPages';
 import { pickListings } from '@/lib/relatedListings';
 
 const path = '/locations/colombo';
@@ -32,6 +34,7 @@ export default async function Colombo() {
     .catch(error => { console.error('Colombo listings unavailable', error); return []; });
   const references = editorialMatches('dining', '', 'Colombo').filter(b => listed.get(b.id) !== null)
     .map(b => ({ ...b, page: listed.get(b.id) }));
+  const towns = await townLinks(page => page.slug === 'colombo');
   const collection = collectionJsonLd(path, title, description,
     references.map(b => ({ name: b.name, path: b.page ?? b.url })));
   const breadcrumbs = breadcrumbJsonLd([{ name: 'Explore', path: '/explore' }, { name: 'Colombo', path }]);
@@ -60,6 +63,7 @@ export default async function Colombo() {
         {b.page ? <Link href={b.page} className="fp26-textlink">View {b.name} on FreshPick</Link>
           : <a href={b.url} target="_blank" rel="noopener noreferrer" className="fp26-textlink">Visit {b.name}</a>}
       </article>)}</div>
+    <TownLinks id="colombo-categories" title="Browse Colombo by category" towns={towns} named />
     <section className="fp26-guide-section"><h2>Explore Colombo and Sri Lankan food</h2>
       <div className="fp26-directory-tools">{links.map(l => <Link key={l.path} href={l.path}>{l.name}</Link>)}</div>
     </section>
