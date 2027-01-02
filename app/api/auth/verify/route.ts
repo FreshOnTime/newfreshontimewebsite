@@ -1,3 +1,5 @@
+import { verificationId, verificationProof } from '@/lib/services/verificationLink';
+import { deliverAfterCommit, queueBusinessMail } from '@/lib/services/businessDelivery';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
@@ -25,25 +27,43 @@ export const GET = async (request: NextRequest) => {
     const ip = request.headers.get('x-forwarded-for') || 'unknown';
     if (isRateLimited(makeKey('email-verify', ip), 20, 600000)) return NextResponse.json({ error: 'Too many attempts' }, { status: 429 });
 
-    const tokens = await prisma.emailToken.findMany({ where: { type: 'verify', expiresAt: { gt: new Date() } } });
-    let matched: (typeof tokens[number]) | null = null;
-    for (const t of tokens) {
-      const match = await bcrypt.compare(token, t.tokenHash);
-      if (match) { matched = t; break; }
-    }
+    const invalid = () => NextResponse.json({ error: 'Invalid or expired link. Sign in and request a new link from your dashboard.' }, { status: 400 });
+    if (!/^[a-f0-9]{64}$/.test(token)) return invalid();
+    const matched = await prisma.emailToken.findUnique({
+      where: { id: verificationId(token) },
+      include: { user: { select: { email: true, isBanned: true, supabaseAuthId: true } } },
+    });
+    if (!matched || matched.type !== 'verify' || matched.expiresAt <= new Date()
+        || !matched.user.email || matched.user.isBanned || matched.user.supabaseAuthId) return invalid();
+    const email = matched.user.email;
+    if (!await bcrypt.compare(verificationProof(token, email), matched.tokenHash)) return invalid();
 
-    if (!matched) return NextResponse.json({ error: 'Invalid or expired token' }, { status: 400 });
-
-    const user = await prisma.user.findUnique({ where: { id: matched.userId } });
-    if (!user || user.supabaseAuthId) return NextResponse.json({ error: 'User not found' }, { status: 404 });
-
-    await prisma.user.update({ where: { id: user.id }, data: { isEmailVerified: true } });
-
-    await prisma.emailToken.delete({ where: { id: matched.id } });
-
+    const result = await prisma.$transaction(async tx => {
+      const userId = matched.userId;
+      const consumed = await tx.emailToken.deleteMany({
+        where: { id: matched.id, userId, type: 'verify', expiresAt: { gt: new Date() } },
+      });
+      if (!consumed.count) return null;
+      const updated = await tx.user.updateMany({
+        where: { id: userId, email, isBanned: false, isEmailVerified: false, supabaseAuthId: null },
+        data: { isEmailVerified: true },
+      });
+      if (!updated.count) return null;
+      await tx.emailToken.deleteMany({ where: { userId, type: 'verify' } });
+      const account = await tx.user.findUnique({ where: { id: userId },
+        select: { supplier: { select: { id: true, name: true, city: true, makerTown: true, makerPublished: true, applicationStatus: true, reviewVersion: true } } } });
+      const business = account?.supplier;
+      if (!business) return [];
+      const { id, applicationStatus: status, reviewVersion } = business;
+      if (status !== 'pending' && status !== 'approved' && status !== 'rejected') return [];
+      const key = status === 'pending' ? 'business-submitted:' + id + ':' + userId
+        : 'business-review:' + id + ':' + reviewVersion + ':' + userId;
+      return [await queueBusinessMail(tx, email, key, status === 'pending' ? 'submitted' : status, business)];
+    }, { isolationLevel: 'Serializable' });
+    if (!result) return invalid();
+    deliverAfterCommit(result);
     return NextResponse.json({ message: 'Email verified' });
-  } catch (error) {
-    console.error('Email verify error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Verification could not finish. Try the link again.' }, { status: 503 });
   }
 };

@@ -13,8 +13,47 @@ export function passwordChangedEmail(origin=absoluteUrl()){
  const subject='Your FreshPick password has changed',heading='Your password was changed.',intro='If you made this change, you’re all set. If you didn’t, contact FreshPick immediately.';
  return {subject,html:emailLayout({subject,heading,eyebrow:'ACCOUNT SECURITY',preheader:intro,bodyHtml:emailParagraph(intro)+emailButton('Contact support',origin+'/contact')+emailNote('Never share your password or recovery links.'),footerHtml:'This is an account security notification.'}),text:[heading,intro,'Contact support: '+origin+'/contact'].join('\n\n')};
 }
-export function businessStatusEmail(status:'submitted'|'pending'|'approved'|'rejected',origin=absoluteUrl()){
- const copy={submitted:['Application received.','Your business application is awaiting review.'],pending:['Your application is under review.','We’ll email you when the review is complete. You can check your application in your dashboard.'],approved:['Your business is approved.','Open Business Studio to manage and publish your profile.'],rejected:['An update on your application.','Your application was not approved at this time. Visit your dashboard or contact FreshPick for next steps.']} as const;
- const [heading,intro]=copy[status],subject='FreshPick business application: '+status;
- return {subject,html:emailLayout({subject,heading,eyebrow:'FRESHPICK FOR BUSINESS',preheader:intro,bodyHtml:emailParagraph(intro)+emailButton('Open your dashboard',origin+'/dashboard'),footerHtml:'This is a business account notification. '+emailLink('Contact FreshPick',origin+'/contact')}),text:[heading,intro,'Dashboard: '+origin+'/dashboard','Contact: '+origin+'/contact'].join('\n\n')};
+export type BusinessMailDetails = {
+  name: string;
+  city?: string | null;
+  makerTown?: string | null;
+  makerPublished?: boolean;
+  accountEmail?: string;
+};
+
+export function businessStatusEmail(
+  status: 'submitted' | 'pending' | 'approved' | 'rejected',
+  origin = absoluteUrl(),
+  details?: BusinessMailDetails,
+) {
+  const copy = {
+    submitted: ['Application received.', 'We’ll review your business details and email you when we have a decision.', 'Submitted'],
+    pending: ['Your application is under review.', 'You can follow the review in your dashboard. We’ll email you when it’s complete.', 'Under review'],
+    approved: ['Your business has been approved!', details?.makerPublished
+      ? 'Welcome to FreshPick. Open Business Studio to check your profile and update your products, prices and photos.'
+      : 'Welcome to FreshPick. Open Business Studio to check your details, add your products and publish your profile.', 'Approved'],
+    rejected: ['Your application needs an update.', 'Open your dashboard to read the review feedback and submit your changes.', 'Not approved'],
+  } as const;
+  const [heading, intro, label] = copy[status];
+  const subject = 'FreshPick business application: ' + status;
+  const area = details?.makerTown || details?.city;
+  const lines = [
+    details?.name && 'Business: ' + details.name,
+    area && 'Location: ' + area,
+    details?.accountEmail && 'Sign-in email: ' + details.accountEmail,
+    'Status: ' + label,
+  ].filter(Boolean).join('\n');
+  const action = status === 'approved' ? 'Open Business Studio' : 'Open your dashboard';
+  const url = origin + '/dashboard';
+  const support = 'Need help? Email hello@freshpick.lk.';
+  return {
+    subject,
+    html: emailLayout({
+      subject, heading, eyebrow: 'FRESHPICK FOR BUSINESS', preheader: intro,
+      bodyHtml: emailParagraph(intro) + emailParagraph(lines) + emailButton(action, url)
+        + emailNote('Sign in with the account you used to register your business.'),
+      footerHtml: support + ' ' + emailLink('Contact FreshPick', origin + '/contact'),
+    }),
+    text: [heading, intro, lines, action + ': ' + url, support].join('\n\n'),
+  };
 }

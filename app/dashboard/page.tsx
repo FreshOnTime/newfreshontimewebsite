@@ -1,5 +1,6 @@
 'use client';
 
+import VerificationNotice from '@/components/account/VerificationNotice';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,6 +24,7 @@ export default function Dashboard() {
   const supplier = user.role === 'supplier';
   return (
     <AccountWorkspace section={supplier ? 'Publishing workspace' : 'Account home'}>
+      {user.email && !user.managedAuth && user.isEmailVerified === false && <VerificationNotice key={user._id + user.email} />}
       {supplier ? <BusinessWorkspaceGate key={user._id} />
         : <MemberDashboard key={user._id} name={user.firstName} resumeBusiness={user.resumeBusinessOnboarding} />}
     </AccountWorkspace>

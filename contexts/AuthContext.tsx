@@ -14,6 +14,7 @@ interface User {
   phoneNumber: string;
   role: string;
   managedAuth?: boolean;
+  isEmailVerified?: boolean;
   sessionExpiresAt?: number;
   resumeBusinessOnboarding?: boolean;
   secondaryRoles?: string[];

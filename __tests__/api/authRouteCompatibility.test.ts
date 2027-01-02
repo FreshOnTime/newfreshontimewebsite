@@ -88,7 +88,7 @@ describe.each([['register',register],['signup',signup]] as const)('%s registrati
   expect(setAuthCookies).toHaveBeenCalledWith(response,'access','refresh');
   if(name==='signup'){
    expect(authService.signup).toHaveBeenCalledWith(expect.objectContaining({businessName:'Example Kitchen'}));
-   expect(prisma.emailToken.create).toHaveBeenCalledWith({data:{userId:user._id,tokenHash:'token-hash',type:'verify',expiresAt:expect.any(Date)}});
+   expect(prisma.emailToken.create).toHaveBeenCalledWith({data:{id:expect.stringMatching(/^verify-[a-f0-9]{64}$/),userId:user._id,tokenHash:'token-hash',type:'verify',expiresAt:expect.any(Date)}});
    expect(sendVerificationEmail).toHaveBeenCalledWith(user.email,expect.stringMatching(/^[a-f0-9]{64}$/),'business');
    const expiry=(prisma.emailToken.create as jest.Mock).mock.calls[0][0].data.expiresAt.getTime();
    expect(expiry-Date.now()).toBeGreaterThan(86390000);

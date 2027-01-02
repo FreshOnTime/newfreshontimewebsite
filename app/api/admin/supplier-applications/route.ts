@@ -1,4 +1,4 @@
-import {businessStatusEmail} from '@/lib/services/lifecycleEmailTemplates';
+import {deliverAfterCommit, queueBusinessMail, queueOwnerVerification} from '@/lib/services/businessDelivery';
 import { randomUUID } from 'crypto';
 import { adminDataError } from '@/lib/adminApiErrors';
 import { NextResponse } from 'next/server';
@@ -63,7 +63,7 @@ export const PATCH = requireAdminSimple(async request => {
     const outcome = await prisma.$transaction(async tx => {
       const current = await tx.supplier.findUnique({
         where: { id },
-        select: { id: true, name: true, applicationStatus: true, reviewVersion: true, status: true },
+        select: { id: true, name: true, city: true, makerTown: true, makerPublished: true, applicationStatus: true, reviewVersion: true, status: true },
       });
       if (!current || current.reviewVersion !== version) return { conflict: true as const };
 
@@ -83,15 +83,22 @@ export const PATCH = requireAdminSimple(async request => {
       });
       if (result.count !== 1) return { conflict: true as const };
 
+      const mailIds: string[] = [];
       if (current.applicationStatus !== status) {
         const accounts = await tx.user.findMany({
           where: { supplierId: id, isBanned: false },
-          select: { id: true,email:true,isEmailVerified:true },
+          select: { id: true,email:true,isEmailVerified:true,supabaseAuthId:true },
         });
         for(const account of accounts){
-          if(!account.email||!account.isEmailVerified)continue;
-          const template=businessStatusEmail(status),dedupeKey='business-review:'+id+':'+(version+1)+':'+account.id;
-          await tx.emailOutbox.upsert({where:{dedupeKey},create:{recipient:account.email,...template,dedupeKey},update:{}});
+          if (!account.email) continue;
+          if (!account.isEmailVerified) {
+            if (status === 'approved' && !account.supabaseAuthId) {
+              mailIds.push(await queueOwnerVerification(tx, account.id, account.email));
+            }
+            continue;
+          }
+          const dedupeKey='business-review:'+id+':'+(version+1)+':'+account.id;
+          mailIds.push(await queueBusinessMail(tx, account.email, dedupeKey, status, current));
         }
         if (accounts.length) {
           const approved = status === 'approved';
@@ -112,11 +119,12 @@ export const PATCH = requireAdminSimple(async request => {
         }
       }
       await tx.auditLog.create({data:{userId:request.user!.userId,action:'review-application',resourceType:'supplier',resourceId:id,before:{applicationStatus:current.applicationStatus,reviewVersion:current.reviewVersion},after:{applicationStatus:status,reviewVersion:version+1}}});
-      return { conflict: false as const, application: { id, applicationStatus: status, status: nextStatus, reviewVersion: version + 1 } };
+      return { conflict: false as const, mailIds, application: { id, applicationStatus: status, status: nextStatus, reviewVersion: version + 1 } };
     }, { maxWait: 10000, timeout: 15000 });
 
     if ('verificationRequired' in outcome&&outcome.verificationRequired)return json({error:'Confirm the business identity and contact details and record review evidence before approving.'},400);
     if (outcome.conflict) return json({ error: 'This application changed or was removed. Refresh before saving.' }, 409);
+    deliverAfterCommit(outcome.mailIds);
     return json({ success: true, application: outcome.application });
   } catch (error) {
     return error instanceof z.ZodError || error instanceof SyntaxError

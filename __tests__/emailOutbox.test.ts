@@ -29,3 +29,57 @@ it.each([{isActive:false,unsubscribeVersion:1,newsletterConfirmedAt:new Date()},
 it('does not retry an uncertain newsletter welcome outside the provider dedupe window',async()=>{
  process.env.NEWSLETTER_RESEND_API_KEY='mock';mockDb.emailOutbox.findMany.mockResolvedValue([{...confirmedWelcomeRow(),createdAt:new Date(Date.now()-24*3600_000)}]);mockDb.subscriber.findUnique.mockResolvedValue({email:'customer@example.com',isActive:true,unsubscribeVersion:1,newsletterConfirmedAt:new Date()});await processEmailOutbox();expect(mockNewsletterSend).not.toHaveBeenCalled();expect(mockDb.emailOutbox.updateMany).toHaveBeenCalledWith(expect.objectContaining({data:expect.objectContaining({status:'failed'})}));
 });
+
+it('suppresses superseded business decisions and unverified recipients', async () => {
+  mockDb.emailOutbox.findMany.mockResolvedValue([{ id: 'review', dedupeKey: 'business-review:shop:1:owner',
+    subject: 'FreshPick business application: approved', recipient: 'owner@example.invalid', attempts: 0 }]);
+  const findFirst = jest.fn().mockResolvedValueOnce({ supplier: { reviewVersion: 2, applicationStatus: 'rejected' } }).mockResolvedValue(null);
+  Object.assign(mockDb, { user: { findFirst } });
+  await processEmailOutbox();
+  await processEmailOutbox();
+  expect(findFirst).toHaveBeenCalledWith(expect.objectContaining({
+    where: expect.objectContaining({ isEmailVerified: true, isBanned: false, supplierId: 'shop', id: 'owner' }),
+  }));
+  expect(mockSend).not.toHaveBeenCalled();
+});
+
+it('records a safe HTTP category without provider response content', async () => {
+  mockSend.mockRejectedValue({ code: 403, message: 'private details' });
+  await processEmailOutbox();
+  expect(mockDb.emailOutbox.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+    data: expect.objectContaining({ lastError: 'Delivery HTTP 403: check sender verification and permissions' }),
+  }));
+});
+
+it('delivers an approval from hello with a stable idempotency key and no double send', async () => {
+  const original = global.fetch;
+  const old = process.env.TRANSACTIONAL_RESEND_API_KEY;
+  process.env.TRANSACTIONAL_RESEND_API_KEY = 'fixture';
+  try {
+    const send = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ id: 'accepted' }) });
+    global.fetch = send;
+    Object.assign(mockDb, { user: { findFirst: jest.fn().mockResolvedValue({
+      supplier: { reviewVersion: 2, applicationStatus: 'approved' },
+    }) } });
+    mockDb.emailOutbox.findMany.mockResolvedValue([{ id: 'decision', recipient: 'owner@example.invalid',
+      dedupeKey: 'business-review:shop:2:owner', subject: 'FreshPick business application: approved',
+      html: 'message', text: 'message', attempts: 0 }]);
+    expect(await processEmailOutbox(1, 'decision')).toEqual({ sent: 1, failed: 0 });
+    const [url, request] = send.mock.calls[0];
+    expect(url).toBe('https://api.resend.com/emails');
+    expect(request.headers['Idempotency-Key']).toBe('freshpick-transaction-decision');
+    expect(JSON.parse(request.body)).toMatchObject({ from: 'FreshPick <hello@freshpick.lk>',
+      reply_to: 'hello@freshpick.lk', to: ['owner@example.invalid'] });
+    expect(mockSend).not.toHaveBeenCalled();
+  } finally {
+    global.fetch = original;
+    if (old === undefined) delete process.env.TRANSACTIONAL_RESEND_API_KEY;
+    else process.env.TRANSACTIONAL_RESEND_API_KEY = old;
+  }
+});
+
+it.each(['support-email:old', 'newsletter-welcome:old:0'])('holds stale %s for review on restart', async dedupeKey => {
+  mockDb.emailOutbox.findMany.mockResolvedValue([{ id: 'old', dedupeKey, createdAt: new Date(0), attempts: 0 }]);
+  expect(await processEmailOutbox()).toEqual({ sent: 0, failed: 1 });
+  expect(mockSend).not.toHaveBeenCalled();
+});

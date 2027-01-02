@@ -1,8 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/jwt';
 import prisma from '@/lib/prisma';
 import { readRefreshSession } from '@/lib/sessionPolicy';
 
+// Vercel Hobby has a daily sweep. Use signed-in traffic for shorter retries.
+let nextSweep = 0;
 export async function GET(req: NextRequest) {
   const session = readRefreshSession(req.cookies.get('refreshToken')?.value);
   const canRefresh = Boolean(session);
@@ -39,6 +41,17 @@ export async function GET(req: NextRequest) {
       return unauthenticated();
     }
 
+    if (process.env.VERCEL_ENV === 'production' && Date.now() >= nextSweep) {
+      nextSweep = Date.now() + 60_000;
+      after(async () => {
+        try {
+          const { processEmailOutbox } = await import('@/lib/services/emailOutboxService');
+          await processEmailOutbox();
+        } catch {
+          console.error('Email retry worker unavailable.');
+        }
+      });
+    }
     const reg = dbUser.addresses.find((a) => a.isRegistration) || dbUser.addresses[0];
 
     // Shape mirrors the previous Mongo document (minus sensitive fields) so the

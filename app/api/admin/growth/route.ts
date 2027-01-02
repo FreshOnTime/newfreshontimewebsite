@@ -1,3 +1,4 @@
+import { deliverAfterCommit } from '@/lib/services/businessDelivery';
 import { sponsorshipDates } from '@/lib/sponsorship';
 import {activationStatus} from '@/lib/businessProgress';
 import prisma from '@/lib/prisma';
@@ -42,12 +43,13 @@ export const POST=requireAdminSimple(async req=>{
  const parsed=adminAction.safeParse(await req.json().catch(()=>null));if(!parsed.success)return reply({error:'Invalid review.'},400);
  const d=parsed.data;
  try{
+  const mailIds: string[] = [];
   const changed=await prisma.$transaction(async tx=>{
    if(d.action==='claim'){
     if(d.decision==='verified'){
      if(!d.confirmed)return false;
      // Verifying a claim gives the owner a page in the same step.
-     await approveClaim({claimId:d.id,adminId:req.user!.userId,version:d.version},tx);
+     await approveClaim({claimId:d.id,adminId:req.user!.userId,version:d.version},tx,mailIds);
      await tx.businessClaim.update({where:{id:d.id},data:{reviewNotes:d.notes}});
     }else{
      const changed=await tx.businessClaim.updateMany({where:{id:d.id,status:'pending',updatedAt:new Date(d.version)},data:{status:d.decision,reviewNotes:d.notes}});
@@ -71,6 +73,7 @@ export const POST=requireAdminSimple(async req=>{
    }
    await tx.auditLog.create({data:{userId:req.user!.userId,action:'growth_'+d.action,resourceType:'growth_platform',resourceId:d.action==='claim'?d.id:(d.action==='plan'||d.action==='sponsor')?d.supplierId:d.itemId,after:d}});return true;
   },{timeout:20000});
+  if (changed) deliverAfterCommit(mailIds);
   return changed?reply({ok:true}):reply({error:'Review conflict or missing confirmation.'},409);
  }catch(error){return reply({error:error instanceof ClaimError?error.message:'Unable to complete review; another claim may already be verified.'},409);}
 });
