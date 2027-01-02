@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { CalendarDays, Check, MessageCircle, ShoppingBag } from 'lucide-react';
+import ClaimGallery, { type ClaimPhoto } from './ClaimGallery';
 import ListingMedia from '@/components/listings/ListingMedia';
 import { claimBenefits } from '@/components/listings/ClaimBanner';
 import { prospectListing } from '@/lib/listingView';
@@ -12,6 +13,7 @@ import { accountLink } from '@/lib/authNavigation';
 import { requestOptionLabels, requestOptionValues, whatsAppNumber, type RequestOption } from '@/lib/requestOptions';
 
 export type ClaimPreview = {
+  photos?: ClaimPhoto[];
   id: string; name: string; category: string; area: string; description: string;
   links: { label: string; href: string }[];
 };
@@ -148,9 +150,9 @@ export default function ClaimFlow({ target, preview, initial, answered, claimPen
   return <div className="fp-claim">
     <p className="fp-claim-eyebrow">{linked ? 'We made a page for your business' : 'Claim this business'}</p>
     <article className="fp-claim-preview fpl-claim-preview" aria-label="Preview of your page">
-      <div className="fpl-claim-cover">
+      {linked && preview.photos?.length ? <ClaimGallery photos={preview.photos} /> : <div className="fpl-claim-cover">
         <ListingMedia listing={prospectListing({ id: preview.id, name: preview.name, category: preview.category, products: preview.description })} sizes="(max-width:600px) 100vw, 560px" priority />
-      </div>
+      </div>}
       <div>
       <p className="fp-claim-badge">{publicPath ? 'Public page' : 'Preview · not public yet'}</p>
       <p className="fp-claim-category">{preview.category}</p>

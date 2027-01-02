@@ -368,3 +368,13 @@
 .fpl-saved { display: flex; flex-direction: column; min-width: 0; }
 .fpl-saved > .fpl-card { flex: 1; }
 .freshpick-market .fpl-claim-preview > * + * { margin-top: 0; }
+
+/* Owner-only preview photographs stay in the signed page response. */
+.fpl-claim-gallery { background: var(--c-ink-deep); }
+.fpl-photo-frame { position: relative; height: clamp(260px, 48svh, 405px); }
+.fpl-photo-frame img { object-fit: contain; }
+.fpl-photo-frame span { position: absolute; right: 10px; bottom: 10px; background: var(--c-ink); color: var(--c-on-dark); padding: 3px 10px; border-radius: 20px; font-size: 13px; }
+.fpl-photo-options { display: flex; gap: 6px; overflow-x: auto; padding: 10px; }
+.fpl-photo-options button { position: relative; flex: 0 0 48px; height: 60px; border-radius: 7px; overflow: hidden; border: 2px solid transparent; cursor: pointer; }
+.fpl-photo-options button[aria-pressed="true"] { border-color: var(--c-leaf); }
+.fpl-photo-options img { object-fit: cover; }
