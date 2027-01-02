@@ -1,3 +1,4 @@
+import EditorialAd from '@/components/EditorialAd';
 import Link from 'next/link';
 import BlogImage from './BlogImage';
 import { normalizeBlogImage } from '@/lib/blogImages';
@@ -162,6 +163,7 @@ export function BlogPost({ blog, path = `/blog/${encodeURIComponent(blog.slug)}`
           </nav>
         </div>
       </section>
+      <EditorialAd key={path} />
     </article>
   );
 }
