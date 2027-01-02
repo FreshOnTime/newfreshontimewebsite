@@ -1,36 +1,21 @@
 import { createRegistrationHandler } from '@/lib/services/authRegistrationRoute';
 import type { authService } from '@/lib/services/authService';
 import { withRateLimit } from '@/lib/utils/rateLimit';
-import crypto from 'crypto';
+import { makeVerification } from '@/lib/services/verificationLink';
 import { businessNameSchema } from '@/lib/businessOnboarding';
-import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
 import { sendVerificationEmail } from '@/lib/services/mailService';
 
 // Preserve legacy signup's verification and business-name behavior; managed
 // signup stays in the shared handler and never invokes this callback.
 async function sendLegacyVerification(result: Awaited<ReturnType<typeof authService.signup>>) {
+  if (!result.user.email) return;
   try {
-    // create verification token
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = await bcrypt.hash(rawToken, 10);
-    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24); // 24 hours
-
-    await prisma.emailToken.create({
-      data: {
-        userId: result.user._id,
-        tokenHash,
-        type: 'verify',
-        expiresAt,
-      },
-    });
-
-    // send verification email (non-blocking)
-    if (result.user.email) {
-      await sendVerificationEmail(result.user.email, rawToken, result.user.resumeBusinessOnboarding === true ? 'business' : 'member').catch((e) => console.error('sendVerificationEmail error', e));
-    }
-  } catch (e) {
-    console.error('Failed to create/send verification token', e);
+    const { token, data } = await makeVerification(result.user._id, result.user.email);
+    await prisma.emailToken.create({ data });
+    await sendVerificationEmail(result.user.email, token, result.user.resumeBusinessOnboarding ? 'business' : 'member');
+  } catch {
+    console.error('Verification unavailable. The user can request a fresh link from their dashboard.');
   }
 }
 

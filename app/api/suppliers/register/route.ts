@@ -1,4 +1,4 @@
-import {businessStatusEmail} from '@/lib/services/lifecycleEmailTemplates';
+import {deliverAfterCommit, queueBusinessMail} from '@/lib/services/businessDelivery';
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -119,7 +119,10 @@ async function handleRegister(request: NextRequest) {
               ...(productNotes !== undefined ? { notes: productNotes } : {}),
             },
           });
-          return { supplier: updated, created: false, updated: true };
+          const mailId = resubmitting && user.email && user.isEmailVerified
+            ? await queueBusinessMail(tx, user.email, 'business-review:' + updated.id + ':' + updated.reviewVersion + ':' + user.id, 'submitted')
+            : undefined;
+          return { supplier: updated, created: false, updated: true, mailId };
         }
         throw new RegistrationError('This application has already been reviewed. View its current status in your dashboard.',409);
       }
@@ -134,13 +137,13 @@ async function handleRegister(request: NextRequest) {
       } });
       const link = await tx.user.updateMany({ where: { id: user.id, supplierId: null }, data: { supplierId: supplier.id, ...(user.role === 'customer' ? { role: 'supplier' as const } : {}) } });
       if (link.count !== 1) throw new RegistrationError('Your supplier account changed. Retry to load its current link.', 409);
-      if(user.email&&user.isEmailVerified){
-        const template=businessStatusEmail('submitted'),dedupeKey='business-submitted:'+supplier.id+':'+user.id;
-        await tx.emailOutbox.upsert({where:{dedupeKey},create:{recipient:user.email,...template,dedupeKey},update:{}});
-      }
-      return { supplier, created: true, updated: false };
+      const mailId = user.email && user.isEmailVerified
+        ? await queueBusinessMail(tx, user.email, 'business-submitted:' + supplier.id + ':' + user.id, 'submitted')
+        : undefined;
+      return { supplier, created: true, updated: false, mailId };
     }, { isolationLevel: 'Serializable' });
 
+    deliverAfterCommit([result.mailId]);
     if (result.created || result.updated) {
       await notifyAdmins(result.supplier.id, result.supplier.name, result.updated);
     }

@@ -1,3 +1,4 @@
+import {verificationId} from './verificationLink';
 import {notificationEmail} from './emailLayout';
 import prisma from '@/lib/prisma';
 import {authEmailTemplate} from './authEmailTemplates';
@@ -22,7 +23,7 @@ async function attemptAuthDelivery(id:string){try{await processEmailOutbox(1,id)
 export async function sendVerificationEmail(email: string, token: string, audience: 'member' | 'business' = 'member') {
   const link = `${frontendUrl()}/auth/verify?token=${encodeURIComponent(token)}`;
   const template=authEmailTemplate(audience==='business'?'businessVerify':'verify',link);
-  const queued=await sendEmail(email,template.subject,template.html,template.text);
+  const queued=await sendEmail(email,template.subject,template.html,template.text,{dedupeKey:'verification:'+verificationId(token)});
   await attemptAuthDelivery(queued.id);return queued;
 }
 export async function sendPasswordResetEmail(email: string, token: string) {

@@ -5,6 +5,40 @@ import {unsubscribeToken} from '@/lib/newsletterTokens';
 import { randomUUID } from 'crypto';
 import prisma from '@/lib/prisma';
 import sendgrid from '@sendgrid/mail';
+async function stillEligible(row: { dedupeKey: string | null; recipient: string; subject: string }) {
+  const [kind, reference, versionOrUser, reviewUser] = (row.dedupeKey || '').split(':');
+  if (row.subject === 'Verify your account') {
+    if (kind !== 'verification' || !reference) return false;
+    const token = await prisma.emailToken.findFirst({
+      where: { id: reference, type: 'verify', expiresAt: { gt: new Date() },
+        user: { email: row.recipient, isEmailVerified: false, isBanned: false, supabaseAuthId: null } },
+      select: { id: true },
+    });
+    return Boolean(token);
+  }
+  if (kind !== 'business-review' && kind !== 'business-submitted') return true;
+  const businessId = reference;
+  const id = kind === 'business-review' ? reviewUser : versionOrUser;
+  if (!id || !businessId) return false;
+  const user = await prisma.user.findFirst({
+    where: { id, email: row.recipient, supplierId: businessId, isEmailVerified: true, isBanned: false },
+    select: { supplier: { select: { applicationStatus: true, reviewVersion: true } } },
+  });
+  const current = user?.supplier;
+  if (!current) return false;
+  if (kind === 'business-submitted') return current.applicationStatus === 'pending';
+  const expected = row.subject === 'FreshPick business application: submitted'
+    ? 'pending' : row.subject.replace('FreshPick business application: ', '');
+  return current.reviewVersion === Number(versionOrUser) && current.applicationStatus === expected;
+}
+
+function providerFailure(error: unknown) {
+  const code = (error as { code?: unknown })?.code;
+  const reason = code === 401 ? 'check API credentials' : code === 403 ? 'check sender verification and permissions'
+    : code === 429 ? 'rate limited' : 'check provider activity';
+  return typeof code === 'number' && code >= 400 && code <= 599
+    ? 'Delivery HTTP ' + code + ': ' + reason : 'Delivery failed; inspect provider activity using the message time.';
+}
 /** At-least-once delivery: a provider success followed by a DB failure can resend. */
 export async function processEmailOutbox(limit = 2, onlyId?:string) {
   const now = new Date();
@@ -29,6 +63,12 @@ export async function processEmailOutbox(limit = 2, onlyId?:string) {
     try {
       if (isExpiredAuthEmail(row.subject,row.createdAt,new Date())) {
         await prisma.emailOutbox.updateMany({where:{id:row.id,claimToken,status:'processing'},data:{status:'failed',claimToken:null,leaseUntil:null,lastError:'Authentication link expired before delivery.',html:'',text:null}});failed++;continue;
+      }
+      if (!await stillEligible(row)) {
+        await prisma.emailOutbox.updateMany({ where: { id: row.id, claimToken, status: 'processing' },
+          data: { status: 'failed', claimToken: null, leaseUntil: null, lastError: 'Recipient or link no longer eligible.', html: '', text: null } });
+        failed++;
+        continue;
       }
       const confirmedWelcome=row.dedupeKey?.startsWith('newsletter-confirmed-welcome:');
       if (confirmedWelcome || row.dedupeKey?.startsWith('newsletter-welcome:')) {
@@ -59,9 +99,11 @@ export async function processEmailOutbox(limit = 2, onlyId?:string) {
       }
       await prisma.emailOutbox.updateMany({ where: { id: row.id, claimToken, status: 'processing' }, data: { status: 'sent', sentAt: new Date(), leaseUntil: null, claimToken: null, lastError: null, html: '', text: null } });
       sent++;
-    } catch {
+    } catch (error) {
+      const reason = providerFailure(error);
+      console.error('Outbox delivery failed', reason);
       const attempts = row.attempts+1;
-      await prisma.emailOutbox.updateMany({ where: { id: row.id, claimToken, status: 'processing' }, data: { status: attempts >= 6 ? 'failed' : 'pending', nextAttemptAt: new Date(Date.now()+Math.min(3600,60*2**attempts)*1000), leaseUntil: null, claimToken: null, lastError: 'Delivery failed; inspect provider activity using the message time.' } });
+      await prisma.emailOutbox.updateMany({ where: { id: row.id, claimToken, status: 'processing' }, data: { status: attempts >= 6 ? 'failed' : 'pending', nextAttemptAt: new Date(Date.now()+Math.min(3600,60*2**attempts)*1000), leaseUntil: null, claimToken: null, lastError: reason } });
       failed++;
     }
   }
