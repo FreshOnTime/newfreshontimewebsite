@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma';
 import ClaimFlow from '@/components/claim/ClaimFlow';
 import ClaimNotice from '@/components/claim/ClaimNotice';
 import { claimPreview } from '@/components/claim/claimPreview';
+import { privateClaimPhotos } from '@/lib/privateClaimPhotos';
 import { readClaimToken } from '@/lib/claimLink';
 import { readSubmission } from '@/lib/claimService';
 import { publicMakerWhere } from '@/lib/makers';
@@ -50,7 +51,7 @@ export default async function ClaimLinkPage({ params }: { params: Promise<{ toke
       : listing.ownerResponse === 'changes' && listing.needsReview ? 'changes' as const : null;
   return <ClaimFlow
     target={{ token }}
-    preview={claimPreview(listing)}
+    preview={{ ...claimPreview(listing), photos: await privateClaimPhotos(listing.id, listing.claimLinkId) }}
     initial={{
       name: sent?.name ?? listing.name,
       area: sent?.area ?? listing.area ?? '',
