@@ -21,7 +21,8 @@
 .ws-topbar { position: sticky; inset-block-start: 0; z-index: 30; border-bottom: 1px solid var(--ws-border); background: var(--ws-paper); }
 .ws-topbar-main { display: flex; align-items: center; justify-content: space-between; min-height: 3.85rem; gap: .75rem; padding: .5rem clamp(1rem, 3.5vw, 3rem); }
 .ws-location, .ws-topbar-actions { display: flex; min-width: 0; align-items: center; gap: clamp(.4rem, 1.4vw, .9rem); }
-.ws-topbar-actions { flex-shrink: 0; }
+.ws-topbar-actions, .ws-menu { flex-shrink: 0; }
+.ws-menu-trigger { white-space: nowrap; }
 .ws-location-text { display: grid; gap: .1rem; min-width: 0; color: var(--ws-mut); font-size: .7rem; }
 .ws-current { font-size: .92rem; font-weight: 650; color: var(--ws-ink); overflow-wrap: anywhere; }
 .ws-desktop-rail { display: none; }

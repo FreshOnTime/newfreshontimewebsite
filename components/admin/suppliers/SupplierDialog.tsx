@@ -16,10 +16,10 @@ const schema = z.object({
   name: z.string().min(1, 'Required'),
   contactName: z.string().min(1, 'Required'),
   email: z.union([z.string().email('Invalid email'),z.literal('')]),
-  phone: z.string().min(3, 'Invalid'),
+  phone: z.string().trim().max(32),
   address: z.object({
     street: z.string().max(200),
-    city: z.string().min(1, 'Required'),
+    city: z.string().trim().max(100),
     state: z.string().max(100),
     zipCode: z.string().max(30),
     country: z.string().min(1, 'Required'),
@@ -43,11 +43,15 @@ export function SupplierDialog({ open, onOpenChange, supplier, onSave, readOnly 
       form.reset({ name: '', contactName: '', email: '', phone: '', address: { street: '', city: '', state: '', zipCode: '', country: 'Sri Lanka' }, status: 'inactive' });
     }
 
-  }, [supplier, form, readOnly]);
+  }, [supplier, form, readOnly, open]);
 
   const submit = async (data: FormData) => {
     if (readOnly || loading) return;
     if (!isEditing && !data.email) {form.setError('email',{message:'Email is required for a new record'});return;}
+    // Records made through vendor onboarding can have no phone or city yet. Editing one must still be possible.
+    if (!data.phone && (!isEditing || supplier?.phone)) {form.setError('phone',{message:'Required'});return;}
+    if (data.phone && data.phone.length < 3) {form.setError('phone',{message:'Enter a valid phone number'});return;}
+    if (!data.address.city && (!isEditing || supplier?.address?.city)) {form.setError('address.city',{message:'Required'});return;}
     try {
       setLoading(true);
       const res = await authenticatedApiFetch(isEditing ? `/api/admin/suppliers/${supplier!._id}` : '/api/admin/suppliers', {

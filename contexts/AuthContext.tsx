@@ -98,7 +98,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         if (userResponse.ok) {
           const data = await userResponse.json();
           setUser(data.user);
-        } else {
+        } else if ([401, 403].includes(userResponse.status)) {
+          // A temporary server fault is not a sign-out. Keep the person and their unsaved work on the page.
           setUser(null);
         }
       } else if ([400, 401, 403].includes(response.status)) {

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
+import { inputIssue } from '@/lib/inputIssue';
 import { requireAdmin, logAuditAction, AdminRequest } from '@/lib/middleware/adminAuth';
 
 const addressSchema = z.object({
@@ -166,7 +167,7 @@ export const PATCH = requireAdmin(async (request: AdminRequest, { params }: { pa
     return NextResponse.json({ user: serializedAfter });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Invalid input', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: inputIssue(error, { firstName: 'First name', lastName: 'Last name', email: 'Email', phoneNumber: 'Phone number', password: 'Password' }), details: error.errors }, { status: 400 });
     }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       return NextResponse.json({ error: 'Email address or phone number already in use' }, { status: 409 });

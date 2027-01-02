@@ -16,7 +16,7 @@ type Data = { insights?: DiscoveryInsights | null; metrics: Record<string, numbe
 const totals = [
   { key: 'publicBusinesses', label: 'Published business pages', href: '/admin/suppliers', icon: Store },
   { key: 'publicOfferings', label: 'Public product listings', href: '/admin/product-listings?visibility=public', icon: Package },
-  { key: 'reviewedListings', label: 'Published independent listings', href: '/admin/discovery-prospects', icon: MapPin },
+  { key: 'reviewedListings', label: 'Published independent listings', href: '/admin/discovery-prospects?status=approved', icon: MapPin },
   { key: 'members', label: 'Active member accounts', href: '/admin/users', icon: Users },
 ];
 

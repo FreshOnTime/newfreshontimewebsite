@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
+import { randomUUID } from 'node:crypto';
 import prisma from '@/lib/prisma';
+import { blogSlug } from '@/lib/blogSlug';
+import { inputIssue } from '@/lib/inputIssue';
 import { revalidateJournal, journalCategoryWhere, COMMERCE_BLOG_CATEGORIES } from '@/lib/journalService';
 import { requireAdminSimple, logAuditAction } from '@/lib/middleware/adminAuth';
 
@@ -117,21 +120,16 @@ export const POST = requireAdminSimple(async (request) => {
     const data = createBlogSchema.parse(body);
 
     // Generate slug from title if not provided
-    let slug = data.slug || data.title
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-');
+    let slug = blogSlug(data.slug || '') || blogSlug(data.title) || `story-${randomUUID().slice(0, 8)}`;
 
-    // Ensure slug is unique
-    let slugExists = await prisma.blog.findFirst({ where: { slug, isDeleted: false } });
+    // Ensure slug is unique. Deleted articles keep theirs, and the database enforces that.
+    let slugExists = await prisma.blog.findFirst({ where: { slug } });
     let counter = 1;
     const originalSlug = slug;
 
     while (slugExists) {
       slug = `${originalSlug}-${counter}`;
-      slugExists = await prisma.blog.findFirst({ where: { slug, isDeleted: false } });
+      slugExists = await prisma.blog.findFirst({ where: { slug } });
       counter++;
     }
 
@@ -165,11 +163,11 @@ export const POST = requireAdminSimple(async (request) => {
       include: { author: { select: AUTHOR_SELECT } },
     });
 
-    // Log audit action (using 'product' as placeholder for blog until audit log is updated)
+    // Log audit action
     await logAuditAction(
       request.user!.userId,
       'create',
-      'product',
+      'blog',
       blog.id,
       undefined,
       blog as unknown as Record<string, unknown>,
@@ -180,7 +178,7 @@ export const POST = requireAdminSimple(async (request) => {
     return NextResponse.json({ blog: serializeBlog(blog) }, { status: 201 });
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Invalid input', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: inputIssue(error, { title: 'Title', slug: 'Slug', excerpt: 'Excerpt', content: 'Article content', category: 'Category', tags: 'Tags', metaTitle: 'Meta title', metaDescription: 'Meta description', 'featuredImage.url': 'Featured image' }), details: error.errors }, { status: 400 });
     }
 
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {

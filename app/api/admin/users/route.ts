@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
+import { inputIssue } from '@/lib/inputIssue';
 import { adminDataError } from '@/lib/adminApiErrors';
 import { requireAdminSimple, logAuditAction } from '@/lib/middleware/adminAuth';
 
@@ -205,7 +206,7 @@ export const POST = requireAdminSimple(async (request) => {
     return NextResponse.json({ user: serialized }, { status: 201 });
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Invalid input', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: inputIssue(error, { firstName: 'First name', lastName: 'Last name', email: 'Email', phoneNumber: 'Phone number', password: 'Password' }), details: error.errors }, { status: 400 });
     }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       return NextResponse.json({ error: 'A user with that email address or phone number already exists' }, { status: 409 });
