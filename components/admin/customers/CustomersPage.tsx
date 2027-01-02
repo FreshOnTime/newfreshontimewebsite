@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -65,7 +65,9 @@ export function CustomersPage() {
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<AdminCustomer | null>(null);
 
+  const latestRequest = useRef(0);
   const fetchCustomers = async () => {
+    const request = ++latestRequest.current;
     try {
       setLoading(true);
       const params = new URLSearchParams({
@@ -81,13 +83,15 @@ export function CustomersPage() {
       }
 
       const data: CustomersResponse = await response.json();
+      if (request !== latestRequest.current) return;
       setCustomers(data.customers);
       setPagination(data.pagination);
     } catch (error) {
+      if (request !== latestRequest.current) return;
       console.error('Error fetching customers:', error);
       toast.error('Failed to load customers');
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   };
 
@@ -126,10 +130,11 @@ export function CustomersPage() {
       }
 
       toast.success('Customer deleted successfully');
-      fetchCustomers();
+      if (customers.length === 1 && page > 1) setPage(page - 1);
+      else fetchCustomers();
     } catch (error) {
       console.error('Error deleting customer:', error);
-      toast.error('Failed to delete customer');
+      toast.error(error instanceof Error ? error.message : 'Failed to delete customer');
     }
   };
 

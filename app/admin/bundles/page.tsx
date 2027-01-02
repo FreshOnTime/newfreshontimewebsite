@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { authenticatedApiFetch } from "@/lib/api/authenticated-fetch";
 import { Plus, Trash2, Search, Save, MoreHorizontal, Eye, Edit, Package } from "lucide-react";
 import { Product } from "@/models/product";
 
@@ -65,7 +66,7 @@ export default function BundlesPage() {
 
     // Fetch categories and bundles on mount
     useEffect(() => {
-        fetch("/api/categories")
+        authenticatedApiFetch("/api/categories")
             .then(res => res.json())
             .then(data => {
                 if (data.success) setCategories(data.data);
@@ -76,7 +77,7 @@ export default function BundlesPage() {
     const fetchExistingBundles = async () => {
         try {
             setLoading(true);
-            const res = await fetch("/api/admin/products?limit=100&bundles=true");
+            const res = await authenticatedApiFetch("/api/admin/products?limit=100&bundles=true");
             const data = await res.json();
             if (data.products) {
                 const bundles = data.products.filter((p: any) => p.isBundle === true);
@@ -96,7 +97,7 @@ export default function BundlesPage() {
             return;
         }
         const timer = setTimeout(() => {
-            fetch(`/api/products?search=${productSearch}&limit=5`)
+            authenticatedApiFetch(`/api/products?search=${encodeURIComponent(productSearch)}&limit=5`)
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) setSearchResults(data.data.products);
@@ -131,9 +132,7 @@ export default function BundlesPage() {
                 }
             };
 
-            console.log('Bundle payload:', JSON.stringify(payload, null, 2));
-
-            const response = await fetch("/api/admin/products", {
+            const response = await authenticatedApiFetch("/api/admin/products", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
@@ -173,7 +172,7 @@ export default function BundlesPage() {
     const handleDelete = async (id: string) => {
         if (!confirm('Delete this bundle?')) return;
         try {
-            const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE', credentials: 'include' });
+            const res = await authenticatedApiFetch(`/api/admin/products/${id}`, { method: 'DELETE', credentials: 'include' });
             if (!res.ok) throw new Error('Failed');
             toast.success('Bundle deleted');
             fetchExistingBundles();

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { PaymentTerms, Supplier } from '@prisma/client';
 import prisma from '@/lib/prisma';
+import { inputIssue } from '@/lib/inputIssue';
 import { requireAdmin, logAuditAction } from '@/lib/middleware/adminAuth';
 
 const updateSchema = z.object({
@@ -9,10 +10,10 @@ const updateSchema = z.object({
   contactName: z.string().min(1).max(200).optional(),
   email: z.union([z.string().email(),z.literal('')]).optional(),
   reviewVersion: z.number().int().nonnegative().optional(),
-  phone: z.string().min(3).optional(),
+  phone: z.union([z.string().min(3), z.literal('')]).optional(),
   address: z.object({
     street: z.string().max(200),
-    city: z.string().min(1),
+    city: z.string().max(100),
     state: z.string().max(100),
     zipCode: z.string().max(30),
     country: z.string().min(1),
@@ -21,6 +22,8 @@ const updateSchema = z.object({
   notes: z.string().max(1000).optional(),
   status: z.enum(['active', 'inactive']).optional(),
 });
+
+const supplierLabels = { name: 'Business name', contactName: 'Contact person', email: 'Email', phone: 'Phone', 'address.country': 'Country' };
 
 // The UI uses hyphenated payment terms (net-30); the DB enum uses underscores (net_30).
 function termsToDb(t: string): PaymentTerms {
@@ -96,6 +99,10 @@ export const PUT = requireAdmin(async (request, context: { params: Promise<{ id:
       }
     }
 
+    // A number or city on file can be changed here but not blanked.
+    if (data.phone === '' && before.phone) return NextResponse.json({ error: 'Enter a phone number' }, { status: 400 });
+    if (data.address && !data.address.city.trim() && before.city) return NextResponse.json({ error: 'Enter a city' }, { status: 400 });
+
     const changed = await prisma.supplier.updateMany({
       where: { id, reviewVersion: before.reviewVersion },
       data: {
@@ -137,7 +144,7 @@ export const PUT = requireAdmin(async (request, context: { params: Promise<{ id:
     return NextResponse.json({ supplier: serializedUpdated });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Invalid input', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: inputIssue(error, supplierLabels), details: error.errors }, { status: 400 });
     }
     console.error('Update supplier error:', error);
     return NextResponse.json({ error: 'Failed to update supplier' }, { status: 500 });

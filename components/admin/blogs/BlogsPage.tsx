@@ -30,6 +30,7 @@ interface Blog {
   views: number;
   likes: number;
   authorName?: string;
+  author?: { firstName: string; lastName?: string | null } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -50,11 +51,12 @@ export function BlogsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Blog | null>(null);
   const [viewMode, setViewMode] = useState(false);
-  const guidesImportedRef = useRef(false);
+  const guidesImport = useRef<Promise<void> | null>(null);
 
-  const ensureExistingGuidesAreManaged = async () => {
-    if (guidesImportedRef.current) return;
-    guidesImportedRef.current = true;
+  // Every load waits for the same import, so the first list never misses the guides it adds.
+  const ensureExistingGuidesAreManaged = () => guidesImport.current ??= importExistingGuides();
+
+  const importExistingGuides = async () => {
     try {
       const response = await authenticatedApiFetch('/api/admin/blogs/import-guides', {
         method: 'POST',
@@ -66,7 +68,7 @@ export function BlogsPage() {
         toast.success(`${result.imported} existing blog guide${result.imported === 1 ? '' : 's'} added to the CMS`);
       }
     } catch {
-      guidesImportedRef.current=false;
+      guidesImport.current=null;
       toast.error('Existing static guides could not be added to the admin list');
     }
   };
@@ -235,7 +237,7 @@ export function BlogsPage() {
                           </span>
                         </TableCell>
                         <TableCell>
-                          <span className="text-sm">{blog.authorName || 'Unknown'}</span>
+                          <span className="text-sm">{blog.authorName || [blog.author?.firstName, blog.author?.lastName].filter(Boolean).join(' ') || 'Unknown'}</span>
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>

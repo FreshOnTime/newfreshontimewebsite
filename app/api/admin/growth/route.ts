@@ -47,24 +47,27 @@ export const POST=requireAdminSimple(async req=>{
   const changed=await prisma.$transaction(async tx=>{
    if(d.action==='claim'){
     if(d.decision==='verified'){
-     if(!d.confirmed)return false;
+     if(!d.confirmed)throw new ClaimError('Tick the box to confirm you verified who owns this business.',400);
      // Verifying a claim gives the owner a page in the same step.
      await approveClaim({claimId:d.id,adminId:req.user!.userId,version:d.version},tx,mailIds);
      await tx.businessClaim.update({where:{id:d.id},data:{reviewNotes:d.notes}});
     }else{
      const changed=await tx.businessClaim.updateMany({where:{id:d.id,status:'pending',updatedAt:new Date(d.version)},data:{status:d.decision,reviewNotes:d.notes}});
      if(!changed.count)return false;
+     const claim=await tx.businessClaim.findUnique({where:{id:d.id},select:{prospectId:true}});
+     // Nothing left to decide, so the listing leaves the "Waiting for you" queue.
+     if(claim&&!await tx.businessClaim.count({where:{prospectId:claim.prospectId,status:'pending'}}))await tx.discoveryProspect.update({where:{id:claim.prospectId},data:{needsReview:false}});
     }
    }else if(d.action==='sponsor'){
     const dates = sponsorshipDates(d.expiresAt);
-    if (!dates) return false;
+    if (!dates) throw new ClaimError('Choose a last day in the future for the placement.', 400);
     const changed = await tx.supplier.updateMany({
       where: { id:d.supplierId, ...(d.expiresAt ? publicMakerWhere : {}) },
       data: dates,
     });
-    if (!changed.count) return false;
+    if (!changed.count) throw new ClaimError('This business needs a live public page before it can be sponsored.');
    }else if(d.action==='plan'){
-    if(d.tier!=='free'&&(!d.expiresAt||new Date(d.expiresAt)<=new Date()))return false;
+    if(d.tier!=='free'&&(!d.expiresAt||new Date(d.expiresAt)<=new Date()))throw new ClaimError('Choose an expiry date in the future for a paid plan.',400);
     if(!await tx.supplier.findFirst({where:{id:d.supplierId,status:'active',applicationStatus:'approved'},select:{id:true}}))return false;
     const fields={tier:d.tier,expiresAt:d.tier==='free'?null:new Date(d.expiresAt!)};
     await tx.growthPlan.upsert({where:{supplierId:d.supplierId},create:{supplierId:d.supplierId,...fields},update:fields});
@@ -75,5 +78,5 @@ export const POST=requireAdminSimple(async req=>{
   },{timeout:20000});
   if (changed) deliverAfterCommit(mailIds);
   return changed?reply({ok:true}):reply({error:'Review conflict or missing confirmation.'},409);
- }catch(error){return reply({error:error instanceof ClaimError?error.message:'Unable to complete review; another claim may already be verified.'},409);}
+ }catch(error){return error instanceof ClaimError?reply({error:error.message},error.status):reply({error:'Unable to complete review; another claim may already be verified.'},409);}
 });

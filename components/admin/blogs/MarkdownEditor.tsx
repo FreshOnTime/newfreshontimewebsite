@@ -28,12 +28,16 @@ interface MarkdownEditorProps {
 }
 
 export function MarkdownEditor({ value, onChange, disabled = false }: MarkdownEditorProps) {
+  // An upload can finish after more typing, so always edit the latest text.
+  const latest = useRef(value);
+  latest.current = value;
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const [preview, setPreview] = useState(false);
   const [uploading, setUploading] = useState(false);
 
   const replaceSelection = (before: string, after = '', placeholder = 'text') => {
+    const value = latest.current;
     const textarea = textareaRef.current;
     if (!textarea) {
       onChange(`${value}${before}${placeholder}${after}`);
@@ -55,6 +59,12 @@ export function MarkdownEditor({ value, onChange, disabled = false }: MarkdownEd
     });
   };
 
+  /** Adds an image after any selected text, which would otherwise take the place of its link. */
+  const insertAtCursor = (text: string) => {
+    const at = textareaRef.current?.selectionEnd ?? latest.current.length;
+    onChange(`${latest.current.slice(0, at)}${text}${latest.current.slice(at)}`);
+  };
+
   const prefixLines = (prefix: string) => {
     const textarea = textareaRef.current;
     if (!textarea) return replaceSelection(prefix, '', 'List item');
@@ -74,7 +84,7 @@ export function MarkdownEditor({ value, onChange, disabled = false }: MarkdownEd
     try {
       const url = await uploadBlogImage(file);
       const alt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Blog image';
-      replaceSelection(`![${alt}](`, ')', url);
+      insertAtCursor(`![${alt}](${url})`);
       toast.success('Image uploaded and inserted');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to upload image');

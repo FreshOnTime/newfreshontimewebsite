@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import BlogImage from '@/components/blog/BlogImage';
 import { MarkdownEditor } from '@/components/admin/blogs/MarkdownEditor';
+import { blogSlug } from '@/lib/blogSlug';
 import { uploadBlogImage } from '@/components/admin/blogs/blogImageClient';
 
 interface BlogDialogProps {
@@ -146,7 +147,7 @@ export function BlogDialog({ open, onOpenChange, blog, onSave, readOnly }: BlogD
       });
 
       if (!response.ok) {
-        const error = await response.json();
+        const error = await response.json().catch(() => ({}));
         throw new Error(error.error || 'Failed to save blog');
       }
 
@@ -161,12 +162,11 @@ export function BlogDialog({ open, onOpenChange, blog, onSave, readOnly }: BlogD
 
   const generateSlug = () => {
     if (!formData.title) return;
-    const slug = formData.title
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-');
+    const slug = blogSlug(formData.title);
+    if (!slug) {
+      toast.error('Type a slug using English letters or numbers, or leave it empty for an automatic one.');
+      return;
+    }
     setFormData(previous => ({ ...previous, slug }));
   };
 
@@ -274,7 +274,7 @@ export function BlogDialog({ open, onOpenChange, blog, onSave, readOnly }: BlogD
                     className="hidden"
                     accept="image/jpeg,image/png,image/webp,image/avif"
                     disabled={imageUploading}
-                    onChange={(event) => handleFeaturedImageUpload(event.target.files?.[0])}
+                    onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void handleFeaturedImageUpload(file); }}
                   />
                   <span className="inline-flex h-10 items-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
                     {imageUploading

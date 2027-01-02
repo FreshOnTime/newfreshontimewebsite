@@ -110,7 +110,7 @@ export function CustomerDialog({ open, onOpenChange, customer, onSave, readOnly 
         },
       });
     }
-  }, [customer, form]);
+  }, [customer, form, open]);
 
   const onSubmit = async (data: CustomerFormData) => {
     try {

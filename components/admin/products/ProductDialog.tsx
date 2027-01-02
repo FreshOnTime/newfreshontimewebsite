@@ -129,7 +129,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, readOnly = 
       setImageFile(null);
       replace([]);
     }
-  }, [product, form, replace]);
+  }, [product, form, replace, open]);
 
   const submit = async (data: FormData) => {
     try {
@@ -146,6 +146,8 @@ export function ProductDialog({ open, onOpenChange, product, onSave, readOnly = 
         stockQty: Number(data.stockQty),
         minStockLevel: Number(data.minStockLevel),
         attributes: {
+          // Keep details this form does not show, such as how the product is measured.
+          ...Object.fromEntries(Object.entries(product?.attributes ?? {}).filter(([key]) => key !== 'unitOptions')),
           ...(Array.isArray(data.unitOptions) && data.unitOptions.length > 0 ? { unitOptions: data.unitOptions } : {}),
         },
       };

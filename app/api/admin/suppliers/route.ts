@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { Prisma, PaymentTerms, Supplier } from '@prisma/client';
 import prisma from '@/lib/prisma';
+import { inputIssue } from '@/lib/inputIssue';
 import { requireAdminSimple, logAuditAction } from '@/lib/middleware/adminAuth';
 
 const supplierSchema = z.object({
@@ -135,7 +136,7 @@ export const POST = requireAdminSimple(async (request) => {
     return NextResponse.json({ supplier: serialized }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Invalid input', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: inputIssue(error, { name: 'Business name', contactName: 'Contact person', email: 'Email', phone: 'Phone', 'address.city': 'City', 'address.country': 'Country' }), details: error.errors }, { status: 400 });
     }
     return adminDataError(error, 'Failed to create supplier');
   }

@@ -80,9 +80,9 @@ export default function AuditLogsPage() {
     params.set('page', '1');
     params.set('limit', String(limit));
     if (resourceType) params.set('resourceType', resourceType);
-    if (action) params.set('action', action);
-    if (userId) params.set('userId', userId);
-    if (search) params.set('search', search);
+    if (action.trim()) params.set('action', action.trim());
+    if (userId.trim()) params.set('userId', userId.trim());
+    if (search.trim()) params.set('search', search.trim());
     router.push(`/admin/audit-logs?${params.toString()}`);
   };
 
@@ -118,11 +118,11 @@ export default function AuditLogsPage() {
           <CardDescription>Filter logs by resource type, action, user, or search.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <form className="grid grid-cols-1 md:grid-cols-5 gap-3" onSubmit={event => { event.preventDefault(); applyFilters(); }}>
             <div className="md:col-span-1">
               <label className="text-xs text-muted-foreground">Resource Type</label>
         <Select value={resourceTypeSelectValue} onValueChange={(v) => setResourceType(v === 'all' ? '' : v)}>
-                <SelectTrigger aria-label="Filter by action"><SelectValue placeholder="All"/></SelectTrigger>
+                <SelectTrigger aria-label="Filter by resource type"><SelectValue placeholder="All"/></SelectTrigger>
                 <SelectContent>
           <SelectItem value="all">All</SelectItem>
                   <SelectItem value="user">User</SelectItem>
@@ -148,11 +148,11 @@ export default function AuditLogsPage() {
               <label className="text-xs text-muted-foreground">Search</label>
               <div className="flex gap-2">
                 <Input value={search} onChange={(e) => setSearch(e.target.value)} maxLength={200} placeholder="Search action, resource, IP..."/>
-                <Button onClick={applyFilters} aria-label="Apply audit filters" variant="default"><Search className="h-4 w-4"/></Button>
-                <Button onClick={clearFilters} variant="outline">Reset</Button>
+                <Button type="submit" aria-label="Apply audit filters" variant="default"><Search className="h-4 w-4"/></Button>
+                <Button type="button" onClick={clearFilters} variant="outline">Reset</Button>
               </div>
             </div>
-          </div>
+          </form>
         </CardContent>
       </Card>
 

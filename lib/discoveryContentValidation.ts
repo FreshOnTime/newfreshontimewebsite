@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {recipeDetails} from './recipeGuide';
-const slug=z.string().trim().min(1).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const slug=z.string().trim().min(1).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/,'Use lowercase letters, numbers and hyphens in slugs, such as kottu-roti');
 const text=(max:number)=>z.string().trim().max(max);
 const source=text(1000).refine(v=>{if(!v)return true;try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port}catch{return false}},'Use an HTTPS source URL');
 const date=z.string().datetime({offset:true}).nullable();

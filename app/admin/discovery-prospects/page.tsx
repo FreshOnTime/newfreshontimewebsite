@@ -1,6 +1,7 @@
 'use client';
 import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
+import {useSearchParams} from 'next/navigation';
 import {intakeCategories} from '@/lib/prospectIntake';
 import MapImport from '@/components/admin/MapImport';
 import ProspectCSV from '@/components/admin/ProspectCSV';
@@ -41,7 +42,8 @@ function ProspectIntake({saved}:{saved:()=>void}){
  return <details className="rounded-xl border border-border bg-background p-4"><summary className="cursor-pointer font-semibold">Add a sourced business to review</summary><p className="text-sm mt-3">Enter factual, publicly shareable business information and its source. This creates a private pending record, not a published listing. Check for duplicate names and existing registered businesses first.</p><form onSubmit={submit} className="mt-4 space-y-3"><fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2"><label>Business name<input className={field} name="name" required minLength={2} maxLength={120}/></label><label>Area<input className={field} name="area" required minLength={2} maxLength={100}/></label><label>Category<select className={field} name="category">{intakeCategories.map(c=><option key={c}>{c}</option>)}</select></label><label>Public source URL<input className={field} type="url" name="sourceUrl" required maxLength={500}/></label><label>Official website (optional)<input className={field} type="url" name="website" maxLength={500}/></label><label>Instagram (optional)<input className={field} type="url" name="instagram" maxLength={500} placeholder="https://www.instagram.com/…"/></label><label>Facebook (optional)<input className={field} type="url" name="facebook" maxLength={500} placeholder="https://www.facebook.com/…"/></label><label>Food offerings (optional)<input className={field} name="products" maxLength={500}/></label><label className="sm:col-span-2">Evidence and review notes<textarea className={field} name="notes" required minLength={5} maxLength={2000} rows={3}/></label><button type="submit" className="ws-button ws-button-primary">{busy?'Submitting…':'Add to review queue'}</button></fieldset>{error&&<p role="alert" className="text-destructive">{error}</p>}</form></details>;
 }
 export default function AdminProspects(){
- const [filter,setFilter]=useState('pending'),[page,setPage]=useState(1);
+ const requested=useSearchParams().get('status');
+ const [filter,setFilter]=useState(requested&&['approved','rejected','stale','all'].includes(requested)?requested:'pending'),[page,setPage]=useState(1);
  const [pilot,setPilot]=useState(false),[missing,setMissing]=useState(false),[answer,setAnswer]=useState(''),[search,setSearch]=useState(''),[q,setQ]=useState('');
  const queue=useAdminQueue<Prospect>('/api/admin/discovery-prospects?'+new URLSearchParams({page:String(page),...(filter==='all'?{}:filter==='stale'?{stale:'1'}:{status:filter}),...(pilot?{label:'pilot'}:{}),...(missing?{link:'missing'}:{}),...(answer?{answer}:{}),...(q?{q}:{})}),'records');
  // Pilot and answer filters look across every review status.

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyToken } from '@/lib/jwt';
+import { emailSchema, phoneSchema } from '@/lib/utils/validation';
 
 function normalizeOptional(value: unknown) {
   if (typeof value !== 'string') return null;
@@ -31,6 +32,10 @@ export async function PATCH(request: NextRequest) {
     const lastName = normalizeOptional(body.lastName);
     const email = normalizeOptional(body.email)?.toLowerCase() || null;
     const phoneNumber = normalizeOptional(body.phoneNumber);
+
+    if (firstName.length > 30 || (lastName?.length ?? 0) > 30) {
+      return NextResponse.json({ error: 'Names can have up to 30 characters' }, { status: 400 });
+    }
 
     if (!firstName) {
       return NextResponse.json({ error: 'First name is required' }, { status: 400 });
@@ -67,6 +72,9 @@ export async function PATCH(request: NextRequest) {
     if (current.isBanned) return NextResponse.json({ error: 'This account is unavailable' }, { status: 403 });
 
     if (current.supabaseAuthId && email !== current.email) return NextResponse.json({ error: 'Contact support to change your verified sign-in email.' }, { status: 400 });
+    // These are sign-in details. A mistyped value would lock the person out of their account.
+    if (email && email !== current.email && !emailSchema.max(254).safeParse(email).success) return NextResponse.json({ error: 'Enter a valid email address' }, { status: 400 });
+    if (phoneNumber && phoneNumber !== current.phoneNumber && !phoneSchema.max(32).safeParse(phoneNumber).success) return NextResponse.json({ error: 'Enter a valid phone number' }, { status: 400 });
     const updated = await prisma.user.update({
       where: { id: payload.userId },
       data: {

@@ -121,7 +121,7 @@ export function requireAdminSimple(
 export async function logAuditAction(
   userId: string,
   action: string,
-  resourceType: 'user' | 'customer' | 'supplier' | 'category' | 'product' | 'order' | 'auth',
+  resourceType: 'user' | 'customer' | 'supplier' | 'category' | 'product' | 'blog' | 'order' | 'auth',
   resourceId?: string,
   before?: Record<string, unknown>,
   after?: Record<string, unknown>,

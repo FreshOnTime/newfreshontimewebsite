@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Layers3, Plus, Save, Trash2, Pencil, X, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
-import { apiFetch } from "@/lib/api/client";
+import { authenticatedApiFetch as apiFetch } from "@/lib/api/authenticated-fetch";
 
 type ProductOption = { id: string; _id?: string; name: string; sku: string; stockQty: number };
 type CollectionRow = {
