@@ -50,3 +50,36 @@ it('records a safe HTTP category without provider response content', async () =>
     data: expect.objectContaining({ lastError: 'Delivery HTTP 403: check sender verification and permissions' }),
   }));
 });
+
+it('delivers an approval from hello with a stable idempotency key and no double send', async () => {
+  const original = global.fetch;
+  const old = process.env.TRANSACTIONAL_RESEND_API_KEY;
+  process.env.TRANSACTIONAL_RESEND_API_KEY = 'fixture';
+  try {
+    const send = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ id: 'accepted' }) });
+    global.fetch = send;
+    Object.assign(mockDb, { user: { findFirst: jest.fn().mockResolvedValue({
+      supplier: { reviewVersion: 2, applicationStatus: 'approved' },
+    }) } });
+    mockDb.emailOutbox.findMany.mockResolvedValue([{ id: 'decision', recipient: 'owner@example.invalid',
+      dedupeKey: 'business-review:shop:2:owner', subject: 'FreshPick business application: approved',
+      html: 'message', text: 'message', attempts: 0 }]);
+    expect(await processEmailOutbox(1, 'decision')).toEqual({ sent: 1, failed: 0 });
+    const [url, request] = send.mock.calls[0];
+    expect(url).toBe('https://api.resend.com/emails');
+    expect(request.headers['Idempotency-Key']).toBe('freshpick-transaction-decision');
+    expect(JSON.parse(request.body)).toMatchObject({ from: 'FreshPick <hello@freshpick.lk>',
+      reply_to: 'hello@freshpick.lk', to: ['owner@example.invalid'] });
+    expect(mockSend).not.toHaveBeenCalled();
+  } finally {
+    global.fetch = original;
+    if (old === undefined) delete process.env.TRANSACTIONAL_RESEND_API_KEY;
+    else process.env.TRANSACTIONAL_RESEND_API_KEY = old;
+  }
+});
+
+it.each(['support-email:old', 'newsletter-welcome:old:0'])('holds stale %s for review on restart', async dedupeKey => {
+  mockDb.emailOutbox.findMany.mockResolvedValue([{ id: 'old', dedupeKey, createdAt: new Date(0), attempts: 0 }]);
+  expect(await processEmailOutbox()).toEqual({ sent: 0, failed: 1 });
+  expect(mockSend).not.toHaveBeenCalled();
+});

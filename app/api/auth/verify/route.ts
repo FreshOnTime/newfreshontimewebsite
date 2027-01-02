@@ -51,14 +51,14 @@ export const GET = async (request: NextRequest) => {
       if (!updated.count) return null;
       await tx.emailToken.deleteMany({ where: { userId, type: 'verify' } });
       const account = await tx.user.findUnique({ where: { id: userId },
-        select: { supplier: { select: { id: true, applicationStatus: true, reviewVersion: true } } } });
+        select: { supplier: { select: { id: true, name: true, city: true, makerTown: true, makerPublished: true, applicationStatus: true, reviewVersion: true } } } });
       const business = account?.supplier;
       if (!business) return [];
       const { id, applicationStatus: status, reviewVersion } = business;
       if (status !== 'pending' && status !== 'approved' && status !== 'rejected') return [];
       const key = status === 'pending' ? 'business-submitted:' + id + ':' + userId
         : 'business-review:' + id + ':' + reviewVersion + ':' + userId;
-      return [await queueBusinessMail(tx, email, key, status === 'pending' ? 'submitted' : status)];
+      return [await queueBusinessMail(tx, email, key, status === 'pending' ? 'submitted' : status, business)];
     }, { isolationLevel: 'Serializable' });
     if (!result) return invalid();
     deliverAfterCommit(result);

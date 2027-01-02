@@ -87,3 +87,13 @@ it('protects scheduled retries and drains more than two messages', async () => {
     else process.env.CRON_SECRET = old;
   }
 });
+
+it('sends only a branded verification link before disclosing an approval', async () => {
+  const { queueOwnerVerification } = await import('@/lib/services/businessDelivery');
+  expect(await queueOwnerVerification(prisma, 'owner', email)).toBe('outbox');
+  const message = db.emailOutbox.create.mock.calls[0][0].data;
+  expect(message.recipient).toBe(email);
+  expect(message.html).toMatch(/auth\/verify\?token=[a-f0-9]{64}/);
+  expect(message.html).toContain('email-logo-light.png');
+  expect(message.html).not.toContain('Status: Approved');
+});

@@ -1,3 +1,4 @@
+import { transactionalKey } from '@/lib/services/transactionalSender';
 import {NextResponse} from 'next/server';
 import prisma from '@/lib/prisma';
 import {requireAdminSimple,validateOrigin,checkRateLimit,logAuditAction} from '@/lib/middleware/adminAuth';
@@ -9,7 +10,7 @@ export const POST=requireAdminSimple(async request=>{
  const parsed=supportEmailInput.safeParse(await request.json().catch(()=>null));if(!parsed.success)return reply({error:'Check the recipient, subject, message and confirmation.'},400);
  const input=parsed.data,admin=request.user!.userId;
  if(!checkRateLimit('support-email:'+admin,10,600000))return reply({error:'Too many support emails. Try again shortly.'},429);
- if(!process.env.SENDGRID_API_KEY||!process.env.SENDGRID_FROM_EMAIL)return reply({error:'Transactional email sender is not configured.'},503);
+ if(!transactionalKey() && (!process.env.SENDGRID_API_KEY||!process.env.SENDGRID_FROM_EMAIL))return reply({error:'Transactional email sender is not configured.'},503);
  const enquiry=input.enquiryId?await prisma.contactEnquiry.findUnique({where:{id:input.enquiryId},select:{email:true}}):null;
  const account=input.recipientId?await prisma.user.findFirst({where:{id:input.recipientId,isBanned:false,isEmailVerified:true},select:{email:true}}):null;
  const to=enquiry?.email||account?.email;

@@ -1,3 +1,4 @@
+import { deliverAfterCommit, queueBusinessMail, queueOwnerVerification } from '@/lib/services/businessDelivery';
 import { randomUUID } from 'node:crypto';
 import { Prisma, type DiscoveryProspect } from '@prisma/client';
 import { z } from 'zod';
@@ -229,11 +230,12 @@ export type ApproveOptions = {
  * One step: creates the business page from the listing (or links the owner's existing page), links it to
  * the claimant, publishes it, and points the old /places page at it. Existing details are never overwritten.
  */
-export async function approveClaim({ claimId, adminId, version, details, linkSupplierId, createAnyway }: ApproveOptions, db?: Prisma.TransactionClient) {
+export async function approveClaim({ claimId, adminId, version, details, linkSupplierId, createAnyway }: ApproveOptions, db?: Prisma.TransactionClient, deferredMail?: string[]) {
+  const mailIds = deferredMail ?? [];
   const run = async (tx: Prisma.TransactionClient) => {
     const claim = await tx.businessClaim.findFirst({
       where: { id: claimId, status: 'pending', ...(version ? { updatedAt: new Date(version) } : {}) },
-      include: { prospect: true, user: { select: { id: true, firstName: true, lastName: true, email: true, phoneNumber: true, role: true, supplierId: true, isBanned: true } } },
+      include: { prospect: true, user: { select: { id: true, firstName: true, lastName: true, email: true, isEmailVerified: true, supabaseAuthId: true, phoneNumber: true, role: true, supplierId: true, isBanned: true } } },
     });
     if (!claim) throw new ClaimError('This claim changed or was already reviewed. Refresh and check it again.');
     const { prospect: listing, user } = claim;
@@ -308,10 +310,24 @@ export async function approveClaim({ claimId, adminId, version, details, linkSup
         message: live ? `${final.name} is now on FreshPick. Add a photo, products and prices to finish your page.` : `${final.name} is linked to your business. It appears once your page is public.`,
       },
     });
+    if (user.email && !user.isEmailVerified && !user.isBanned && !user.supabaseAuthId) {
+      mailIds.push(await queueOwnerVerification(tx, user.id, user.email));
+    }
+    if (user.email && user.isEmailVerified && !user.isBanned) {
+      const profile = await tx.supplier.findUnique({ where: { id: supplier.id },
+        select: { name: true, city: true, makerTown: true, makerPublished: true, reviewVersion: true, applicationStatus: true } });
+      if (profile?.applicationStatus === 'approved') {
+        const key = 'business-review:' + supplier.id + ':' + profile.reviewVersion + ':' + user.id;
+        mailIds.push(await queueBusinessMail(tx, user.email, key, 'approved', profile));
+      }
+    }
     await audit(tx, adminId, 'claim_approved', listing.id, { claimId, supplierId: supplier.id, linkedExisting: !!existingId });
     return { supplierId: supplier.id, handle: supplier.makerHandle, linkedExisting: !!existingId, live };
   };
-  return db ? run(db) : prisma.$transaction(run, serializable);
+  if (db) return run(db);
+  const result = await prisma.$transaction(run, serializable);
+  deliverAfterCommit(mailIds);
+  return result;
 }
 
 export async function rejectClaim(claimId: string, adminId: string, notes: string) {

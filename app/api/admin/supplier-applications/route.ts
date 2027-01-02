@@ -1,4 +1,4 @@
-import {deliverAfterCommit, queueBusinessMail} from '@/lib/services/businessDelivery';
+import {deliverAfterCommit, queueBusinessMail, queueOwnerVerification} from '@/lib/services/businessDelivery';
 import { randomUUID } from 'crypto';
 import { adminDataError } from '@/lib/adminApiErrors';
 import { NextResponse } from 'next/server';
@@ -63,7 +63,7 @@ export const PATCH = requireAdminSimple(async request => {
     const outcome = await prisma.$transaction(async tx => {
       const current = await tx.supplier.findUnique({
         where: { id },
-        select: { id: true, name: true, applicationStatus: true, reviewVersion: true, status: true },
+        select: { id: true, name: true, city: true, makerTown: true, makerPublished: true, applicationStatus: true, reviewVersion: true, status: true },
       });
       if (!current || current.reviewVersion !== version) return { conflict: true as const };
 
@@ -87,12 +87,18 @@ export const PATCH = requireAdminSimple(async request => {
       if (current.applicationStatus !== status) {
         const accounts = await tx.user.findMany({
           where: { supplierId: id, isBanned: false },
-          select: { id: true,email:true,isEmailVerified:true },
+          select: { id: true,email:true,isEmailVerified:true,supabaseAuthId:true },
         });
         for(const account of accounts){
-          if(!account.email||!account.isEmailVerified)continue;
+          if (!account.email) continue;
+          if (!account.isEmailVerified) {
+            if (status === 'approved' && !account.supabaseAuthId) {
+              mailIds.push(await queueOwnerVerification(tx, account.id, account.email));
+            }
+            continue;
+          }
           const dedupeKey='business-review:'+id+':'+(version+1)+':'+account.id;
-          mailIds.push(await queueBusinessMail(tx, account.email, dedupeKey, status));
+          mailIds.push(await queueBusinessMail(tx, account.email, dedupeKey, status, current));
         }
         if (accounts.length) {
           const approved = status === 'approved';

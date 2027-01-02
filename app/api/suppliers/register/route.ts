@@ -120,7 +120,7 @@ async function handleRegister(request: NextRequest) {
             },
           });
           const mailId = resubmitting && user.email && user.isEmailVerified
-            ? await queueBusinessMail(tx, user.email, 'business-review:' + updated.id + ':' + updated.reviewVersion + ':' + user.id, 'submitted')
+            ? await queueBusinessMail(tx, user.email, 'business-review:' + updated.id + ':' + updated.reviewVersion + ':' + user.id, 'submitted', updated)
             : undefined;
           return { supplier: updated, created: false, updated: true, mailId };
         }
@@ -138,7 +138,7 @@ async function handleRegister(request: NextRequest) {
       const link = await tx.user.updateMany({ where: { id: user.id, supplierId: null }, data: { supplierId: supplier.id, ...(user.role === 'customer' ? { role: 'supplier' as const } : {}) } });
       if (link.count !== 1) throw new RegistrationError('Your supplier account changed. Retry to load its current link.', 409);
       const mailId = user.email && user.isEmailVerified
-        ? await queueBusinessMail(tx, user.email, 'business-submitted:' + supplier.id + ':' + user.id, 'submitted')
+        ? await queueBusinessMail(tx, user.email, 'business-submitted:' + supplier.id + ':' + user.id, 'submitted', supplier)
         : undefined;
       return { supplier, created: true, updated: false, mailId };
     }, { isolationLevel: 'Serializable' });
